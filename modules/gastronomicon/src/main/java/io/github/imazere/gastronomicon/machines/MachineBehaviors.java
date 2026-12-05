@@ -8,31 +8,23 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 
-/**
- * Wires first-slice machine logics into the core ticker + energy network.
- *
- * <p>Call {@link #register(SlimefunApi)} once during content registration. Returns the live
- * behavior handles for tests; world placement still does not auto-spawn instances.
- */
 public final class MachineBehaviors {
     public static final long ELECTRIC_STOVE_CAPACITY = 4_000L;
     public static final long FERMENTER_CAPACITY = 5_000L;
+    public static final long GRAIN_MILL_CAPACITY = 4_096L;
+    public static final long ELECTRIC_KITCHEN_CAPACITY = 8_192L;
 
     private final List<Object> behaviors = new ArrayList<>();
     private ElectricStoveLogic electricStove;
     private FermenterLogic fermenter;
+    private GrainMillLogic grainMill;
+    private ElectricKitchenLogic electricKitchen;
 
-    public ElectricStoveLogic electricStove() {
-        return electricStove;
-    }
-
-    public FermenterLogic fermenter() {
-        return fermenter;
-    }
-
-    public List<Object> behaviors() {
-        return Collections.unmodifiableList(behaviors);
-    }
+    public ElectricStoveLogic electricStove() { return electricStove; }
+    public FermenterLogic fermenter() { return fermenter; }
+    public GrainMillLogic grainMill() { return grainMill; }
+    public ElectricKitchenLogic electricKitchen() { return electricKitchen; }
+    public List<Object> behaviors() { return Collections.unmodifiableList(behaviors); }
 
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
@@ -42,11 +34,24 @@ public final class MachineBehaviors {
         pack.electricStove = new ElectricStoveLogic(electricStoveNode);
         api.ticker().register(pack.electricStove);
         pack.behaviors.add(pack.electricStove);
+
         EnergyNode fermenterNode = EnergyNode.create(EnergyNodeType.CONSUMER, FERMENTER_CAPACITY);
         api.energy().addNode(fermenterNode);
         pack.fermenter = new FermenterLogic(fermenterNode);
         api.ticker().register(pack.fermenter);
         pack.behaviors.add(pack.fermenter);
+
+        EnergyNode grainMillNode = EnergyNode.create(EnergyNodeType.CONSUMER, GRAIN_MILL_CAPACITY);
+        api.energy().addNode(grainMillNode);
+        pack.grainMill = new GrainMillLogic(grainMillNode);
+        api.ticker().register(pack.grainMill);
+        pack.behaviors.add(pack.grainMill);
+
+        EnergyNode electricKitchenNode = EnergyNode.create(EnergyNodeType.CONSUMER, ELECTRIC_KITCHEN_CAPACITY);
+        api.energy().addNode(electricKitchenNode);
+        pack.electricKitchen = new ElectricKitchenLogic(electricKitchenNode);
+        api.ticker().register(pack.electricKitchen);
+        pack.behaviors.add(pack.electricKitchen);
 
         return pack;
     }
