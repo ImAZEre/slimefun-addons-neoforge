@@ -9,13 +9,14 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 
 import io.github.imazere.fluffymachines.content.FluffyContent;
+import io.github.imazere.fluffymachines.machines.MachineBehaviors;
 import io.github.imazere.fluffymachines.registry.ModBlocks;
 import io.github.imazere.fluffymachines.registry.ModItems;
 import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * NeoForge entry for FluffyMachines (first playable slice).
+ * NeoForge entry for FluffyMachines (deepen slice with logical tick/energy).
  *
  * <p>Depends on {@code slimefun} core. Registers tools/machines into {@link Slimefun#api()} and
  * binds them to NeoForge items/blocks via a dedicated {@link MinecraftItemBridge}.
@@ -28,6 +29,7 @@ public class FluffyMachines {
     private static FluffyMachines instance;
 
     private final MinecraftItemBridge itemBridge;
+    private final MachineBehaviors machineBehaviors;
 
     public FluffyMachines(IEventBus modEventBus, ModContainer modContainer) {
         instance = this;
@@ -36,16 +38,21 @@ public class FluffyMachines {
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
 
-        FluffyContent.register(Slimefun.api(), itemBridge);
+        this.machineBehaviors = FluffyContent.register(Slimefun.api(), itemBridge);
 
         LOGGER.info(
-                "FluffyMachines first slice loaded (slimefun items={}, fm bindings={})",
+                "FluffyMachines deepen slice loaded (slimefun items={}, fm bindings={}, tickers={})",
                 Slimefun.api().items().size(),
-                itemBridge.size());
+                itemBridge.size(),
+                machineBehaviors.behaviors().size());
     }
 
     public MinecraftItemBridge itemBridge() {
         return itemBridge;
+    }
+
+    public MachineBehaviors machineBehaviors() {
+        return machineBehaviors;
     }
 
     public static FluffyMachines getInstance() {
