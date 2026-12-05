@@ -1,0 +1,10 @@
+{
+  "item.fnamplifications.scrap": "Scrap",
+  "item.fnamplifications.metal_scrap": "Metal Scrap",
+  "item.fnamplifications.amplifier_chip": "Amplifier Chip",
+  "item.fnamplifications.fal_alloy": "FAL Alloy",
+  "item.fnamplifications.power_crystal": "Power Crystal",
+  "block.fnamplifications.scrap_recycler": "Scrap Recycler",
+  "block.fnamplifications.amplifier_station": "Amplifier Station",
+  "block.fnamplifications.fal_generator": "FAL Generator"
+}

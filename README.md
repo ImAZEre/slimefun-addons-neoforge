@@ -29,6 +29,14 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 | `foxymachines` | First playable slice (furnace + improvement) |
 | `gastronomicon` | First playable slice (kitchen + stove/fermenter) |
 | `supreme` | First playable slice (cores + forge/smeltery) |
+| `compressioncraft` | First playable slice (compressed mats + compactors) |
+| `ultimategenerators2` | First playable slice (bio/solar/ender generators) |
+| `betternucleargenerator` | First playable slice (fuel rods + nuclear reactor) |
+| `fastmachines` | First playable slice (speed circuits + fast machines) |
+| `extratools` | First playable slice (utility tools + tool forge) |
+| `advancedtech` | First playable slice (circuits + assembler/generator) |
+| `fnamplifications` | First playable slice (scrap + amplifier/generator) |
+| `electricspawners` | First playable slice (essences + electric spawners) |
 
 Sibling resource pack: [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack).
 

@@ -1,0 +1,11 @@
+{
+  "item.ultimategenerators2.generator_core": "Generator Core",
+  "item.ultimategenerators2.biofuel_cell": "Biofuel Cell",
+  "item.ultimategenerators2.solar_wafer": "Solar Wafer",
+  "item.ultimategenerators2.ender_crystal_shard": "Ender Crystal Shard",
+  "item.ultimategenerators2.reactor_casing": "Reactor Casing",
+  "block.ultimategenerators2.bio_generator": "Bio Generator",
+  "block.ultimategenerators2.advanced_solar_generator": "Advanced Solar Generator",
+  "block.ultimategenerators2.ender_generator": "Ender Generator",
+  "block.ultimategenerators2.magma_generator": "Magma Generator"
+}

@@ -1,0 +1,10 @@
+{
+  "item.betternucleargenerator.uranium_pellet": "Uranium Pellet",
+  "item.betternucleargenerator.enriched_uranium": "Enriched Uranium",
+  "item.betternucleargenerator.fuel_rod": "Fuel Rod",
+  "item.betternucleargenerator.reactor_plating": "Reactor Plating",
+  "item.betternucleargenerator.coolant_cell": "Coolant Cell",
+  "block.betternucleargenerator.nuclear_reactor": "Nuclear Reactor",
+  "block.betternucleargenerator.fuel_enricher": "Fuel Enricher",
+  "block.betternucleargenerator.coolant_injector": "Coolant Injector"
+}

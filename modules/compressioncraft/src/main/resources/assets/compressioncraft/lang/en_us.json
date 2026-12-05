@@ -1,0 +1,10 @@
+{
+  "item.compressioncraft.compressed_cobblestone": "Compressed Cobblestone",
+  "item.compressioncraft.double_compressed_cobblestone": "Double Compressed Cobblestone",
+  "item.compressioncraft.compressed_dirt": "Compressed Dirt",
+  "item.compressioncraft.compression_plate": "Compression Plate",
+  "item.compressioncraft.dense_matter": "Dense Matter",
+  "block.compressioncraft.compactor": "Compactor",
+  "block.compressioncraft.decompressor": "Decompressor",
+  "block.compressioncraft.auto_compressor": "Auto Compressor"
+}

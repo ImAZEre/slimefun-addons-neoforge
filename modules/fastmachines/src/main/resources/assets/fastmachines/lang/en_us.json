@@ -1,0 +1,10 @@
+{
+  "item.fastmachines.speed_circuit": "Speed Circuit",
+  "item.fastmachines.overclock_chip": "Overclock Chip",
+  "item.fastmachines.machine_frame_fast": "Fast Machine Frame",
+  "item.fastmachines.flux_capacitor_shard": "Flux Capacitor Shard",
+  "block.fastmachines.fast_furnace": "Fast Furnace",
+  "block.fastmachines.fast_crusher": "Fast Crusher",
+  "block.fastmachines.fast_smeltery": "Fast Smeltery",
+  "block.fastmachines.fast_press": "Fast Press"
+}
