@@ -10,13 +10,16 @@ import io.github.imazere.mechanization.items.Assembly;
 import io.github.imazere.mechanization.items.Gadgets;
 import io.github.imazere.mechanization.items.Machines;
 import io.github.imazere.mechanization.items.Nuclear;
+import io.github.imazere.mechanization.storage.MechStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
  * Wires Mechanization generators, consumers, and batteries into the core ticker + energy network,
@@ -61,7 +64,7 @@ public final class MachineBehaviors {
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
 
-        pack.addGenerator(api, Machines.SOLAR_PANEL, "solar_panel", 1_000L, 16L);
+        pack.addSolarGenerator(api, Machines.SOLAR_PANEL, "solar_panel", 1_000L, 16L);
         pack.addGenerator(api, Machines.BIO_GENERATOR, "bio_generator", 2_000L, 32L);
         pack.addGenerator(api, Machines.STEAM_GENERATOR, "steam_generator", 4_000L, 64L);
         pack.addGenerator(api, Machines.THERMOELECTRIC_GENERATOR, "thermoelectric_generator", 4_000L, 48L);
@@ -106,9 +109,18 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Assembly.FAST_HOPPER, "fast_hopper", 1_000L, 2L, 10);
         pack.addConsumer(api, Assembly.ITEM_EXTRACTOR, "item_extractor", 2_000L, 4L, 10);
         pack.addConsumer(api, Assembly.ITEM_INJECTOR, "item_injector", 2_000L, 4L, 10);
-        pack.addConsumer(api, Assembly.MSS_DRIVE_BAY, "mss_drive_bay", 8_000L, 16L, 20);
-        pack.addConsumer(api, Assembly.MSS_TERMINAL, "mss_terminal", 8_000L, 16L, 20);
-        pack.addConsumer(api, Assembly.UNLIMITED_STORAGE_UNIT, "unlimited_storage_unit", 4_000L, 8L, 20);
+        pack.addStorageConsumer(
+                api, Assembly.MSS_DRIVE_BAY, "mss_drive_bay", 8_000L, 16L, 20, MechStorageWiring.MSS_CAPACITY);
+        pack.addStorageConsumer(
+                api, Assembly.MSS_TERMINAL, "mss_terminal", 8_000L, 16L, 20, MechStorageWiring.MSS_CAPACITY);
+        pack.addStorageConsumer(
+                api,
+                Assembly.UNLIMITED_STORAGE_UNIT,
+                "unlimited_storage_unit",
+                4_000L,
+                8L,
+                20,
+                MechStorageWiring.MSS_CAPACITY);
 
         pack.addConsumer(api, Gadgets.CHARGING_STATION, "charging_station", 8_000L, 32L, 10);
         pack.addConsumer(api, Gadgets.TINKER_TABLE, "tinker_table", 4_000L, 16L, 20);
@@ -130,6 +142,24 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.GENERATOR, capacity)
                                 .logic(ctx -> placeGenerator(ctx, energyPerTick))
+                                .build());
+    }
+
+    private void addSolarGenerator(
+            SlimefunApi api, SlimefunItemId id, String key, long capacity, long energyPerTick) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        GeneratorLogic logic = new GeneratorLogic(node, energyPerTick);
+        api.ticker().register(logic);
+        generators.put(key, logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeSolar(ctx, ept))
                                 .build());
     }
 
@@ -173,8 +203,46 @@ public final class MachineBehaviors {
                                 .build());
     }
 
+    private void addStorageConsumer(
+            SlimefunApi api,
+            SlimefunItemId id,
+            String key,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            long storageCapacity) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        ConsumerLogic logic = new ConsumerLogic(node, energyPerTick, ticksPerCycle);
+        api.ticker().register(logic);
+        consumers.put(key, logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .storage(storageCapacity)
+                                .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
+                                .build());
+    }
+
     private static TickingMachine placeGenerator(PlacedMachineContext ctx, long energyPerTick) {
         return new GeneratorLogic(requireEnergy(ctx), energyPerTick);
+    }
+
+    private static TickingMachine placeSolar(PlacedMachineContext ctx, long energyPerTick) {
+        WorldEnvironmentView env = ctx.requireEnvironment();
+        MachineLocation loc = ctx.location();
+        return new SolarPanelLogic(
+                requireEnergy(ctx),
+                env,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                energyPerTick);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

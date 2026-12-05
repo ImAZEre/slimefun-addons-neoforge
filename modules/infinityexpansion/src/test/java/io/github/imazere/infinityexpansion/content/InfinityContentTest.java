@@ -19,6 +19,7 @@ import io.github.imazere.infinityexpansion.items.Materials;
 import io.github.imazere.infinityexpansion.items.MobData;
 import io.github.imazere.infinityexpansion.items.Quarries;
 import io.github.imazere.infinityexpansion.items.SlimefunExtension;
+import io.github.imazere.infinityexpansion.items.Storage;
 import io.github.imazere.infinityexpansion.machines.CobblePressLogic;
 import io.github.imazere.infinityexpansion.machines.EnergyGeneratorLogic;
 import io.github.imazere.infinityexpansion.machines.MachineBehaviors;
@@ -81,6 +82,10 @@ class InfinityContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Generators.INFINITE_PANEL));
         assertTrue(api.machineDefinitions().isRegistered(SlimefunExtension.VOID_CAPACITOR));
         assertTrue(api.machineDefinitions().isRegistered(SlimefunExtension.INFINITY_CAPACITOR));
+        assertTrue(api.machineDefinitions().isRegistered(Storage.BASIC_STORAGE));
+        assertTrue(api.machineDefinitions().isRegistered(Storage.INFINITY_STORAGE));
+        assertTrue(api.machineDefinitions().get(Storage.BASIC_STORAGE).orElseThrow().hasStorage());
+        assertTrue(api.machineDefinitions().get(Storage.INFINITY_STORAGE).orElseThrow().hasStorage());
 
         assertTrue(api.menus().hasPreset(Machines.VOID_HARVESTER));
         assertTrue(api.menus().hasPreset(Quarries.BASIC_QUARRY));

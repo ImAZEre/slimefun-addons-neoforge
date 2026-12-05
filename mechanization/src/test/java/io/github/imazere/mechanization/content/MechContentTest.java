@@ -57,12 +57,18 @@ class MechContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Machines.SOLAR_PANEL));
         assertTrue(api.machineDefinitions().isRegistered(Machines.QUARRY));
         assertTrue(api.machineDefinitions().isRegistered(Nuclear.REACTOR_CORE));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.WOODEN_FLUID_TANK));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.FLUID_PIPE));
+        assertTrue(api.machineDefinitions().get(Machines.WOODEN_FLUID_TANK).orElseThrow().hasFluidTank());
+        assertTrue(api.machineDefinitions().get(Assembly.MSS_TERMINAL).orElseThrow().hasStorage());
+        assertTrue(api.machineDefinitions().get(Assembly.MSS_DRIVE_BAY).orElseThrow().hasStorage());
         assertTrue(api.menus().hasPreset(Machines.ELECTRIC_FURNACE));
         assertTrue(api.menus().hasPreset(Assembly.MSS_TERMINAL));
         assertTrue(api.multiblocks().isRegistered(Nuclear.REACTOR_CORE));
         assertTrue(api.guide().itemGroups().get(MechGuide.GROUP_ROOT).isPresent());
         assertTrue(api.guide().researches().get(MechGuide.RESEARCH_NUCLEAR).isPresent());
         assertTrue(api.listeners().itemUseListenerCount() >= 1);
+        assertEquals(6, api.worldgen().oreCount());
     }
 
     @Test

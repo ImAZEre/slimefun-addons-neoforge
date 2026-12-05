@@ -65,9 +65,9 @@ class DynaContentTest {
 
         // 3 deepen generators + 6 extra generators + 2 deepen growth + 6 growth variants + 14 machines
         assertEquals(31, behaviors.behaviors().size());
-        // +4 environment-aware mills (water/hydro/wind/weather) from DynaEnvironmentWiring
-        assertEquals(35, api.ticker().size());
-        assertEquals(35, api.energy().nodeCount());
+        // +5 environment-aware mills (water/hydro/wind/weather/solar) from DynaEnvironmentWiring
+        assertEquals(36, api.ticker().size());
+        assertEquals(36, api.energy().nodeCount());
         assertEquals(6, behaviors.generators().size());
         assertEquals(20, behaviors.consumers().size());
         assertTrue(api.wireless().channelCount() >= 3);
@@ -80,6 +80,10 @@ class DynaContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Machines.GROWTH_CHAMBER));
         assertTrue(api.machineDefinitions().isRegistered(Machines.GROWTH_CHAMBER_MK2_OCEAN));
         assertTrue(api.machineDefinitions().isRegistered(Machines.ORECHID));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.WIRELESS_ENERGY_POINT));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.TESSERACT));
+        assertTrue(api.machineDefinitions().get(Machines.WATER_MILL).orElseThrow().hasLogic());
+        assertTrue(api.machineDefinitions().get(Machines.TESSERACT).orElseThrow().hasWireless());
         assertTrue(api.menus().hasPreset(Machines.GROWTH_CHAMBER));
         assertTrue(api.menus().hasPreset(Machines.ORECHID));
         assertTrue(api.guide().itemGroups().get(DynaGuide.GROUP_ROOT).isPresent());
@@ -227,7 +231,48 @@ class DynaContentTest {
 
         // Dry cell: water mill at (0,64,0) has adjacent water from defaultWorld → generates.
         assertTrue(api.ticker().runTick() >= 1);
-        assertTrue(api.energy().nodeCount() >= 35);
+        assertTrue(api.energy().nodeCount() >= 36);
+    }
+
+    @Test
+    void wirelessTransferMovesCallerOwnedBuffers() {
+        // Fresh API — DynaContent already registers wireless on the shared catalog path.
+        SlimefunApi api = createApi();
+        // Minimal machine ids referenced by wireless wiring.
+        DeferredRegister.Items items = DeferredRegister.createItems(DynaTech.MOD_ID);
+        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(DynaTech.MOD_ID);
+        MinecraftItemBridge bridge = new MinecraftItemBridge(DynaTech.MOD_ID, items, blocks);
+        Machines.register(api.items(), bridge);
+
+        var wiring = io.github.imazere.dynatech.network.DynaWirelessWiring.register(api);
+        assertTrue(wiring.transferEnergy(100) > 0);
+        assertTrue(wiring.bufferOf(wiring.energyBank().id()) > 0);
+        assertTrue(wiring.transferItems(12) > 0);
+        assertTrue(wiring.bufferOf(wiring.itemOutput().id()) > 0);
+    }
+
+    @Test
+    void researchProgressSnapshotAndGuideSessionWork() {
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        SlimefunApi api = createApi();
+        DynaContent.register(
+                api,
+                new MinecraftItemBridge(
+                        DynaTech.MOD_ID,
+                        DeferredRegister.createItems(DynaTech.MOD_ID),
+                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+
+        api.guide()
+                .progress()
+                .of(player)
+                .tryUnlock(api.guide().researches().get(DynaGuide.RESEARCH_HYDRO).orElseThrow(), 40);
+        assertTrue(api.guide().progress().snapshot().containsKey(player));
+
+        var session = new io.github.imazere.slimefun.api.guide.GuideBookSession(
+                player, api.guide(), api.guide().progress());
+        session.openHome();
+        assertEquals(
+                io.github.imazere.slimefun.api.guide.GuidePageType.HOME, session.pageType());
     }
 
     private static SlimefunApi createApi() {

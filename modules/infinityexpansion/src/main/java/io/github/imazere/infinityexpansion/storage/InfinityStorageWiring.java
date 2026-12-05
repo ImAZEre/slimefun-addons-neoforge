@@ -8,10 +8,12 @@ import io.github.imazere.infinityexpansion.items.Storage;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.network.StorageNetwork;
 
 /**
- * Binds InfinityExpansion storage forge / unit tiers onto core {@link StorageNetwork} pools.
+ * Binds InfinityExpansion storage forge / unit tiers onto core {@link StorageNetwork} demo pools
+ * and place→BE {@link MachineDefinition#storage} per-placement capacity.
  */
 public final class InfinityStorageWiring {
     public static final long BASIC_CAPACITY = 1_024L;
@@ -32,6 +34,27 @@ public final class InfinityStorageWiring {
         wiring.networks.put(Storage.REINFORCED_STORAGE, api.storage().create(REINFORCED_CAPACITY));
         wiring.networks.put(Storage.VOID_STORAGE, api.storage().create(VOID_CAPACITY));
         wiring.networks.put(Storage.INFINITY_STORAGE, api.storage().create(INFINITY_CAPACITY));
+
+        api.machineDefinitions()
+                .register(MachineDefinition.builder(Storage.BASIC_STORAGE).storage(BASIC_CAPACITY).build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Storage.ADVANCED_STORAGE)
+                                .storage(ADVANCED_CAPACITY)
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Storage.REINFORCED_STORAGE)
+                                .storage(REINFORCED_CAPACITY)
+                                .build());
+        api.machineDefinitions()
+                .register(MachineDefinition.builder(Storage.VOID_STORAGE).storage(VOID_CAPACITY).build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Storage.INFINITY_STORAGE)
+                                .storage(INFINITY_CAPACITY)
+                                .build());
+
         // Storage forge is the crafting station — no pool, but keep the id referenced.
         Objects.requireNonNull(Storage.STORAGE_FORGE);
         return wiring;

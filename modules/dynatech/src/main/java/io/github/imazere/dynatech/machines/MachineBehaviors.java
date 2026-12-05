@@ -12,7 +12,10 @@ import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
  * Wires DynaTech generators and consumers into the core ticker + energy network, and registers
@@ -94,7 +97,11 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(Machines.WATER_MILL)
                                 .energy(EnergyNodeType.GENERATOR, WATER_MILL_CAPACITY)
-                                .logic(ctx -> new WaterMillLogic(requireEnergy(ctx)))
+                                .logic(ctx ->
+                                        envMill(
+                                                ctx,
+                                                EnvironmentAwareMillLogic.Mode.WATER,
+                                                WaterMillLogic.ENERGY_PER_TICK))
                                 .build());
 
         EnergyNode wind = EnergyNode.create(EnergyNodeType.GENERATOR, WIND_MILL_CAPACITY);
@@ -106,7 +113,11 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(Machines.WIND_MILL)
                                 .energy(EnergyNodeType.GENERATOR, WIND_MILL_CAPACITY)
-                                .logic(ctx -> new WindMillLogic(requireEnergy(ctx)))
+                                .logic(ctx ->
+                                        envMill(
+                                                ctx,
+                                                EnvironmentAwareMillLogic.Mode.WIND,
+                                                WindMillLogic.ENERGY_PER_TICK))
                                 .build());
 
         EnergyNode hydro = EnergyNode.create(EnergyNodeType.GENERATOR, HYDRO_TURBINE_CAPACITY);
@@ -118,10 +129,15 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(Machines.HYDRO_TURBINE)
                                 .energy(EnergyNodeType.GENERATOR, HYDRO_TURBINE_CAPACITY)
-                                .logic(ctx -> new HydroTurbineLogic(requireEnergy(ctx)))
+                                .logic(ctx ->
+                                        envMill(
+                                                ctx,
+                                                EnvironmentAwareMillLogic.Mode.HYDRO,
+                                                HydroTurbineLogic.ENERGY_PER_TICK))
                                 .build());
 
-        pack.addGenerator(api, Machines.WIND_MILL_2, WIND_MILL_2_CAPACITY, 64L);
+        pack.addEnvGenerator(
+                api, Machines.WIND_MILL_2, WIND_MILL_2_CAPACITY, 64L, EnvironmentAwareMillLogic.Mode.WIND);
         pack.addGenerator(api, Machines.EGG_MILL, EGG_MILL_CAPACITY, 16L);
         pack.addGenerator(api, Machines.EGG_MILL_2, EGG_MILL_2_CAPACITY, 64L);
         pack.addGenerator(api, Machines.CHIPPING_GENERATOR, CHIPPING_CAPACITY, 8L);
@@ -194,6 +210,29 @@ public final class MachineBehaviors {
                                 .build());
     }
 
+    private void addEnvGenerator(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            EnvironmentAwareMillLogic.Mode mode) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        GeneratorLogic logic = new GeneratorLogic(node, energyPerTick);
+        api.ticker().register(logic);
+        generators.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final EnvironmentAwareMillLogic.Mode millMode = mode;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> envMill(ctx, millMode, ept))
+                                .build());
+    }
+
     private void addConsumer(
             SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick, int ticksPerCycle) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
@@ -211,6 +250,20 @@ public final class MachineBehaviors {
                                 .energy(EnergyNodeType.CONSUMER, capacity)
                                 .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
                                 .build());
+    }
+
+    /**
+     * Place→BE factory: requires a live {@link WorldEnvironmentView} from core
+     * {@link PlacedMachineContext#requireEnvironment()}.
+     */
+    static TickingMachine envMill(
+            PlacedMachineContext ctx, EnvironmentAwareMillLogic.Mode mode, long baseEnergy) {
+        WorldEnvironmentView env = ctx.requireEnvironment();
+        MachineLocation loc = ctx.location();
+        int x = loc.x().orElse(0);
+        int y = loc.y().orElse(64);
+        int z = loc.z().orElse(0);
+        return new EnvironmentAwareMillLogic(requireEnergy(ctx), env, x, y, z, mode, baseEnergy);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

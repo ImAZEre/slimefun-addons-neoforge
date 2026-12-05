@@ -16,7 +16,9 @@ public final class EnvironmentAwareMillLogic implements TickingMachine {
         WATER,
         HYDRO,
         WIND,
-        WEATHER
+        WEATHER,
+        /** Sky-access solar / panel generators (daylight when light level is known). */
+        SOLAR
     }
 
     private final EnergyNode energy;
@@ -81,6 +83,13 @@ public final class EnvironmentAwareMillLogic implements TickingMachine {
                 }
                 long bonus = world.isThundering() ? baseEnergy : world.isRaining() ? baseEnergy / 2 : 0L;
                 yield bonus;
+            }
+            case SOLAR -> {
+                if (!world.canSeeSky(x, y, z)) {
+                    yield 0L;
+                }
+                int light = world.lightLevel(x, y, z).orElse(15);
+                yield light >= 8 ? baseEnergy : 0L;
             }
         };
         if (amount <= 0) {

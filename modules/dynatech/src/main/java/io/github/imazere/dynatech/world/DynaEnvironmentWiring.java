@@ -24,18 +24,21 @@ public final class DynaEnvironmentWiring {
     private final EnvironmentAwareMillLogic hydroTurbine;
     private final EnvironmentAwareMillLogic windMill;
     private final EnvironmentAwareMillLogic weatherMill;
+    private final EnvironmentAwareMillLogic solarMill;
 
     private DynaEnvironmentWiring(
             WorldEnvironmentView world,
             EnvironmentAwareMillLogic waterMill,
             EnvironmentAwareMillLogic hydroTurbine,
             EnvironmentAwareMillLogic windMill,
-            EnvironmentAwareMillLogic weatherMill) {
+            EnvironmentAwareMillLogic weatherMill,
+            EnvironmentAwareMillLogic solarMill) {
         this.world = world;
         this.waterMill = waterMill;
         this.hydroTurbine = hydroTurbine;
         this.windMill = windMill;
         this.weatherMill = weatherMill;
+        this.solarMill = solarMill;
     }
 
     public static DynaEnvironmentWiring register(SlimefunApi api) {
@@ -98,7 +101,21 @@ public final class DynaEnvironmentWiring {
                         32L);
         api.ticker().register(weatherMill);
 
-        return new DynaEnvironmentWiring(world, waterMill, hydroTurbine, windMill, weatherMill);
+        EnergyNode solar = EnergyNode.create(EnergyNodeType.GENERATOR, 8_000L);
+        api.energy().addNode(solar);
+        EnvironmentAwareMillLogic solarMill =
+                new EnvironmentAwareMillLogic(
+                        solar,
+                        world,
+                        8,
+                        80,
+                        0,
+                        EnvironmentAwareMillLogic.Mode.SOLAR,
+                        48L);
+        api.ticker().register(solarMill);
+
+        return new DynaEnvironmentWiring(
+                world, waterMill, hydroTurbine, windMill, weatherMill, solarMill);
     }
 
     public static StaticWorldEnvironmentView defaultWorld() {
@@ -108,6 +125,11 @@ public final class DynaEnvironmentWiring {
         world.setCell(2, 64, -1, StaticWorldEnvironmentView.Cell.water());
         world.setCell(4, 80, 0, StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true));
         world.setCell(6, 80, 0, StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true));
+        world.setCell(
+                8,
+                80,
+                0,
+                StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true).withLight(15));
         world.raining(true);
         return world;
     }
@@ -130,5 +152,9 @@ public final class DynaEnvironmentWiring {
 
     public EnvironmentAwareMillLogic weatherMill() {
         return weatherMill;
+    }
+
+    public EnvironmentAwareMillLogic solarMill() {
+        return solarMill;
     }
 }
