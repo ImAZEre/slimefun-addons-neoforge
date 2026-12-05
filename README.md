@@ -26,6 +26,7 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 | `dynatech` | First playable slice (cores/materials + generators) |
 | `galactifun` | First playable slice (workshop + oxygen/circuits) |
 | `slimefunwarfare` | First playable slice (ballistics + press/synth) |
+| `foxymachines` | First playable slice (furnace + improvement) |
 
 Sibling resource pack: [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack).
 
