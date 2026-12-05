@@ -1,5 +1,6 @@
 package io.github.imazere.foxymachines.items;
 
+import java.util.Collections;
 import java.util.List;
 
 import io.github.imazere.foxymachines.FoxyMachines;
@@ -11,45 +12,98 @@ import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
-/**
- * First-slice FoxyMachines machines (placeable blocks).
- *
- * <p>Logical tick/energy is wired via {@link io.github.imazere.foxymachines.machines.MachineBehaviors}.
- */
+/** FoxyMachines placeable blocks — deepen slice plus upstream machines. */
 public final class Machines {
     public static final RecipeType ELECTRIC_FURNACE_TYPE =
             new RecipeType(FoxyMachines.MOD_ID, "electric_furnace");
     public static final RecipeType IMPROVEMENT_CHAMBER_TYPE =
             new RecipeType(FoxyMachines.MOD_ID, "improvement_chamber");
+    public static final RecipeType IMPROVEMENT_FORGE_TYPE =
+            new RecipeType(FoxyMachines.MOD_ID, "improvement_forge");
+    public static final RecipeType ELECTRIC_GOLD_REFINERY_TYPE =
+            new RecipeType(FoxyMachines.MOD_ID, "electric_gold_refinery");
+    public static final RecipeType POTION_MIXER_TYPE =
+            new RecipeType(FoxyMachines.MOD_ID, "potion_mixer");
 
     public static final SlimefunItemId ELECTRIC_FURNACE = id("electric_furnace");
     public static final SlimefunItemId IMPROVEMENT_CHAMBER = id("improvement_chamber");
     public static final SlimefunItemId CHUNK_LOADER = id("chunk_loader");
+    public static final SlimefunItemId IMPROVEMENT_FORGE = id("improvement_forge");
+    public static final SlimefunItemId POTION_MIXER = id("potion_mixer");
+    public static final SlimefunItemId ELECTRIC_GOLD_REFINERY = id("electric_gold_refinery");
+    public static final SlimefunItemId FORCEFIELD_ENGINE = id("forcefield_engine");
+    public static final SlimefunItemId FORCEFIELD_STABILIZER = id("forcefield_stabilizer");
+    public static final SlimefunItemId FORCEFIELD_DOME = id("forcefield_dome");
+    public static final SlimefunItemId BOOSTED_RAIL = id("boosted_rail");
+    public static final SlimefunItemId BOOSTED_ACTIVATOR_RAIL = id("boosted_activator_rail");
+    public static final SlimefunItemId BOOSTED_DETECTOR_RAIL = id("boosted_detector_rail");
+    public static final SlimefunItemId BOOSTED_POWERED_RAIL = id("boosted_powered_rail");
+    public static final SlimefunItemId SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS = id("sacrificial_altar_blackstone_bricks");
+    public static final SlimefunItemId SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL = id("sacrificial_altar_blackstone_brick_wall");
+    public static final SlimefunItemId SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS = id("sacrificial_altar_blackstone_brick_stairs");
+    public static final SlimefunItemId SACRIFICIAL_ALTAR_SOUL_TORCH = id("sacrificial_altar_soul_torch");
+    public static final SlimefunItemId SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE = id("sacrificial_altar_blackstone_pressure_plate");
 
     private Machines() {}
 
     public static void registerTypes(RecipeRegistry recipes) {
         recipes.registerType(ELECTRIC_FURNACE_TYPE);
         recipes.registerType(IMPROVEMENT_CHAMBER_TYPE);
+        recipes.registerType(IMPROVEMENT_FORGE_TYPE);
+        recipes.registerType(ELECTRIC_GOLD_REFINERY_TYPE);
+        recipes.registerType(POTION_MIXER_TYPE);
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
         bridge.registerBoundBlock(items, item(ELECTRIC_FURNACE, "Electric Furnace"));
         bridge.registerBoundBlock(items, item(IMPROVEMENT_CHAMBER, "Improvement Chamber"));
         bridge.registerBoundBlock(items, item(CHUNK_LOADER, "Chunk Loader"));
+        bridge.registerBoundBlock(items, item(IMPROVEMENT_FORGE, "Improvement Forge"));
+        bridge.registerBoundBlock(items, item(POTION_MIXER, "Potion Mixer"));
+        bridge.registerBoundBlock(items, item(ELECTRIC_GOLD_REFINERY, "Electric Gold Refinery"));
+        bridge.registerBoundBlock(items, item(FORCEFIELD_ENGINE, "Forcefield Engine"));
+        bridge.registerBoundBlock(items, item(FORCEFIELD_STABILIZER, "Forcefield Stabilizer"));
+        bridge.registerBoundBlock(items, item(FORCEFIELD_DOME, "Forcefield Dome"));
+        bridge.registerBoundBlock(items, item(BOOSTED_RAIL, "Boosted Rail"));
+        bridge.registerBoundBlock(items, item(BOOSTED_ACTIVATOR_RAIL, "Boosted Activator Rail"));
+        bridge.registerBoundBlock(items, item(BOOSTED_DETECTOR_RAIL, "Boosted Detector Rail"));
+        bridge.registerBoundBlock(items, item(BOOSTED_POWERED_RAIL, "Boosted Powered Rail"));
+        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS, "Sacrificial Blackstone Bricks"));
+        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL, "Sacrificial Blackstone Brick Wall"));
+        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS, "Sacrificial Blackstone Brick Stairs"));
+        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_SOUL_TORCH, "Sacrificial Soul Torch"));
+        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE, "Sacrificial Mat"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
         recipes.register(new SlimefunRecipe(ELECTRIC_FURNACE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.ELECTRIC_MOTOR_FRAME, Materials.HEAT_COIL)));
         recipes.register(new SlimefunRecipe(IMPROVEMENT_CHAMBER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.IMPROVEMENT_CORE, Materials.STABILITY_CRYSTAL)));
         recipes.register(new SlimefunRecipe(CHUNK_LOADER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.WIRELESS_TRANSMITTER, Materials.STABILITY_CRYSTAL)));
+        recipes.register(new SlimefunRecipe(IMPROVEMENT_FORGE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.IMPROVEMENT_CORE, Materials.REINFORCED_STRING)));
+        recipes.register(new SlimefunRecipe(POTION_MIXER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.MAGIC_LUMP_4)));
+        recipes.register(new SlimefunRecipe(ELECTRIC_GOLD_REFINERY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.STABILIZED_BLISTERING_BLOCK)));
+        recipes.register(new SlimefunRecipe(FORCEFIELD_ENGINE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.EQUANIMOUS_GEM)));
+        recipes.register(new SlimefunRecipe(FORCEFIELD_STABILIZER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FORCEFIELD_ENGINE, Materials.WIRELESS_TRANSMITTER)));
+        recipes.register(new SlimefunRecipe(FORCEFIELD_DOME, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FORCEFIELD_STABILIZER, Materials.STABILITY_CRYSTAL)));
+        recipes.register(new SlimefunRecipe(BOOSTED_RAIL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.BOOSTED_INGOT)));
+        recipes.register(new SlimefunRecipe(BOOSTED_ACTIVATOR_RAIL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(BOOSTED_RAIL)));
+        recipes.register(new SlimefunRecipe(BOOSTED_DETECTOR_RAIL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(BOOSTED_RAIL)));
+        recipes.register(new SlimefunRecipe(BOOSTED_POWERED_RAIL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(BOOSTED_RAIL)));
+        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)));
+        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)));
+        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_SOUL_TORCH, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)));
+        recipes.register(new SlimefunRecipe(Materials.DAMIENIUM, ELECTRIC_GOLD_REFINERY_TYPE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(Materials.DEMONIC_INGOT, IMPROVEMENT_FORGE_TYPE, List.of(Materials.DAMIENIUM)));
+        recipes.register(new SlimefunRecipe(Materials.PIXIE_DUST, POTION_MIXER_TYPE, Collections.emptyList()));
     }
 
     private static SlimefunItemId id(String path) {
         return new SlimefunItemId(FoxyMachines.MOD_ID, path);
     }
 
-    private static SlimefunItem item(SlimefunItemId id, String displayName) {
-        return new SlimefunItem(id, displayName);
+    private static SlimefunItem item(SlimefunItemId itemId, String displayName) {
+        return new SlimefunItem(itemId, displayName);
     }
 }

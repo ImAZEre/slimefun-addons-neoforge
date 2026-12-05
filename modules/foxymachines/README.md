@@ -1,29 +1,37 @@
 # foxymachines
 
-NeoForge port of [FoxyMachines](https://github.com/ElectromechanicalPotato/FoxyMachines) (upstream ElectromechanicalPotato/FoxyMachines).
+NeoForge port of [FoxyMachines](https://github.com/GallowsDove/FoxyMachines) (upstream `GallowsDove/FoxyMachines`).
 
 Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (MC **26.3** / NeoForge **26.3.0.119**).
 
-## First playable slice (this PR)
+## Deepen catalog (this branch)
 
-Utility materials + Electric Furnace / Improvement Chamber with logical tick/energy.
+Registers **84** Slimefun item IDs (upstream `Items.java` stacks plus first-slice deepen aliases), with Minecraft bindings, recipe stubs, and four logical electric consumers.
 
-### Ported (registered + Minecraft-bound)
+### First-slice IDs (retained)
 
-| Kind | IDs (`foxymachines:…`) |
+`schematic`, `electric_motor_frame`, `heat_coil`, `stability_crystal`, `boosted_ingot`, `improved_part`, `electric_furnace`, `improvement_chamber`
+
+### Upstream-facing additions
+
+| Bucket | Examples |
 | --- | --- |
-| Materials / components (items) | `schematic`, `improvement_core`, `wireless_transmitter`, `electric_motor_frame`, `heat_coil`, `stability_crystal`, `boosted_ingot`, `improved_part` |
-| Machines (blocks) | `electric_furnace`, `improvement_chamber`, `chunk_loader` |
-| Recipes (stubs) | Component crafts, furnace/chamber MACHINE outputs |
-| Tick / energy | `ElectricFurnaceLogic` (consumer → smelts), `ImprovementChamberLogic` (consumer → upgrades) |
+| Materials | `damienium`, `demonic_ingot/plate`, `magic_lump_4/5`, shards, blood/bone/pixie mats, rails prep |
+| Machines | `improvement_forge`, `electric_gold_refinery`, `potion_mixer`, forcefield trio, sacrificial altar blocks |
+| Gear | swords, bow, armor, frames |
+| Tools | staves, wands, fishing rod, `ghost_block_remover` |
 
-### Remaining (explicit TODOs)
+### Tick / energy (logical only)
 
-- Full machine roster (boosted furnaces, forcefields, etc.)
-- Chunk loader world keep-alive
-- **World behaviour:** BlockEntity placement spawning logics, FE capability
-- Crafting fidelity once Slimefun core materials exist
-- Textures (use slimefun-resourcepack)
+`ElectricFurnaceLogic`, `ImprovementChamberLogic`, `ElectricGoldRefineryLogic`, `PotionMixerLogic`
+
+### Explicitly skipped
+
+Dynamic `GHOST_BLOCK_*` variants and `_UI_*` placeholders (one `ghost_block_remover` registered).
+
+### Remaining (needs core API)
+
+Chunk keep-alive, forcefield world barrier, sacrificial altar rituals, tool/weapon listeners, textures (`slimefun-resourcepack`).
 
 ## Build
 
