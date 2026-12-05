@@ -1,8 +1,11 @@
 package io.github.imazere.advancedtech.content;
 
+import io.github.imazere.advancedtech.guide.AdvancedTechGuide;
 import io.github.imazere.advancedtech.items.Machines;
 import io.github.imazere.advancedtech.items.Materials;
+import io.github.imazere.advancedtech.listeners.AdvancedTechListeners;
 import io.github.imazere.advancedtech.machines.MachineBehaviors;
+import io.github.imazere.advancedtech.menu.AdvancedTechMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class AdvancedTechContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        AdvancedTechMenus.register(api.menus());
+        AdvancedTechGuide.register(api.guide());
+        AdvancedTechListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

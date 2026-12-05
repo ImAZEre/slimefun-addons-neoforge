@@ -26,9 +26,9 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(AUTO_CRAFTER, "Auto Crafter"));
-        bridge.registerBoundBlock(items, item(BLOCK_PLACER, "Block Placer"));
-        bridge.registerBoundBlock(items, item(BLOCK_BREAKER, "Block Breaker"));
+        bridge.registerBoundMachine(items, item(AUTO_CRAFTER, "Auto Crafter"));
+        bridge.registerBoundMachine(items, item(BLOCK_PLACER, "Block Placer"));
+        bridge.registerBoundMachine(items, item(BLOCK_BREAKER, "Block Breaker"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

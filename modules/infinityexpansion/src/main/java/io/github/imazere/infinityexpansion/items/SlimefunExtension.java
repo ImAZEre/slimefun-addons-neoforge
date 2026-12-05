@@ -30,17 +30,17 @@ public final class SlimefunExtension {
     private SlimefunExtension() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(ADVANCED_GEO_MINER, "Advanced GeoMiner"));
-        bridge.registerBoundBlock(items, item(ADVANCED_SMELTERY, "Advanced Smeltery"));
-        bridge.registerBoundBlock(items, item(ADVANCED_CHARGER, "Advanced Charger"));
-        bridge.registerBoundBlock(items, item(INFINITY_CHARGER, "Infinity Charger"));
-        bridge.registerBoundBlock(items, item(ADVANCED_NETHER_STAR_REACTOR, "Advanced Nether Star Reactor"));
-        bridge.registerBoundBlock(items, item(ADVANCED_ENCHANTER, "Advanced Enchanter"));
-        bridge.registerBoundBlock(items, item(ADVANCED_DISENCHANTER, "Advanced Disenchanter"));
-        bridge.registerBoundBlock(items, item(INFINITY_ENCHANTER, "Infinity Enchanter"));
-        bridge.registerBoundBlock(items, item(INFINITY_DISENCHANTER, "Infinity Disenchanter"));
-        bridge.registerBoundBlock(items, item(INFINITY_CAPACITOR, "Infinite Capacitor"));
-        bridge.registerBoundBlock(items, item(VOID_CAPACITOR, "Void Capacitor"));
+        bridge.registerBoundMachine(items, item(ADVANCED_GEO_MINER, "Advanced GeoMiner"));
+        bridge.registerBoundMachine(items, item(ADVANCED_SMELTERY, "Advanced Smeltery"));
+        bridge.registerBoundMachine(items, item(ADVANCED_CHARGER, "Advanced Charger"));
+        bridge.registerBoundMachine(items, item(INFINITY_CHARGER, "Infinity Charger"));
+        bridge.registerBoundMachine(items, item(ADVANCED_NETHER_STAR_REACTOR, "Advanced Nether Star Reactor"));
+        bridge.registerBoundMachine(items, item(ADVANCED_ENCHANTER, "Advanced Enchanter"));
+        bridge.registerBoundMachine(items, item(ADVANCED_DISENCHANTER, "Advanced Disenchanter"));
+        bridge.registerBoundMachine(items, item(INFINITY_ENCHANTER, "Infinity Enchanter"));
+        bridge.registerBoundMachine(items, item(INFINITY_DISENCHANTER, "Infinity Disenchanter"));
+        bridge.registerBoundMachine(items, item(INFINITY_CAPACITOR, "Infinite Capacitor"));
+        bridge.registerBoundMachine(items, item(VOID_CAPACITOR, "Void Capacitor"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

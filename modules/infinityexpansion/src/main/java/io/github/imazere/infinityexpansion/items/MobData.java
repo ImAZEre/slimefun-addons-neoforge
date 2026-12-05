@@ -44,8 +44,8 @@ public final class MobData {
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
         bridge.registerBoundItem(items, item(EMPTY_DATA_CARD, "Empty Data Card"));
-        bridge.registerBoundBlock(items, item(DATA_INFUSER, "Mob Data Infuser"));
-        bridge.registerBoundBlock(items, item(MOB_SIMULATION_CHAMBER, "Mob Simulation Chamber"));
+        bridge.registerBoundMachine(items, item(DATA_INFUSER, "Mob Data Infuser"));
+        bridge.registerBoundMachine(items, item(MOB_SIMULATION_CHAMBER, "Mob Simulation Chamber"));
         bridge.registerBoundItem(items, item(COW_DATA_CARD, "Cow Data Card"));
         bridge.registerBoundItem(items, item(SHEEP_DATA_CARD, "Sheep Data Card"));
         bridge.registerBoundItem(items, item(CHICKEN_DATA_CARD, "Chicken Data Card"));

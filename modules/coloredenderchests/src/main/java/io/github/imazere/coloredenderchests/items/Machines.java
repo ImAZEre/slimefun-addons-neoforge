@@ -28,11 +28,11 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(WHITE_ENDER_CHEST, "White Ender Chest"));
-        bridge.registerBoundBlock(items, item(RED_ENDER_CHEST, "Red Ender Chest"));
-        bridge.registerBoundBlock(items, item(BLUE_ENDER_CHEST, "Blue Ender Chest"));
-        bridge.registerBoundBlock(items, item(GREEN_ENDER_CHEST, "Green Ender Chest"));
-        bridge.registerBoundBlock(items, item(ENDER_CHEST_LINKER, "Ender Chest Linker"));
+        bridge.registerBoundMachine(items, item(WHITE_ENDER_CHEST, "White Ender Chest"));
+        bridge.registerBoundMachine(items, item(RED_ENDER_CHEST, "Red Ender Chest"));
+        bridge.registerBoundMachine(items, item(BLUE_ENDER_CHEST, "Blue Ender Chest"));
+        bridge.registerBoundMachine(items, item(GREEN_ENDER_CHEST, "Green Ender Chest"));
+        bridge.registerBoundMachine(items, item(ENDER_CHEST_LINKER, "Ender Chest Linker"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

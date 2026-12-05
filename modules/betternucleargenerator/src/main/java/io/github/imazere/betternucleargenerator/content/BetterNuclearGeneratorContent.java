@@ -1,8 +1,11 @@
 package io.github.imazere.betternucleargenerator.content;
 
+import io.github.imazere.betternucleargenerator.guide.BetterNuclearGeneratorGuide;
 import io.github.imazere.betternucleargenerator.items.Machines;
 import io.github.imazere.betternucleargenerator.items.Materials;
+import io.github.imazere.betternucleargenerator.listeners.BetterNuclearGeneratorListeners;
 import io.github.imazere.betternucleargenerator.machines.MachineBehaviors;
+import io.github.imazere.betternucleargenerator.menu.BetterNuclearGeneratorMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class BetterNuclearGeneratorContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        BetterNuclearGeneratorMenus.register(api.menus());
+        BetterNuclearGeneratorGuide.register(api.guide());
+        BetterNuclearGeneratorListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

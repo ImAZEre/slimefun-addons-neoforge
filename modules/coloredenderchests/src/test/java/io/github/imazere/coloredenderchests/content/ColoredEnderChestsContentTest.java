@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.coloredenderchests.ColoredEnderChests;
+import io.github.imazere.coloredenderchests.guide.ColoredEnderChestsGuide;
 import io.github.imazere.coloredenderchests.items.Machines;
 import io.github.imazere.coloredenderchests.items.Materials;
 import io.github.imazere.coloredenderchests.machines.ElectricConsumerLogic;
@@ -34,6 +35,11 @@ class ColoredEnderChestsContentTest {
         assertEquals(5, api.energy().nodeCount());
         assertEquals(5, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.WHITE_ENDER_CHEST));
+        assertTrue(api.menus().hasPreset(Machines.WHITE_ENDER_CHEST));
+        assertTrue(api.guide().itemGroups().get(ColoredEnderChestsGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+
     }
 
     @Test

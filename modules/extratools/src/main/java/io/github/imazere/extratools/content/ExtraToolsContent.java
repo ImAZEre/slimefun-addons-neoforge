@@ -1,8 +1,11 @@
 package io.github.imazere.extratools.content;
 
+import io.github.imazere.extratools.guide.ExtraToolsGuide;
 import io.github.imazere.extratools.items.Machines;
 import io.github.imazere.extratools.items.Materials;
+import io.github.imazere.extratools.listeners.ExtraToolsListeners;
 import io.github.imazere.extratools.machines.MachineBehaviors;
+import io.github.imazere.extratools.menu.ExtraToolsMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class ExtraToolsContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        ExtraToolsMenus.register(api.menus());
+        ExtraToolsGuide.register(api.guide());
+        ExtraToolsListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

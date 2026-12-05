@@ -27,10 +27,10 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(BIO_GENERATOR, "Bio Generator"));
-        bridge.registerBoundBlock(items, item(ADVANCED_SOLAR_GENERATOR, "Advanced Solar Generator"));
-        bridge.registerBoundBlock(items, item(ENDER_GENERATOR, "Ender Generator"));
-        bridge.registerBoundBlock(items, item(MAGMA_GENERATOR, "Magma Generator"));
+        bridge.registerBoundMachine(items, item(BIO_GENERATOR, "Bio Generator"));
+        bridge.registerBoundMachine(items, item(ADVANCED_SOLAR_GENERATOR, "Advanced Solar Generator"));
+        bridge.registerBoundMachine(items, item(ENDER_GENERATOR, "Ender Generator"));
+        bridge.registerBoundMachine(items, item(MAGMA_GENERATOR, "Magma Generator"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

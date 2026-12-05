@@ -46,16 +46,16 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(BULLET_PRESS, "Bullet Press"));
-        bridge.registerBoundBlock(items, item(EXPLOSIVE_SYNTHESIZER, "Explosive Synthesizer"));
-        bridge.registerBoundBlock(items, item(ARMORY_BENCH, "Armory Bench"));
-        bridge.registerBoundBlock(items, item(AIR_LIQUEFIER, "Air Liquefier"));
-        bridge.registerBoundBlock(items, item(BOOMINATOR_9000, "Boominator 9000"));
-        bridge.registerBoundBlock(items, item(ION_EXCHANGE_SEPARATOR, "Ion Exchange Separator"));
-        bridge.registerBoundBlock(items, item(METEOR_ATTRACTOR, "Meteor Attractor"));
-        bridge.registerBoundBlock(items, item(ELEMENTAL_REACTOR, "Elemental Reactor"));
-        bridge.registerBoundBlock(items, item(ELEMENT_FORGE, "Element Forge"));
-        bridge.registerBoundBlock(items, item(MODULE_MANIPULATOR, "Module Manipulator"));
+        bridge.registerBoundMachine(items, item(BULLET_PRESS, "Bullet Press"));
+        bridge.registerBoundMachine(items, item(EXPLOSIVE_SYNTHESIZER, "Explosive Synthesizer"));
+        bridge.registerBoundMachine(items, item(ARMORY_BENCH, "Armory Bench"));
+        bridge.registerBoundMachine(items, item(AIR_LIQUEFIER, "Air Liquefier"));
+        bridge.registerBoundMachine(items, item(BOOMINATOR_9000, "Boominator 9000"));
+        bridge.registerBoundMachine(items, item(ION_EXCHANGE_SEPARATOR, "Ion Exchange Separator"));
+        bridge.registerBoundMachine(items, item(METEOR_ATTRACTOR, "Meteor Attractor"));
+        bridge.registerBoundMachine(items, item(ELEMENTAL_REACTOR, "Elemental Reactor"));
+        bridge.registerBoundMachine(items, item(ELEMENT_FORGE, "Element Forge"));
+        bridge.registerBoundMachine(items, item(MODULE_MANIPULATOR, "Module Manipulator"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

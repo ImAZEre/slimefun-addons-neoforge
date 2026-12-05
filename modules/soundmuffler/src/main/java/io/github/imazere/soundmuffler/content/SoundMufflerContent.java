@@ -1,8 +1,11 @@
 package io.github.imazere.soundmuffler.content;
 
+import io.github.imazere.soundmuffler.guide.SoundMufflerGuide;
 import io.github.imazere.soundmuffler.items.Machines;
 import io.github.imazere.soundmuffler.items.Materials;
+import io.github.imazere.soundmuffler.listeners.SoundMufflerListeners;
 import io.github.imazere.soundmuffler.machines.MachineBehaviors;
+import io.github.imazere.soundmuffler.menu.SoundMufflerMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class SoundMufflerContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        SoundMufflerMenus.register(api.menus());
+        SoundMufflerGuide.register(api.guide());
+        SoundMufflerListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

@@ -59,42 +59,42 @@ public final class Machines {
     private Machines() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(WATER_MILL, "Water Mill"));
-        bridge.registerBoundBlock(items, item(WIND_MILL, "Wind Mill"));
-        bridge.registerBoundBlock(items, item(HYDRO_TURBINE, "Hydro Turbine"));
-        bridge.registerBoundBlock(items, item(WIND_MILL_2, "Wind Turbine"));
-        bridge.registerBoundBlock(items, item(EGG_MILL, "Dragon Egg Mill"));
-        bridge.registerBoundBlock(items, item(EGG_MILL_2, "Dragon Egg Turbine"));
-        bridge.registerBoundBlock(items, item(CHIPPING_GENERATOR, "Chipping Generator"));
-        bridge.registerBoundBlock(items, item(CULINARY_GENERATOR, "Culinary Generator"));
-        bridge.registerBoundBlock(items, item(STARDUST_REACTOR, "Stardust Reactor"));
-        bridge.registerBoundBlock(items, item(GROWTH_CHAMBER, "Growth Chamber"));
-        bridge.registerBoundBlock(items, item(GROWTH_CHAMBER_OCEAN, "Ocean Growth Chamber"));
-        bridge.registerBoundBlock(items, item(GROWTH_CHAMBER_NETHER, "Nether Growth Chamber"));
-        bridge.registerBoundBlock(items, item(GROWTH_CHAMBER_END, "End Growth Chamber"));
-        bridge.registerBoundBlock(items, item(GROWTH_CHAMBER_MK2, "Growth Chamber MK2"));
-        bridge.registerBoundBlock(items, item(GROWTH_CHAMBER_MK2_OCEAN, "Ocean Growth Chamber MK2"));
-        bridge.registerBoundBlock(items, item(GROWTH_CHAMBER_MK2_NETHER, "Nether Growth Chamber MK2"));
-        bridge.registerBoundBlock(items, item(GROWTH_CHAMBER_MK2_END, "End Growth Chamber MK2"));
-        bridge.registerBoundBlock(items, item(MATERIAL_HIVE, "Material Hive"));
-        bridge.registerBoundBlock(items, item(COAL_COKE_OVEN, "Coke Oven Controller"));
-        bridge.registerBoundBlock(items, item(AUTO_KITCHEN, "Auto Kitchen"));
-        bridge.registerBoundBlock(items, item(KITCHEN_AUTO_CRAFTER, "Kitchen Auto Crafter"));
-        bridge.registerBoundBlock(items, item(ANTIGRAVITY_BUBBLE, "Antigravity Bubble"));
-        bridge.registerBoundBlock(items, item(WEATHER_CONTROLLER, "Weather Controller"));
-        bridge.registerBoundBlock(items, item(POTION_SPRINKLER, "Potion Sprinkler"));
-        bridge.registerBoundBlock(items, item(BARBED_WIRE, "Barbed Wire"));
-        bridge.registerBoundBlock(items, item(SEED_PLUCKER, "Seed Plucker"));
-        bridge.registerBoundBlock(items, item(BANDAID_MANAGER, "Item Band Manager"));
-        bridge.registerBoundBlock(items, item(ORECHID, "Orechid"));
-        bridge.registerBoundBlock(items, item(EXTERNAL_HEATER, "External Heater"));
-        bridge.registerBoundBlock(items, item(PETAL_APOTHECARY, "Petal Apothecary"));
-        bridge.registerBoundBlock(items, item(WIRELESS_CHARGER, "Wireless Charger"));
-        bridge.registerBoundBlock(items, item(WIRELESS_ENERGY_POINT, "Wireless Energy Point"));
-        bridge.registerBoundBlock(items, item(WIRELESS_ENERGY_BANK, "Wireless Energy Bank"));
-        bridge.registerBoundBlock(items, item(TESSERACT, "Tesseract"));
-        bridge.registerBoundBlock(items, item(WIRELESS_ITEM_INPUT, "Wireless Item Input"));
-        bridge.registerBoundBlock(items, item(WIRELESS_ITEM_OUTPUT, "Wireless Item Output"));
+        bridge.registerBoundMachine(items, item(WATER_MILL, "Water Mill"));
+        bridge.registerBoundMachine(items, item(WIND_MILL, "Wind Mill"));
+        bridge.registerBoundMachine(items, item(HYDRO_TURBINE, "Hydro Turbine"));
+        bridge.registerBoundMachine(items, item(WIND_MILL_2, "Wind Turbine"));
+        bridge.registerBoundMachine(items, item(EGG_MILL, "Dragon Egg Mill"));
+        bridge.registerBoundMachine(items, item(EGG_MILL_2, "Dragon Egg Turbine"));
+        bridge.registerBoundMachine(items, item(CHIPPING_GENERATOR, "Chipping Generator"));
+        bridge.registerBoundMachine(items, item(CULINARY_GENERATOR, "Culinary Generator"));
+        bridge.registerBoundMachine(items, item(STARDUST_REACTOR, "Stardust Reactor"));
+        bridge.registerBoundMachine(items, item(GROWTH_CHAMBER, "Growth Chamber"));
+        bridge.registerBoundMachine(items, item(GROWTH_CHAMBER_OCEAN, "Ocean Growth Chamber"));
+        bridge.registerBoundMachine(items, item(GROWTH_CHAMBER_NETHER, "Nether Growth Chamber"));
+        bridge.registerBoundMachine(items, item(GROWTH_CHAMBER_END, "End Growth Chamber"));
+        bridge.registerBoundMachine(items, item(GROWTH_CHAMBER_MK2, "Growth Chamber MK2"));
+        bridge.registerBoundMachine(items, item(GROWTH_CHAMBER_MK2_OCEAN, "Ocean Growth Chamber MK2"));
+        bridge.registerBoundMachine(items, item(GROWTH_CHAMBER_MK2_NETHER, "Nether Growth Chamber MK2"));
+        bridge.registerBoundMachine(items, item(GROWTH_CHAMBER_MK2_END, "End Growth Chamber MK2"));
+        bridge.registerBoundMachine(items, item(MATERIAL_HIVE, "Material Hive"));
+        bridge.registerBoundMachine(items, item(COAL_COKE_OVEN, "Coke Oven Controller"));
+        bridge.registerBoundMachine(items, item(AUTO_KITCHEN, "Auto Kitchen"));
+        bridge.registerBoundMachine(items, item(KITCHEN_AUTO_CRAFTER, "Kitchen Auto Crafter"));
+        bridge.registerBoundMachine(items, item(ANTIGRAVITY_BUBBLE, "Antigravity Bubble"));
+        bridge.registerBoundMachine(items, item(WEATHER_CONTROLLER, "Weather Controller"));
+        bridge.registerBoundMachine(items, item(POTION_SPRINKLER, "Potion Sprinkler"));
+        bridge.registerBoundMachine(items, item(BARBED_WIRE, "Barbed Wire"));
+        bridge.registerBoundMachine(items, item(SEED_PLUCKER, "Seed Plucker"));
+        bridge.registerBoundMachine(items, item(BANDAID_MANAGER, "Item Band Manager"));
+        bridge.registerBoundMachine(items, item(ORECHID, "Orechid"));
+        bridge.registerBoundMachine(items, item(EXTERNAL_HEATER, "External Heater"));
+        bridge.registerBoundMachine(items, item(PETAL_APOTHECARY, "Petal Apothecary"));
+        bridge.registerBoundMachine(items, item(WIRELESS_CHARGER, "Wireless Charger"));
+        bridge.registerBoundMachine(items, item(WIRELESS_ENERGY_POINT, "Wireless Energy Point"));
+        bridge.registerBoundMachine(items, item(WIRELESS_ENERGY_BANK, "Wireless Energy Bank"));
+        bridge.registerBoundMachine(items, item(TESSERACT, "Tesseract"));
+        bridge.registerBoundMachine(items, item(WIRELESS_ITEM_INPUT, "Wireless Item Input"));
+        bridge.registerBoundMachine(items, item(WIRELESS_ITEM_OUTPUT, "Wireless Item Output"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

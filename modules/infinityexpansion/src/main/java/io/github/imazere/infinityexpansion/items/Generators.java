@@ -29,16 +29,16 @@ public final class Generators {
     private Generators() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(HYDRO_GENERATOR, "Hydro Generator"));
-        bridge.registerBoundBlock(items, item(REINFORCED_HYDRO_GENERATOR, "Reinforced Hydro Gen"));
-        bridge.registerBoundBlock(items, item(GEOTHERMAL_GENERATOR, "Geothermal Generator"));
-        bridge.registerBoundBlock(items, item(REINFORCED_GEOTHERMAL_GENERATOR, "Reinforced Geothermal Gen"));
-        bridge.registerBoundBlock(items, item(BASIC_PANEL, "Basic Solar Panel"));
-        bridge.registerBoundBlock(items, item(ADVANCED_PANEL, "Advanced Solar Panel"));
-        bridge.registerBoundBlock(items, item(CELESTIAL_PANEL, "Celestial Panel"));
-        bridge.registerBoundBlock(items, item(VOID_PANEL, "Void Panel"));
-        bridge.registerBoundBlock(items, item(INFINITE_PANEL, "Infinity Panel"));
-        bridge.registerBoundBlock(items, item(INFINITY_REACTOR, "Infinity Reactor"));
+        bridge.registerBoundMachine(items, item(HYDRO_GENERATOR, "Hydro Generator"));
+        bridge.registerBoundMachine(items, item(REINFORCED_HYDRO_GENERATOR, "Reinforced Hydro Gen"));
+        bridge.registerBoundMachine(items, item(GEOTHERMAL_GENERATOR, "Geothermal Generator"));
+        bridge.registerBoundMachine(items, item(REINFORCED_GEOTHERMAL_GENERATOR, "Reinforced Geothermal Gen"));
+        bridge.registerBoundMachine(items, item(BASIC_PANEL, "Basic Solar Panel"));
+        bridge.registerBoundMachine(items, item(ADVANCED_PANEL, "Advanced Solar Panel"));
+        bridge.registerBoundMachine(items, item(CELESTIAL_PANEL, "Celestial Panel"));
+        bridge.registerBoundMachine(items, item(VOID_PANEL, "Void Panel"));
+        bridge.registerBoundMachine(items, item(INFINITE_PANEL, "Infinity Panel"));
+        bridge.registerBoundMachine(items, item(INFINITY_REACTOR, "Infinity Reactor"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

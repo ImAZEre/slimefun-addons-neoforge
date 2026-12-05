@@ -1,8 +1,11 @@
 package io.github.imazere.coloredenderchests.content;
 
+import io.github.imazere.coloredenderchests.guide.ColoredEnderChestsGuide;
 import io.github.imazere.coloredenderchests.items.Machines;
 import io.github.imazere.coloredenderchests.items.Materials;
+import io.github.imazere.coloredenderchests.listeners.ColoredEnderChestsListeners;
 import io.github.imazere.coloredenderchests.machines.MachineBehaviors;
+import io.github.imazere.coloredenderchests.menu.ColoredEnderChestsMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class ColoredEnderChestsContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        ColoredEnderChestsMenus.register(api.menus());
+        ColoredEnderChestsGuide.register(api.guide());
+        ColoredEnderChestsListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

@@ -55,24 +55,24 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(ELECTRIC_FURNACE, "Electric Furnace"));
-        bridge.registerBoundBlock(items, item(IMPROVEMENT_CHAMBER, "Improvement Chamber"));
-        bridge.registerBoundBlock(items, item(CHUNK_LOADER, "Chunk Loader"));
-        bridge.registerBoundBlock(items, item(IMPROVEMENT_FORGE, "Improvement Forge"));
-        bridge.registerBoundBlock(items, item(POTION_MIXER, "Potion Mixer"));
-        bridge.registerBoundBlock(items, item(ELECTRIC_GOLD_REFINERY, "Electric Gold Refinery"));
-        bridge.registerBoundBlock(items, item(FORCEFIELD_ENGINE, "Forcefield Engine"));
-        bridge.registerBoundBlock(items, item(FORCEFIELD_STABILIZER, "Forcefield Stabilizer"));
-        bridge.registerBoundBlock(items, item(FORCEFIELD_DOME, "Forcefield Dome"));
-        bridge.registerBoundBlock(items, item(BOOSTED_RAIL, "Boosted Rail"));
-        bridge.registerBoundBlock(items, item(BOOSTED_ACTIVATOR_RAIL, "Boosted Activator Rail"));
-        bridge.registerBoundBlock(items, item(BOOSTED_DETECTOR_RAIL, "Boosted Detector Rail"));
-        bridge.registerBoundBlock(items, item(BOOSTED_POWERED_RAIL, "Boosted Powered Rail"));
-        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS, "Sacrificial Blackstone Bricks"));
-        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL, "Sacrificial Blackstone Brick Wall"));
-        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS, "Sacrificial Blackstone Brick Stairs"));
-        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_SOUL_TORCH, "Sacrificial Soul Torch"));
-        bridge.registerBoundBlock(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE, "Sacrificial Mat"));
+        bridge.registerBoundMachine(items, item(ELECTRIC_FURNACE, "Electric Furnace"));
+        bridge.registerBoundMachine(items, item(IMPROVEMENT_CHAMBER, "Improvement Chamber"));
+        bridge.registerBoundMachine(items, item(CHUNK_LOADER, "Chunk Loader"));
+        bridge.registerBoundMachine(items, item(IMPROVEMENT_FORGE, "Improvement Forge"));
+        bridge.registerBoundMachine(items, item(POTION_MIXER, "Potion Mixer"));
+        bridge.registerBoundMachine(items, item(ELECTRIC_GOLD_REFINERY, "Electric Gold Refinery"));
+        bridge.registerBoundMachine(items, item(FORCEFIELD_ENGINE, "Forcefield Engine"));
+        bridge.registerBoundMachine(items, item(FORCEFIELD_STABILIZER, "Forcefield Stabilizer"));
+        bridge.registerBoundMachine(items, item(FORCEFIELD_DOME, "Forcefield Dome"));
+        bridge.registerBoundMachine(items, item(BOOSTED_RAIL, "Boosted Rail"));
+        bridge.registerBoundMachine(items, item(BOOSTED_ACTIVATOR_RAIL, "Boosted Activator Rail"));
+        bridge.registerBoundMachine(items, item(BOOSTED_DETECTOR_RAIL, "Boosted Detector Rail"));
+        bridge.registerBoundMachine(items, item(BOOSTED_POWERED_RAIL, "Boosted Powered Rail"));
+        bridge.registerBoundMachine(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS, "Sacrificial Blackstone Bricks"));
+        bridge.registerBoundMachine(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL, "Sacrificial Blackstone Brick Wall"));
+        bridge.registerBoundMachine(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS, "Sacrificial Blackstone Brick Stairs"));
+        bridge.registerBoundMachine(items, item(SACRIFICIAL_ALTAR_SOUL_TORCH, "Sacrificial Soul Torch"));
+        bridge.registerBoundMachine(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE, "Sacrificial Mat"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

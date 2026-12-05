@@ -25,8 +25,8 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(RECIPE_ANALYZER, "Recipe Analyzer"));
-        bridge.registerBoundBlock(items, item(COST_PROJECTOR, "Cost Projector"));
+        bridge.registerBoundMachine(items, item(RECIPE_ANALYZER, "Recipe Analyzer"));
+        bridge.registerBoundMachine(items, item(COST_PROJECTOR, "Cost Projector"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

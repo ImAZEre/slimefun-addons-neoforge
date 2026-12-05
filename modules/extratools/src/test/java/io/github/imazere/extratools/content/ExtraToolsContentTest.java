@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.extratools.ExtraTools;
+import io.github.imazere.extratools.guide.ExtraToolsGuide;
 import io.github.imazere.extratools.items.Machines;
 import io.github.imazere.extratools.items.Materials;
 import io.github.imazere.extratools.machines.ElectricConsumerLogic;
@@ -34,6 +35,11 @@ class ExtraToolsContentTest {
         assertEquals(1, api.energy().nodeCount());
         assertEquals(1, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.TOOL_FORGE));
+        assertTrue(api.menus().hasPreset(Machines.TOOL_FORGE));
+        assertTrue(api.guide().itemGroups().get(ExtraToolsGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+
     }
 
     @Test

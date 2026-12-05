@@ -24,7 +24,7 @@ public final class Tools {
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
         bridge.registerBoundItem(items, EgIds.item(CROOK, "Crook"));
         bridge.registerBoundItem(items, EgIds.item(GRASS_SEEDS, "Grass Seeds"));
-        bridge.registerBoundBlock(items, EgIds.item(KITCHEN, "Kitchen"));
+        bridge.registerBoundMachine(items, EgIds.item(KITCHEN, "Kitchen"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

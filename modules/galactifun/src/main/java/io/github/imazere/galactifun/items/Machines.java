@@ -135,7 +135,7 @@ public final class Machines {
 
     private static void registerBlock(
             MinecraftItemBridge bridge, ItemRegistry items, SlimefunItemId id, String name) {
-        bridge.registerBoundBlock(items, new SlimefunItem(id, name));
+        bridge.registerBoundMachine(items, new SlimefunItem(id, name));
     }
 
     private static SlimefunItemId id(String path) {

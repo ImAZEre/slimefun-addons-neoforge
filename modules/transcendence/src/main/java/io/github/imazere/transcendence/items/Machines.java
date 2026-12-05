@@ -26,9 +26,9 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(VOID_COLLECTOR, "Void Collector"));
-        bridge.registerBoundBlock(items, item(TRANSCENDENT_ALTAR, "Transcendent Altar"));
-        bridge.registerBoundBlock(items, item(HORIZON_GENERATOR, "Horizon Generator"));
+        bridge.registerBoundMachine(items, item(VOID_COLLECTOR, "Void Collector"));
+        bridge.registerBoundMachine(items, item(TRANSCENDENT_ALTAR, "Transcendent Altar"));
+        bridge.registerBoundMachine(items, item(HORIZON_GENERATOR, "Horizon Generator"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

@@ -68,33 +68,33 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(VOID_HARVESTER, "Void Harvester"));
-        bridge.registerBoundBlock(items, item(INFINITE_VOID_HARVESTER, "Infinite Void Harvester"));
-        bridge.registerBoundBlock(items, item(COBBLE_PRESS, "Cobble Press"));
-        bridge.registerBoundBlock(items, item(RESOURCE_SYNTHESIZER, "Resource Synthesizer"));
-        bridge.registerBoundBlock(items, item(SINGULARITY_CONSTRUCTOR, "Singularity Constructor"));
-        bridge.registerBoundBlock(items, item(INFINITY_CONSTRUCTOR, "Infinity Constructor"));
-        bridge.registerBoundBlock(items, item(BASIC_VIRTUAL_FARM, "Basic Virtual Farm"));
-        bridge.registerBoundBlock(items, item(ADVANCED_VIRTUAL_FARM, "Advanced Virtual Farm"));
-        bridge.registerBoundBlock(items, item(INFINITY_VIRTUAL_FARM, "Infinity Virtual Farm"));
-        bridge.registerBoundBlock(items, item(BASIC_TREE_GROWER, "Basic Tree Grower"));
-        bridge.registerBoundBlock(items, item(ADVANCED_TREE_GROWER, "Advanced Tree Grower"));
-        bridge.registerBoundBlock(items, item(INFINITY_TREE_GROWER, "Infinity Tree Grower"));
-        bridge.registerBoundBlock(items, item(POWERED_BEDROCK, "Powered Bedrock"));
-        bridge.registerBoundBlock(items, item(GEO_QUARRY, "Geo Quarry"));
-        bridge.registerBoundBlock(items, item(EXTREME_FREEZER, "Extreme Freezer"));
-        bridge.registerBoundBlock(items, item(DUST_EXTRACTOR, "Dust Extractor"));
-        bridge.registerBoundBlock(items, item(INFINITY_DUST_EXTRACTOR, "Infinity Dust Extractor"));
-        bridge.registerBoundBlock(items, item(INGOT_FORMER, "Ingot Former"));
-        bridge.registerBoundBlock(items, item(INFINITY_INGOT_FORMER, "Infinity Ingot Former"));
-        bridge.registerBoundBlock(items, item(URANIUM_EXTRACTOR, "Uranium Extractor"));
-        bridge.registerBoundBlock(items, item(DECOMPRESSOR, "Decompressor"));
-        bridge.registerBoundBlock(items, item(GEAR_TRANSFORMER, "Gear Transformer"));
-        bridge.registerBoundBlock(items, item(BASIC_COBBLE_GEN, "Basic Cobble Generator"));
-        bridge.registerBoundBlock(items, item(ADVANCED_COBBLE_GEN, "Advanced Cobble Generator"));
-        bridge.registerBoundBlock(items, item(INFINITY_COBBLE_GEN, "Infinity Cobble Generator"));
-        bridge.registerBoundBlock(items, item(BASIC_OBSIDIAN_GEN, "Obsidian Generator"));
-        bridge.registerBoundBlock(items, item(STONEWORKS_FACTORY, "Stoneworks Factory"));
+        bridge.registerBoundMachine(items, item(VOID_HARVESTER, "Void Harvester"));
+        bridge.registerBoundMachine(items, item(INFINITE_VOID_HARVESTER, "Infinite Void Harvester"));
+        bridge.registerBoundMachine(items, item(COBBLE_PRESS, "Cobble Press"));
+        bridge.registerBoundMachine(items, item(RESOURCE_SYNTHESIZER, "Resource Synthesizer"));
+        bridge.registerBoundMachine(items, item(SINGULARITY_CONSTRUCTOR, "Singularity Constructor"));
+        bridge.registerBoundMachine(items, item(INFINITY_CONSTRUCTOR, "Infinity Constructor"));
+        bridge.registerBoundMachine(items, item(BASIC_VIRTUAL_FARM, "Basic Virtual Farm"));
+        bridge.registerBoundMachine(items, item(ADVANCED_VIRTUAL_FARM, "Advanced Virtual Farm"));
+        bridge.registerBoundMachine(items, item(INFINITY_VIRTUAL_FARM, "Infinity Virtual Farm"));
+        bridge.registerBoundMachine(items, item(BASIC_TREE_GROWER, "Basic Tree Grower"));
+        bridge.registerBoundMachine(items, item(ADVANCED_TREE_GROWER, "Advanced Tree Grower"));
+        bridge.registerBoundMachine(items, item(INFINITY_TREE_GROWER, "Infinity Tree Grower"));
+        bridge.registerBoundMachine(items, item(POWERED_BEDROCK, "Powered Bedrock"));
+        bridge.registerBoundMachine(items, item(GEO_QUARRY, "Geo Quarry"));
+        bridge.registerBoundMachine(items, item(EXTREME_FREEZER, "Extreme Freezer"));
+        bridge.registerBoundMachine(items, item(DUST_EXTRACTOR, "Dust Extractor"));
+        bridge.registerBoundMachine(items, item(INFINITY_DUST_EXTRACTOR, "Infinity Dust Extractor"));
+        bridge.registerBoundMachine(items, item(INGOT_FORMER, "Ingot Former"));
+        bridge.registerBoundMachine(items, item(INFINITY_INGOT_FORMER, "Infinity Ingot Former"));
+        bridge.registerBoundMachine(items, item(URANIUM_EXTRACTOR, "Uranium Extractor"));
+        bridge.registerBoundMachine(items, item(DECOMPRESSOR, "Decompressor"));
+        bridge.registerBoundMachine(items, item(GEAR_TRANSFORMER, "Gear Transformer"));
+        bridge.registerBoundMachine(items, item(BASIC_COBBLE_GEN, "Basic Cobble Generator"));
+        bridge.registerBoundMachine(items, item(ADVANCED_COBBLE_GEN, "Advanced Cobble Generator"));
+        bridge.registerBoundMachine(items, item(INFINITY_COBBLE_GEN, "Infinity Cobble Generator"));
+        bridge.registerBoundMachine(items, item(BASIC_OBSIDIAN_GEN, "Obsidian Generator"));
+        bridge.registerBoundMachine(items, item(STONEWORKS_FACTORY, "Stoneworks Factory"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

@@ -98,36 +98,36 @@ public final class Machines {
     private Machines() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(AUTO_CRAFTING_TABLE, "Auto Crafting Table"));
-        bridge.registerBoundBlock(items, item(AUTO_ENHANCED_CRAFTING_TABLE, "Auto Enhanced Crafting Table"));
-        bridge.registerBoundBlock(items, item(AUTO_MAGIC_WORKBENCH, "Auto Magic Workbench"));
-        bridge.registerBoundBlock(items, item(AUTO_ARMOR_FORGE, "Auto Armor Forge"));
-        bridge.registerBoundBlock(items, item(AUTO_ANCIENT_ALTAR, "Auto Ancient Altar"));
-        bridge.registerBoundBlock(items, item(TABLE_SAW, "Auto Table Saw"));
-        bridge.registerBoundBlock(items, item(WATER_SPRINKLER, "Water Sprinkler"));
-        bridge.registerBoundBlock(items, item(BACKPACK_LOADER, "Backpack Loader"));
-        bridge.registerBoundBlock(items, item(BACKPACK_UNLOADER, "Backpack Unloader"));
-        bridge.registerBoundBlock(items, item(ADVANCED_AUTO_DISENCHANTER, "Advanced Auto Disenchanter"));
-        bridge.registerBoundBlock(items, item(CHARGING_BENCH, "Advanced Charging Bench"));
-        bridge.registerBoundBlock(items, item(DUST_FABRICATOR, "Electric Dust Fabricator"));
-        bridge.registerBoundBlock(items, item(DUST_RECYCLER, "Electric Dust Recycler"));
-        bridge.registerBoundBlock(items, item(SMART_FACTORY, "Smart Factory"));
-        bridge.registerBoundBlock(items, item(WARP_PAD, "Warp Pad"));
-        bridge.registerBoundBlock(items, item(ALTERNATE_ELEVATOR_PLATE, "Alternate Elevator Plate"));
-        bridge.registerBoundBlock(items, item(GENERATOR_CORE, "Generator Core"));
-        bridge.registerBoundBlock(items, item(CRANK_GENERATOR, "Crank Generator"));
-        bridge.registerBoundBlock(items, item(FOUNDRY, "Foundry"));
-        bridge.registerBoundBlock(items, item(SUPERHEATED_FURNACE, "Superheated Furnace"));
-        bridge.registerBoundBlock(items, item(EXP_DISPENSER, "Exp Dispenser"));
-        bridge.registerBoundBlock(items, item(MINI_FLUFFY_BARREL, "Mini Fluffy Barrel"));
-        bridge.registerBoundBlock(items, item(SMALL_FLUFFY_BARREL, "Small Fluffy Barrel"));
-        bridge.registerBoundBlock(items, item(MEDIUM_FLUFFY_BARREL, "Medium Fluffy Barrel"));
-        bridge.registerBoundBlock(items, item(BIG_FLUFFY_BARREL, "Big Fluffy Barrel"));
-        bridge.registerBoundBlock(items, item(LARGE_FLUFFY_BARREL, "Large Fluffy Barrel"));
-        bridge.registerBoundBlock(items, item(MASSIVE_FLUFFY_BARREL, "Massive Fluffy Barrel"));
-        bridge.registerBoundBlock(items, item(BOTTOMLESS_FLUFFY_BARREL, "Bottomless Fluffy Barrel"));
-        bridge.registerBoundBlock(items, item(ENDER_CHEST_INSERTION_NODE, "Ender Chest Insertion Node"));
-        bridge.registerBoundBlock(items, item(ENDER_CHEST_EXTRACTION_NODE, "Ender Chest Extraction Node"));
+        bridge.registerBoundMachine(items, item(AUTO_CRAFTING_TABLE, "Auto Crafting Table"));
+        bridge.registerBoundMachine(items, item(AUTO_ENHANCED_CRAFTING_TABLE, "Auto Enhanced Crafting Table"));
+        bridge.registerBoundMachine(items, item(AUTO_MAGIC_WORKBENCH, "Auto Magic Workbench"));
+        bridge.registerBoundMachine(items, item(AUTO_ARMOR_FORGE, "Auto Armor Forge"));
+        bridge.registerBoundMachine(items, item(AUTO_ANCIENT_ALTAR, "Auto Ancient Altar"));
+        bridge.registerBoundMachine(items, item(TABLE_SAW, "Auto Table Saw"));
+        bridge.registerBoundMachine(items, item(WATER_SPRINKLER, "Water Sprinkler"));
+        bridge.registerBoundMachine(items, item(BACKPACK_LOADER, "Backpack Loader"));
+        bridge.registerBoundMachine(items, item(BACKPACK_UNLOADER, "Backpack Unloader"));
+        bridge.registerBoundMachine(items, item(ADVANCED_AUTO_DISENCHANTER, "Advanced Auto Disenchanter"));
+        bridge.registerBoundMachine(items, item(CHARGING_BENCH, "Advanced Charging Bench"));
+        bridge.registerBoundMachine(items, item(DUST_FABRICATOR, "Electric Dust Fabricator"));
+        bridge.registerBoundMachine(items, item(DUST_RECYCLER, "Electric Dust Recycler"));
+        bridge.registerBoundMachine(items, item(SMART_FACTORY, "Smart Factory"));
+        bridge.registerBoundMachine(items, item(WARP_PAD, "Warp Pad"));
+        bridge.registerBoundMachine(items, item(ALTERNATE_ELEVATOR_PLATE, "Alternate Elevator Plate"));
+        bridge.registerBoundMachine(items, item(GENERATOR_CORE, "Generator Core"));
+        bridge.registerBoundMachine(items, item(CRANK_GENERATOR, "Crank Generator"));
+        bridge.registerBoundMachine(items, item(FOUNDRY, "Foundry"));
+        bridge.registerBoundMachine(items, item(SUPERHEATED_FURNACE, "Superheated Furnace"));
+        bridge.registerBoundMachine(items, item(EXP_DISPENSER, "Exp Dispenser"));
+        bridge.registerBoundMachine(items, item(MINI_FLUFFY_BARREL, "Mini Fluffy Barrel"));
+        bridge.registerBoundMachine(items, item(SMALL_FLUFFY_BARREL, "Small Fluffy Barrel"));
+        bridge.registerBoundMachine(items, item(MEDIUM_FLUFFY_BARREL, "Medium Fluffy Barrel"));
+        bridge.registerBoundMachine(items, item(BIG_FLUFFY_BARREL, "Big Fluffy Barrel"));
+        bridge.registerBoundMachine(items, item(LARGE_FLUFFY_BARREL, "Large Fluffy Barrel"));
+        bridge.registerBoundMachine(items, item(MASSIVE_FLUFFY_BARREL, "Massive Fluffy Barrel"));
+        bridge.registerBoundMachine(items, item(BOTTOMLESS_FLUFFY_BARREL, "Bottomless Fluffy Barrel"));
+        bridge.registerBoundMachine(items, item(ENDER_CHEST_INSERTION_NODE, "Ender Chest Insertion Node"));
+        bridge.registerBoundMachine(items, item(ENDER_CHEST_EXTRACTION_NODE, "Ender Chest Extraction Node"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

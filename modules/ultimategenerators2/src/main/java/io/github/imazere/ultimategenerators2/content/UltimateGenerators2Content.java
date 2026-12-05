@@ -1,8 +1,11 @@
 package io.github.imazere.ultimategenerators2.content;
 
+import io.github.imazere.ultimategenerators2.guide.UltimateGenerators2Guide;
 import io.github.imazere.ultimategenerators2.items.Machines;
 import io.github.imazere.ultimategenerators2.items.Materials;
+import io.github.imazere.ultimategenerators2.listeners.UltimateGenerators2Listeners;
 import io.github.imazere.ultimategenerators2.machines.MachineBehaviors;
+import io.github.imazere.ultimategenerators2.menu.UltimateGenerators2Menus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class UltimateGenerators2Content {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        UltimateGenerators2Menus.register(api.menus());
+        UltimateGenerators2Guide.register(api.guide());
+        UltimateGenerators2Listeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

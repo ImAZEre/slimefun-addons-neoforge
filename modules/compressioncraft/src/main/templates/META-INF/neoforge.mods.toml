@@ -28,5 +28,5 @@ Upstream reference: CompressionCraft (Slimefun addon).
     modId="slimefun"
     type="required"
     versionRange="[${slimefun_version},)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"

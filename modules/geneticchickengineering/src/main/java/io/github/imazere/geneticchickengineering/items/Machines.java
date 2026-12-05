@@ -26,9 +26,9 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(GENE_SEQUENCER, "Gene Sequencer"));
-        bridge.registerBoundBlock(items, item(CHICK_INCUBATOR, "Chick Incubator"));
-        bridge.registerBoundBlock(items, item(MUTATION_CHAMBER, "Mutation Chamber"));
+        bridge.registerBoundMachine(items, item(GENE_SEQUENCER, "Gene Sequencer"));
+        bridge.registerBoundMachine(items, item(CHICK_INCUBATOR, "Chick Incubator"));
+        bridge.registerBoundMachine(items, item(MUTATION_CHAMBER, "Mutation Chamber"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
