@@ -18,9 +18,10 @@ project(':simpleutils').projectDir = file('modules/simpleutils')
 include ':infinityexpansion'
 project(':infinityexpansion').projectDir = file('modules/infinityexpansion')
 
-// Wave-1 stubs (placeholders until content ports land)
 include ':exoticgarden'
 project(':exoticgarden').projectDir = file('modules/exoticgarden')
+
+// Wave-1 stubs (placeholders until content ports land)
 
 include ':fluffymachines'
 project(':fluffymachines').projectDir = file('modules/fluffymachines')
