@@ -47,7 +47,15 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 
 Sibling resource pack: [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack).
 
-Excludes: Pylon runtime, full PlaceholderAPI port, Mechanization (separate decision).
+Excludes: Pylon runtime, full PlaceholderAPI port.
+
+### Mechanization (separate stack)
+
+| Path | Status |
+| --- | --- |
+| `mechanization/` (top-level, **not** under `modules/`) | Isolated NeoForge port of ICY105/Mechanization; own Maven coords `io.github.imazere.mechanization:mechanization` |
+
+Preferred layout is a dedicated `ImAZEre/mechanization-neoforge` repo; this monorepo hosts an isolated top-level module until `createRepository` is available.
 
 ## Depending on slimefun4-neoforge
 
@@ -108,6 +116,7 @@ Build only one addon:
 ./gradlew :exoticgarden:build
 ./gradlew :fluffymachines:build
 ./gradlew :dynatech:build
+./gradlew :mechanization:build
 ```
 
 Requires network access for Gradle, NeoForge, and the Java 25 toolchain (Foojay resolver).

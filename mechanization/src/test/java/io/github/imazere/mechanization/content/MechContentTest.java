@@ -1,0 +1,127 @@
+package io.github.imazere.mechanization.content;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import io.github.imazere.mechanization.Mechanization;
+import io.github.imazere.mechanization.guide.MechGuide;
+import io.github.imazere.mechanization.items.Assembly;
+import io.github.imazere.mechanization.items.Gadgets;
+import io.github.imazere.mechanization.items.Machines;
+import io.github.imazere.mechanization.items.Materials;
+import io.github.imazere.mechanization.items.Nuclear;
+import io.github.imazere.mechanization.machines.ConsumerLogic;
+import io.github.imazere.mechanization.machines.GeneratorLogic;
+import io.github.imazere.mechanization.machines.MachineBehaviors;
+import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
+import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+
+class MechContentTest {
+    @Test
+    void registersFullCatalogAcrossAllFamilies() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MinecraftItemBridge bridge = bridge();
+        MachineBehaviors behaviors = MechContent.register(api, bridge);
+
+        assertTrue(api.items().contains(Materials.STEEL_INGOT));
+        assertTrue(api.items().contains(Materials.TIER3_MACHINE_FRAME));
+        assertTrue(api.items().contains(Materials.URANIUM_ORE));
+        assertTrue(api.items().contains(Machines.SOLAR_PANEL));
+        assertTrue(api.items().contains(Machines.QUARRY));
+        assertTrue(api.items().contains(Machines.CREATIVE_BATTERY));
+        assertTrue(api.items().contains(Gadgets.EPAC));
+        assertTrue(api.items().contains(Gadgets.TINKER_TABLE));
+        assertTrue(api.items().contains(Nuclear.REACTOR_CORE));
+        assertTrue(api.items().contains(Assembly.MSS_TERMINAL));
+
+        int expected = MechContent.expectedItemCount();
+        assertEquals(expected, api.items().size());
+        assertEquals(expected, bridge.size());
+        assertTrue(api.recipes().size() >= expected);
+
+        assertEquals(7, behaviors.generators().size());
+        assertEquals(4, behaviors.batteries().size());
+        assertTrue(behaviors.consumers().size() >= 30);
+        assertEquals(behaviors.behaviors().size(), api.ticker().size());
+        assertEquals(behaviors.behaviors().size(), api.energy().nodeCount());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.SOLAR_PANEL));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.QUARRY));
+        assertTrue(api.machineDefinitions().isRegistered(Nuclear.REACTOR_CORE));
+        assertTrue(api.menus().hasPreset(Machines.ELECTRIC_FURNACE));
+        assertTrue(api.menus().hasPreset(Assembly.MSS_TERMINAL));
+        assertTrue(api.multiblocks().isRegistered(Nuclear.REACTOR_CORE));
+        assertTrue(api.guide().itemGroups().get(MechGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(MechGuide.RESEARCH_NUCLEAR).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+    }
+
+    @Test
+    void generatorsProduceEnergyAcrossTicks() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MachineBehaviors behaviors = MechContent.register(api, bridge());
+
+        GeneratorLogic solar = behaviors.generator("solar_panel");
+        GeneratorLogic reactor = behaviors.generator("reactor_core");
+        assertNotNull(solar);
+        assertNotNull(reactor);
+
+        final int ticks = 5;
+        for (int i = 0; i < ticks; i++) {
+            assertTrue(api.ticker().runTick() >= 1);
+        }
+
+        assertEquals(solar.energyPerTick() * ticks, solar.energy().stored());
+        assertEquals(reactor.energyPerTick() * ticks, reactor.energy().stored());
+    }
+
+    @Test
+    void consumerMachinesCycleWithEnergy() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MachineBehaviors behaviors = MechContent.register(api, bridge());
+
+        ConsumerLogic quarry = behaviors.consumer("quarry");
+        assertNotNull(quarry);
+        assertEquals(0, quarry.cycles());
+
+        long needed = quarry.energyPerTick() * quarry.ticksPerCycle();
+        quarry.energy().insert(needed);
+        for (int i = 0; i < quarry.ticksPerCycle(); i++) {
+            assertTrue(api.ticker().runTick() >= 1);
+        }
+        assertEquals(1, quarry.cycles());
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.register(api, bridge());
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Machines.GRINDER));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                Gadgets.DRILL,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
+    }
+
+    private static MinecraftItemBridge bridge() {
+        return new MinecraftItemBridge(
+                Mechanization.MOD_ID,
+                DeferredRegister.createItems(Mechanization.MOD_ID),
+                DeferredRegister.createBlocks(Mechanization.MOD_ID));
+    }
+}
