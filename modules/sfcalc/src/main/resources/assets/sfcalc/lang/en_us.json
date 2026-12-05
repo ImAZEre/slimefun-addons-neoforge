@@ -1,0 +1,8 @@
+{
+  "item.sfcalc.calc_chip": "Calc Chip",
+  "item.sfcalc.recipe_scanner": "Recipe Scanner",
+  "item.sfcalc.cost_ledger": "Cost Ledger",
+  "item.sfcalc.math_core": "Math Core",
+  "block.sfcalc.recipe_analyzer": "Recipe Analyzer",
+  "block.sfcalc.cost_projector": "Cost Projector"
+}

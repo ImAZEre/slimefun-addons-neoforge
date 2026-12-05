@@ -1,0 +1,10 @@
+{
+  "item.geneticchickengineering.chicken_gene": "Chicken Gene",
+  "item.geneticchickengineering.feather_gene": "Feather Gene",
+  "item.geneticchickengineering.growth_serum": "Growth Serum",
+  "item.geneticchickengineering.mutation_vial": "Mutation Vial",
+  "item.geneticchickengineering.dna_strand": "DNA Strand",
+  "block.geneticchickengineering.gene_sequencer": "Gene Sequencer",
+  "block.geneticchickengineering.chick_incubator": "Chick Incubator",
+  "block.geneticchickengineering.mutation_chamber": "Mutation Chamber"
+}

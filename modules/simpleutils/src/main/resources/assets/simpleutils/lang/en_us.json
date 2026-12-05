@@ -1,0 +1,11 @@
+{
+  "item.simpleutils.utility_core": "Utility Core",
+  "item.simpleutils.portable_crafter": "Portable Crafter",
+  "item.simpleutils.item_filter": "Item Filter",
+  "item.simpleutils.stack_compressor_item": "Stack Compressor",
+  "item.simpleutils.trash_can_item": "Trash Can",
+  "item.simpleutils.ender_backpack": "Ender Backpack",
+  "block.simpleutils.auto_crafter": "Auto Crafter",
+  "block.simpleutils.block_placer": "Block Placer",
+  "block.simpleutils.block_breaker": "Block Breaker"
+}
