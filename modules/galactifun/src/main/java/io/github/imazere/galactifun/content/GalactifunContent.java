@@ -7,8 +7,8 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers the first-playable Galactifun content pack into the core API + Minecraft bridge, and
- * wires logical tick/energy behaviours.
+ * Registers the Galactifun deepen catalog into the core API + Minecraft bridge, and wires logical
+ * tick/energy behaviours.
  */
 public final class GalactifunContent {
     private GalactifunContent() {}
