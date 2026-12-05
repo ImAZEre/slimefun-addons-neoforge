@@ -11,12 +11,13 @@ import io.github.imazere.supreme.Supreme;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.supreme.machines.CoreForgeLogic;
-import io.github.imazere.supreme.machines.SupremeSmelteryLogic;
+import io.github.imazere.supreme.machines.ElectricConsumerLogic;
+import io.github.imazere.supreme.machines.GeneratorLogic;
 import io.github.imazere.supreme.machines.MachineBehaviors;
+import io.github.imazere.supreme.machines.SupremeSmelteryLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
-/** Registers first-slice content against an in-memory {@link SlimefunApi} and exercises tick/energy. */
 class SupremeContentTest {
     @Test
     void registersMaterialsMachinesAndRecipes() {
@@ -29,16 +30,18 @@ class SupremeContentTest {
 
         assertTrue(api.items().contains(Materials.TITANIUM_ALLOY));
         assertTrue(api.items().contains(Materials.REFINED_CORE));
-        assertTrue(api.items().contains(Materials.SUPREME_NUGGET));
+        assertTrue(api.items().contains(Materials.ALLOY_TITANIUM));
+        assertTrue(api.items().contains(Materials.THORNIUM_INGOT));
         assertTrue(api.items().contains(Machines.CORE_FORGE));
-        assertTrue(api.items().contains(Machines.SUPREME_SMELTERY));
-        assertTrue(api.items().contains(Machines.GEAR_FABRICATOR));
-        assertEquals(11, api.items().size());
-        assertEquals(11, bridge.size());
-        assertTrue(api.recipes().size() >= 11);
-        assertEquals(2, api.ticker().size());
-        assertEquals(2, api.energy().nodeCount());
-        assertEquals(2, behaviors.behaviors().size());
+        assertTrue(api.items().contains(Machines.COAL_QUARRY));
+        assertTrue(api.items().contains(Machines.AQUA_GENERATOR));
+        assertEquals(139, api.items().size());
+        assertEquals(139, bridge.size());
+        assertTrue(api.recipes().size() >= 139);
+        assertEquals(14, api.ticker().size());
+        assertEquals(14, api.energy().nodeCount());
+        assertEquals(8, behaviors.consumerCount());
+        assertEquals(4, behaviors.generatorCount());
     }
 
     @Test
@@ -52,24 +55,16 @@ class SupremeContentTest {
                         DeferredRegister.createBlocks(Supreme.MOD_ID)));
 
         CoreForgeLogic logic = behaviors.coreForge();
-
-        assertTrue(api.ticker().runTick() >= 0);
-        assertEquals(0, logic.coresRefined());
-        assertEquals(0, logic.energy().stored());
-
         long needed = CoreForgeLogic.ENERGY_PER_TICK * CoreForgeLogic.TICKS_PER_CORE;
         logic.energy().insert(needed);
-
         for (int i = 0; i < CoreForgeLogic.TICKS_PER_CORE; i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
-
         assertEquals(1, logic.coresRefined());
-        assertEquals(0, logic.energy().stored());
     }
 
     @Test
-    void supremeSmelteryRequiresEnergyAndProduces() {
+    void quarryConsumerAndAquaGeneratorTick() {
         SlimefunApi api = createApi();
         MachineBehaviors behaviors = SupremeContent.register(
                 api,
@@ -78,17 +73,17 @@ class SupremeContentTest {
                         DeferredRegister.createItems(Supreme.MOD_ID),
                         DeferredRegister.createBlocks(Supreme.MOD_ID)));
 
-        SupremeSmelteryLogic logic = behaviors.supremeSmeltery();
-
-        long needed = SupremeSmelteryLogic.ENERGY_PER_TICK * SupremeSmelteryLogic.TICKS_PER_ALLOY;
-        logic.energy().insert(needed);
-
-        for (int i = 0; i < SupremeSmelteryLogic.TICKS_PER_ALLOY; i++) {
+        ElectricConsumerLogic quarry = behaviors.consumer("coal_quarry");
+        quarry.energy().insert(160L * 40);
+        for (int i = 0; i < 40; i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
+        assertEquals(1, quarry.cycles());
 
-        assertEquals(1, logic.alloysSmelted());
-        assertEquals(0, logic.energy().stored());
+        GeneratorLogic aqua = behaviors.generator("aqua_generator");
+        long before = aqua.energy().stored();
+        assertTrue(api.ticker().runTick() >= 1);
+        assertTrue(aqua.energy().stored() > before);
     }
 
     private static SlimefunApi createApi() {

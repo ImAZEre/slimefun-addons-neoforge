@@ -1,29 +1,29 @@
 # supreme
 
-NeoForge port of [Supreme](https://github.com/ydavidchen/Supreme) (upstream Supreme Slimefun addon).
+NeoForge port of [Supreme](https://github.com/Slimefun-Addon-Community/Supreme).
 
 Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (MC **26.3** / NeoForge **26.3.0.119**).
 
-## First playable slice (this PR)
+## Deepen catalog (this PR)
 
-High-tier cores/alloys + Core Forge / Supreme Smeltery with logical tick/energy.
+Expands the first playable slice toward a fuller catalog: alloys/plates/thornium/cetrus/cores, quarries/forges/altars/collectors/gardens, generators/capacitors, and sample gear items. Logical tick/energy for key machines + generators.
 
-### Ported (registered + Minecraft-bound)
+### Coverage
 
-| Kind | IDs (`supreme:…`) |
-| --- | --- |
-| Materials / components (items) | `titanium_alloy`, `supreme_nugget`, `core_of_nature`, `core_of_death`, `core_of_life`, `alloy_plate`, `supreme_dust`, `refined_core` |
-| Machines (blocks) | `core_forge`, `supreme_smeltery`, `gear_fabricator` |
-| Recipes (stubs) | Core progression, forge/smeltery MACHINE outputs |
-| Tick / energy | `CoreForgeLogic` (consumer → refined cores), `SupremeSmelteryLogic` (consumer → alloys) |
+| Kind | Count |
+| --- | ---: |
+| Registered items/blocks | 139 |
+| Logical consumers | 8 (+ core forge / smeltery) |
+| Logical generators | 4 |
 
-### Remaining (explicit TODOs)
+First-slice IDs kept (`titanium_alloy`, `supreme_nugget`, cores, `core_forge`, …).
 
-- Full supreme gear / armor / tool tiers
-- Multi-block structures and rituals
-- **World behaviour:** BlockEntity placement spawning logics, FE capability
-- Crafting fidelity once Slimefun core materials exist
-- Textures (use slimefun-resourcepack)
+### Remaining (needs core API)
+
+- Gear enchant/potion effects, multiblock fabricators, tech mutation behaviour
+- Quarry world drops / inventories, BlockEntity spawn, FE on blocks
+- Full card/gene/mob-tech trees, attribute bombs
+- Textures → slimefun-resourcepack
 
 ## Build
 
