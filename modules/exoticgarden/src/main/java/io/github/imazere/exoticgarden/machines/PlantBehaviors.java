@@ -2,53 +2,53 @@ package io.github.imazere.exoticgarden.machines;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import io.github.imazere.exoticgarden.items.Plants;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 /**
- * Wires deepen-slice plant growth logics into the core ticker.
+ * Wires full-catalog plant growth logics and Kitchen into the core ticker.
  *
  * <p>Call {@link #register(SlimefunApi)} once during content registration. Returns the live
  * behavior handles for tests; world placement still does not auto-spawn instances.
  */
 public final class PlantBehaviors {
+    private final Map<SlimefunItemId, BushGrowthLogic> bushesById = new LinkedHashMap<>();
     private final List<BushGrowthLogic> bushes = new ArrayList<>();
-    private BushGrowthLogic grapeBush;
-    private BushGrowthLogic blueberryBush;
-    private BushGrowthLogic strawberryBush;
+    private KitchenLogic kitchen;
+
+    public BushGrowthLogic bush(SlimefunItemId bushId) {
+        return bushesById.get(bushId);
+    }
 
     public BushGrowthLogic grapeBush() {
-        return grapeBush;
-    }
-
-    public BushGrowthLogic blueberryBush() {
-        return blueberryBush;
-    }
-
-    public BushGrowthLogic strawberryBush() {
-        return strawberryBush;
+        return bush(Plants.GRAPE_BUSH);
     }
 
     public List<BushGrowthLogic> bushes() {
         return Collections.unmodifiableList(bushes);
     }
 
+    public KitchenLogic kitchen() {
+        return kitchen;
+    }
+
     public static PlantBehaviors register(SlimefunApi api) {
         PlantBehaviors pack = new PlantBehaviors();
 
-        pack.grapeBush = new BushGrowthLogic(Plants.GRAPE_BUSH);
-        api.ticker().register(pack.grapeBush);
-        pack.bushes.add(pack.grapeBush);
+        for (SlimefunItemId bushId : Plants.ALL_BUSHES) {
+            BushGrowthLogic logic = new BushGrowthLogic(bushId);
+            api.ticker().register(logic);
+            pack.bushes.add(logic);
+            pack.bushesById.put(bushId, logic);
+        }
 
-        pack.blueberryBush = new BushGrowthLogic(Plants.BLUEBERRY_BUSH);
-        api.ticker().register(pack.blueberryBush);
-        pack.bushes.add(pack.blueberryBush);
-
-        pack.strawberryBush = new BushGrowthLogic(Plants.STRAWBERRY_BUSH);
-        api.ticker().register(pack.strawberryBush);
-        pack.bushes.add(pack.strawberryBush);
+        pack.kitchen = new KitchenLogic();
+        api.ticker().register(pack.kitchen);
 
         return pack;
     }

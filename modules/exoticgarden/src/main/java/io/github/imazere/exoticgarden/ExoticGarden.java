@@ -16,11 +16,12 @@ import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * NeoForge entry for ExoticGarden (deepen slice).
+ * NeoForge entry for ExoticGarden (full catalog port).
  *
- * <p>Depends on {@code slimefun} core. Registers plants/foods into {@link Slimefun#api()} and
- * binds them to NeoForge items/blocks via a dedicated {@link MinecraftItemBridge}. Logical bush
- * growth tickers are wired through {@link PlantBehaviors}.
+ * <p>Depends on {@code slimefun} core. Registers plants/foods/trees/magical crops into
+ * {@link Slimefun#api()} and binds them to NeoForge items/blocks via a dedicated
+ * {@link MinecraftItemBridge}. Logical bush growth + Kitchen tickers are wired through
+ * {@link PlantBehaviors}.
  */
 @Mod(ExoticGarden.MOD_ID)
 public class ExoticGarden {
@@ -42,10 +43,11 @@ public class ExoticGarden {
         this.plantBehaviors = ExoticContent.register(Slimefun.api(), itemBridge);
 
         LOGGER.info(
-                "ExoticGarden deepen slice loaded (slimefun items={}, eg bindings={}, bush tickers={})",
+                "ExoticGarden full catalog loaded (slimefun items={}, eg bindings={}, bush tickers={}, kitchen={})",
                 Slimefun.api().items().size(),
                 itemBridge.size(),
-                plantBehaviors.bushes().size());
+                plantBehaviors.bushes().size(),
+                plantBehaviors.kitchen() != null);
     }
 
     public MinecraftItemBridge itemBridge() {
