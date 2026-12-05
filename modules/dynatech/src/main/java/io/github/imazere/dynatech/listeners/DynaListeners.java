@@ -28,7 +28,12 @@ public final class DynaListeners {
         listeners.onItemUse(Tools.FLUID_TANK, ctx -> true);
         listeners.onItemUse(Tools.LIQUID_TANK, ctx -> true);
 
-        listeners.onBlockInteract(Machines.GROWTH_CHAMBER, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.GROWTH_CHAMBER,
+                ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Machines.GROWTH_CHAMBER));
+        listeners.onBlockInteract(
+                Machines.GROWTH_CHAMBER_MK2,
+                ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Machines.GROWTH_CHAMBER_MK2));
         listeners.onBlockInteract(Machines.MATERIAL_HIVE, ctx -> true);
         listeners.onBlockInteract(Machines.ORECHID, ctx -> true);
         listeners.onBlockInteract(

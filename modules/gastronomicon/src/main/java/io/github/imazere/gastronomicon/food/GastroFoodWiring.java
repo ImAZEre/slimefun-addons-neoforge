@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import io.github.imazere.gastronomicon.items.Foods;
+import io.github.imazere.gastronomicon.items.Materials;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.food.FoodComponent;
 import io.github.imazere.slimefun.api.food.FoodEffect;
@@ -18,6 +19,15 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 public final class GastroFoodWiring {
     private static final Set<String> NON_EDIBLE_SUFFIXES =
             Set.of("_flour", "_starch", "_powder", "_paste", "soy_sauce", "ketchup", "ground_beef");
+
+    private static final Set<SlimefunItemId> MATERIAL_EDIBLES =
+            Set.of(
+                    Materials.DOUGH,
+                    Materials.CHEESE,
+                    Materials.TOMATO,
+                    Materials.BUTTER,
+                    Materials.BREAD_LOAF,
+                    Materials.FERMENTED_MASH);
 
     private GastroFoodWiring() {}
 
@@ -59,6 +69,7 @@ public final class GastroFoodWiring {
                 // skip
             }
         }
+        ids.addAll(MATERIAL_EDIBLES);
         return List.copyOf(ids);
     }
 

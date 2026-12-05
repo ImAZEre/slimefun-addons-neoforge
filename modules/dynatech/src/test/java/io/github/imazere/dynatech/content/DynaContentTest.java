@@ -180,7 +180,7 @@ class DynaContentTest {
                         DeferredRegister.createItems(DynaTech.MOD_ID),
                         DeferredRegister.createBlocks(DynaTech.MOD_ID)));
 
-        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        MachineLocation loc = MachineLocation.of("minecraft:overworld", 0, 64, 0);
         assertNotNull(api.menus().create(loc, Machines.GROWTH_CHAMBER));
         assertEquals(1, api.menus().liveMenuCount());
 

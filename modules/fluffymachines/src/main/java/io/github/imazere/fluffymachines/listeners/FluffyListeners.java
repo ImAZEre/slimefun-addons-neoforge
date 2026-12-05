@@ -41,6 +41,8 @@ public final class FluffyListeners {
         listeners.onBlockInteract(Machines.DUST_FABRICATOR, ctx -> true);
         listeners.onBlockInteract(Machines.CHARGING_BENCH, ctx -> true);
         listeners.onBlockInteract(
+                Machines.GENERATOR_CORE, ctx -> canUse(guide, ctx.playerId(), Machines.GENERATOR_CORE));
+        listeners.onBlockInteract(
                 Machines.AUTO_CRAFTING_TABLE,
                 ctx -> canUse(guide, ctx.playerId(), Machines.AUTO_CRAFTING_TABLE));
         listeners.onBlockInteract(

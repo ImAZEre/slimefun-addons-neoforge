@@ -1,6 +1,9 @@
 package io.github.imazere.mechanization.multiblock;
 
+import java.util.Objects;
+
 import io.github.imazere.mechanization.items.Nuclear;
+import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.multiblock.MultiblockDefinition;
 import io.github.imazere.slimefun.api.multiblock.MultiblockPattern;
 import io.github.imazere.slimefun.api.multiblock.MultiblockRegistry;
@@ -15,7 +18,8 @@ import io.github.imazere.slimefun.api.multiblock.StructureBlockMatcher;
 public final class ReactorMultiblock {
     private ReactorMultiblock() {}
 
-    public static void register(MultiblockRegistry multiblocks) {
+    public static void register(MultiblockRegistry multiblocks, GuideIndex guide) {
+        Objects.requireNonNull(guide, "guide");
         MultiblockPattern pattern =
                 MultiblockPattern.builder()
                         .origin(StructureBlockMatcher.slimefun(Nuclear.REACTOR_CORE))
@@ -30,7 +34,12 @@ public final class ReactorMultiblock {
                 MultiblockDefinition.builder(Nuclear.REACTOR_CORE)
                         .displayName("Nuclear Reactor")
                         .pattern(pattern)
-                        .handler(interaction -> true)
+                        .handler(
+                                interaction ->
+                                        guide.progress()
+                                                .of(interaction.playerId())
+                                                .canAccessItem(
+                                                        guide.researches(), Nuclear.REACTOR_CORE))
                         .build());
     }
 }

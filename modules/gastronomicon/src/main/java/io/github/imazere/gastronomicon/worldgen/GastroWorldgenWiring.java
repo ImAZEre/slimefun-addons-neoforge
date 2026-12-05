@@ -58,7 +58,16 @@ public final class GastroWorldgenWiring {
             Crops.GREEN_ONION,
             Crops.CAULIFLOWER,
             Crops.AVOCADO,
-            Crops.TURMERIC
+            Crops.TURMERIC,
+            Crops.BRUSSLES_SPROUTS,
+            Crops.CASSAVA,
+            Crops.RED_BEANS,
+            Crops.CANTALOUPE,
+            Crops.HONEYDEW_MELON,
+            Crops.VANILLA_BEANS,
+            Crops.VANILLA_PLANT,
+            Crops.LYCHEE,
+            Crops.BANANA
         };
     }
 }

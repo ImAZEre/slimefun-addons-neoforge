@@ -35,9 +35,12 @@ public final class MechListeners {
         listeners.onBlockInteract(
                 Machines.SOLAR_PANEL, ctx -> canUse(guide, ctx.playerId(), Machines.SOLAR_PANEL));
         listeners.onBlockInteract(
+                Machines.TIER1_BATTERY, ctx -> canUse(guide, ctx.playerId(), Machines.TIER1_BATTERY));
+        listeners.onBlockInteract(
                 Nuclear.REACTOR_CORE, ctx -> canUse(guide, ctx.playerId(), Nuclear.REACTOR_CORE));
 
-        listeners.onSlimefunBlockBreak(Machines.TIER1_BATTERY, ctx -> true);
+        listeners.onSlimefunBlockBreak(
+                Machines.TIER1_BATTERY, ctx -> canUse(guide, ctx.playerId(), Machines.TIER1_BATTERY));
         listeners.onSlimefunBlockBreak(Machines.TIER2_BATTERY, ctx -> true);
         listeners.onSlimefunBlockBreak(Machines.TIER3_BATTERY, ctx -> true);
     }
