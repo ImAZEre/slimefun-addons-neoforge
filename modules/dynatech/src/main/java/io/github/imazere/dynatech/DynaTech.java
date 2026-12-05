@@ -16,11 +16,11 @@ import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * NeoForge entry for DynaTech (deepen slice).
+ * NeoForge entry for DynaTech (full catalog).
  *
- * <p>Depends on {@code slimefun} core. Registers materials/machines into {@link Slimefun#api()} and
- * binds them to NeoForge items/blocks via a dedicated {@link MinecraftItemBridge}. Logical
- * generators / growth chamber tick behaviours are registered via {@link MachineBehaviors}.
+ * <p>Depends on {@code slimefun} core. Registers materials/machines/tools into {@link Slimefun#api()}
+ * and binds them to NeoForge items/blocks via a dedicated {@link MinecraftItemBridge}. Logical
+ * generators / machines tick behaviours are registered via {@link MachineBehaviors}.
  */
 @Mod(DynaTech.MOD_ID)
 public class DynaTech {
@@ -42,7 +42,7 @@ public class DynaTech {
         this.machineBehaviors = DynaContent.register(Slimefun.api(), itemBridge);
 
         LOGGER.info(
-                "DynaTech deepen slice loaded (slimefun items={}, dt bindings={}, tickers={})",
+                "DynaTech full catalog loaded (slimefun items={}, dt bindings={}, tickers={})",
                 Slimefun.api().items().size(),
                 itemBridge.size(),
                 machineBehaviors.behaviors().size());

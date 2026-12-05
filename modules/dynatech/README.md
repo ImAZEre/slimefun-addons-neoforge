@@ -4,26 +4,28 @@ NeoForge port of [DynaTech](https://github.com/ProfElements/DynaTech) (upstream 
 
 Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (MC **26.3** / NeoForge **26.3.0.119**).
 
-## Deepen slice (this PR)
+## Full catalog (this PR)
 
-Expands the first playable slice with higher cores, more machines, and **logical** tick/energy behaviours via core `MachineTickScheduler` + `EnergyNetwork`.
+Ports essentially the entire upstream DynaTech item catalog into the NeoForge module with **logical** tick/energy behaviours via core `MachineTickScheduler` + `EnergyNetwork`. Deepen IDs retained for `hydro_turbine`, `culinary_generator`, `growth_chamber_mk2`, and `energy_regulatory_circuit`.
 
 ### Ported (registered + Minecraft-bound)
 
-| Kind | IDs (`dynatech:…`) |
+| Kind | Coverage |
 | --- | --- |
-| Materials / components (items) | `wood/stone/iron/diamond/enchanted/ancient_machine_core`, `stainless_steel_ingot/rotor`, `energy_regulatory_circuit`, `bee`, `scoop` |
-| Generators / machines (blocks) | `water_mill`, `wind_mill`, `hydro_turbine`, `culinary_generator`, `growth_chamber`, `growth_chamber_mk2`, `material_hive` |
-| Recipes (stubs) | Core progression (wood→…→ancient), rotor / energy circuit, mill/turbine/chamber/hive crafts |
-| Tick / energy | `WaterMillLogic`, `WindMillLogic`, `HydroTurbineLogic` (generators), `GrowthChamberLogic` MK1+MK2 (consumers) |
+| Materials | Machine cores, energy components, degraded mills, stainless/coke, bees, scraps, star dust, ghostly essence, livingrock/wood, fluid bottles/buckets |
+| Generators | Water/wind/hydro/egg mills + turbines, chipping, culinary, stardust reactor |
+| Machines | Full growth-chamber line (incl. ocean/nether/end MK1+MK2), hive, kitchen, orechid, weather, antigravity, wireless blocks, tesseract, etc. |
+| Tools | Stimulator, flight gem, picnic baskets, bands, dimensional home, tesseract binder, upgrades, tanks |
+| Tick / energy | Deepen logics + shared `GeneratorLogic` / `ConsumerLogic` for remaining electric machines |
 
-### Remaining (explicit TODOs)
+### Remaining TODOs (world APIs)
 
-- Degraded mills, egg mills, chipping/stardust reactors
-- Growth chamber biome variants (ocean/nether/end), orechid, weather controller, antigravity bubble, wireless transfer/tesseract, kitchen auto-crafter
-- Tools (picnic basket, angel gem, dimensional home, liquid tank, electrical stimulator, item bands)
-- Robotic bees, star dust / meteors, vex gem integrations
-- **World behaviour:** BlockEntity placement spawning logics, waterlogging for mills, FE capability, scoop harvest, plant inventories
+See `/cursor/stores/.../internal/dt-full-catalog-gaps.md` (project store). Short list:
+
+- Waterlogging / BlockEntity spawn for mills
+- Bee scoop harvest + Material Hive inventories
+- Wireless energy/item transfer + tesseract linking
+- Player tools (angel gem flight, picnic auto-feed, dimensional home)
 - Crafting fidelity once Slimefun core materials exist
 - Textures (use [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack))
 
@@ -32,5 +34,5 @@ Expands the first playable slice with higher cores, more machines, and **logical
 From the monorepo root (with composite core checkout):
 
 ```bash
-./gradlew :dynatech:build -Pslimefun.path=/agent/repos/slimefun4-neoforge
+./gradlew :dynatech:build -Pslimefun.path=../slimefun4-neoforge
 ```
