@@ -9,16 +9,18 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 
 import io.github.imazere.exoticgarden.content.ExoticContent;
+import io.github.imazere.exoticgarden.machines.PlantBehaviors;
 import io.github.imazere.exoticgarden.registry.ModBlocks;
 import io.github.imazere.exoticgarden.registry.ModItems;
 import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * NeoForge entry for ExoticGarden (first playable slice).
+ * NeoForge entry for ExoticGarden (deepen slice).
  *
  * <p>Depends on {@code slimefun} core. Registers plants/foods into {@link Slimefun#api()} and
- * binds them to NeoForge items/blocks via a dedicated {@link MinecraftItemBridge}.
+ * binds them to NeoForge items/blocks via a dedicated {@link MinecraftItemBridge}. Logical bush
+ * growth tickers are wired through {@link PlantBehaviors}.
  */
 @Mod(ExoticGarden.MOD_ID)
 public class ExoticGarden {
@@ -28,6 +30,7 @@ public class ExoticGarden {
     private static ExoticGarden instance;
 
     private final MinecraftItemBridge itemBridge;
+    private final PlantBehaviors plantBehaviors;
 
     public ExoticGarden(IEventBus modEventBus, ModContainer modContainer) {
         instance = this;
@@ -36,16 +39,21 @@ public class ExoticGarden {
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
 
-        ExoticContent.register(Slimefun.api(), itemBridge);
+        this.plantBehaviors = ExoticContent.register(Slimefun.api(), itemBridge);
 
         LOGGER.info(
-                "ExoticGarden first slice loaded (slimefun items={}, eg bindings={})",
+                "ExoticGarden deepen slice loaded (slimefun items={}, eg bindings={}, bush tickers={})",
                 Slimefun.api().items().size(),
-                itemBridge.size());
+                itemBridge.size(),
+                plantBehaviors.bushes().size());
     }
 
     public MinecraftItemBridge itemBridge() {
         return itemBridge;
+    }
+
+    public PlantBehaviors plantBehaviors() {
+        return plantBehaviors;
     }
 
     public static ExoticGarden getInstance() {
