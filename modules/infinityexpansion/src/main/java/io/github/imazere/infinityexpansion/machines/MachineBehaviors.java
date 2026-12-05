@@ -16,8 +16,10 @@ import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
  * Wires InfinityExpansion generators, consumers, and capacitors into the core ticker + energy
@@ -226,11 +228,13 @@ public final class MachineBehaviors {
                 Generators.REINFORCED_GEOTHERMAL_GENERATOR,
                 REINFORCED_GEO_CAPACITY,
                 REINFORCED_GEO_RATE);
-        pack.addGenerator(api, Generators.BASIC_PANEL, BASIC_PANEL_CAPACITY, BASIC_PANEL_RATE);
-        pack.addGenerator(api, Generators.ADVANCED_PANEL, ADVANCED_PANEL_CAPACITY, ADVANCED_PANEL_RATE);
-        pack.addGenerator(api, Generators.CELESTIAL_PANEL, CELESTIAL_PANEL_CAPACITY, CELESTIAL_PANEL_RATE);
-        pack.addGenerator(api, Generators.VOID_PANEL, VOID_PANEL_CAPACITY, VOID_PANEL_RATE);
-        pack.addGenerator(api, Generators.INFINITE_PANEL, INFINITE_PANEL_CAPACITY, INFINITE_PANEL_RATE);
+        pack.addSolarGenerator(api, Generators.BASIC_PANEL, BASIC_PANEL_CAPACITY, BASIC_PANEL_RATE);
+        pack.addSolarGenerator(api, Generators.ADVANCED_PANEL, ADVANCED_PANEL_CAPACITY, ADVANCED_PANEL_RATE);
+        pack.addSolarGenerator(
+                api, Generators.CELESTIAL_PANEL, CELESTIAL_PANEL_CAPACITY, CELESTIAL_PANEL_RATE);
+        pack.addSolarGenerator(api, Generators.VOID_PANEL, VOID_PANEL_CAPACITY, VOID_PANEL_RATE);
+        pack.addSolarGenerator(
+                api, Generators.INFINITE_PANEL, INFINITE_PANEL_CAPACITY, INFINITE_PANEL_RATE);
         pack.addGenerator(api, Generators.INFINITY_REACTOR, INFINITY_REACTOR_CAPACITY, INFINITY_REACTOR_RATE);
 
         pack.addCapacitor(api, SlimefunExtension.VOID_CAPACITOR, VOID_CAPACITOR_CAPACITY);
@@ -275,6 +279,23 @@ public final class MachineBehaviors {
                                 .build());
     }
 
+    private void addSolarGenerator(SlimefunApi api, SlimefunItemId id, long capacity, long rate) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        EnergyGeneratorLogic logic = new EnergyGeneratorLogic(node, rate);
+        api.ticker().register(logic);
+        generators.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long energyPerTick = rate;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeSolar(ctx, energyPerTick))
+                                .build());
+    }
+
     private void addCapacitor(SlimefunApi api, SlimefunItemId id, long capacity) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CAPACITOR, capacity);
         api.energy().addNode(node);
@@ -289,6 +310,18 @@ public final class MachineBehaviors {
 
     private static TickingMachine placeGenerator(PlacedMachineContext ctx, long energyPerTick) {
         return new EnergyGeneratorLogic(requireEnergy(ctx), energyPerTick);
+    }
+
+    private static TickingMachine placeSolar(PlacedMachineContext ctx, long energyPerTick) {
+        WorldEnvironmentView env = ctx.requireEnvironment();
+        MachineLocation loc = ctx.location();
+        return new SolarPanelLogic(
+                requireEnergy(ctx),
+                env,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                energyPerTick);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

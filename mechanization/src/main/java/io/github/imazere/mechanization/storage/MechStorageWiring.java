@@ -8,7 +8,10 @@ import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.network.StorageNetwork;
 
 /**
- * Binds Mechanization MSS drive bay / terminal onto core {@link StorageNetwork}.
+ * Binds Mechanization MSS drive bay / terminal onto a shared demo {@link StorageNetwork}.
+ *
+ * <p>Per-placement MSS pools are declared on {@code MachineDefinition.storage(...)} in
+ * {@code MachineBehaviors} (drive bay / terminal / unlimited unit).
  */
 public final class MechStorageWiring {
     public static final long MSS_CAPACITY = 65_536L;

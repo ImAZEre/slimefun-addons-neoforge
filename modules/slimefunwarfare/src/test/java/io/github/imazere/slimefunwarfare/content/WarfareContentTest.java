@@ -78,6 +78,10 @@ class WarfareContentTest {
                 .tryUnlock(api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).orElseThrow(), 25);
         assertTrue(api.listeners().dispatchItemUse(use));
         assertTrue(api.combat().projectileCount() >= 5);
+        assertTrue(api.combat().getProjectile(io.github.imazere.slimefunwarfare.items.Ammo.IRON_BULLET).isPresent());
+        assertEquals(
+                io.github.imazere.slimefun.bridge.combat.ProjectileSpawner.NBT_PROJECTILE_ID,
+                io.github.imazere.slimefunwarfare.combat.WarfareProjectileBridge.nbtKey());
     }
 
     @Test

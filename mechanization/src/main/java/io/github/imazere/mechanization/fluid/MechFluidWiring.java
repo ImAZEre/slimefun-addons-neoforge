@@ -7,10 +7,12 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.fluid.FluidNetwork;
 import io.github.imazere.slimefun.api.fluid.FluidStack;
 import io.github.imazere.slimefun.api.fluid.FluidTank;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
 
 /**
  * Registers Mechanization wooden / hardened / pressurized tanks and fluid pipes onto
- * {@link FluidNetwork}.
+ * {@link FluidNetwork} and place→BE {@link MachineDefinition#fluidTank} (Fluid.BLOCK caps via
+ * core {@code FluidTankHandler}).
  */
 public final class MechFluidWiring {
     public static final long WOODEN_CAPACITY_MB = 8_000L;
@@ -55,11 +57,31 @@ public final class MechFluidWiring {
         fluids.connect(hardened.id(), pipeX2.id());
         fluids.connect(pipeX2.id(), pressurized.id());
 
-        Objects.requireNonNull(Machines.WOODEN_FLUID_TANK);
-        Objects.requireNonNull(Machines.HARDENED_FLUID_TANK);
-        Objects.requireNonNull(Machines.PRESSURIZED_FLUID_TANK);
-        Objects.requireNonNull(Machines.FLUID_PIPE);
-        Objects.requireNonNull(Machines.FLUID_PIPE_X2);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.WOODEN_FLUID_TANK)
+                                .fluidTank(WOODEN_CAPACITY_MB, "minecraft:water")
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.HARDENED_FLUID_TANK)
+                                .fluidTank(HARDENED_CAPACITY_MB)
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.PRESSURIZED_FLUID_TANK)
+                                .fluidTank(PRESSURIZED_CAPACITY_MB)
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.FLUID_PIPE)
+                                .fluidTank(PIPE_BUFFER_MB)
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.FLUID_PIPE_X2)
+                                .fluidTank(PIPE_BUFFER_MB * 2)
+                                .build());
 
         return new MechFluidWiring(fluids, wooden, hardened, pressurized, pipe, pipeX2);
     }

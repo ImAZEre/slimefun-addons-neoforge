@@ -1,23 +1,31 @@
 package io.github.imazere.dynatech.network;
 
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BiFunction;
 
 import io.github.imazere.dynatech.items.Machines;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.network.NetworkChannel;
 import io.github.imazere.slimefun.api.network.NetworkChannelType;
 import io.github.imazere.slimefun.api.network.WirelessEndpoint;
 import io.github.imazere.slimefun.api.network.WirelessNetwork;
+import io.github.imazere.slimefun.api.network.WirelessTransfer;
 
 /**
- * Binds DynaTech tesseract / wireless energy+item points onto core {@link WirelessNetwork}.
+ * Binds DynaTech tesseract / wireless energy+item points onto core {@link WirelessNetwork},
+ * registers place→BE {@link MachineDefinition#wireless} bindings, and exposes caller-owned
+ * {@link WirelessTransfer#transferAll} helpers.
  */
 public final class DynaWirelessWiring {
     public static final String ENERGY_CHANNEL = "dynatech:wireless_energy";
     public static final String ITEM_CHANNEL = "dynatech:wireless_item";
     public static final String TESSERACT_CHANNEL = "dynatech:tesseract";
 
+    private final WirelessNetwork network;
     private final NetworkChannel energyChannel;
     private final NetworkChannel itemChannel;
     private final NetworkChannel tesseractChannel;
@@ -27,8 +35,10 @@ public final class DynaWirelessWiring {
     private final WirelessEndpoint itemOutput;
     private final WirelessEndpoint tesseractA;
     private final WirelessEndpoint tesseractB;
+    private final ConcurrentHashMap<java.util.UUID, AtomicLong> buffers = new ConcurrentHashMap<>();
 
     private DynaWirelessWiring(
+            WirelessNetwork network,
             NetworkChannel energyChannel,
             NetworkChannel itemChannel,
             NetworkChannel tesseractChannel,
@@ -38,6 +48,7 @@ public final class DynaWirelessWiring {
             WirelessEndpoint itemOutput,
             WirelessEndpoint tesseractA,
             WirelessEndpoint tesseractB) {
+        this.network = network;
         this.energyChannel = energyChannel;
         this.itemChannel = itemChannel;
         this.tesseractChannel = tesseractChannel;
@@ -103,14 +114,34 @@ public final class DynaWirelessWiring {
         wireless.bind(tesseractA.id(), tesseract.id());
         wireless.bind(tesseractB.id(), tesseract.id());
 
-        // Touch catalog ids so wiring stays tied to registered machines.
-        Objects.requireNonNull(Machines.WIRELESS_ENERGY_POINT);
-        Objects.requireNonNull(Machines.WIRELESS_ENERGY_BANK);
-        Objects.requireNonNull(Machines.WIRELESS_ITEM_INPUT);
-        Objects.requireNonNull(Machines.WIRELESS_ITEM_OUTPUT);
-        Objects.requireNonNull(Machines.TESSERACT);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.WIRELESS_ENERGY_POINT)
+                                .wireless(NetworkChannelType.ENERGY, WirelessEndpoint.Role.BIDIRECTIONAL)
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.WIRELESS_ENERGY_BANK)
+                                .wireless(NetworkChannelType.ENERGY, WirelessEndpoint.Role.BIDIRECTIONAL)
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.WIRELESS_ITEM_INPUT)
+                                .wireless(NetworkChannelType.ITEM, WirelessEndpoint.Role.INPUT)
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.WIRELESS_ITEM_OUTPUT)
+                                .wireless(NetworkChannelType.ITEM, WirelessEndpoint.Role.OUTPUT)
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.TESSERACT)
+                                .wireless(NetworkChannelType.MIXED, WirelessEndpoint.Role.BIDIRECTIONAL)
+                                .build());
 
         return new DynaWirelessWiring(
+                wireless,
                 energy,
                 item,
                 tesseract,
@@ -120,6 +151,56 @@ public final class DynaWirelessWiring {
                 itemOutput,
                 tesseractA,
                 tesseractB);
+    }
+
+    /**
+     * Seeds the energy point with {@code amount} and pushes to the energy bank via
+     * {@link WirelessTransfer#transferAll}.
+     */
+    public long transferEnergy(long amount) {
+        buffer(energyPoint.id()).addAndGet(amount);
+        return WirelessTransfer.transferAll(
+                network, energyChannel.id(), directed(energyPoint.id(), energyBank.id(), amount));
+    }
+
+    /** Moves caller-owned item units across the item channel (input → output). */
+    public long transferItems(long amount) {
+        buffer(itemInput.id()).addAndGet(amount);
+        return WirelessTransfer.transferAll(
+                network, itemChannel.id(), directed(itemInput.id(), itemOutput.id(), amount));
+    }
+
+    /** Moves caller-owned mixed payload across the tesseract channel (A → B). */
+    public long transferTesseract(long amount) {
+        buffer(tesseractA.id()).addAndGet(amount);
+        return WirelessTransfer.transferAll(
+                network, tesseractChannel.id(), directed(tesseractA.id(), tesseractB.id(), amount));
+    }
+
+    private BiFunction<java.util.UUID, java.util.UUID, Long> directed(
+            java.util.UUID fromId, java.util.UUID toId, long maxPerPair) {
+        return (from, to) -> {
+            if (!from.equals(fromId) || !to.equals(toId)) {
+                return 0L;
+            }
+            AtomicLong source = buffer(from);
+            long available = Math.min(maxPerPair, source.get());
+            if (available <= 0) {
+                return 0L;
+            }
+            source.addAndGet(-available);
+            buffer(to).addAndGet(available);
+            return available;
+        };
+    }
+
+    private AtomicLong buffer(java.util.UUID endpointId) {
+        return buffers.computeIfAbsent(endpointId, id -> new AtomicLong());
+    }
+
+    public long bufferOf(java.util.UUID endpointId) {
+        AtomicLong value = buffers.get(endpointId);
+        return value == null ? 0L : value.get();
     }
 
     public NetworkChannel energyChannel() {

@@ -7,12 +7,13 @@ import io.github.imazere.fluffymachines.listeners.FluffyListeners;
 import io.github.imazere.fluffymachines.machines.MachineBehaviors;
 import io.github.imazere.fluffymachines.menu.FluffyMenus;
 import io.github.imazere.fluffymachines.multiblock.CrankGeneratorMultiblock;
+import io.github.imazere.fluffymachines.persistence.FluffyNamedStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the full FluffyMachines catalog into the core API + Minecraft bridge, and wires
- * menus, guide, listeners, multiblocks, and machine definitions.
+ * menus, guide, listeners, multiblocks, named barrel/warp storage, and machine definitions.
  */
 public final class FluffyContent {
     private FluffyContent() {}
@@ -27,6 +28,7 @@ public final class FluffyContent {
         FluffyGuide.register(api.guide());
         CrankGeneratorMultiblock.register(api.multiblocks());
         FluffyListeners.register(api.listeners(), api.guide());
+        FluffyNamedStorageWiring.register(api);
 
         return MachineBehaviors.register(api);
     }

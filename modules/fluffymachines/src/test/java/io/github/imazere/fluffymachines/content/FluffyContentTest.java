@@ -135,4 +135,29 @@ class FluffyContentTest {
                 .tryUnlock(api.guide().researches().get(FluffyGuide.RESEARCH_BASICS).orElseThrow(), 10);
         assertTrue(api.listeners().dispatchItemUse(use));
     }
+
+    @Test
+    void namedStoragePersistsBarrelsAndWarps() {
+        SlimefunApi api = createApi();
+        FluffyContent.register(api, bridge());
+
+        var wiring = io.github.imazere.fluffymachines.persistence.FluffyNamedStorageWiring.register(api);
+        wiring.saveBarrel("overworld@0,64,0", "{\"item\":\"minecraft:cobblestone\",\"count\":32}");
+        assertTrue(wiring.loadBarrel("overworld@0,64,0").isPresent());
+        wiring.saveWarp("home", "overworld@10,70,10");
+        assertEquals("overworld@10,70,10", wiring.loadWarp("home").orElseThrow());
+        assertTrue(wiring.capacityOf(Machines.MINI_FLUFFY_BARREL).isPresent());
+        assertTrue(api.guide().progress().playerCount() >= 0);
+    }
+
+    private static MinecraftItemBridge bridge() {
+        return new MinecraftItemBridge(
+                FluffyMachines.MOD_ID,
+                DeferredRegister.createItems(FluffyMachines.MOD_ID),
+                DeferredRegister.createBlocks(FluffyMachines.MOD_ID));
+    }
+
+    private static SlimefunApi createApi() {
+        return SlimefunApi.createDefault();
+    }
 }
