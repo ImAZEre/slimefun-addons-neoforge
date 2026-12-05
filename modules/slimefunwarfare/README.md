@@ -1,29 +1,18 @@
 # slimefunwarfare
 
-NeoForge port of [SlimefunWarfare](https://github.com/Seggan/SlimefunWarfare) (upstream Seggan/SlimefunWarfare).
+NeoForge port of [SlimefunWarfare](https://github.com/Seggan/SlimefunWarfare).
 
-Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (MC **26.3** / NeoForge **26.3.0.119**).
+Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge).
 
-## First playable slice (this PR)
+## Deepen slice
 
-Ballistics materials + Bullet Press / Explosive Synthesizer with logical tick/energy.
+**90** registered ids: upstream-aligned catalog plus first-slice aliases (`gun_barrel`, `armory_bench`, …).
 
-### Ported (registered + Minecraft-bound)
+- Explosives/chem, slimesteel chain, guns (`gun_*`), ammo, power-suit armor items
+- Machines: `air_liquefier`, `boominator_9000`, `ion_exchange_separator`, `meteor_attractor`, `elemental_reactor`, `element_forge`, `module_manipulator`, …
+- Logical tick/energy: Bullet Press, Explosive Synthesizer, Air Liquefier
 
-| Kind | IDs (`slimefunwarfare:…`) |
-| --- | --- |
-| Materials / components (items) | `gun_barrel`, `bullet_casing`, `gunpowder_charge`, `explosive_dust`, `reinforced_cloth`, `lead_ingot`, `steel_plate`, `scope_lens`, `basic_round`, `explosive_charge` |
-| Machines (blocks) | `bullet_press`, `explosive_synthesizer`, `armory_bench` |
-| Recipes (stubs) | Component crafts, press/synth MACHINE outputs |
-| Tick / energy | `BulletPressLogic` (consumer → rounds), `ExplosiveSynthesizerLogic` (consumer → charges) |
-
-### Remaining (explicit TODOs)
-
-- Guns, turrets, suits, full ammo tiers
-- World combat listeners / projectile entities
-- **World behaviour:** BlockEntity placement spawning logics, FE capability
-- Crafting fidelity once Slimefun core materials exist
-- Textures (use slimefun-resourcepack)
+Combat, grenades, and suit energy still need core event/world APIs.
 
 ## Build
 
