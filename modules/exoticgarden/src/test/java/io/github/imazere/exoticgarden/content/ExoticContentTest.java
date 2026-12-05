@@ -1,6 +1,7 @@
 package io.github.imazere.exoticgarden.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -9,19 +10,23 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.exoticgarden.ExoticGarden;
 import io.github.imazere.exoticgarden.items.Foods;
+import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Plants;
+import io.github.imazere.exoticgarden.items.Tools;
+import io.github.imazere.exoticgarden.items.Trees;
 import io.github.imazere.exoticgarden.machines.BushGrowthLogic;
+import io.github.imazere.exoticgarden.machines.KitchenLogic;
 import io.github.imazere.exoticgarden.machines.PlantBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers deepen-slice content against an in-memory {@link SlimefunApi} and exercises bush growth
+ * Registers the full catalog against an in-memory {@link SlimefunApi} and exercises bush / kitchen
  * ticks.
  */
 class ExoticContentTest {
     @Test
-    void registersPlantsFoodsAndRecipes() {
+    void registersFullCatalog() {
         SlimefunApi api = SlimefunApi.createDefault();
         DeferredRegister.Items items = DeferredRegister.createItems(ExoticGarden.MOD_ID);
         DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(ExoticGarden.MOD_ID);
@@ -30,28 +35,42 @@ class ExoticContentTest {
         PlantBehaviors behaviors = ExoticContent.register(api, bridge);
 
         assertTrue(api.items().contains(Plants.GRAPE));
-        assertTrue(api.items().contains(Plants.RASPBERRY));
-        assertTrue(api.items().contains(Plants.CABBAGE));
-        assertTrue(api.items().contains(Plants.PINEAPPLE));
-        assertTrue(api.items().contains(Plants.RASPBERRY_BUSH));
-        assertTrue(api.items().contains(Plants.ELDERBERRY_BUSH));
-        assertTrue(api.items().contains(Foods.RASPBERRY_JUICE));
-        assertTrue(api.items().contains(Foods.ICED_TEA));
-        assertTrue(api.items().contains(Foods.JELLY_SANDWICH));
-        assertTrue(api.items().contains(Foods.PINEAPPLE_JUICE));
-        // 14 plants/berries + 6 bushes + 14 foods/drinks/misc
-        assertEquals(34, api.items().size());
-        assertEquals(34, bridge.size());
+        assertTrue(api.items().contains(Plants.COWBERRY));
+        assertTrue(api.items().contains(Plants.COWBERRY_BUSH));
+        assertTrue(api.items().contains(Plants.RED_BELL_PEPPER_BUSH));
+        assertTrue(api.items().contains(Plants.GRAPE_JELLY_SANDWICH));
+        assertTrue(api.items().contains(Plants.STRAWBERRY_PIE));
+        assertTrue(api.items().contains(Trees.LEMON));
+        assertTrue(api.items().contains(Trees.COCONUT_MILK));
+        assertTrue(api.items().contains(Trees.DRAGON_FRUIT_SAPLING));
+        assertTrue(api.items().contains(Trees.OAK_APPLE_PIE));
+        assertTrue(api.items().contains(MagicalPlants.NETHERITE_PLANT));
+        assertTrue(api.items().contains(MagicalPlants.DIRT_ESSENCE));
+        assertTrue(api.items().contains(Foods.THAI_TEA));
+        assertTrue(api.items().contains(Foods.STUFFED_RED_BELL_PEPPER));
+        assertTrue(api.items().contains(Foods.BBQ_DOUBLE_BACON_WRAPPED_HOT_DOG_IN_A_TORTILLA_WITH_CHEESE));
+        assertTrue(api.items().contains(Tools.KITCHEN));
+        assertTrue(api.items().contains(Tools.CROOK));
+        assertTrue(api.items().contains(Tools.GRASS_SEEDS));
+
+        assertEquals(ExoticContent.CATALOG_ITEM_COUNT, api.items().size());
+        assertEquals(ExoticContent.CATALOG_ITEM_COUNT, bridge.size());
         assertTrue(api.recipes().getType(Foods.HARVEST_BUSH.id()).isPresent());
+        assertTrue(api.recipes().getType(Foods.HARVEST_TREE.id()).isPresent());
         assertTrue(api.recipes().getType(Foods.BREAKING_GRASS.id()).isPresent());
         assertTrue(api.recipes().getType(Foods.JUICER.id()).isPresent());
-        assertTrue(api.recipes().size() >= 25);
-        assertEquals(3, api.ticker().size());
-        assertEquals(3, behaviors.bushes().size());
+        assertTrue(api.recipes().getType(Foods.KITCHEN.id()).isPresent());
+        assertTrue(api.recipes().size() >= 200);
+
+        // 22 bushes + kitchen
+        assertEquals(Plants.ALL_BUSHES.size() + 1, api.ticker().size());
+        assertEquals(Plants.ALL_BUSHES.size(), behaviors.bushes().size());
+        assertNotNull(behaviors.kitchen());
+        assertEquals(Tools.KITCHEN, behaviors.kitchen().machineId());
     }
 
     @Test
-    void bushGrowthAdvancesToHarvestReady() {
+    void bushGrowthAndKitchenAdvance() {
         SlimefunApi api = SlimefunApi.createDefault();
         DeferredRegister.Items items = DeferredRegister.createItems(ExoticGarden.MOD_ID);
         DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(ExoticGarden.MOD_ID);
@@ -59,18 +78,22 @@ class ExoticContentTest {
 
         PlantBehaviors behaviors = ExoticContent.register(api, bridge);
         BushGrowthLogic grape = behaviors.grapeBush();
-        BushGrowthLogic blueberry = behaviors.blueberryBush();
+        BushGrowthLogic cowberry = behaviors.bush(Plants.COWBERRY_BUSH);
+        KitchenLogic kitchen = behaviors.kitchen();
 
         assertEquals(0, grape.harvestReady());
-        assertEquals(0, blueberry.progress());
+        assertEquals(0, cowberry.harvestReady());
+        assertEquals(0, kitchen.craftsCompleted());
 
-        for (int i = 0; i < BushGrowthLogic.TICKS_PER_HARVEST; i++) {
+        int ticks = Math.max(BushGrowthLogic.TICKS_PER_HARVEST, KitchenLogic.TICKS_PER_CRAFT);
+        for (int i = 0; i < ticks; i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
 
         assertEquals(1, grape.harvestReady());
-        assertEquals(1, blueberry.harvestReady());
-        assertEquals(1, behaviors.strawberryBush().harvestReady());
+        assertEquals(1, cowberry.harvestReady());
+        assertEquals(1, behaviors.bush(Plants.TOMATO_BUSH).harvestReady());
+        assertEquals(ticks / KitchenLogic.TICKS_PER_CRAFT, kitchen.craftsCompleted());
         assertEquals(0, grape.progress());
     }
 }
