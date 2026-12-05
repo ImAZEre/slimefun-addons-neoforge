@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.worldeditslimefun.WorldEditSlimefun;
+import io.github.imazere.worldeditslimefun.guide.WorldEditSlimefunGuide;
 import io.github.imazere.worldeditslimefun.items.Machines;
 import io.github.imazere.worldeditslimefun.items.Materials;
 import io.github.imazere.worldeditslimefun.machines.ElectricConsumerLogic;
@@ -34,6 +35,11 @@ class WorldEditSlimefunContentTest {
         assertEquals(2, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.SCHEMATIC_BINDER));
+        assertTrue(api.menus().hasPreset(Machines.SCHEMATIC_BINDER));
+        assertTrue(api.guide().itemGroups().get(WorldEditSlimefunGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.github.imazere.slimefunwarfare.content;
 
+import io.github.imazere.slimefunwarfare.guide.WarfareGuide;
 import io.github.imazere.slimefunwarfare.items.Ammo;
 import io.github.imazere.slimefunwarfare.items.Components;
 import io.github.imazere.slimefunwarfare.items.Explosives;
@@ -10,7 +11,9 @@ import io.github.imazere.slimefunwarfare.items.Melee;
 import io.github.imazere.slimefunwarfare.items.PowerSuits;
 import io.github.imazere.slimefunwarfare.items.RareEarths;
 import io.github.imazere.slimefunwarfare.items.SpaceResources;
+import io.github.imazere.slimefunwarfare.listeners.WarfareListeners;
 import io.github.imazere.slimefunwarfare.machines.MachineBehaviors;
+import io.github.imazere.slimefunwarfare.menu.WarfareMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -42,6 +45,10 @@ public final class WarfareContent {
         SpaceResources.registerRecipes(api.recipes());
         PowerSuits.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        WarfareMenus.register(api.menus());
+        WarfareGuide.register(api.guide());
+        WarfareListeners.register(api.listeners());
 
         return MachineBehaviors.register(api);
     }

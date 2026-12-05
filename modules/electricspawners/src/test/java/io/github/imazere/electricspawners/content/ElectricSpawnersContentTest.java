@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.electricspawners.ElectricSpawners;
+import io.github.imazere.electricspawners.guide.ElectricSpawnersGuide;
 import io.github.imazere.electricspawners.items.Machines;
 import io.github.imazere.electricspawners.items.Materials;
 import io.github.imazere.electricspawners.machines.ElectricConsumerLogic;
@@ -34,6 +35,11 @@ class ElectricSpawnersContentTest {
         assertEquals(4, api.energy().nodeCount());
         assertEquals(4, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_SPAWNER_ZOMBIE));
+        assertTrue(api.menus().hasPreset(Machines.ELECTRIC_SPAWNER_ZOMBIE));
+        assertTrue(api.guide().itemGroups().get(ElectricSpawnersGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+
     }
 
     @Test

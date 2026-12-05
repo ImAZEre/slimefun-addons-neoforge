@@ -1,15 +1,18 @@
 package io.github.imazere.gastronomicon.content;
 
+import io.github.imazere.gastronomicon.guide.GastroGuide;
 import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Foods;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Materials;
 import io.github.imazere.gastronomicon.items.Tools;
+import io.github.imazere.gastronomicon.listeners.GastroListeners;
 import io.github.imazere.gastronomicon.machines.MachineBehaviors;
+import io.github.imazere.gastronomicon.menu.GastroMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
-/** Registers Gastronomicon catalog + logical tick/energy behaviours. */
+/** Registers Gastronomicon catalog + logical tick/energy behaviours + menus/guide/listeners. */
 public final class GastroContent {
     public static final int CATALOG_ITEM_COUNT = 191;
 
@@ -27,6 +30,11 @@ public final class GastroContent {
         Tools.registerRecipes(api.recipes());
         Foods.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        GastroMenus.register(api.menus());
+        GastroGuide.register(api.guide());
+        GastroListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

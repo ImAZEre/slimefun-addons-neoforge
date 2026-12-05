@@ -1,13 +1,17 @@
 package io.github.imazere.gastronomicon.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
+import io.github.imazere.gastronomicon.guide.GastroGuide;
 import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Foods;
 import io.github.imazere.gastronomicon.items.Machines;
@@ -19,6 +23,8 @@ import io.github.imazere.gastronomicon.machines.FermenterLogic;
 import io.github.imazere.gastronomicon.machines.GrainMillLogic;
 import io.github.imazere.gastronomicon.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class GastroContentTest {
@@ -39,17 +45,41 @@ class GastroContentTest {
         assertEquals(GastroContent.CATALOG_ITEM_COUNT, api.items().size());
         assertEquals(4, api.ticker().size());
         assertEquals(4, behaviors.behaviors().size());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_STOVE));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.FERMENTER));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.GRAIN_MILL));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_KITCHEN));
+        assertEquals(4, api.machineDefinitions().size());
+        assertTrue(api.menus().hasPreset(Machines.ELECTRIC_STOVE));
+        assertTrue(api.menus().hasPreset(Machines.CULINARY_WORKBENCH));
+        assertTrue(api.guide().itemGroups().get(GastroGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(GastroGuide.RESEARCH_KITCHEN).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        GastroContent.register(api, bridge());
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Machines.GRAIN_MILL));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                Tools.CHEFS_HAT,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
     }
 
     @Test
     void grainMillAndElectricKitchenConsumers() {
         SlimefunApi api = SlimefunApi.createDefault();
-        MachineBehaviors behaviors = GastroContent.register(
-                api,
-                new MinecraftItemBridge(
-                        Gastronomicon.MOD_ID,
-                        DeferredRegister.createItems(Gastronomicon.MOD_ID),
-                        DeferredRegister.createBlocks(Gastronomicon.MOD_ID)));
+        MachineBehaviors behaviors = GastroContent.register(api, bridge());
 
         GrainMillLogic mill = behaviors.grainMill();
         mill.energy().insert(GrainMillLogic.ENERGY_PER_TICK * GrainMillLogic.TICKS_PER_BATCH);
@@ -69,12 +99,7 @@ class GastroContentTest {
     @Test
     void electricStoveRequiresEnergyAndProduces() {
         SlimefunApi api = SlimefunApi.createDefault();
-        MachineBehaviors behaviors = GastroContent.register(
-                api,
-                new MinecraftItemBridge(
-                        Gastronomicon.MOD_ID,
-                        DeferredRegister.createItems(Gastronomicon.MOD_ID),
-                        DeferredRegister.createBlocks(Gastronomicon.MOD_ID)));
+        MachineBehaviors behaviors = GastroContent.register(api, bridge());
 
         ElectricStoveLogic logic = behaviors.electricStove();
         logic.energy().insert(ElectricStoveLogic.ENERGY_PER_TICK * ElectricStoveLogic.TICKS_PER_COOK);
@@ -87,12 +112,7 @@ class GastroContentTest {
     @Test
     void fermenterRequiresEnergyAndProduces() {
         SlimefunApi api = SlimefunApi.createDefault();
-        MachineBehaviors behaviors = GastroContent.register(
-                api,
-                new MinecraftItemBridge(
-                        Gastronomicon.MOD_ID,
-                        DeferredRegister.createItems(Gastronomicon.MOD_ID),
-                        DeferredRegister.createBlocks(Gastronomicon.MOD_ID)));
+        MachineBehaviors behaviors = GastroContent.register(api, bridge());
 
         FermenterLogic logic = behaviors.fermenter();
         logic.energy().insert(FermenterLogic.ENERGY_PER_TICK * FermenterLogic.TICKS_PER_BATCH);
@@ -100,5 +120,12 @@ class GastroContentTest {
             api.ticker().runTick();
         }
         assertEquals(1, logic.batchesProduced());
+    }
+
+    private static MinecraftItemBridge bridge() {
+        return new MinecraftItemBridge(
+                Gastronomicon.MOD_ID,
+                DeferredRegister.createItems(Gastronomicon.MOD_ID),
+                DeferredRegister.createBlocks(Gastronomicon.MOD_ID));
     }
 }

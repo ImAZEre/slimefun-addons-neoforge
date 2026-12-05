@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.advancedtech.AdvancedTech;
+import io.github.imazere.advancedtech.guide.AdvancedTechGuide;
 import io.github.imazere.advancedtech.items.Machines;
 import io.github.imazere.advancedtech.items.Materials;
 import io.github.imazere.advancedtech.machines.ElectricConsumerLogic;
@@ -35,6 +36,11 @@ class AdvancedTechContentTest {
         assertEquals(3, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());
         assertEquals(1, behaviors.generatorCount());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.ADVANCED_ASSEMBLER));
+        assertTrue(api.menus().hasPreset(Machines.ADVANCED_ASSEMBLER));
+        assertTrue(api.guide().itemGroups().get(AdvancedTechGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
     }
 
     @Test

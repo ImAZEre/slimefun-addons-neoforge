@@ -31,9 +31,9 @@ public final class Blocks {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(STRAINER_BASE, "Strainer Base"));
-        bridge.registerBoundBlock(items, item(ADVANCED_ANVIL, "Advanced Anvil"));
-        bridge.registerBoundBlock(items, item(INFINITY_FORGE, "Infinity Workbench"));
+        bridge.registerBoundMachine(items, item(STRAINER_BASE, "Strainer Base"));
+        bridge.registerBoundMachine(items, item(ADVANCED_ANVIL, "Advanced Anvil"));
+        bridge.registerBoundMachine(items, item(INFINITY_FORGE, "Infinity Workbench"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

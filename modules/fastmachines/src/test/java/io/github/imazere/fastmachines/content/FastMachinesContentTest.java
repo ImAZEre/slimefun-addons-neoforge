@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.fastmachines.FastMachines;
+import io.github.imazere.fastmachines.guide.FastMachinesGuide;
 import io.github.imazere.fastmachines.items.Machines;
 import io.github.imazere.fastmachines.items.Materials;
 import io.github.imazere.fastmachines.machines.ElectricConsumerLogic;
@@ -34,6 +35,11 @@ class FastMachinesContentTest {
         assertEquals(4, api.energy().nodeCount());
         assertEquals(4, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.FAST_FURNACE));
+        assertTrue(api.menus().hasPreset(Machines.FAST_FURNACE));
+        assertTrue(api.guide().itemGroups().get(FastMachinesGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+
     }
 
     @Test

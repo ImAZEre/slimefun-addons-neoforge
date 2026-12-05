@@ -1,8 +1,11 @@
 package io.github.imazere.simpleutils.content;
 
+import io.github.imazere.simpleutils.guide.SimpleUtilsGuide;
 import io.github.imazere.simpleutils.items.Machines;
 import io.github.imazere.simpleutils.items.Materials;
+import io.github.imazere.simpleutils.listeners.SimpleUtilsListeners;
 import io.github.imazere.simpleutils.machines.MachineBehaviors;
+import io.github.imazere.simpleutils.menu.SimpleUtilsMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class SimpleUtilsContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        SimpleUtilsMenus.register(api.menus());
+        SimpleUtilsGuide.register(api.guide());
+        SimpleUtilsListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

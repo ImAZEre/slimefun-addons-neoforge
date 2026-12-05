@@ -55,20 +55,20 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, GastroIds.item(CULINARY_WORKBENCH, "Culinary Workbench"));
-        bridge.registerBoundBlock(items, GastroIds.item(ELECTRIC_STOVE, "Electric Stove"));
-        bridge.registerBoundBlock(items, GastroIds.item(FERMENTER, "Fermenter"));
-        bridge.registerBoundBlock(items, GastroIds.item(GRAIN_MILL, "Grain Mill"));
-        bridge.registerBoundBlock(items, GastroIds.item(REFRIGERATOR, "Refrigerator"));
-        bridge.registerBoundBlock(items, GastroIds.item(MULTI_STOVE, "Multi-Stove"));
-        bridge.registerBoundBlock(items, GastroIds.item(ELECTRIC_KITCHEN, "Electric Kitchen"));
-        bridge.registerBoundBlock(items, GastroIds.item(ELECTRIC_KITCHEN_II, "Electric Kitchen II"));
-        bridge.registerBoundBlock(items, GastroIds.item(ELECTRIC_KITCHEN_III, "Electric Kitchen III"));
-        bridge.registerBoundBlock(items, GastroIds.item(FISHING_NET, "Fishing Net"));
-        bridge.registerBoundBlock(items, GastroIds.item(FISHING_NET_II, "Fishing Net II"));
-        bridge.registerBoundBlock(items, GastroIds.item(FISHING_NET_III, "Fishing Net III"));
-        bridge.registerBoundBlock(items, GastroIds.item(HUNTING_TRAP, "Hunting Trap"));
-        bridge.registerBoundBlock(items, GastroIds.item(CHEF_ANDROID_TRAINER, "Chef Android Trainer"));
+        bridge.registerBoundMachine(items, GastroIds.item(CULINARY_WORKBENCH, "Culinary Workbench"));
+        bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_STOVE, "Electric Stove"));
+        bridge.registerBoundMachine(items, GastroIds.item(FERMENTER, "Fermenter"));
+        bridge.registerBoundMachine(items, GastroIds.item(GRAIN_MILL, "Grain Mill"));
+        bridge.registerBoundMachine(items, GastroIds.item(REFRIGERATOR, "Refrigerator"));
+        bridge.registerBoundMachine(items, GastroIds.item(MULTI_STOVE, "Multi-Stove"));
+        bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_KITCHEN, "Electric Kitchen"));
+        bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_KITCHEN_II, "Electric Kitchen II"));
+        bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_KITCHEN_III, "Electric Kitchen III"));
+        bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET, "Fishing Net"));
+        bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET_II, "Fishing Net II"));
+        bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET_III, "Fishing Net III"));
+        bridge.registerBoundMachine(items, GastroIds.item(HUNTING_TRAP, "Hunting Trap"));
+        bridge.registerBoundMachine(items, GastroIds.item(CHEF_ANDROID_TRAINER, "Chef Android Trainer"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

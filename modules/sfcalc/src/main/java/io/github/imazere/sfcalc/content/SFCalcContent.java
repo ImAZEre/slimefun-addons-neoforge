@@ -1,8 +1,11 @@
 package io.github.imazere.sfcalc.content;
 
+import io.github.imazere.sfcalc.guide.SFCalcGuide;
 import io.github.imazere.sfcalc.items.Machines;
 import io.github.imazere.sfcalc.items.Materials;
+import io.github.imazere.sfcalc.listeners.SFCalcListeners;
 import io.github.imazere.sfcalc.machines.MachineBehaviors;
+import io.github.imazere.sfcalc.menu.SFCalcMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class SFCalcContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        SFCalcMenus.register(api.menus());
+        SFCalcGuide.register(api.guide());
+        SFCalcListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

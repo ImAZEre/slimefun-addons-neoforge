@@ -27,10 +27,10 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(ELECTRIC_SPAWNER_ZOMBIE, "Electric Zombie Spawner"));
-        bridge.registerBoundBlock(items, item(ELECTRIC_SPAWNER_SKELETON, "Electric Skeleton Spawner"));
-        bridge.registerBoundBlock(items, item(ELECTRIC_SPAWNER_COW, "Electric Cow Spawner"));
-        bridge.registerBoundBlock(items, item(ESSENCE_EXTRACTOR, "Essence Extractor"));
+        bridge.registerBoundMachine(items, item(ELECTRIC_SPAWNER_ZOMBIE, "Electric Zombie Spawner"));
+        bridge.registerBoundMachine(items, item(ELECTRIC_SPAWNER_SKELETON, "Electric Skeleton Spawner"));
+        bridge.registerBoundMachine(items, item(ELECTRIC_SPAWNER_COW, "Electric Cow Spawner"));
+        bridge.registerBoundMachine(items, item(ESSENCE_EXTRACTOR, "Essence Extractor"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

@@ -27,12 +27,12 @@ public final class Storage {
     private Storage() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(STORAGE_FORGE, "Storage Forge"));
-        bridge.registerBoundBlock(items, item(BASIC_STORAGE, "Basic Storage Unit"));
-        bridge.registerBoundBlock(items, item(ADVANCED_STORAGE, "Advanced Storage Unit"));
-        bridge.registerBoundBlock(items, item(REINFORCED_STORAGE, "Reinforced Storage Unit"));
-        bridge.registerBoundBlock(items, item(VOID_STORAGE, "Void Storage Unit"));
-        bridge.registerBoundBlock(items, item(INFINITY_STORAGE, "Infinity Storage Unit"));
+        bridge.registerBoundMachine(items, item(STORAGE_FORGE, "Storage Forge"));
+        bridge.registerBoundMachine(items, item(BASIC_STORAGE, "Basic Storage Unit"));
+        bridge.registerBoundMachine(items, item(ADVANCED_STORAGE, "Advanced Storage Unit"));
+        bridge.registerBoundMachine(items, item(REINFORCED_STORAGE, "Reinforced Storage Unit"));
+        bridge.registerBoundMachine(items, item(VOID_STORAGE, "Void Storage Unit"));
+        bridge.registerBoundMachine(items, item(INFINITY_STORAGE, "Infinity Storage Unit"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

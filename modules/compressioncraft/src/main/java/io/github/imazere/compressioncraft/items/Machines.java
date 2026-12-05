@@ -28,9 +28,9 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(COMPACTOR, "Compactor"));
-        bridge.registerBoundBlock(items, item(DECOMPRESSOR, "Decompressor"));
-        bridge.registerBoundBlock(items, item(AUTO_COMPRESSOR, "Auto Compressor"));
+        bridge.registerBoundMachine(items, item(COMPACTOR, "Compactor"));
+        bridge.registerBoundMachine(items, item(DECOMPRESSOR, "Decompressor"));
+        bridge.registerBoundMachine(items, item(AUTO_COMPRESSOR, "Auto Compressor"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

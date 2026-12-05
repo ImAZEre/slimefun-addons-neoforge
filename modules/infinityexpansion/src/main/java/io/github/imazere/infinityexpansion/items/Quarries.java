@@ -28,10 +28,10 @@ public final class Quarries {
     private Quarries() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(BASIC_QUARRY, "Basic Quarry"));
-        bridge.registerBoundBlock(items, item(ADVANCED_QUARRY, "Advanced Quarry"));
-        bridge.registerBoundBlock(items, item(VOID_QUARRY, "Void Quarry"));
-        bridge.registerBoundBlock(items, item(INFINITY_QUARRY, "Infinity Quarry"));
+        bridge.registerBoundMachine(items, item(BASIC_QUARRY, "Basic Quarry"));
+        bridge.registerBoundMachine(items, item(ADVANCED_QUARRY, "Advanced Quarry"));
+        bridge.registerBoundMachine(items, item(VOID_QUARRY, "Void Quarry"));
+        bridge.registerBoundMachine(items, item(INFINITY_QUARRY, "Infinity Quarry"));
         bridge.registerBoundItem(items, item(DIAMOND_OSCILLATOR, "Diamond Oscillator"));
         bridge.registerBoundItem(items, item(REDSTONE_OSCILLATOR, "Redstone Oscillator"));
         bridge.registerBoundItem(items, item(LAPIS_OSCILLATOR, "Lapis Oscillator"));

@@ -6,15 +6,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import io.github.imazere.infinityexpansion.items.Generators;
+import io.github.imazere.infinityexpansion.items.Machines;
+import io.github.imazere.infinityexpansion.items.MobData;
+import io.github.imazere.infinityexpansion.items.Quarries;
+import io.github.imazere.infinityexpansion.items.SlimefunExtension;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /**
- * Wires full-catalog machine logics into the core ticker + energy network.
- *
- * <p>Call {@link #register(SlimefunApi)} once during content registration. Returns the live
- * behavior handles for tests; world placement still does not auto-spawn instances.
+ * Wires InfinityExpansion generators, consumers, and capacitors into the core ticker + energy
+ * network, and registers {@link MachineDefinition}s so place→BE can spawn per-world instances.
  */
 public final class MachineBehaviors {
     public static final long VOID_HARVESTER_CAPACITY = 10_000L;
@@ -50,6 +57,15 @@ public final class MachineBehaviors {
     public static final long VOID_PANEL_RATE = 3_000L;
     public static final long INFINITE_PANEL_RATE = 60_000L;
     public static final long INFINITY_REACTOR_RATE = 120_000L;
+
+    public static final long SINGULARITY_ENERGY = 120L;
+    public static final int SINGULARITY_TICKS = 20;
+    public static final long VIRTUAL_FARM_ENERGY = 18L;
+    public static final int VIRTUAL_FARM_TICKS = 40;
+    public static final long GEO_QUARRY_ENERGY = 450L;
+    public static final int GEO_QUARRY_TICKS = 40;
+    public static final long MOB_SIM_ENERGY = 300L;
+    public static final int MOB_SIM_TICKS = 20;
 
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, EnergyGeneratorLogic> generators = new LinkedHashMap<>();
@@ -121,76 +137,162 @@ public final class MachineBehaviors {
         pack.voidHarvester = new VoidHarvesterLogic(vh);
         api.ticker().register(pack.voidHarvester);
         pack.behaviors.add(pack.voidHarvester);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.VOID_HARVESTER)
+                                .energy(EnergyNodeType.CONSUMER, VOID_HARVESTER_CAPACITY)
+                                .logic(ctx -> new VoidHarvesterLogic(requireEnergy(ctx)))
+                                .build());
 
         EnergyNode ivh = EnergyNode.create(EnergyNodeType.CONSUMER, INFINITE_VOID_HARVESTER_CAPACITY);
         api.energy().addNode(ivh);
         pack.infiniteVoidHarvester = new VoidHarvesterLogic(ivh);
         api.ticker().register(pack.infiniteVoidHarvester);
         pack.behaviors.add(pack.infiniteVoidHarvester);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.INFINITE_VOID_HARVESTER)
+                                .energy(EnergyNodeType.CONSUMER, INFINITE_VOID_HARVESTER_CAPACITY)
+                                .logic(ctx -> new VoidHarvesterLogic(requireEnergy(ctx)))
+                                .build());
 
         EnergyNode cp = EnergyNode.create(EnergyNodeType.CONSUMER, COBBLE_PRESS_CAPACITY);
         api.energy().addNode(cp);
         pack.cobblePress = new CobblePressLogic(cp);
         api.ticker().register(pack.cobblePress);
         pack.behaviors.add(pack.cobblePress);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.COBBLE_PRESS)
+                                .energy(EnergyNodeType.CONSUMER, COBBLE_PRESS_CAPACITY)
+                                .logic(ctx -> new CobblePressLogic(requireEnergy(ctx)))
+                                .build());
 
         EnergyNode q = EnergyNode.create(EnergyNodeType.CONSUMER, QUARRY_CAPACITY);
         api.energy().addNode(q);
         pack.quarry = new QuarryLogic(q);
         api.ticker().register(pack.quarry);
         pack.behaviors.add(pack.quarry);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Quarries.BASIC_QUARRY)
+                                .energy(EnergyNodeType.CONSUMER, QUARRY_CAPACITY)
+                                .logic(ctx -> new QuarryLogic(requireEnergy(ctx)))
+                                .build());
 
         EnergyNode rs = EnergyNode.create(EnergyNodeType.CONSUMER, RESOURCE_SYNTH_CAPACITY);
         api.energy().addNode(rs);
         pack.resourceSynthesizer = new ResourceSynthesizerLogic(rs);
         api.ticker().register(pack.resourceSynthesizer);
         pack.behaviors.add(pack.resourceSynthesizer);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.RESOURCE_SYNTHESIZER)
+                                .energy(EnergyNodeType.CONSUMER, RESOURCE_SYNTH_CAPACITY)
+                                .logic(ctx -> new ResourceSynthesizerLogic(requireEnergy(ctx)))
+                                .build());
 
-        pack.singularityConstructor = pack.addConsumer(api, SINGULARITY_CONSTRUCTOR_CAPACITY, 120L, 20);
-        pack.virtualFarm = pack.addConsumer(api, VIRTUAL_FARM_CAPACITY, 18L, 40);
-        pack.geoQuarry = pack.addConsumer(api, GEO_QUARRY_CAPACITY, 450L, 40);
-        pack.mobSimulation = pack.addConsumer(api, MOB_SIM_CAPACITY, 300L, 20);
+        pack.singularityConstructor =
+                pack.addConsumer(
+                        api,
+                        Machines.SINGULARITY_CONSTRUCTOR,
+                        SINGULARITY_CONSTRUCTOR_CAPACITY,
+                        SINGULARITY_ENERGY,
+                        SINGULARITY_TICKS);
+        pack.virtualFarm =
+                pack.addConsumer(
+                        api,
+                        Machines.BASIC_VIRTUAL_FARM,
+                        VIRTUAL_FARM_CAPACITY,
+                        VIRTUAL_FARM_ENERGY,
+                        VIRTUAL_FARM_TICKS);
+        pack.geoQuarry =
+                pack.addConsumer(
+                        api, Machines.GEO_QUARRY, GEO_QUARRY_CAPACITY, GEO_QUARRY_ENERGY, GEO_QUARRY_TICKS);
+        pack.mobSimulation =
+                pack.addConsumer(
+                        api,
+                        MobData.MOB_SIMULATION_CHAMBER,
+                        MOB_SIM_CAPACITY,
+                        MOB_SIM_ENERGY,
+                        MOB_SIM_TICKS);
 
-        pack.addGenerator(api, "hydro_generator", HYDRO_CAPACITY, HYDRO_RATE);
-        pack.addGenerator(api, "reinforced_hydro_generator", REINFORCED_HYDRO_CAPACITY, REINFORCED_HYDRO_RATE);
-        pack.addGenerator(api, "geothermal_generator", GEO_CAPACITY, GEO_RATE);
+        pack.addGenerator(api, Generators.HYDRO_GENERATOR, HYDRO_CAPACITY, HYDRO_RATE);
         pack.addGenerator(
-                api, "reinforced_geothermal_generator", REINFORCED_GEO_CAPACITY, REINFORCED_GEO_RATE);
-        pack.addGenerator(api, "basic_panel", BASIC_PANEL_CAPACITY, BASIC_PANEL_RATE);
-        pack.addGenerator(api, "advanced_panel", ADVANCED_PANEL_CAPACITY, ADVANCED_PANEL_RATE);
-        pack.addGenerator(api, "celestial_panel", CELESTIAL_PANEL_CAPACITY, CELESTIAL_PANEL_RATE);
-        pack.addGenerator(api, "void_panel", VOID_PANEL_CAPACITY, VOID_PANEL_RATE);
-        pack.addGenerator(api, "infinite_panel", INFINITE_PANEL_CAPACITY, INFINITE_PANEL_RATE);
-        pack.addGenerator(api, "infinity_reactor", INFINITY_REACTOR_CAPACITY, INFINITY_REACTOR_RATE);
+                api, Generators.REINFORCED_HYDRO_GENERATOR, REINFORCED_HYDRO_CAPACITY, REINFORCED_HYDRO_RATE);
+        pack.addGenerator(api, Generators.GEOTHERMAL_GENERATOR, GEO_CAPACITY, GEO_RATE);
+        pack.addGenerator(
+                api,
+                Generators.REINFORCED_GEOTHERMAL_GENERATOR,
+                REINFORCED_GEO_CAPACITY,
+                REINFORCED_GEO_RATE);
+        pack.addGenerator(api, Generators.BASIC_PANEL, BASIC_PANEL_CAPACITY, BASIC_PANEL_RATE);
+        pack.addGenerator(api, Generators.ADVANCED_PANEL, ADVANCED_PANEL_CAPACITY, ADVANCED_PANEL_RATE);
+        pack.addGenerator(api, Generators.CELESTIAL_PANEL, CELESTIAL_PANEL_CAPACITY, CELESTIAL_PANEL_RATE);
+        pack.addGenerator(api, Generators.VOID_PANEL, VOID_PANEL_CAPACITY, VOID_PANEL_RATE);
+        pack.addGenerator(api, Generators.INFINITE_PANEL, INFINITE_PANEL_CAPACITY, INFINITE_PANEL_RATE);
+        pack.addGenerator(api, Generators.INFINITY_REACTOR, INFINITY_REACTOR_CAPACITY, INFINITY_REACTOR_RATE);
 
-        pack.addCapacitor(api, "void_capacitor", VOID_CAPACITOR_CAPACITY);
-        pack.addCapacitor(api, "infinity_capacitor", INFINITY_CAPACITOR_CAPACITY);
+        pack.addCapacitor(api, SlimefunExtension.VOID_CAPACITOR, VOID_CAPACITOR_CAPACITY);
+        pack.addCapacitor(api, SlimefunExtension.INFINITY_CAPACITOR, INFINITY_CAPACITOR_CAPACITY);
 
         return pack;
     }
 
     private EnergyConsumerLogic addConsumer(
-            SlimefunApi api, long capacity, long energyPerTick, int ticksPerCycle) {
+            SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick, int ticksPerCycle) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
         EnergyConsumerLogic logic = new EnergyConsumerLogic(node, energyPerTick, ticksPerCycle);
         api.ticker().register(logic);
         behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> new EnergyConsumerLogic(requireEnergy(ctx), ept, tpc))
+                                .build());
         return logic;
     }
 
-    private void addGenerator(SlimefunApi api, String key, long capacity, long rate) {
+    private void addGenerator(SlimefunApi api, SlimefunItemId id, long capacity, long rate) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
         api.energy().addNode(node);
         EnergyGeneratorLogic logic = new EnergyGeneratorLogic(node, rate);
         api.ticker().register(logic);
-        generators.put(key, logic);
+        generators.put(id.path(), logic);
         behaviors.add(logic);
+
+        final long energyPerTick = rate;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeGenerator(ctx, energyPerTick))
+                                .build());
     }
 
-    private void addCapacitor(SlimefunApi api, String key, long capacity) {
+    private void addCapacitor(SlimefunApi api, SlimefunItemId id, long capacity) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CAPACITOR, capacity);
         api.energy().addNode(node);
-        capacitors.put(key, node);
+        capacitors.put(id.path(), node);
+
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CAPACITOR, capacity)
+                                .build());
+    }
+
+    private static TickingMachine placeGenerator(PlacedMachineContext ctx, long energyPerTick) {
+        return new EnergyGeneratorLogic(requireEnergy(ctx), energyPerTick);
+    }
+
+    private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
+        return ctx.energy()
+                .orElseThrow(() -> new IllegalStateException("Machine placement missing energy node"));
     }
 }

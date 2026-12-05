@@ -26,9 +26,9 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(CHUNK_GRINDER, "Chunk Grinder"));
-        bridge.registerBoundBlock(items, item(ORE_WASHER, "Ore Washer"));
-        bridge.registerBoundBlock(items, item(CHUNK_SIEVE, "Chunk Sieve"));
+        bridge.registerBoundMachine(items, item(CHUNK_GRINDER, "Chunk Grinder"));
+        bridge.registerBoundMachine(items, item(ORE_WASHER, "Ore Washer"));
+        bridge.registerBoundMachine(items, item(CHUNK_SIEVE, "Chunk Sieve"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

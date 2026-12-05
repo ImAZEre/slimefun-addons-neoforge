@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.betternucleargenerator.BetterNuclearGenerator;
+import io.github.imazere.betternucleargenerator.guide.BetterNuclearGeneratorGuide;
 import io.github.imazere.betternucleargenerator.items.Machines;
 import io.github.imazere.betternucleargenerator.items.Materials;
 import io.github.imazere.betternucleargenerator.machines.ElectricConsumerLogic;
@@ -35,6 +36,12 @@ class BetterNuclearGeneratorContentTest {
         assertEquals(3, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());
         assertEquals(1, behaviors.generatorCount());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.NUCLEAR_REACTOR));
+        assertTrue(api.menus().hasPreset(Machines.NUCLEAR_REACTOR));
+        assertTrue(api.multiblocks().isRegistered(Machines.NUCLEAR_REACTOR));
+        assertTrue(api.guide().itemGroups().get(BetterNuclearGeneratorGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
     }
 
     @Test

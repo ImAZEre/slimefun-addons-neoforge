@@ -1,28 +1,36 @@
 package io.github.imazere.infinityexpansion.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.infinityexpansion.InfinityExpansion;
+import io.github.imazere.infinityexpansion.guide.InfinityGuide;
+import io.github.imazere.infinityexpansion.items.Gear;
 import io.github.imazere.infinityexpansion.items.Generators;
 import io.github.imazere.infinityexpansion.items.Machines;
 import io.github.imazere.infinityexpansion.items.Materials;
 import io.github.imazere.infinityexpansion.items.MobData;
 import io.github.imazere.infinityexpansion.items.Quarries;
+import io.github.imazere.infinityexpansion.items.SlimefunExtension;
 import io.github.imazere.infinityexpansion.machines.CobblePressLogic;
 import io.github.imazere.infinityexpansion.machines.EnergyGeneratorLogic;
 import io.github.imazere.infinityexpansion.machines.MachineBehaviors;
 import io.github.imazere.infinityexpansion.machines.VoidHarvesterLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the full InfinityExpansion catalog against an in-memory {@link SlimefunApi} and
- * exercises tick/energy for generators and consumers.
+ * exercises tick/energy for generators and consumers plus fillable API wiring.
  */
 class InfinityContentTest {
     /** Upstream SlimefunItemStack-style catalog count (materials…extensions). */
@@ -63,6 +71,23 @@ class InfinityContentTest {
         assertEquals(EXPECTED_TICKERS, behaviors.behaviors().size());
         assertEquals(10, behaviors.generators().size());
         assertEquals(2, behaviors.capacitors().size());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.VOID_HARVESTER));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.COBBLE_PRESS));
+        assertTrue(api.machineDefinitions().isRegistered(Quarries.BASIC_QUARRY));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.BASIC_VIRTUAL_FARM));
+        assertTrue(api.machineDefinitions().isRegistered(MobData.MOB_SIMULATION_CHAMBER));
+        assertTrue(api.machineDefinitions().isRegistered(Generators.HYDRO_GENERATOR));
+        assertTrue(api.machineDefinitions().isRegistered(Generators.INFINITE_PANEL));
+        assertTrue(api.machineDefinitions().isRegistered(SlimefunExtension.VOID_CAPACITOR));
+        assertTrue(api.machineDefinitions().isRegistered(SlimefunExtension.INFINITY_CAPACITOR));
+
+        assertTrue(api.menus().hasPreset(Machines.VOID_HARVESTER));
+        assertTrue(api.menus().hasPreset(Quarries.BASIC_QUARRY));
+        assertTrue(api.menus().hasPreset(Generators.BASIC_PANEL));
+        assertTrue(api.guide().itemGroups().get(InfinityGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(InfinityGuide.RESEARCH_INFINITY).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
     }
 
     @Test
@@ -101,6 +126,23 @@ class InfinityContentTest {
         assertEquals(MachineBehaviors.HYDRO_RATE, hydro.generated());
         assertEquals(MachineBehaviors.BASIC_PANEL_RATE, panel.generated());
         assertEquals(MachineBehaviors.HYDRO_RATE, hydro.energy().stored());
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = createApi();
+        InfinityContent.register(api, createBridge());
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Machines.COBBLE_PRESS));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                Gear.INFINITY_PICKAXE,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
     }
 
     private static SlimefunApi createApi() {

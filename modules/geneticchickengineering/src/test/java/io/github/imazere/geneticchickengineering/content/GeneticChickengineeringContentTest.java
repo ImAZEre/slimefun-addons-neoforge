@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.geneticchickengineering.GeneticChickengineering;
+import io.github.imazere.geneticchickengineering.guide.GeneticChickengineeringGuide;
 import io.github.imazere.geneticchickengineering.items.Machines;
 import io.github.imazere.geneticchickengineering.items.Materials;
 import io.github.imazere.geneticchickengineering.machines.ElectricConsumerLogic;
@@ -34,6 +35,11 @@ class GeneticChickengineeringContentTest {
         assertEquals(3, api.energy().nodeCount());
         assertEquals(3, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.GENE_SEQUENCER));
+        assertTrue(api.menus().hasPreset(Machines.GENE_SEQUENCER));
+        assertTrue(api.guide().itemGroups().get(GeneticChickengineeringGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+
     }
 
     @Test

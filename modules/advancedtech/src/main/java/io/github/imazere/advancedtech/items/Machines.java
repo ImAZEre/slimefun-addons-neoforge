@@ -26,9 +26,9 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(ADVANCED_ASSEMBLER, "Advanced Assembler"));
-        bridge.registerBoundBlock(items, item(MATTER_FABRICATOR, "Matter Fabricator"));
-        bridge.registerBoundBlock(items, item(QUANTUM_GENERATOR, "Quantum Generator"));
+        bridge.registerBoundMachine(items, item(ADVANCED_ASSEMBLER, "Advanced Assembler"));
+        bridge.registerBoundMachine(items, item(MATTER_FABRICATOR, "Matter Fabricator"));
+        bridge.registerBoundMachine(items, item(QUANTUM_GENERATOR, "Quantum Generator"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

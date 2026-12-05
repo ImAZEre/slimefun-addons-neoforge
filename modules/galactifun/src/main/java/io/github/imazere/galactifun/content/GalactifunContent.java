@@ -1,14 +1,17 @@
 package io.github.imazere.galactifun.content;
 
+import io.github.imazere.galactifun.guide.GalGuide;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.Materials;
+import io.github.imazere.galactifun.listeners.GalListeners;
 import io.github.imazere.galactifun.machines.MachineBehaviors;
+import io.github.imazere.galactifun.menu.GalMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the Galactifun deepen catalog into the core API + Minecraft bridge, and wires logical
- * tick/energy behaviours.
+ * tick/energy behaviours plus menus, guide, and listeners.
  */
 public final class GalactifunContent {
     private GalactifunContent() {}
@@ -19,6 +22,11 @@ public final class GalactifunContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        GalMenus.register(api.menus());
+        GalGuide.register(api.guide());
+        GalListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

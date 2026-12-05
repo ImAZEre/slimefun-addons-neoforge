@@ -1,13 +1,17 @@
 package io.github.imazere.slimefunwarfare.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.slimefunwarfare.SlimefunWarfare;
+import io.github.imazere.slimefunwarfare.guide.WarfareGuide;
 import io.github.imazere.slimefunwarfare.items.Components;
 import io.github.imazere.slimefunwarfare.items.Explosives;
 import io.github.imazere.slimefunwarfare.items.Guns;
@@ -18,6 +22,8 @@ import io.github.imazere.slimefunwarfare.machines.BulletPressLogic;
 import io.github.imazere.slimefunwarfare.machines.ExplosiveSynthesizerLogic;
 import io.github.imazere.slimefunwarfare.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class WarfareContentTest {
@@ -41,6 +47,34 @@ class WarfareContentTest {
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());
         assertEquals(3, behaviors.behaviors().size());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.BULLET_PRESS));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.EXPLOSIVE_SYNTHESIZER));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.AIR_LIQUEFIER));
+        assertEquals(3, api.machineDefinitions().size());
+        assertTrue(api.menus().hasPreset(Machines.BULLET_PRESS));
+        assertTrue(api.menus().hasPreset(Machines.ARMORY_BENCH));
+        assertTrue(api.guide().itemGroups().get(WarfareGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        WarfareContent.register(api, bridge());
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Machines.BULLET_PRESS));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                Guns.GUN_PISTOL,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
     }
 
     @Test
@@ -80,11 +114,13 @@ class WarfareContentTest {
     }
 
     private static MachineBehaviors registerBehaviors() {
-        return WarfareContent.register(
-                SlimefunApi.createDefault(),
-                new MinecraftItemBridge(
-                        SlimefunWarfare.MOD_ID,
-                        DeferredRegister.createItems(SlimefunWarfare.MOD_ID),
-                        DeferredRegister.createBlocks(SlimefunWarfare.MOD_ID)));
+        return WarfareContent.register(SlimefunApi.createDefault(), bridge());
+    }
+
+    private static MinecraftItemBridge bridge() {
+        return new MinecraftItemBridge(
+                SlimefunWarfare.MOD_ID,
+                DeferredRegister.createItems(SlimefunWarfare.MOD_ID),
+                DeferredRegister.createBlocks(SlimefunWarfare.MOD_ID));
     }
 }

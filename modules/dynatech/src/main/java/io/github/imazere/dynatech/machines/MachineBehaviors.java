@@ -6,18 +6,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import io.github.imazere.dynatech.items.Machines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 
 /**
- * Wires full-catalog machine logics into the core ticker + energy network.
- *
- * <p>Call {@link #register(SlimefunApi)} once during content registration. Returns the live
- * behavior handles for tests; world placement still does not auto-spawn instances.
- *
- * <p>Wireless energy/item transfer and waterlogging-gated generators need world APIs — those items
- * are registered in the catalog but do not get transfer tickers here.
+ * Wires DynaTech generators and consumers into the core ticker + energy network, and registers
+ * {@link MachineDefinition}s so place→BE can spawn per-world instances.
  */
 public final class MachineBehaviors {
     public static final long WATER_MILL_CAPACITY = 5_000L;
@@ -86,89 +85,136 @@ public final class MachineBehaviors {
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
 
-        // Deepen-compatible dedicated generator logics
         EnergyNode water = EnergyNode.create(EnergyNodeType.GENERATOR, WATER_MILL_CAPACITY);
         api.energy().addNode(water);
         pack.waterMill = new WaterMillLogic(water);
         api.ticker().register(pack.waterMill);
         pack.behaviors.add(pack.waterMill);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.WATER_MILL)
+                                .energy(EnergyNodeType.GENERATOR, WATER_MILL_CAPACITY)
+                                .logic(ctx -> new WaterMillLogic(requireEnergy(ctx)))
+                                .build());
 
         EnergyNode wind = EnergyNode.create(EnergyNodeType.GENERATOR, WIND_MILL_CAPACITY);
         api.energy().addNode(wind);
         pack.windMill = new WindMillLogic(wind);
         api.ticker().register(pack.windMill);
         pack.behaviors.add(pack.windMill);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.WIND_MILL)
+                                .energy(EnergyNodeType.GENERATOR, WIND_MILL_CAPACITY)
+                                .logic(ctx -> new WindMillLogic(requireEnergy(ctx)))
+                                .build());
 
         EnergyNode hydro = EnergyNode.create(EnergyNodeType.GENERATOR, HYDRO_TURBINE_CAPACITY);
         api.energy().addNode(hydro);
         pack.hydroTurbine = new HydroTurbineLogic(hydro);
         api.ticker().register(pack.hydroTurbine);
         pack.behaviors.add(pack.hydroTurbine);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.HYDRO_TURBINE)
+                                .energy(EnergyNodeType.GENERATOR, HYDRO_TURBINE_CAPACITY)
+                                .logic(ctx -> new HydroTurbineLogic(requireEnergy(ctx)))
+                                .build());
 
-        // Additional generators (shared GeneratorLogic)
-        pack.addGenerator(api, "wind_mill_2", WIND_MILL_2_CAPACITY, 64L);
-        pack.addGenerator(api, "egg_mill", EGG_MILL_CAPACITY, 16L);
-        pack.addGenerator(api, "egg_mill_2", EGG_MILL_2_CAPACITY, 64L);
-        pack.addGenerator(api, "chipping_generator", CHIPPING_CAPACITY, 8L);
-        pack.addGenerator(api, "culinary_generator", CULINARY_CAPACITY, 16L);
-        pack.addGenerator(api, "stardust_reactor", STARDUST_CAPACITY, 1024L);
+        pack.addGenerator(api, Machines.WIND_MILL_2, WIND_MILL_2_CAPACITY, 64L);
+        pack.addGenerator(api, Machines.EGG_MILL, EGG_MILL_CAPACITY, 16L);
+        pack.addGenerator(api, Machines.EGG_MILL_2, EGG_MILL_2_CAPACITY, 64L);
+        pack.addGenerator(api, Machines.CHIPPING_GENERATOR, CHIPPING_CAPACITY, 8L);
+        pack.addGenerator(api, Machines.CULINARY_GENERATOR, CULINARY_CAPACITY, 16L);
+        pack.addGenerator(api, Machines.STARDUST_REACTOR, STARDUST_CAPACITY, 1024L);
 
-        // Deepen growth chambers
         EnergyNode growth = EnergyNode.create(EnergyNodeType.CONSUMER, GROWTH_CHAMBER_CAPACITY);
         api.energy().addNode(growth);
         pack.growthChamber = GrowthChamberLogic.mk1(growth);
         api.ticker().register(pack.growthChamber);
         pack.behaviors.add(pack.growthChamber);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.GROWTH_CHAMBER)
+                                .energy(EnergyNodeType.CONSUMER, GROWTH_CHAMBER_CAPACITY)
+                                .logic(ctx -> GrowthChamberLogic.mk1(requireEnergy(ctx)))
+                                .build());
 
         EnergyNode growthMk2 = EnergyNode.create(EnergyNodeType.CONSUMER, GROWTH_CHAMBER_MK2_CAPACITY);
         api.energy().addNode(growthMk2);
         pack.growthChamberMk2 = GrowthChamberLogic.mk2(growthMk2);
         api.ticker().register(pack.growthChamberMk2);
         pack.behaviors.add(pack.growthChamberMk2);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.GROWTH_CHAMBER_MK2)
+                                .energy(EnergyNodeType.CONSUMER, GROWTH_CHAMBER_MK2_CAPACITY)
+                                .logic(ctx -> GrowthChamberLogic.mk2(requireEnergy(ctx)))
+                                .build());
 
-        // Dimensional growth chamber variants
-        pack.addConsumer(api, "ocean_growth_chamber", GROWTH_CHAMBER_CAPACITY, 32L, 20);
-        pack.addConsumer(api, "nether_growth_chamber", GROWTH_CHAMBER_CAPACITY, 32L, 20);
-        pack.addConsumer(api, "end_growth_chamber", GROWTH_CHAMBER_CAPACITY, 32L, 20);
-        pack.addConsumer(api, "ocean_growth_chamber_mk2", GROWTH_CHAMBER_MK2_CAPACITY, 48L, 10);
-        pack.addConsumer(api, "nether_growth_chamber_mk2", GROWTH_CHAMBER_MK2_CAPACITY, 48L, 10);
-        pack.addConsumer(api, "end_growth_chamber_mk2", GROWTH_CHAMBER_MK2_CAPACITY, 48L, 10);
+        pack.addConsumer(api, Machines.GROWTH_CHAMBER_OCEAN, GROWTH_CHAMBER_CAPACITY, 32L, 20);
+        pack.addConsumer(api, Machines.GROWTH_CHAMBER_NETHER, GROWTH_CHAMBER_CAPACITY, 32L, 20);
+        pack.addConsumer(api, Machines.GROWTH_CHAMBER_END, GROWTH_CHAMBER_CAPACITY, 32L, 20);
+        pack.addConsumer(api, Machines.GROWTH_CHAMBER_MK2_OCEAN, GROWTH_CHAMBER_MK2_CAPACITY, 48L, 10);
+        pack.addConsumer(api, Machines.GROWTH_CHAMBER_MK2_NETHER, GROWTH_CHAMBER_MK2_CAPACITY, 48L, 10);
+        pack.addConsumer(api, Machines.GROWTH_CHAMBER_MK2_END, GROWTH_CHAMBER_MK2_CAPACITY, 48L, 10);
 
-        // Other electric machines (logical energy drain; world effects TODO)
-        pack.addConsumer(api, "material_hive", MACHINE_CAPACITY, 64L, 40);
-        pack.addConsumer(api, "coal_coke_oven", 1_024L, 16L, 20);
-        pack.addConsumer(api, "auto_kitchen", 1_024L, 16L, 20);
-        pack.addConsumer(api, "kitchen_auto_crafter", 1_024L, 32L, 20);
-        pack.addConsumer(api, "antigravity_bubble", 1_024L, 32L, 10);
-        pack.addConsumer(api, "weather_controller", 512L, 32L, 40);
-        pack.addConsumer(api, "potion_sprinkler", 512L, 16L, 20);
-        pack.addConsumer(api, "barbed_wire", 256L, 8L, 10);
-        pack.addConsumer(api, "seed_plucker", 1_024L, 16L, 20);
-        pack.addConsumer(api, "bandaid_manager", 1_024L, 16L, 20);
-        pack.addConsumer(api, "orechid", 16_384L, 64L, 40);
-        pack.addConsumer(api, "external_heater", 2_048L, 32L, 10);
-        pack.addConsumer(api, "petal_apothecary", 512L, 8L, 20);
-        pack.addConsumer(api, "wireless_charger", 1_024L, 16L, 10);
+        pack.addConsumer(api, Machines.MATERIAL_HIVE, MACHINE_CAPACITY, 64L, 40);
+        pack.addConsumer(api, Machines.COAL_COKE_OVEN, 1_024L, 16L, 20);
+        pack.addConsumer(api, Machines.AUTO_KITCHEN, 1_024L, 16L, 20);
+        pack.addConsumer(api, Machines.KITCHEN_AUTO_CRAFTER, 1_024L, 32L, 20);
+        pack.addConsumer(api, Machines.ANTIGRAVITY_BUBBLE, 1_024L, 32L, 10);
+        pack.addConsumer(api, Machines.WEATHER_CONTROLLER, 512L, 32L, 40);
+        pack.addConsumer(api, Machines.POTION_SPRINKLER, 512L, 16L, 20);
+        pack.addConsumer(api, Machines.BARBED_WIRE, 256L, 8L, 10);
+        pack.addConsumer(api, Machines.SEED_PLUCKER, 1_024L, 16L, 20);
+        pack.addConsumer(api, Machines.BANDAID_MANAGER, 1_024L, 16L, 20);
+        pack.addConsumer(api, Machines.ORECHID, 16_384L, 64L, 40);
+        pack.addConsumer(api, Machines.EXTERNAL_HEATER, 2_048L, 32L, 10);
+        pack.addConsumer(api, Machines.PETAL_APOTHECARY, 512L, 8L, 20);
+        pack.addConsumer(api, Machines.WIRELESS_CHARGER, 1_024L, 16L, 10);
 
         return pack;
     }
 
-    private void addGenerator(SlimefunApi api, String key, long capacity, long energyPerTick) {
+    private void addGenerator(SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
         api.energy().addNode(node);
         GeneratorLogic logic = new GeneratorLogic(node, energyPerTick);
         api.ticker().register(logic);
-        generators.put(key, logic);
+        generators.put(id.path(), logic);
         behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> new GeneratorLogic(requireEnergy(ctx), ept))
+                                .build());
     }
 
     private void addConsumer(
-            SlimefunApi api, String key, long capacity, long energyPerTick, int ticksPerCycle) {
+            SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick, int ticksPerCycle) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
         ConsumerLogic logic = new ConsumerLogic(node, energyPerTick, ticksPerCycle);
         api.ticker().register(logic);
-        consumers.put(key, logic);
+        consumers.put(id.path(), logic);
         behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
+                                .build());
+    }
+
+    private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
+        return ctx.energy()
+                .orElseThrow(() -> new IllegalStateException("Machine placement missing energy node"));
     }
 }

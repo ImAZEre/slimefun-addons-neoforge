@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.soundmuffler.SoundMuffler;
+import io.github.imazere.soundmuffler.guide.SoundMufflerGuide;
 import io.github.imazere.soundmuffler.items.Machines;
 import io.github.imazere.soundmuffler.items.Materials;
 import io.github.imazere.soundmuffler.machines.ElectricConsumerLogic;
@@ -34,6 +35,11 @@ class SoundMufflerContentTest {
         assertEquals(2, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.SOUND_MUFFLER));
+        assertTrue(api.menus().hasPreset(Machines.SOUND_MUFFLER));
+        assertTrue(api.guide().itemGroups().get(SoundMufflerGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+
     }
 
     @Test

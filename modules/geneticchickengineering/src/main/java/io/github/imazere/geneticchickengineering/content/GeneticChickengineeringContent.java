@@ -1,8 +1,11 @@
 package io.github.imazere.geneticchickengineering.content;
 
+import io.github.imazere.geneticchickengineering.guide.GeneticChickengineeringGuide;
 import io.github.imazere.geneticchickengineering.items.Machines;
 import io.github.imazere.geneticchickengineering.items.Materials;
+import io.github.imazere.geneticchickengineering.listeners.GeneticChickengineeringListeners;
 import io.github.imazere.geneticchickengineering.machines.MachineBehaviors;
+import io.github.imazere.geneticchickengineering.menu.GeneticChickengineeringMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class GeneticChickengineeringContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        GeneticChickengineeringMenus.register(api.menus());
+        GeneticChickengineeringGuide.register(api.guide());
+        GeneticChickengineeringListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

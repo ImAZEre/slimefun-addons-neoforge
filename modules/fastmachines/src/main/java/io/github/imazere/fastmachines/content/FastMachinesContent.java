@@ -1,8 +1,11 @@
 package io.github.imazere.fastmachines.content;
 
+import io.github.imazere.fastmachines.guide.FastMachinesGuide;
 import io.github.imazere.fastmachines.items.Machines;
 import io.github.imazere.fastmachines.items.Materials;
+import io.github.imazere.fastmachines.listeners.FastMachinesListeners;
 import io.github.imazere.fastmachines.machines.MachineBehaviors;
+import io.github.imazere.fastmachines.menu.FastMachinesMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -19,6 +22,11 @@ public final class FastMachinesContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        FastMachinesMenus.register(api.menus());
+        FastMachinesGuide.register(api.guide());
+        FastMachinesListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

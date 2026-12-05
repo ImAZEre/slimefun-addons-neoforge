@@ -28,5 +28,5 @@ Upstream reference: SlimefunOreChunks.
     modId="slimefun"
     type="required"
     versionRange="[${slimefun_version},)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"

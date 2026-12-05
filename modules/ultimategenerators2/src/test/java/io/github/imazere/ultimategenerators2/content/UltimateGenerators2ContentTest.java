@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.ultimategenerators2.UltimateGenerators2;
+import io.github.imazere.ultimategenerators2.guide.UltimateGenerators2Guide;
 import io.github.imazere.ultimategenerators2.items.Machines;
 import io.github.imazere.ultimategenerators2.items.Materials;
 import io.github.imazere.ultimategenerators2.machines.GeneratorLogic;
@@ -34,6 +35,11 @@ class UltimateGenerators2ContentTest {
         assertEquals(4, api.energy().nodeCount());
         assertEquals(0, behaviors.consumerCount());
         assertEquals(4, behaviors.generatorCount());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.BIO_GENERATOR));
+        assertTrue(api.menus().hasPreset(Machines.BIO_GENERATOR));
+        assertTrue(api.guide().itemGroups().get(UltimateGenerators2Guide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
     }
 
     @Test

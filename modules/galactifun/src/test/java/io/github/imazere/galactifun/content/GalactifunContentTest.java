@@ -1,13 +1,17 @@
 package io.github.imazere.galactifun.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.galactifun.Galactifun;
+import io.github.imazere.galactifun.guide.GalGuide;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.Materials;
 import io.github.imazere.galactifun.machines.CircuitPressLogic;
@@ -16,6 +20,8 @@ import io.github.imazere.galactifun.machines.GeneratorLogic;
 import io.github.imazere.galactifun.machines.MachineBehaviors;
 import io.github.imazere.galactifun.machines.OxygenCollectorLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class GalactifunContentTest {
@@ -44,6 +50,35 @@ class GalactifunContentTest {
         assertEquals(7, api.energy().nodeCount());
         assertTrue(behaviors.consumer("diamond_anvil") != null);
         assertTrue(behaviors.generator("fusion_reactor") != null);
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.CIRCUIT_PRESS));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.OXYGEN_COLLECTOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.DIAMOND_ANVIL));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.FUSION_REACTOR));
+        assertEquals(7, api.machineDefinitions().size());
+        assertTrue(api.menus().hasPreset(Machines.CIRCUIT_PRESS));
+        assertTrue(api.menus().hasPreset(Machines.ASSEMBLY_TABLE));
+        assertTrue(api.guide().itemGroups().get(GalGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(GalGuide.RESEARCH_FUSION).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        GalactifunContent.register(api, bridge());
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Machines.DIAMOND_ANVIL));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                Materials.OXYGEN_CANISTER,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
     }
 
     @Test

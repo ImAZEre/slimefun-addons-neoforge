@@ -27,10 +27,10 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(FAST_FURNACE, "Fast Furnace"));
-        bridge.registerBoundBlock(items, item(FAST_CRUSHER, "Fast Crusher"));
-        bridge.registerBoundBlock(items, item(FAST_SMELTERY, "Fast Smeltery"));
-        bridge.registerBoundBlock(items, item(FAST_PRESS, "Fast Press"));
+        bridge.registerBoundMachine(items, item(FAST_FURNACE, "Fast Furnace"));
+        bridge.registerBoundMachine(items, item(FAST_CRUSHER, "Fast Crusher"));
+        bridge.registerBoundMachine(items, item(FAST_SMELTERY, "Fast Smeltery"));
+        bridge.registerBoundMachine(items, item(FAST_PRESS, "Fast Press"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

@@ -1,13 +1,17 @@
 package io.github.imazere.foxymachines.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.foxymachines.FoxyMachines;
+import io.github.imazere.foxymachines.guide.FoxyGuide;
 import io.github.imazere.foxymachines.items.Gear;
 import io.github.imazere.foxymachines.items.Machines;
 import io.github.imazere.foxymachines.items.Materials;
@@ -17,6 +21,8 @@ import io.github.imazere.foxymachines.machines.ImprovementChamberLogic;
 import io.github.imazere.foxymachines.machines.MachineBehaviors;
 import io.github.imazere.foxymachines.machines.PotionMixerLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /** Deepen catalog registration against an in-memory {@link SlimefunApi}. */
@@ -41,6 +47,37 @@ class FoxyContentTest {
         assertEquals(4, api.ticker().size());
         assertEquals(4, api.energy().nodeCount());
         assertEquals(4, behaviors.behaviors().size());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_FURNACE));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.IMPROVEMENT_CHAMBER));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.POTION_MIXER));
+        assertEquals(4, api.machineDefinitions().size());
+        assertTrue(api.menus().hasPreset(Machines.ELECTRIC_FURNACE));
+        assertTrue(api.menus().hasPreset(Machines.IMPROVEMENT_FORGE));
+        assertTrue(
+                api.multiblocks()
+                        .isRegistered(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE));
+        assertTrue(api.guide().itemGroups().get(FoxyGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(FoxyGuide.RESEARCH_GEAR).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        FoxyContent.register(api, bridge());
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Machines.POTION_MIXER));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                Gear.ELUCIDATOR,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
     }
 
     @Test

@@ -28,9 +28,9 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundBlock(items, item(SCRAP_RECYCLER, "Scrap Recycler"));
-        bridge.registerBoundBlock(items, item(AMPLIFIER_STATION, "Amplifier Station"));
-        bridge.registerBoundBlock(items, item(FAL_GENERATOR, "FAL Generator"));
+        bridge.registerBoundMachine(items, item(SCRAP_RECYCLER, "Scrap Recycler"));
+        bridge.registerBoundMachine(items, item(AMPLIFIER_STATION, "Amplifier Station"));
+        bridge.registerBoundMachine(items, item(FAL_GENERATOR, "FAL Generator"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

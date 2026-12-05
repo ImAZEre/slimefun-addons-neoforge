@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.fnamplifications.FNAmplifications;
+import io.github.imazere.fnamplifications.guide.FNAmplificationsGuide;
 import io.github.imazere.fnamplifications.items.Machines;
 import io.github.imazere.fnamplifications.items.Materials;
 import io.github.imazere.fnamplifications.machines.ElectricConsumerLogic;
@@ -35,6 +36,11 @@ class FNAmplificationsContentTest {
         assertEquals(3, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());
         assertEquals(1, behaviors.generatorCount());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.SCRAP_RECYCLER));
+        assertTrue(api.menus().hasPreset(Machines.SCRAP_RECYCLER));
+        assertTrue(api.guide().itemGroups().get(FNAmplificationsGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
     }
 
     @Test

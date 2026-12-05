@@ -28,5 +28,5 @@ Upstream reference: Mooy1/Gastronomicon.
     modId="slimefun"
     type="required"
     versionRange="[${slimefun_version},)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"

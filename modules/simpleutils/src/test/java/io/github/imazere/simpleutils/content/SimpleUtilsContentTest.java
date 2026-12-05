@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.simpleutils.SimpleUtils;
+import io.github.imazere.simpleutils.guide.SimpleUtilsGuide;
 import io.github.imazere.simpleutils.items.Machines;
 import io.github.imazere.simpleutils.items.Materials;
 import io.github.imazere.simpleutils.machines.ElectricConsumerLogic;
@@ -34,6 +35,11 @@ class SimpleUtilsContentTest {
         assertEquals(3, api.energy().nodeCount());
         assertEquals(3, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.AUTO_CRAFTER));
+        assertTrue(api.menus().hasPreset(Machines.AUTO_CRAFTER));
+        assertTrue(api.guide().itemGroups().get(SimpleUtilsGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+
     }
 
     @Test

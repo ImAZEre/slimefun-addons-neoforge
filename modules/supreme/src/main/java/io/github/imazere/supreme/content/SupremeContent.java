@@ -1,14 +1,17 @@
 package io.github.imazere.supreme.content;
 
+import io.github.imazere.supreme.guide.SupremeGuide;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
+import io.github.imazere.supreme.listeners.SupremeListeners;
 import io.github.imazere.supreme.machines.MachineBehaviors;
+import io.github.imazere.supreme.menu.SupremeMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the first-playable Supreme content pack into the core API + Minecraft bridge,
- * and wires logical tick/energy behaviours.
+ * and wires logical tick/energy behaviours plus menus, guide, and listeners.
  */
 public final class SupremeContent {
     private SupremeContent() {}
@@ -19,6 +22,11 @@ public final class SupremeContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        SupremeMenus.register(api.menus());
+        SupremeGuide.register(api.guide());
+        SupremeListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }
