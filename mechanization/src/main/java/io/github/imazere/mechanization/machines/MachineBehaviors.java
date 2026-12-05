@@ -1,0 +1,184 @@
+package io.github.imazere.mechanization.machines;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import io.github.imazere.mechanization.items.Assembly;
+import io.github.imazere.mechanization.items.Gadgets;
+import io.github.imazere.mechanization.items.Machines;
+import io.github.imazere.mechanization.items.Nuclear;
+import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.energy.EnergyNode;
+import io.github.imazere.slimefun.api.energy.EnergyNodeType;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.tick.TickingMachine;
+
+/**
+ * Wires Mechanization generators, consumers, and batteries into the core ticker + energy network,
+ * and registers {@link MachineDefinition}s so place→BE can spawn per-world instances.
+ */
+public final class MachineBehaviors {
+    public static final long CREATIVE_BATTERY_CAPACITY = Long.MAX_VALUE / 4;
+
+    private final List<Object> behaviors = new ArrayList<>();
+    private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    private final Map<String, ConsumerLogic> consumers = new LinkedHashMap<>();
+    private final Map<String, BatteryLogic> batteries = new LinkedHashMap<>();
+
+    public Map<String, GeneratorLogic> generators() {
+        return Collections.unmodifiableMap(generators);
+    }
+
+    public Map<String, ConsumerLogic> consumers() {
+        return Collections.unmodifiableMap(consumers);
+    }
+
+    public Map<String, BatteryLogic> batteries() {
+        return Collections.unmodifiableMap(batteries);
+    }
+
+    public GeneratorLogic generator(String key) {
+        return generators.get(key);
+    }
+
+    public ConsumerLogic consumer(String key) {
+        return consumers.get(key);
+    }
+
+    public BatteryLogic battery(String key) {
+        return batteries.get(key);
+    }
+
+    public List<Object> behaviors() {
+        return Collections.unmodifiableList(behaviors);
+    }
+
+    public static MachineBehaviors register(SlimefunApi api) {
+        MachineBehaviors pack = new MachineBehaviors();
+
+        pack.addGenerator(api, Machines.SOLAR_PANEL, "solar_panel", 1_000L, 16L);
+        pack.addGenerator(api, Machines.BIO_GENERATOR, "bio_generator", 2_000L, 32L);
+        pack.addGenerator(api, Machines.STEAM_GENERATOR, "steam_generator", 4_000L, 64L);
+        pack.addGenerator(api, Machines.THERMOELECTRIC_GENERATOR, "thermoelectric_generator", 4_000L, 48L);
+        pack.addGenerator(api, Machines.LIGHTNING_GENERATOR, "lightning_generator", 8_000L, 128L);
+        pack.addGenerator(api, Machines.DIMENSIONAL_GENERATOR, "dimensional_generator", 16_000L, 256L);
+        pack.addGenerator(api, Nuclear.REACTOR_CORE, "reactor_core", 100_000L, 512L);
+
+        pack.addBattery(api, Machines.TIER1_BATTERY, "tier1_battery", 50_000L);
+        pack.addBattery(api, Machines.TIER2_BATTERY, "tier2_battery", 200_000L);
+        pack.addBattery(api, Machines.TIER3_BATTERY, "tier3_battery", 1_000_000L);
+        pack.addBattery(api, Machines.CREATIVE_BATTERY, "creative_battery", CREATIVE_BATTERY_CAPACITY);
+
+        pack.addConsumer(api, Machines.ALLOY_FURNACE, "alloy_furnace", 8_000L, 32L, 20);
+        pack.addConsumer(api, Machines.ARC_FURNACE, "arc_furnace", 16_000L, 64L, 20);
+        pack.addConsumer(api, Machines.AUTO_FARM, "auto_farm", 4_000L, 16L, 40);
+        pack.addConsumer(api, Machines.AUTO_FISHER, "auto_fisher", 2_000L, 8L, 40);
+        pack.addConsumer(api, Machines.BLOCK_BREAKER, "block_breaker", 4_000L, 32L, 10);
+        pack.addConsumer(api, Machines.CASTING_BASIN, "casting_basin", 4_000L, 16L, 20);
+        pack.addConsumer(api, Machines.ELECTRIC_FURNACE, "electric_furnace", 4_000L, 16L, 20);
+        pack.addConsumer(api, Machines.ELECTRIC_LAMP, "electric_lamp", 500L, 1L, 10);
+        pack.addConsumer(api, Machines.ENCHANTING_STATION, "enchanting_station", 8_000L, 64L, 40);
+        pack.addConsumer(api, Machines.FLUID_ACCUMULATOR, "fluid_accumulator", 2_000L, 8L, 20);
+        pack.addConsumer(api, Machines.GRINDER, "grinder", 4_000L, 16L, 20);
+        pack.addConsumer(api, Machines.GROWTH_ACCELERATOR, "growth_accelerator", 4_000L, 32L, 20);
+        pack.addConsumer(api, Machines.ITEM_REFORMER, "item_reformer", 8_000L, 32L, 20);
+        pack.addConsumer(api, Machines.MACHINE_OBSERVER, "machine_observer", 1_000L, 4L, 20);
+        pack.addConsumer(api, Machines.MOB_GRINDER, "mob_grinder", 8_000L, 32L, 10);
+        pack.addConsumer(api, Machines.QUARRY, "quarry", 32_000L, 128L, 40);
+        pack.addConsumer(api, Machines.SPAWNER_CONTROLLER, "spawner_controller", 16_000L, 64L, 20);
+        pack.addConsumer(api, Machines.TELEPORTER, "teleporter", 16_000L, 256L, 40);
+        pack.addConsumer(api, Machines.TREE_FELLER, "tree_feller", 8_000L, 32L, 20);
+        pack.addConsumer(api, Machines.ENERGY_RELAY, "energy_relay", 8_000L, 8L, 20);
+
+        pack.addConsumer(api, Nuclear.ALCHEMY_CHAMBER, "alchemy_chamber", 16_000L, 64L, 40);
+        pack.addConsumer(api, Nuclear.CENTRIFUGE, "centrifuge", 16_000L, 64L, 20);
+        pack.addConsumer(api, Nuclear.HEAT_EXCHANGER, "heat_exchanger", 8_000L, 16L, 10);
+        pack.addConsumer(api, Nuclear.STEAM_CONDENSER, "steam_condenser", 8_000L, 16L, 10);
+
+        pack.addConsumer(api, Assembly.COMPRESSOR, "compressor", 4_000L, 16L, 20);
+        pack.addConsumer(api, Assembly.DECOMPRESSOR, "decompressor", 4_000L, 16L, 20);
+        pack.addConsumer(api, Assembly.ENDER_HOPPER, "ender_hopper", 2_000L, 4L, 10);
+        pack.addConsumer(api, Assembly.FAST_HOPPER, "fast_hopper", 1_000L, 2L, 10);
+        pack.addConsumer(api, Assembly.ITEM_EXTRACTOR, "item_extractor", 2_000L, 4L, 10);
+        pack.addConsumer(api, Assembly.ITEM_INJECTOR, "item_injector", 2_000L, 4L, 10);
+        pack.addConsumer(api, Assembly.MSS_DRIVE_BAY, "mss_drive_bay", 8_000L, 16L, 20);
+        pack.addConsumer(api, Assembly.MSS_TERMINAL, "mss_terminal", 8_000L, 16L, 20);
+        pack.addConsumer(api, Assembly.UNLIMITED_STORAGE_UNIT, "unlimited_storage_unit", 4_000L, 8L, 20);
+
+        pack.addConsumer(api, Gadgets.CHARGING_STATION, "charging_station", 8_000L, 32L, 10);
+        pack.addConsumer(api, Gadgets.TINKER_TABLE, "tinker_table", 4_000L, 16L, 20);
+
+        return pack;
+    }
+
+    private void addGenerator(
+            SlimefunApi api, SlimefunItemId id, String key, long capacity, long energyPerTick) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        GeneratorLogic logic = new GeneratorLogic(node, energyPerTick);
+        api.ticker().register(logic);
+        generators.put(key, logic);
+        behaviors.add(logic);
+
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeGenerator(ctx, energyPerTick))
+                                .build());
+    }
+
+    private void addBattery(SlimefunApi api, SlimefunItemId id, String key, long capacity) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CAPACITOR, capacity);
+        api.energy().addNode(node);
+        BatteryLogic logic = new BatteryLogic(node);
+        api.ticker().register(logic);
+        batteries.put(key, logic);
+        behaviors.add(logic);
+
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CAPACITOR, capacity)
+                                .logic(ctx -> new BatteryLogic(requireEnergy(ctx)))
+                                .build());
+    }
+
+    private void addConsumer(
+            SlimefunApi api,
+            SlimefunItemId id,
+            String key,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        ConsumerLogic logic = new ConsumerLogic(node, energyPerTick, ticksPerCycle);
+        api.ticker().register(logic);
+        consumers.put(key, logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
+                                .build());
+    }
+
+    private static TickingMachine placeGenerator(PlacedMachineContext ctx, long energyPerTick) {
+        return new GeneratorLogic(requireEnergy(ctx), energyPerTick);
+    }
+
+    private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
+        return ctx.energy()
+                .orElseThrow(() -> new IllegalStateException("Machine placement missing energy node"));
+    }
+}

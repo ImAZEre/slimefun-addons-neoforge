@@ -93,6 +93,13 @@ project(':sfcalc').projectDir = file('modules/sfcalc')
 include ':worldeditslimefun'
 project(':worldeditslimefun').projectDir = file('modules/worldeditslimefun')
 
+// Mechanization — SEPARATE stack (not a Wave addon peer).
+// Isolated top-level module with its own Maven group/version/release story.
+// Preferred long-term home: dedicated ImAZEre/mechanization-neoforge repo
+// (createRepository blocked for Cursor GitHub App; split when available).
+include ':mechanization'
+project(':mechanization').projectDir = file('mechanization')
+
 // Optional composite build against a local slimefun4-neoforge checkout.
 // Disable with -Pslimefun.composite=false (e.g. when resolving from mavenLocal / GitHub Packages only).
 def compositeProp = providers.gradleProperty('slimefun.composite')
