@@ -1,0 +1,34 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.149' apply false
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+// Shared repositories for every module (mavenLocal + optional GitHub Packages for the core).
+subprojects { sub ->
+    sub.repositories {
+        mavenCentral()
+        mavenLocal()
+
+        // Published core artifacts (when not using includeBuild / mavenLocal).
+        // Authenticate with GPR_USER / GPR_KEY properties or GITHUB_ACTOR / GITHUB_TOKEN.
+        def gprUser = sub.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
+        def gprKey = sub.findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
+        if (gprUser && gprKey) {
+            maven {
+                name = 'GitHubPackagesSlimefun'
+                url = uri('https://maven.pkg.github.com/ImAZEre/slimefun4-neoforge')
+                credentials {
+                    username = gprUser
+                    password = gprKey
+                }
+            }
+        }
+    }
+
+    sub.tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+}

@@ -1,0 +1,13 @@
+plugins {
+    id 'base'
+}
+
+description = 'Wave-1 stub: ExoticGarden (not implemented yet)'
+
+tasks.register('stubStatus') {
+    group = 'help'
+    description = 'Prints stub status for this wave-1 module'
+    doLast {
+        logger.lifecycle("${project.name}: stub only — awaiting content port")
+    }
+}
