@@ -21,11 +21,10 @@ project(':infinityexpansion').projectDir = file('modules/infinityexpansion')
 include ':exoticgarden'
 project(':exoticgarden').projectDir = file('modules/exoticgarden')
 
-// Wave-1 stubs (placeholders until content ports land)
-
 include ':fluffymachines'
 project(':fluffymachines').projectDir = file('modules/fluffymachines')
 
+// Wave-1 stubs (placeholders until content ports land)
 include ':dynatech'
 project(':dynatech').projectDir = file('modules/dynatech')
 
