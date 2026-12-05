@@ -14,10 +14,11 @@ rootProject.name = 'slimefun-addons-neoforge'
 include ':simpleutils'
 project(':simpleutils').projectDir = file('modules/simpleutils')
 
-// Wave-1 stubs (placeholders until content ports land)
+// Wave-1 content
 include ':infinityexpansion'
 project(':infinityexpansion').projectDir = file('modules/infinityexpansion')
 
+// Wave-1 stubs (placeholders until content ports land)
 include ':exoticgarden'
 project(':exoticgarden').projectDir = file('modules/exoticgarden')
 

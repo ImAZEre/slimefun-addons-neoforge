@@ -1,0 +1,17 @@
+{
+  "mod.infinityexpansion": "InfinityExpansion",
+  "item.infinityexpansion.void_bit": "Void Bit",
+  "item.infinityexpansion.void_dust": "Void Dust",
+  "item.infinityexpansion.void_ingot": "Void Ingot",
+  "item.infinityexpansion.magsteel": "MagSteel",
+  "item.infinityexpansion.magsteel_plate": "MagSteel Plate",
+  "item.infinityexpansion.machine_circuit": "Machine Circuit",
+  "item.infinityexpansion.machine_core": "Machine Core",
+  "item.infinityexpansion.machine_plate": "Machine Plate",
+  "item.infinityexpansion.compressed_cobblestone_1": "Single Compressed Cobblestone",
+  "item.infinityexpansion.compressed_cobblestone_2": "Double Compressed Cobblestone",
+  "block.infinityexpansion.void_harvester": "Void Harvester",
+  "item.infinityexpansion.void_harvester": "Void Harvester",
+  "block.infinityexpansion.cobble_press": "Cobble Press",
+  "item.infinityexpansion.cobble_press": "Cobble Press"
+}
