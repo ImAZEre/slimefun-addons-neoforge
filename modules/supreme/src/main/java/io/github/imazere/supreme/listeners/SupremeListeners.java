@@ -1,0 +1,41 @@
+package io.github.imazere.supreme.listeners;
+
+import io.github.imazere.supreme.items.Machines;
+import io.github.imazere.supreme.items.Materials;
+import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
+
+/**
+ * Registers item-use / block-interact listeners for Supreme gear stubs and machines.
+ *
+ * <p>Combat / quarry world FX remain TODO; listeners claim events for wiring tests.
+ */
+public final class SupremeListeners {
+    private SupremeListeners() {}
+
+    public static void register(AddonListenerRegistry listeners) {
+        listeners.onItemUse(Materials.ADAMANTIUM_SWORD, ctx -> true);
+        listeners.onItemUse(Materials.ADAMANTIUM_PICKAXE, ctx -> true);
+        listeners.onItemUse(Materials.TITANIUM_SWORD, ctx -> true);
+        listeners.onItemUse(Materials.TITANIUM_PICKAXE, ctx -> true);
+        listeners.onItemUse(Materials.AURUM_SWORD, ctx -> true);
+        listeners.onItemUse(Materials.AURUM_PICKAXE, ctx -> true);
+        listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_I, ctx -> true);
+        listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_II, ctx -> true);
+        listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_III, ctx -> true);
+        listeners.onItemUse(Materials.SHIELD_THORNIUM, ctx -> true);
+
+        listeners.onToolBreak(Materials.ADAMANTIUM_PICKAXE, ctx -> true);
+        listeners.onToolBreak(Materials.TITANIUM_PICKAXE, ctx -> true);
+
+        listeners.onBlockInteract(Machines.CORE_FORGE, ctx -> true);
+        listeners.onBlockInteract(Machines.SUPREME_SMELTERY, ctx -> true);
+        listeners.onBlockInteract(Machines.FORGE_INGOT_I, ctx -> true);
+        listeners.onBlockInteract(Machines.FOUNDRY_I, ctx -> true);
+        listeners.onBlockInteract(Machines.MAGIC_ALTAR_I, ctx -> true);
+        listeners.onBlockInteract(Machines.ELECTRIC_CRAFTER_I, ctx -> true);
+        listeners.onBlockInteract(Machines.COAL_QUARRY, ctx -> true);
+        listeners.onBlockInteract(Machines.MOB_COLLECTOR_MACHINE_I, ctx -> true);
+        listeners.onBlockInteract(Machines.SUPREME_GENERATOR, ctx -> true);
+        listeners.onBlockInteract(Machines.GEAR_FABRICATOR, ctx -> true);
+    }
+}

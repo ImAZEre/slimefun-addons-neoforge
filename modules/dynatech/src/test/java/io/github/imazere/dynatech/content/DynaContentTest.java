@@ -4,11 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.dynatech.DynaTech;
+import io.github.imazere.dynatech.guide.DynaGuide;
 import io.github.imazere.dynatech.items.Machines;
 import io.github.imazere.dynatech.items.Materials;
 import io.github.imazere.dynatech.items.Tools;
@@ -20,11 +23,13 @@ import io.github.imazere.dynatech.machines.MachineBehaviors;
 import io.github.imazere.dynatech.machines.WaterMillLogic;
 import io.github.imazere.dynatech.machines.WindMillLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the full DynaTech catalog against an in-memory {@link SlimefunApi} and exercises
- * tick/energy for deepen generators plus expanded catalog logics.
+ * tick/energy for deepen generators plus expanded catalog logics and fillable API wiring.
  */
 class DynaContentTest {
     @Test
@@ -64,6 +69,23 @@ class DynaContentTest {
         assertEquals(31, api.energy().nodeCount());
         assertEquals(6, behaviors.generators().size());
         assertEquals(20, behaviors.consumers().size());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.WATER_MILL));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.HYDRO_TURBINE));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.CHIPPING_GENERATOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.STARDUST_REACTOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.GROWTH_CHAMBER));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.GROWTH_CHAMBER_MK2_OCEAN));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.ORECHID));
+        assertTrue(api.menus().hasPreset(Machines.GROWTH_CHAMBER));
+        assertTrue(api.menus().hasPreset(Machines.ORECHID));
+        assertTrue(api.guide().itemGroups().get(DynaGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(DynaGuide.RESEARCH_HYDRO).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+
+        assertNotNull(behaviors.generator("durability_generator"));
+        assertNotNull(behaviors.generator("stardust_generator"));
+        assertNotNull(behaviors.consumer("ocean_growth_chamber_mark_2"));
     }
 
     @Test
@@ -80,7 +102,7 @@ class DynaContentTest {
         WindMillLogic wind = behaviors.windMill();
         HydroTurbineLogic hydro = behaviors.hydroTurbine();
         GeneratorLogic culinary = behaviors.generator("culinary_generator");
-        GeneratorLogic stardust = behaviors.generator("stardust_reactor");
+        GeneratorLogic stardust = behaviors.generator("stardust_generator");
         assertNotNull(culinary);
         assertNotNull(stardust);
 
@@ -143,6 +165,28 @@ class DynaContentTest {
             assertTrue(api.ticker().runTick() >= 1);
         }
         assertEquals(1, orechid.cycles());
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = createApi();
+        DynaContent.register(
+                api,
+                new MinecraftItemBridge(
+                        DynaTech.MOD_ID,
+                        DeferredRegister.createItems(DynaTech.MOD_ID),
+                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Machines.GROWTH_CHAMBER));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                Tools.ANGEL_GEM,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
     }
 
     private static SlimefunApi createApi() {

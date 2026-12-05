@@ -4,11 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.exoticgarden.ExoticGarden;
+import io.github.imazere.exoticgarden.guide.ExoticGuide;
 import io.github.imazere.exoticgarden.items.Foods;
 import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Plants;
@@ -18,11 +21,13 @@ import io.github.imazere.exoticgarden.machines.BushGrowthLogic;
 import io.github.imazere.exoticgarden.machines.KitchenLogic;
 import io.github.imazere.exoticgarden.machines.PlantBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the full catalog against an in-memory {@link SlimefunApi} and exercises bush / kitchen
- * ticks.
+ * ticks plus fillable API wiring.
  */
 class ExoticContentTest {
     @Test
@@ -67,6 +72,14 @@ class ExoticContentTest {
         assertEquals(Plants.ALL_BUSHES.size(), behaviors.bushes().size());
         assertNotNull(behaviors.kitchen());
         assertEquals(Tools.KITCHEN, behaviors.kitchen().machineId());
+
+        assertTrue(api.machineDefinitions().isRegistered(Tools.KITCHEN));
+        assertTrue(api.machineDefinitions().isRegistered(Plants.GRAPE_BUSH));
+        assertTrue(api.machineDefinitions().isRegistered(Plants.COWBERRY_BUSH));
+        assertTrue(api.menus().hasPreset(Tools.KITCHEN));
+        assertTrue(api.guide().itemGroups().get(ExoticGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(ExoticGuide.RESEARCH_KITCHEN).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
     }
 
     @Test
@@ -95,5 +108,25 @@ class ExoticContentTest {
         assertEquals(1, behaviors.bush(Plants.TOMATO_BUSH).harvestReady());
         assertEquals(ticks / KitchenLogic.TICKS_PER_CRAFT, kitchen.craftsCompleted());
         assertEquals(0, grape.progress());
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        DeferredRegister.Items items = DeferredRegister.createItems(ExoticGarden.MOD_ID);
+        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(ExoticGarden.MOD_ID);
+        MinecraftItemBridge bridge = new MinecraftItemBridge(ExoticGarden.MOD_ID, items, blocks);
+        ExoticContent.register(api, bridge);
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Tools.KITCHEN));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                Tools.CROOK,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
     }
 }

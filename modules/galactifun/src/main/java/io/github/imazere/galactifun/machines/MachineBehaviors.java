@@ -6,11 +6,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.tick.TickingMachine;
 
-/** Wires Galactifun machine logics into the core ticker + energy network. */
+/**
+ * Wires Galactifun machine logics into the core ticker + energy network, and registers
+ * {@link MachineDefinition}s so place→BE can spawn per-world instances.
+ */
 public final class MachineBehaviors {
     public static final long CIRCUIT_PRESS_CAPACITY = 8_000L;
     public static final long OXYGEN_COLLECTOR_CAPACITY = 6_000L;
@@ -55,38 +63,88 @@ public final class MachineBehaviors {
         pack.circuitPress = new CircuitPressLogic(press);
         api.ticker().register(pack.circuitPress);
         pack.behaviors.add(pack.circuitPress);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.CIRCUIT_PRESS)
+                                .energy(EnergyNodeType.CONSUMER, CIRCUIT_PRESS_CAPACITY)
+                                .logic(ctx -> new CircuitPressLogic(requireEnergy(ctx)))
+                                .build());
 
         EnergyNode oxygen = EnergyNode.create(EnergyNodeType.CONSUMER, OXYGEN_COLLECTOR_CAPACITY);
         api.energy().addNode(oxygen);
         pack.oxygenCollector = new OxygenCollectorLogic(oxygen);
         api.ticker().register(pack.oxygenCollector);
         pack.behaviors.add(pack.oxygenCollector);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.OXYGEN_COLLECTOR)
+                                .energy(EnergyNodeType.CONSUMER, OXYGEN_COLLECTOR_CAPACITY)
+                                .logic(ctx -> new OxygenCollectorLogic(requireEnergy(ctx)))
+                                .build());
 
-        pack.addConsumer(api, "diamond_anvil", DIAMOND_ANVIL_CAPACITY, 512L, 40);
-        pack.addConsumer(api, "atmospheric_harvester", ATMOSPHERIC_HARVESTER_CAPACITY, 16L, 30);
-        pack.addConsumer(api, "chemical_reactor", CHEMICAL_REACTOR_CAPACITY, 64L, 25);
-        pack.addConsumer(api, "electrolyzer", ELECTROLYZER_CAPACITY, 64L, 25);
-        pack.addGenerator(api, "fusion_reactor", FUSION_REACTOR_CAPACITY, 1024L);
+        pack.addConsumer(api, Machines.DIAMOND_ANVIL, "diamond_anvil", DIAMOND_ANVIL_CAPACITY, 512L, 40);
+        pack.addConsumer(
+                api,
+                Machines.ATMOSPHERIC_HARVESTER,
+                "atmospheric_harvester",
+                ATMOSPHERIC_HARVESTER_CAPACITY,
+                16L,
+                30);
+        pack.addConsumer(
+                api, Machines.CHEMICAL_REACTOR, "chemical_reactor", CHEMICAL_REACTOR_CAPACITY, 64L, 25);
+        pack.addConsumer(api, Machines.ELECTROLYZER, "electrolyzer", ELECTROLYZER_CAPACITY, 64L, 25);
+        pack.addGenerator(api, Machines.FUSION_REACTOR, "fusion_reactor", FUSION_REACTOR_CAPACITY, 1024L);
 
         return pack;
     }
 
     private void addConsumer(
-            SlimefunApi api, String key, long capacity, long energyPerTick, int ticksPerCycle) {
+            SlimefunApi api,
+            SlimefunItemId id,
+            String key,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
         ConsumerLogic logic = new ConsumerLogic(node, energyPerTick, ticksPerCycle);
         api.ticker().register(logic);
         consumers.put(key, logic);
         behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
+                                .build());
     }
 
-    private void addGenerator(SlimefunApi api, String key, long capacity, long energyPerTick) {
+    private void addGenerator(
+            SlimefunApi api, SlimefunItemId id, String key, long capacity, long energyPerTick) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
         api.energy().addNode(node);
         GeneratorLogic logic = new GeneratorLogic(node, energyPerTick);
         api.ticker().register(logic);
         generators.put(key, logic);
         behaviors.add(logic);
+
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeGenerator(ctx, energyPerTick))
+                                .build());
+    }
+
+    private static TickingMachine placeGenerator(PlacedMachineContext ctx, long energyPerTick) {
+        return new GeneratorLogic(requireEnergy(ctx), energyPerTick);
+    }
+
+    private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
+        return ctx.energy()
+                .orElseThrow(() -> new IllegalStateException("Machine placement missing energy node"));
     }
 }

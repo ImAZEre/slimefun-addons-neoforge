@@ -1,14 +1,18 @@
 package io.github.imazere.fluffymachines.content;
 
+import io.github.imazere.fluffymachines.guide.FluffyGuide;
 import io.github.imazere.fluffymachines.items.Machines;
 import io.github.imazere.fluffymachines.items.ToolsAndMisc;
+import io.github.imazere.fluffymachines.listeners.FluffyListeners;
 import io.github.imazere.fluffymachines.machines.MachineBehaviors;
+import io.github.imazere.fluffymachines.menu.FluffyMenus;
+import io.github.imazere.fluffymachines.multiblock.CrankGeneratorMultiblock;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the full FluffyMachines catalog into the core API + Minecraft bridge, and wires
- * logical machine tick/energy behaviours for electric machines.
+ * menus, guide, listeners, multiblocks, and machine definitions.
  */
 public final class FluffyContent {
     private FluffyContent() {}
@@ -18,6 +22,12 @@ public final class FluffyContent {
         Machines.register(api.items(), bridge);
         ToolsAndMisc.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
+
+        FluffyMenus.register(api.menus());
+        FluffyGuide.register(api.guide());
+        CrankGeneratorMultiblock.register(api.multiblocks());
+        FluffyListeners.register(api.listeners());
+
         return MachineBehaviors.register(api);
     }
 }

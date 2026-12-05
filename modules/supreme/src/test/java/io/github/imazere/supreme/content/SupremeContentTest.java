@@ -1,21 +1,26 @@
 package io.github.imazere.supreme.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.supreme.Supreme;
+import io.github.imazere.supreme.guide.SupremeGuide;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.supreme.machines.CoreForgeLogic;
 import io.github.imazere.supreme.machines.ElectricConsumerLogic;
 import io.github.imazere.supreme.machines.GeneratorLogic;
 import io.github.imazere.supreme.machines.MachineBehaviors;
-import io.github.imazere.supreme.machines.SupremeSmelteryLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class SupremeContentTest {
@@ -42,17 +47,41 @@ class SupremeContentTest {
         assertEquals(14, api.energy().nodeCount());
         assertEquals(8, behaviors.consumerCount());
         assertEquals(4, behaviors.generatorCount());
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.CORE_FORGE));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.SUPREME_SMELTERY));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.COAL_QUARRY));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.SUPREME_GENERATOR));
+        assertEquals(14, api.machineDefinitions().size());
+        assertTrue(api.menus().hasPreset(Machines.CORE_FORGE));
+        assertTrue(api.menus().hasPreset(Machines.COAL_QUARRY));
+        assertTrue(api.guide().itemGroups().get(SupremeGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(SupremeGuide.RESEARCH_FORGE).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = createApi();
+        SupremeContent.register(api, bridge());
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Machines.CORE_FORGE));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                Materials.ADAMANTIUM_SWORD,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
     }
 
     @Test
     void coreForgeRequiresEnergyAndProduces() {
         SlimefunApi api = createApi();
-        MachineBehaviors behaviors = SupremeContent.register(
-                api,
-                new MinecraftItemBridge(
-                        Supreme.MOD_ID,
-                        DeferredRegister.createItems(Supreme.MOD_ID),
-                        DeferredRegister.createBlocks(Supreme.MOD_ID)));
+        MachineBehaviors behaviors = SupremeContent.register(api, bridge());
 
         CoreForgeLogic logic = behaviors.coreForge();
         long needed = CoreForgeLogic.ENERGY_PER_TICK * CoreForgeLogic.TICKS_PER_CORE;
@@ -66,12 +95,7 @@ class SupremeContentTest {
     @Test
     void quarryConsumerAndAquaGeneratorTick() {
         SlimefunApi api = createApi();
-        MachineBehaviors behaviors = SupremeContent.register(
-                api,
-                new MinecraftItemBridge(
-                        Supreme.MOD_ID,
-                        DeferredRegister.createItems(Supreme.MOD_ID),
-                        DeferredRegister.createBlocks(Supreme.MOD_ID)));
+        MachineBehaviors behaviors = SupremeContent.register(api, bridge());
 
         ElectricConsumerLogic quarry = behaviors.consumer("coal_quarry");
         quarry.energy().insert(160L * 40);
@@ -88,5 +112,12 @@ class SupremeContentTest {
 
     private static SlimefunApi createApi() {
         return SlimefunApi.createDefault();
+    }
+
+    private static MinecraftItemBridge bridge() {
+        return new MinecraftItemBridge(
+                Supreme.MOD_ID,
+                DeferredRegister.createItems(Supreme.MOD_ID),
+                DeferredRegister.createBlocks(Supreme.MOD_ID));
     }
 }

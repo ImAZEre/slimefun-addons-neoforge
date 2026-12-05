@@ -7,14 +7,14 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.exoticgarden.items.Plants;
+import io.github.imazere.exoticgarden.items.Tools;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
 
 /**
- * Wires full-catalog plant growth logics and Kitchen into the core ticker.
- *
- * <p>Call {@link #register(SlimefunApi)} once during content registration. Returns the live
- * behavior handles for tests; world placement still does not auto-spawn instances.
+ * Wires ExoticGarden bush growth and Kitchen into the core ticker, and registers
+ * {@link MachineDefinition}s so place→BE can spawn per-world instances.
  */
 public final class PlantBehaviors {
     private final Map<SlimefunItemId, BushGrowthLogic> bushesById = new LinkedHashMap<>();
@@ -45,10 +45,22 @@ public final class PlantBehaviors {
             api.ticker().register(logic);
             pack.bushes.add(logic);
             pack.bushesById.put(bushId, logic);
+
+            final SlimefunItemId id = bushId;
+            api.machineDefinitions()
+                    .register(
+                            MachineDefinition.builder(id)
+                                    .logic(ctx -> new BushGrowthLogic(id))
+                                    .build());
         }
 
         pack.kitchen = new KitchenLogic();
         api.ticker().register(pack.kitchen);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Tools.KITCHEN)
+                                .logic(ctx -> new KitchenLogic())
+                                .build());
 
         return pack;
     }

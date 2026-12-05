@@ -1,17 +1,20 @@
 package io.github.imazere.exoticgarden.content;
 
+import io.github.imazere.exoticgarden.guide.ExoticGuide;
 import io.github.imazere.exoticgarden.items.Foods;
 import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Plants;
 import io.github.imazere.exoticgarden.items.Tools;
 import io.github.imazere.exoticgarden.items.Trees;
+import io.github.imazere.exoticgarden.listeners.ExoticListeners;
 import io.github.imazere.exoticgarden.machines.PlantBehaviors;
+import io.github.imazere.exoticgarden.menu.ExoticMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers the full ExoticGarden catalog into the core API + Minecraft bridge, and wires
- * logical plant growth / Kitchen tick behaviours.
+ * Registers the full ExoticGarden catalog into the core API + Minecraft bridge, and wires menus,
+ * guide, listeners, and plant/kitchen machine definitions.
  */
 public final class ExoticContent {
     /** Expected Slimefun item count for the full catalog port. */
@@ -31,6 +34,11 @@ public final class ExoticContent {
         MagicalPlants.registerRecipes(api.recipes());
         Foods.registerRecipes(api.recipes());
         Tools.registerRecipes(api.recipes());
+
+        ExoticMenus.register(api.menus());
+        ExoticGuide.register(api.guide());
+        ExoticListeners.register(api.listeners());
+
         return PlantBehaviors.register(api);
     }
 }

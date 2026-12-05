@@ -4,11 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.fluffymachines.FluffyMachines;
+import io.github.imazere.fluffymachines.guide.FluffyGuide;
 import io.github.imazere.fluffymachines.items.Machines;
 import io.github.imazere.fluffymachines.items.ToolsAndMisc;
 import io.github.imazere.fluffymachines.machines.ChargingBenchLogic;
@@ -17,11 +20,14 @@ import io.github.imazere.fluffymachines.machines.ElectricConsumerLogic;
 import io.github.imazere.fluffymachines.machines.GeneratorCoreLogic;
 import io.github.imazere.fluffymachines.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers full FluffyMachines catalog against an in-memory {@link SlimefunApi} and exercises tick/energy.
+ * Registers full FluffyMachines catalog against an in-memory {@link SlimefunApi} and exercises
+ * tick/energy plus fillable API wiring.
  */
 class FluffyContentTest {
     private static final int TOOL_COUNT = ToolsAndMisc.ALL.length;
@@ -58,6 +64,17 @@ class FluffyContentTest {
         assertEquals(11, behaviors.consumers().size());
         assertNotNull(behaviors.consumer("smart_factory"));
         assertNotNull(behaviors.consumer("dust_recycler"));
+
+        assertTrue(api.machineDefinitions().isRegistered(Machines.DUST_FABRICATOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.CHARGING_BENCH));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.GENERATOR_CORE));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.SMART_FACTORY));
+        assertTrue(api.menus().hasPreset(Machines.DUST_FABRICATOR));
+        assertTrue(api.menus().hasPreset(Machines.CHARGING_BENCH));
+        assertTrue(api.multiblocks().isRegistered(Machines.CRANK_GENERATOR));
+        assertTrue(api.guide().itemGroups().get(FluffyGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(FluffyGuide.RESEARCH_AUTOCRAFT).isPresent());
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
     }
 
     @Test
@@ -73,7 +90,6 @@ class FluffyContentTest {
         GeneratorCoreLogic generator = behaviors.generatorCore();
         ElectricConsumerLogic autoCrafter = behaviors.consumer("auto_crafting_table");
 
-        // Without energy, consumers idle (generator still works)
         assertTrue(api.ticker().runTick() >= 1);
         assertEquals(0, fabricator.fabrications());
         assertEquals(0, bench.chargeCycles());
@@ -96,5 +112,25 @@ class FluffyContentTest {
         assertEquals(0, bench.energy().stored());
         assertEquals(0, autoCrafter.energy().stored());
         assertEquals(1 + DustFabricatorLogic.TICKS_PER_FABRICATION, generator.ticksGenerated());
+    }
+
+    @Test
+    void menusAndListenersWireThroughCoreApi() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        DeferredRegister.Items items = DeferredRegister.createItems(FluffyMachines.MOD_ID);
+        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(FluffyMachines.MOD_ID);
+        MinecraftItemBridge bridge = new MinecraftItemBridge(FluffyMachines.MOD_ID, items, blocks);
+        FluffyContent.register(api, bridge);
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        assertNotNull(api.menus().create(loc, Machines.DUST_FABRICATOR));
+        assertEquals(1, api.menus().liveMenuCount());
+
+        ItemUseContext use = ItemUseContext.inAir(
+                ToolsAndMisc.WATERING_CAN,
+                UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                "tester",
+                true);
+        assertTrue(api.listeners().dispatchItemUse(use));
     }
 }

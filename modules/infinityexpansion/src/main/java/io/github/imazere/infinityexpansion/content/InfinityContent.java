@@ -1,5 +1,6 @@
 package io.github.imazere.infinityexpansion.content;
 
+import io.github.imazere.infinityexpansion.guide.InfinityGuide;
 import io.github.imazere.infinityexpansion.items.Blocks;
 import io.github.imazere.infinityexpansion.items.Gear;
 import io.github.imazere.infinityexpansion.items.Generators;
@@ -9,13 +10,15 @@ import io.github.imazere.infinityexpansion.items.MobData;
 import io.github.imazere.infinityexpansion.items.Quarries;
 import io.github.imazere.infinityexpansion.items.SlimefunExtension;
 import io.github.imazere.infinityexpansion.items.Storage;
+import io.github.imazere.infinityexpansion.listeners.InfinityListeners;
 import io.github.imazere.infinityexpansion.machines.MachineBehaviors;
+import io.github.imazere.infinityexpansion.menu.InfinityMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the full InfinityExpansion catalog into the core API + Minecraft bridge, and wires
- * logical machine tick/energy behaviours.
+ * menus, guide, listeners, and machine definitions.
  */
 public final class InfinityContent {
     private InfinityContent() {}
@@ -43,6 +46,10 @@ public final class InfinityContent {
         Quarries.registerRecipes(api.recipes());
         MobData.registerRecipes(api.recipes());
         SlimefunExtension.registerRecipes(api.recipes());
+
+        InfinityMenus.register(api.menus());
+        InfinityGuide.register(api.guide());
+        InfinityListeners.register(api.listeners());
 
         return MachineBehaviors.register(api);
     }
