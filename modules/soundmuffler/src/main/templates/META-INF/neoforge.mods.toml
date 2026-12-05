@@ -1,0 +1,32 @@
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ImAZEre"
+description='''
+SoundMuffler (NeoForge) - first playable slice: muffler materials + sound muffler block.
+Upstream reference: SoundMuffler.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="slimefun"
+    type="required"
+    versionRange="[${slimefun_version},)"
+    ordering="NONE"
+    side="BOTH"

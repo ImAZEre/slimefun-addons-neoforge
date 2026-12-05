@@ -40,6 +40,12 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+
+    // Puts NeoForge/Minecraft on the unit-test classpath (DeferredRegister, etc.).
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
 }
 
 configurations {
@@ -49,6 +55,13 @@ configurations {
 dependencies {
     // Slimefun core — resolved via composite build, mavenLocal, or GitHub Packages (see root README).
     implementation "${slimefun_group}:${slimefun_artifact}:${slimefun_version}"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

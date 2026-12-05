@@ -6,7 +6,8 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="ImAZEre"
 description='''
-Empty sample Slimefun addon (NeoForge). Scaffold only.
+SimpleUtils (NeoForge) - first playable slice: utility items + crafting helpers.
+Upstream reference: SimpleUtils.
 '''
 
 [[dependencies.${mod_id}]]

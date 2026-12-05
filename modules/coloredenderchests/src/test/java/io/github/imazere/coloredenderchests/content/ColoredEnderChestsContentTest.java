@@ -1,0 +1,56 @@
+package io.github.imazere.coloredenderchests.content;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import io.github.imazere.coloredenderchests.ColoredEnderChests;
+import io.github.imazere.coloredenderchests.items.Machines;
+import io.github.imazere.coloredenderchests.items.Materials;
+import io.github.imazere.coloredenderchests.machines.ElectricConsumerLogic;
+import io.github.imazere.coloredenderchests.machines.MachineBehaviors;
+import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+
+class ColoredEnderChestsContentTest {
+    @Test
+    void registersMaterialsMachinesAndRecipes() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        DeferredRegister.Items items = DeferredRegister.createItems(ColoredEnderChests.MOD_ID);
+        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(ColoredEnderChests.MOD_ID);
+        MinecraftItemBridge bridge = new MinecraftItemBridge(ColoredEnderChests.MOD_ID, items, blocks);
+
+        MachineBehaviors behaviors = ColoredEnderChestsContent.register(api, bridge);
+
+        assertTrue(api.items().contains(Materials.ENDER_CHEST_FRAME));
+        assertTrue(api.items().contains(Machines.WHITE_ENDER_CHEST));
+        assertEquals(8, api.items().size());
+        assertEquals(8, bridge.size());
+        assertTrue(api.recipes().size() >= 8);
+        assertEquals(5, api.ticker().size());
+        assertEquals(5, api.energy().nodeCount());
+        assertEquals(5, behaviors.consumerCount());
+        assertEquals(0, behaviors.generatorCount());
+    }
+
+    @Test
+    void consumerCompletesCycleWithEnergy() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MachineBehaviors behaviors = ColoredEnderChestsContent.register(
+                api,
+                new MinecraftItemBridge(
+                        ColoredEnderChests.MOD_ID,
+                        DeferredRegister.createItems(ColoredEnderChests.MOD_ID),
+                        DeferredRegister.createBlocks(ColoredEnderChests.MOD_ID)));
+
+        ElectricConsumerLogic logic = behaviors.consumer("white_ender_chest");
+        logic.energy().insert(10_000L);
+        for (int i = 0; i < 40; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(logic.cycles() >= 1);
+    }
+}

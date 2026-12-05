@@ -47,7 +47,7 @@ project(':gastronomicon').projectDir = file('modules/gastronomicon')
 include ':supreme'
 project(':supreme').projectDir = file('modules/supreme')
 
-// Wave-3 content (batch 1 first slices)
+// Wave-3 content
 include ':compressioncraft'
 project(':compressioncraft').projectDir = file('modules/compressioncraft')
 
@@ -71,6 +71,27 @@ project(':fnamplifications').projectDir = file('modules/fnamplifications')
 
 include ':electricspawners'
 project(':electricspawners').projectDir = file('modules/electricspawners')
+
+include ':soundmuffler'
+project(':soundmuffler').projectDir = file('modules/soundmuffler')
+
+include ':slimefunorechunks'
+project(':slimefunorechunks').projectDir = file('modules/slimefunorechunks')
+
+include ':coloredenderchests'
+project(':coloredenderchests').projectDir = file('modules/coloredenderchests')
+
+include ':geneticchickengineering'
+project(':geneticchickengineering').projectDir = file('modules/geneticchickengineering')
+
+include ':transcendence'
+project(':transcendence').projectDir = file('modules/transcendence')
+
+include ':sfcalc'
+project(':sfcalc').projectDir = file('modules/sfcalc')
+
+include ':worldeditslimefun'
+project(':worldeditslimefun').projectDir = file('modules/worldeditslimefun')
 
 // Optional composite build against a local slimefun4-neoforge checkout.
 // Disable with -Pslimefun.composite=false (e.g. when resolving from mavenLocal / GitHub Packages only).

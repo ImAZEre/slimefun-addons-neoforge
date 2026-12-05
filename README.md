@@ -19,7 +19,7 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 
 | Module | Status |
 | --- | --- |
-| `simpleutils` | Empty sample NeoForge addon (depends on slimefun) |
+| `simpleutils` | First playable slice (utilities + auto crafter/placer) |
 | `infinityexpansion` | First playable slice (void materials + 2 machines) |
 | `exoticgarden` | First playable slice (berries/plants + juices/foods) |
 | `fluffymachines` | First playable slice (tools/misc + early machines) |
@@ -37,6 +37,13 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 | `advancedtech` | First playable slice (circuits + assembler/generator) |
 | `fnamplifications` | First playable slice (scrap + amplifier/generator) |
 | `electricspawners` | First playable slice (essences + electric spawners) |
+| `soundmuffler` | First playable slice (acoustic mats + mufflers) |
+| `slimefunorechunks` | First playable slice (ore chunks + grinder/washer) |
+| `coloredenderchests` | First playable slice (colored ender chests + linker) |
+| `geneticchickengineering` | First playable slice (genes + incubator/mutation) |
+| `transcendence` | First playable slice (end mats + void/horizon machines) |
+| `sfcalc` | First playable slice (calc chips + recipe analyzer) |
+| `worldeditslimefun` | First playable slice (bridge tokens + schematic binder) |
 
 Sibling resource pack: [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack).
 
