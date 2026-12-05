@@ -1,0 +1,17 @@
+{
+  "mod.fluffymachines": "FluffyMachines",
+  "item.fluffymachines.watering_can": "Watering Can",
+  "item.fluffymachines.scythe": "Scythe",
+  "item.fluffymachines.fluffy_wrench": "Fluffy Wrench",
+  "item.fluffymachines.helicopter_hat": "Helicopter Hat",
+  "item.fluffymachines.fireproof_rune": "Fireproof Rune",
+  "item.fluffymachines.ancient_book": "Ancient Book",
+  "block.fluffymachines.auto_crafting_table": "Auto Crafting Table",
+  "item.fluffymachines.auto_crafting_table": "Auto Crafting Table",
+  "block.fluffymachines.water_sprinkler": "Water Sprinkler",
+  "item.fluffymachines.water_sprinkler": "Water Sprinkler",
+  "block.fluffymachines.generator_core": "Generator Core",
+  "item.fluffymachines.generator_core": "Generator Core",
+  "block.fluffymachines.mini_fluffy_barrel": "Mini Fluffy Barrel",
+  "item.fluffymachines.mini_fluffy_barrel": "Mini Fluffy Barrel"
+}
