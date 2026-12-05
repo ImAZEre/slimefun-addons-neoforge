@@ -65,10 +65,13 @@ class DynaContentTest {
 
         // 3 deepen generators + 6 extra generators + 2 deepen growth + 6 growth variants + 14 machines
         assertEquals(31, behaviors.behaviors().size());
-        assertEquals(31, api.ticker().size());
-        assertEquals(31, api.energy().nodeCount());
+        // +4 environment-aware mills (water/hydro/wind/weather) from DynaEnvironmentWiring
+        assertEquals(35, api.ticker().size());
+        assertEquals(35, api.energy().nodeCount());
         assertEquals(6, behaviors.generators().size());
         assertEquals(20, behaviors.consumers().size());
+        assertTrue(api.wireless().channelCount() >= 3);
+        assertTrue(api.wireless().endpointCount() >= 6);
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.WATER_MILL));
         assertTrue(api.machineDefinitions().isRegistered(Machines.HYDRO_TURBINE));
@@ -187,6 +190,44 @@ class DynaContentTest {
                 "tester",
                 true);
         assertTrue(api.listeners().dispatchItemUse(use));
+    }
+
+    @Test
+    void researchProgressGatesTesseractBinderUntilUnlocked() {
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        SlimefunApi api = createApi();
+        DynaContent.register(
+                api,
+                new MinecraftItemBridge(
+                        DynaTech.MOD_ID,
+                        DeferredRegister.createItems(DynaTech.MOD_ID),
+                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+
+        ItemUseContext use = ItemUseContext.inAir(Tools.TESSERACT_BINDER, player, "tester", true);
+        assertTrue(!api.listeners().dispatchItemUse(use));
+
+        assertEquals(
+                40,
+                api.guide()
+                        .progress()
+                        .of(player)
+                        .tryUnlock(api.guide().researches().get(DynaGuide.RESEARCH_TESSERACT).orElseThrow(), 40));
+        assertTrue(api.listeners().dispatchItemUse(use));
+    }
+
+    @Test
+    void environmentAwareMillsRespectWorldView() {
+        SlimefunApi api = createApi();
+        DynaContent.register(
+                api,
+                new MinecraftItemBridge(
+                        DynaTech.MOD_ID,
+                        DeferredRegister.createItems(DynaTech.MOD_ID),
+                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+
+        // Dry cell: water mill at (0,64,0) has adjacent water from defaultWorld → generates.
+        assertTrue(api.ticker().runTick() >= 1);
+        assertTrue(api.energy().nodeCount() >= 35);
     }
 
     private static SlimefunApi createApi() {

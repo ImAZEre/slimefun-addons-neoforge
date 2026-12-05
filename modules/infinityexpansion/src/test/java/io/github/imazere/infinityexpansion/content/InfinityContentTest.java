@@ -137,12 +137,15 @@ class InfinityContentTest {
         assertNotNull(api.menus().create(loc, Machines.COBBLE_PRESS));
         assertEquals(1, api.menus().liveMenuCount());
 
-        ItemUseContext use = ItemUseContext.inAir(
-                Gear.INFINITY_PICKAXE,
-                UUID.fromString("00000000-0000-0000-0000-000000000042"),
-                "tester",
-                true);
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        ItemUseContext use = ItemUseContext.inAir(Gear.INFINITY_PICKAXE, player, "tester", true);
+        assertTrue(!api.listeners().dispatchItemUse(use));
+        api.guide()
+                .progress()
+                .of(player)
+                .tryUnlock(api.guide().researches().get(InfinityGuide.RESEARCH_GEAR).orElseThrow(), 40);
         assertTrue(api.listeners().dispatchItemUse(use));
+        assertTrue(api.storage().size() >= 5);
     }
 
     private static SlimefunApi createApi() {

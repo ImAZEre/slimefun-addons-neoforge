@@ -25,7 +25,7 @@ public final class WorldEditSlimefunContent {
 
         WorldEditSlimefunMenus.register(api.menus());
         WorldEditSlimefunGuide.register(api.guide());
-        WorldEditSlimefunListeners.register(api.listeners());
+        WorldEditSlimefunListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

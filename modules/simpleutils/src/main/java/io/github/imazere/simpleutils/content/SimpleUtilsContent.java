@@ -25,7 +25,7 @@ public final class SimpleUtilsContent {
 
         SimpleUtilsMenus.register(api.menus());
         SimpleUtilsGuide.register(api.guide());
-        SimpleUtilsListeners.register(api.listeners());
+        SimpleUtilsListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

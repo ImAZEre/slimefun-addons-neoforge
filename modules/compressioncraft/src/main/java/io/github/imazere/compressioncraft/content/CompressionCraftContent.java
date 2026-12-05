@@ -25,7 +25,7 @@ public final class CompressionCraftContent {
 
         CompressionCraftMenus.register(api.menus());
         CompressionCraftGuide.register(api.guide());
-        CompressionCraftListeners.register(api.listeners());
+        CompressionCraftListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

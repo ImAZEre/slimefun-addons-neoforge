@@ -13,6 +13,7 @@ import io.github.imazere.infinityexpansion.items.Storage;
 import io.github.imazere.infinityexpansion.listeners.InfinityListeners;
 import io.github.imazere.infinityexpansion.machines.MachineBehaviors;
 import io.github.imazere.infinityexpansion.menu.InfinityMenus;
+import io.github.imazere.infinityexpansion.storage.InfinityStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -49,7 +50,8 @@ public final class InfinityContent {
 
         InfinityMenus.register(api.menus());
         InfinityGuide.register(api.guide());
-        InfinityListeners.register(api.listeners());
+        InfinityListeners.register(api.listeners(), api.guide());
+        InfinityStorageWiring.register(api);
 
         return MachineBehaviors.register(api);
     }

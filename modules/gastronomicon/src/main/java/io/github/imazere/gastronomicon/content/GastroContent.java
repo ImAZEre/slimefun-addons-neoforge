@@ -6,9 +6,11 @@ import io.github.imazere.gastronomicon.items.Foods;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Materials;
 import io.github.imazere.gastronomicon.items.Tools;
+import io.github.imazere.gastronomicon.food.GastroFoodWiring;
 import io.github.imazere.gastronomicon.listeners.GastroListeners;
 import io.github.imazere.gastronomicon.machines.MachineBehaviors;
 import io.github.imazere.gastronomicon.menu.GastroMenus;
+import io.github.imazere.gastronomicon.worldgen.GastroWorldgenWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -33,7 +35,9 @@ public final class GastroContent {
 
         GastroMenus.register(api.menus());
         GastroGuide.register(api.guide());
-        GastroListeners.register(api.listeners());
+        GastroListeners.register(api.listeners(), api.guide());
+        GastroFoodWiring.register(api);
+        GastroWorldgenWiring.register(api);
 
         return MachineBehaviors.register(api);
     }

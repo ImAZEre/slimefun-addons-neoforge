@@ -25,7 +25,7 @@ public final class UltimateGenerators2Content {
 
         UltimateGenerators2Menus.register(api.menus());
         UltimateGenerators2Guide.register(api.guide());
-        UltimateGenerators2Listeners.register(api.listeners());
+        UltimateGenerators2Listeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

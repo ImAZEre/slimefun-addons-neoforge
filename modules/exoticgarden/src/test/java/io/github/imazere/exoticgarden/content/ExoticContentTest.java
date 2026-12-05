@@ -128,5 +128,8 @@ class ExoticContentTest {
                 "tester",
                 true);
         assertTrue(api.listeners().dispatchItemUse(use));
+        assertTrue(api.foods().size() >= 50);
+        assertTrue(api.worldgen().plantCount() >= Plants.ALL_BUSHES.size());
+        assertTrue(api.worldgen().structureCount() >= 9);
     }
 }

@@ -25,7 +25,7 @@ public final class FNAmplificationsContent {
 
         FNAmplificationsMenus.register(api.menus());
         FNAmplificationsGuide.register(api.guide());
-        FNAmplificationsListeners.register(api.listeners());
+        FNAmplificationsListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

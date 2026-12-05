@@ -25,7 +25,7 @@ public final class FastMachinesContent {
 
         FastMachinesMenus.register(api.menus());
         FastMachinesGuide.register(api.guide());
-        FastMachinesListeners.register(api.listeners());
+        FastMachinesListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

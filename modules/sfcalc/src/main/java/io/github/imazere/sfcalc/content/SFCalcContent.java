@@ -25,7 +25,7 @@ public final class SFCalcContent {
 
         SFCalcMenus.register(api.menus());
         SFCalcGuide.register(api.guide());
-        SFCalcListeners.register(api.listeners());
+        SFCalcListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

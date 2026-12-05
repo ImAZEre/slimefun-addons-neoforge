@@ -1,5 +1,6 @@
 package io.github.imazere.mechanization.content;
 
+import io.github.imazere.mechanization.fluid.MechFluidWiring;
 import io.github.imazere.mechanization.guide.MechGuide;
 import io.github.imazere.mechanization.items.Assembly;
 import io.github.imazere.mechanization.items.Gadgets;
@@ -10,6 +11,8 @@ import io.github.imazere.mechanization.listeners.MechListeners;
 import io.github.imazere.mechanization.machines.MachineBehaviors;
 import io.github.imazere.mechanization.menu.MechMenus;
 import io.github.imazere.mechanization.multiblock.ReactorMultiblock;
+import io.github.imazere.mechanization.storage.MechStorageWiring;
+import io.github.imazere.mechanization.worldgen.MechWorldgenWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -33,7 +36,10 @@ public final class MechContent {
         MechMenus.register(api.menus());
         MechGuide.register(api.guide());
         ReactorMultiblock.register(api.multiblocks());
-        MechListeners.register(api.listeners());
+        MechListeners.register(api.listeners(), api.guide());
+        MechFluidWiring.register(api);
+        MechStorageWiring.register(api);
+        MechWorldgenWiring.register(api);
 
         return MachineBehaviors.register(api);
     }
