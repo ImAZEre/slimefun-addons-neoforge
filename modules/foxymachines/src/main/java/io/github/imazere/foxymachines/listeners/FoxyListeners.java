@@ -39,7 +39,12 @@ public final class FoxyListeners {
         listeners.onToolBreak(Gear.ELUCIDATOR, ctx -> true);
         listeners.onToolBreak(Tools.BERRY_BUSH_TRIMMER, ctx -> true);
 
-        listeners.onBlockInteract(Machines.ELECTRIC_FURNACE, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.ELECTRIC_FURNACE,
+                ctx ->
+                        guide.progress()
+                                .of(ctx.playerId())
+                                .canAccessItem(guide.researches(), Machines.ELECTRIC_FURNACE));
         listeners.onBlockInteract(
                 Machines.IMPROVEMENT_CHAMBER,
                 ctx ->
@@ -48,7 +53,12 @@ public final class FoxyListeners {
                                 .canAccessItem(guide.researches(), Machines.IMPROVEMENT_CHAMBER));
         listeners.onBlockInteract(Machines.ELECTRIC_GOLD_REFINERY, ctx -> true);
         listeners.onBlockInteract(Machines.POTION_MIXER, ctx -> true);
-        listeners.onBlockInteract(Machines.IMPROVEMENT_FORGE, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.IMPROVEMENT_FORGE,
+                ctx ->
+                        guide.progress()
+                                .of(ctx.playerId())
+                                .canAccessItem(guide.researches(), Machines.IMPROVEMENT_FORGE));
         listeners.onBlockInteract(Machines.FORCEFIELD_ENGINE, ctx -> true);
         listeners.onBlockInteract(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE, ctx -> true);
     }

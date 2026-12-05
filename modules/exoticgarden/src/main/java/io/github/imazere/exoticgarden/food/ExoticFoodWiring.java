@@ -2,11 +2,14 @@ package io.github.imazere.exoticgarden.food;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import io.github.imazere.exoticgarden.items.Foods;
+import io.github.imazere.exoticgarden.items.Plants;
+import io.github.imazere.exoticgarden.items.Trees;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.food.FoodComponent;
 import io.github.imazere.slimefun.api.food.FoodEffect;
@@ -30,7 +33,7 @@ public final class ExoticFoodWiring {
             if (id.path().contains("wine") || id.path().contains("tea")) {
                 builder.effect(FoodEffect.of("minecraft:regeneration", 100, 0));
             }
-            if (id.path().contains("smoothie") || id.path().contains("juice")) {
+            if (id.path().contains("smoothie") || id.path().contains("juice") || id.path().contains("milk")) {
                 builder.alwaysEdible(true);
             }
             foods.register(builder.build());
@@ -40,22 +43,55 @@ public final class ExoticFoodWiring {
     }
 
     public static List<SlimefunItemId> edibleIds() {
-        List<SlimefunItemId> ids = new ArrayList<>();
-        for (Field field : Foods.class.getFields()) {
+        Set<SlimefunItemId> ids = new LinkedHashSet<>();
+        collectFrom(Foods.class, ids, true);
+        collectFrom(Plants.class, ids, false);
+        collectFrom(Trees.class, ids, false);
+        return List.copyOf(ids);
+    }
+
+    private static void collectFrom(Class<?> type, Set<SlimefunItemId> ids, boolean foodsClass) {
+        for (Field field : type.getFields()) {
             if (!Modifier.isStatic(field.getModifiers()) || field.getType() != SlimefunItemId.class) {
                 continue;
             }
             try {
                 SlimefunItemId id = (SlimefunItemId) field.get(null);
-                if (id == null || id.equals(Foods.ICE_CUBE)) {
+                if (id == null) {
                     continue;
                 }
-                ids.add(id);
+                if (foodsClass) {
+                    if (id.equals(Foods.ICE_CUBE)) {
+                        continue;
+                    }
+                    ids.add(id);
+                    continue;
+                }
+                if (isPlantOrTreeEdible(id)) {
+                    ids.add(id);
+                }
             } catch (IllegalAccessException ignored) {
                 // skip inaccessible
             }
         }
-        return List.copyOf(ids);
+    }
+
+    private static boolean isPlantOrTreeEdible(SlimefunItemId id) {
+        String path = id.path();
+        if (path.endsWith("_bush")
+                || path.endsWith("_sapling")
+                || path.endsWith("_plant")
+                || path.endsWith("_essence")
+                || path.equals("harvest_bush")) {
+            return false;
+        }
+        return path.endsWith("_juice")
+                || path.endsWith("_smoothie")
+                || path.endsWith("_pie")
+                || path.endsWith("_sandwich")
+                || path.endsWith("_milk")
+                || path.contains("fruit")
+                || !path.contains("_");
     }
 
     private static int nutritionFor(SlimefunItemId id) {

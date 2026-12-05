@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import io.github.imazere.infinityexpansion.items.Blocks;
 import io.github.imazere.infinityexpansion.items.Gear;
+import io.github.imazere.infinityexpansion.items.Generators;
 import io.github.imazere.infinityexpansion.items.Machines;
 import io.github.imazere.infinityexpansion.items.Quarries;
 import io.github.imazere.infinityexpansion.items.Storage;
@@ -30,13 +31,17 @@ public final class InfinityListeners {
                 Gear.VEIN_MINER_RUNE, ctx -> canUse(guide, ctx.playerId(), Gear.VEIN_MINER_RUNE));
         listeners.onItemUse(Gear.INFINITY_MATRIX, ctx -> true);
 
-        listeners.onToolBreak(Gear.INFINITY_PICKAXE, ctx -> true);
+        listeners.onToolBreak(
+                Gear.INFINITY_PICKAXE, ctx -> canUse(guide, ctx.playerId(), Gear.INFINITY_PICKAXE));
         listeners.onToolBreak(Gear.INFINITY_AXE, ctx -> true);
         listeners.onToolBreak(Gear.INFINITY_SHOVEL, ctx -> true);
 
         listeners.onBlockInteract(
                 Machines.VOID_HARVESTER,
                 ctx -> canUse(guide, ctx.playerId(), Machines.VOID_HARVESTER));
+        listeners.onBlockInteract(
+                Generators.INFINITE_PANEL,
+                ctx -> canUse(guide, ctx.playerId(), Generators.INFINITE_PANEL));
         listeners.onBlockInteract(Machines.COBBLE_PRESS, ctx -> true);
         listeners.onBlockInteract(Quarries.BASIC_QUARRY, ctx -> true);
         listeners.onBlockInteract(Blocks.INFINITY_FORGE, ctx -> true);

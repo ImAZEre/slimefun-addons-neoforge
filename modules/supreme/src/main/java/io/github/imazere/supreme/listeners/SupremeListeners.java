@@ -48,6 +48,12 @@ public final class SupremeListeners {
         listeners.onBlockInteract(Machines.COAL_QUARRY, ctx -> true);
         listeners.onBlockInteract(Machines.MOB_COLLECTOR_MACHINE_I, ctx -> true);
         listeners.onBlockInteract(
+                Machines.AQUA_GENERATOR,
+                ctx ->
+                        guide.progress()
+                                .of(ctx.playerId())
+                                .canAccessItem(guide.researches(), Machines.AQUA_GENERATOR));
+        listeners.onBlockInteract(
                 Machines.SUPREME_GENERATOR,
                 ctx ->
                         guide.progress()

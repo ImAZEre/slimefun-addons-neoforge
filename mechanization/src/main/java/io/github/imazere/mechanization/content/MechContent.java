@@ -35,7 +35,7 @@ public final class MechContent {
 
         MechMenus.register(api.menus());
         MechGuide.register(api.guide());
-        ReactorMultiblock.register(api.multiblocks());
+        ReactorMultiblock.register(api.multiblocks(), api.guide());
         MechListeners.register(api.listeners(), api.guide());
         MechFluidWiring.register(api);
         MechStorageWiring.register(api);

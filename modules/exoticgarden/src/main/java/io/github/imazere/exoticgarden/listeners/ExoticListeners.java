@@ -2,6 +2,7 @@ package io.github.imazere.exoticgarden.listeners;
 
 import java.util.UUID;
 
+import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Plants;
 import io.github.imazere.exoticgarden.items.Tools;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
@@ -10,7 +11,7 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 /**
  * Registers item-use / tool-break / block-interact listeners for ExoticGarden tools and bushes.
- * Kitchen unlock is gated through {@code guide().progress()}.
+ * Kitchen / magical unlocks are gated through {@code guide().progress()}.
  */
 public final class ExoticListeners {
     private ExoticListeners() {}
@@ -27,6 +28,12 @@ public final class ExoticListeners {
         listeners.onBlockInteract(Plants.STRAWBERRY_BUSH, ctx -> true);
         listeners.onBlockInteract(Plants.TOMATO_BUSH, ctx -> true);
         listeners.onBlockInteract(Plants.COWBERRY_BUSH, ctx -> true);
+        listeners.onBlockInteract(
+                MagicalPlants.DIRT_PLANT,
+                ctx -> canUse(guide, ctx.playerId(), MagicalPlants.DIRT_PLANT));
+        listeners.onBlockInteract(
+                MagicalPlants.NETHERITE_PLANT,
+                ctx -> canUse(guide, ctx.playerId(), MagicalPlants.NETHERITE_PLANT));
 
         listeners.onSlimefunBlockBreak(Plants.GRAPE_BUSH, ctx -> true);
         listeners.onSlimefunBlockBreak(Plants.BLUEBERRY_BUSH, ctx -> true);

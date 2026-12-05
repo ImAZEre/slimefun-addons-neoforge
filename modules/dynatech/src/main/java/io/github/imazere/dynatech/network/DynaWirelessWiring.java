@@ -61,13 +61,13 @@ public final class DynaWirelessWiring {
         WirelessEndpoint energyPoint =
                 wireless.addEndpoint(
                         WirelessEndpoint.create(
-                                MachineLocation.of("overworld", 0, 64, 0),
+                                MachineLocation.of("minecraft:overworld", 0, 64, 0),
                                 NetworkChannelType.ENERGY,
                                 WirelessEndpoint.Role.BIDIRECTIONAL));
         WirelessEndpoint energyBank =
                 wireless.addEndpoint(
                         WirelessEndpoint.create(
-                                MachineLocation.of("overworld", 2, 64, 0),
+                                MachineLocation.of("minecraft:overworld", 2, 64, 0),
                                 NetworkChannelType.ENERGY,
                                 WirelessEndpoint.Role.BIDIRECTIONAL));
         wireless.bind(energyPoint.id(), energy.id());
@@ -76,13 +76,13 @@ public final class DynaWirelessWiring {
         WirelessEndpoint itemInput =
                 wireless.addEndpoint(
                         WirelessEndpoint.create(
-                                MachineLocation.of("overworld", 4, 64, 0),
+                                MachineLocation.of("minecraft:overworld", 4, 64, 0),
                                 NetworkChannelType.ITEM,
                                 WirelessEndpoint.Role.INPUT));
         WirelessEndpoint itemOutput =
                 wireless.addEndpoint(
                         WirelessEndpoint.create(
-                                MachineLocation.of("overworld", 6, 64, 0),
+                                MachineLocation.of("minecraft:overworld", 6, 64, 0),
                                 NetworkChannelType.ITEM,
                                 WirelessEndpoint.Role.OUTPUT));
         wireless.bind(itemInput.id(), item.id());
@@ -91,13 +91,13 @@ public final class DynaWirelessWiring {
         WirelessEndpoint tesseractA =
                 wireless.addEndpoint(
                         WirelessEndpoint.create(
-                                MachineLocation.of("overworld", 8, 64, 0),
+                                MachineLocation.of("minecraft:overworld", 8, 64, 0),
                                 NetworkChannelType.MIXED,
                                 WirelessEndpoint.Role.BIDIRECTIONAL));
         WirelessEndpoint tesseractB =
                 wireless.addEndpoint(
                         WirelessEndpoint.create(
-                                MachineLocation.of("overworld", 10, 64, 0),
+                                MachineLocation.of("minecraft:overworld", 10, 64, 0),
                                 NetworkChannelType.MIXED,
                                 WirelessEndpoint.Role.BIDIRECTIONAL));
         wireless.bind(tesseractA.id(), tesseract.id());

@@ -1,19 +1,27 @@
 package io.github.imazere.coloredenderchests.listeners;
 
+import java.util.UUID;
+
 import io.github.imazere.coloredenderchests.items.Machines;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
-/** Block-interact listener stubs for ColoredEnderChests machines. */
+/** Block-interact listeners for coloredenderchests; researched unlocks gated via guide progress. */
 public final class ColoredEnderChestsListeners {
     private ColoredEnderChestsListeners() {}
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
-        java.util.Objects.requireNonNull(guide, "guide");
-        listeners.onBlockInteract(Machines.WHITE_ENDER_CHEST, ctx -> true);
-        listeners.onBlockInteract(Machines.RED_ENDER_CHEST, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.WHITE_ENDER_CHEST, ctx -> canUse(guide, ctx.playerId(), Machines.WHITE_ENDER_CHEST));
+        listeners.onBlockInteract(
+                Machines.RED_ENDER_CHEST, ctx -> canUse(guide, ctx.playerId(), Machines.RED_ENDER_CHEST));
         listeners.onBlockInteract(Machines.BLUE_ENDER_CHEST, ctx -> true);
         listeners.onBlockInteract(Machines.GREEN_ENDER_CHEST, ctx -> true);
         listeners.onBlockInteract(Machines.ENDER_CHEST_LINKER, ctx -> true);
+    }
+
+    private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {
+        return guide.progress().of(playerId).canAccessItem(guide.researches(), itemId);
     }
 }

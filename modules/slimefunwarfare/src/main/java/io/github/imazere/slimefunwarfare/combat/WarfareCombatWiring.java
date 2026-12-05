@@ -24,6 +24,14 @@ public final class WarfareCombatWiring {
         registerBullet(combat, Ammo.DU_BULLET, Guns.GUN_RIFLE, 8.0f, 2.2f);
         registerBullet(combat, Ammo.GOLD_BULLET, Guns.GUN_SHOTGUN, 3.5f, 1.2f);
         registerBullet(combat, Ammo.TRINITROBULLETENE_BULLET, Guns.GUN_SNIPER, 12.0f, 3.0f);
+        // Machine gun reuses lead ammo profile with a dedicated projectile id.
+        combat.registerProjectile(
+                ProjectileDefinition.builder(Guns.GUN_MACHINE_GUN)
+                        .sourceItem(Guns.GUN_MACHINE_GUN)
+                        .baseDamage(6.0f)
+                        .speed(1.8f)
+                        .damageType(DamageType.PROJECTILE)
+                        .build());
 
         combat.registerProjectile(
                 ProjectileDefinition.builder(Explosives.GRENADE)
@@ -32,9 +40,20 @@ public final class WarfareCombatWiring {
                         .speed(0.8f)
                         .damageType(DamageType.EXPLOSION)
                         .build());
+        combat.registerProjectile(
+                ProjectileDefinition.builder(Explosives.NUCLEAR_BOMB)
+                        .sourceItem(Explosives.NUCLEAR_BOMB)
+                        .baseDamage(40.0f)
+                        .speed(0.4f)
+                        .damageType(DamageType.EXPLOSION)
+                        .build());
 
         combat.onWeaponDamage(Guns.GUN_ASSAULT_RIFLE, ctx -> {
             ctx.setAmount(ctx.amount() * 1.15f);
+            return false;
+        });
+        combat.onWeaponDamage(Guns.GUN_MACHINE_GUN, ctx -> {
+            ctx.setAmount(ctx.amount() * 0.95f);
             return false;
         });
         combat.onWeaponDamage(Guns.GUN_MINIGUN, ctx -> {
