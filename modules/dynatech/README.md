@@ -4,28 +4,26 @@ NeoForge port of [DynaTech](https://github.com/ProfElements/DynaTech) (upstream 
 
 Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (MC **26.3** / NeoForge **26.3.0.119**).
 
-## This PR — first playable slice
+## Deepen slice (this PR)
 
-Not a full addon. Only a coherent starter pack is registered:
+Expands the first playable slice with higher cores, more machines, and **logical** tick/energy behaviours via core `MachineTickScheduler` + `EnergyNetwork`.
 
 ### Ported (registered + Minecraft-bound)
 
 | Kind | IDs (`dynatech:…`) |
 | --- | --- |
-| Materials / components (items) | `wood_machine_core`, `stone_machine_core`, `iron_machine_core`, `stainless_steel_ingot`, `stainless_steel_rotor`, `bee`, `scoop` |
-| Generators / machines (blocks) | `water_mill`, `wind_mill`, `growth_chamber` |
-| Recipes (stubs) | Core progression, rotor craft, scoop→bee, generator/chamber crafts |
-
-Registration goes through core `SlimefunApi` + a module-local `MinecraftItemBridge` (same pattern as other wave-1 first slices).
+| Materials / components (items) | `wood/stone/iron/diamond/enchanted/ancient_machine_core`, `stainless_steel_ingot/rotor`, `energy_regulatory_circuit`, `bee`, `scoop` |
+| Generators / machines (blocks) | `water_mill`, `wind_mill`, `hydro_turbine`, `culinary_generator`, `growth_chamber`, `growth_chamber_mk2`, `material_hive` |
+| Recipes (stubs) | Core progression (wood→…→ancient), rotor / energy circuit, mill/turbine/chamber/hive crafts |
+| Tick / energy | `WaterMillLogic`, `WindMillLogic`, `HydroTurbineLogic` (generators), `GrowthChamberLogic` MK1+MK2 (consumers) |
 
 ### Remaining (explicit TODOs)
 
-- Higher cores (diamond/enchanted/ancient), energy components, degraded mills
-- Rest of generators (hydro turbine, egg mills, culinary/chipping/stardust reactors)
-- Growth chamber variants (ocean/nether/end + MK2), material hive, orechid, weather controller, antigravity bubble, wireless transfer/tesseract, kitchen auto-crafter, …
+- Degraded mills, egg mills, chipping/stardust reactors
+- Growth chamber biome variants (ocean/nether/end), orechid, weather controller, antigravity bubble, wireless transfer/tesseract, kitchen auto-crafter
 - Tools (picnic basket, angel gem, dimensional home, liquid tank, electrical stimulator, item bands)
 - Robotic bees, star dust / meteors, vex gem integrations
-- **World behaviour:** energy gen, waterlogging, growth ticks, scoop harvest
+- **World behaviour:** BlockEntity placement spawning logics, waterlogging for mills, FE capability, scoop harvest, plant inventories
 - Crafting fidelity once Slimefun core materials exist
 - Textures (use [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack))
 
@@ -34,5 +32,5 @@ Registration goes through core `SlimefunApi` + a module-local `MinecraftItemBrid
 From the monorepo root (with composite core checkout):
 
 ```bash
-./gradlew :dynatech:build
+./gradlew :dynatech:build -Pslimefun.path=/agent/repos/slimefun4-neoforge
 ```
