@@ -13,10 +13,10 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * First-slice InfinityExpansion materials (void chain + machine components).
+ * InfinityExpansion materials (void chain, machine components, alloys, cobble ladder).
  *
  * <p>Ported from upstream {@code Materials} (Mooy1 / Riley31415). Crafting that depends on
- * missing Slimefun core alloys is omitted and listed as TODO in the module README.
+ * missing Slimefun core alloys is stubbed and listed as TODO in the module README.
  */
 public final class Materials {
     public static final SlimefunItemId VOID_BIT = id("void_bit");
@@ -29,6 +29,18 @@ public final class Materials {
     public static final SlimefunItemId MACHINE_PLATE = id("machine_plate");
     public static final SlimefunItemId COBBLE_1 = id("compressed_cobblestone_1");
     public static final SlimefunItemId COBBLE_2 = id("compressed_cobblestone_2");
+    // Deepen slice
+    public static final SlimefunItemId COBBLE_3 = id("compressed_cobblestone_3");
+    public static final SlimefunItemId COBBLE_4 = id("compressed_cobblestone_4");
+    public static final SlimefunItemId COBBLE_5 = id("compressed_cobblestone_5");
+    public static final SlimefunItemId TITANIUM = id("titanium");
+    public static final SlimefunItemId MYTHRIL = id("mythril");
+    public static final SlimefunItemId ADAMANTITE = id("adamantite");
+    public static final SlimefunItemId MAGNONIUM = id("magnonium");
+    public static final SlimefunItemId ENDER_ESSENCE = id("ender_essence");
+    public static final SlimefunItemId INFINITY_INGOT = id("infinity_ingot");
+    public static final SlimefunItemId INFINITY_CIRCUIT = id("infinity_circuit");
+    public static final SlimefunItemId INFINITY_CORE = id("infinity_core");
 
     private Materials() {}
 
@@ -43,31 +55,37 @@ public final class Materials {
         bridge.registerBoundItem(items, item(MACHINE_PLATE, "Machine Plate"));
         bridge.registerBoundItem(items, item(COBBLE_1, "Single Compressed Cobblestone"));
         bridge.registerBoundItem(items, item(COBBLE_2, "Double Compressed Cobblestone"));
+        bridge.registerBoundItem(items, item(COBBLE_3, "Triple Compressed Cobblestone"));
+        bridge.registerBoundItem(items, item(COBBLE_4, "Quadruple Compressed Cobblestone"));
+        bridge.registerBoundItem(items, item(COBBLE_5, "Quintuple Compressed Cobblestone"));
+        bridge.registerBoundItem(items, item(TITANIUM, "Titanium"));
+        bridge.registerBoundItem(items, item(MYTHRIL, "Mythril"));
+        bridge.registerBoundItem(items, item(ADAMANTITE, "Adamantite"));
+        bridge.registerBoundItem(items, item(MAGNONIUM, "Magnonium"));
+        bridge.registerBoundItem(items, item(ENDER_ESSENCE, "Ender Essence"));
+        bridge.registerBoundItem(items, item(INFINITY_INGOT, "Infinity Ingot"));
+        bridge.registerBoundItem(items, item(INFINITY_CIRCUIT, "Infinity Circuit"));
+        bridge.registerBoundItem(items, item(INFINITY_CORE, "Infinity Core"));
     }
 
     /**
      * Registers IE-internal recipes that do not need missing Slimefun core ingredients.
      */
     public static void registerRecipes(RecipeRegistry recipes) {
-        // 9 void bits → void dust (enhanced crafting)
         recipes.register(new SlimefunRecipe(
-                VOID_DUST,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                nineOf(VOID_BIT)));
-
-        // 9 void dust → void ingot
+                VOID_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(VOID_BIT)));
         recipes.register(new SlimefunRecipe(
-                VOID_INGOT,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                nineOf(VOID_DUST)));
+                VOID_INGOT, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(VOID_DUST)));
 
-        // 9 cobble_1 → cobble_2 (vanilla cobble → cobble_1 needs Minecraft stack matching — TODO)
         recipes.register(new SlimefunRecipe(
-                COBBLE_2,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                nineOf(COBBLE_1)));
+                COBBLE_2, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_1)));
+        recipes.register(new SlimefunRecipe(
+                COBBLE_3, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_2)));
+        recipes.register(new SlimefunRecipe(
+                COBBLE_4, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_3)));
+        recipes.register(new SlimefunRecipe(
+                COBBLE_5, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_4)));
 
-        // MagSteel plate from MagSteel only (upstream also needs HARDENED_METAL_INGOT — TODO)
         recipes.register(new SlimefunRecipe(
                 MAGSTEEL_PLATE,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
@@ -76,11 +94,31 @@ public final class Materials {
                         MAGSTEEL, MAGSTEEL, MAGSTEEL,
                         MAGSTEEL, MAGSTEEL, MAGSTEEL)));
 
-        // Void bit output of the Void Harvester machine (logical recipe stub)
+        // Alloy stubs (upstream needs SF smeltery metals)
+        recipes.register(new SlimefunRecipe(TITANIUM, RecipeType.SMELTERY, List.of(MAGSTEEL)));
+        recipes.register(new SlimefunRecipe(MYTHRIL, RecipeType.SMELTERY, List.of(TITANIUM)));
+        recipes.register(new SlimefunRecipe(ADAMANTITE, RecipeType.SMELTERY, List.of(MYTHRIL)));
         recipes.register(new SlimefunRecipe(
-                VOID_BIT,
-                Machines.VOID_HARVESTER_TYPE,
-                Collections.emptyList()));
+                MAGNONIUM, RecipeType.SMELTERY, List.of(ADAMANTITE, MAGSTEEL)));
+
+        recipes.register(new SlimefunRecipe(
+                ENDER_ESSENCE, RecipeType.NULL, Collections.emptyList()));
+
+        recipes.register(new SlimefunRecipe(
+                INFINITY_INGOT,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(VOID_INGOT, MAGNONIUM, VOID_INGOT)));
+        recipes.register(new SlimefunRecipe(
+                INFINITY_CIRCUIT,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(MACHINE_CIRCUIT, INFINITY_INGOT, MACHINE_CIRCUIT)));
+        recipes.register(new SlimefunRecipe(
+                INFINITY_CORE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(MACHINE_CORE, INFINITY_CIRCUIT, MACHINE_CORE)));
+
+        recipes.register(new SlimefunRecipe(
+                VOID_BIT, Machines.VOID_HARVESTER_TYPE, Collections.emptyList()));
     }
 
     private static SlimefunItemId id(String path) {
