@@ -25,7 +25,7 @@ public final class AdvancedTechContent {
 
         AdvancedTechMenus.register(api.menus());
         AdvancedTechGuide.register(api.guide());
-        AdvancedTechListeners.register(api.listeners());
+        AdvancedTechListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

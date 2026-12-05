@@ -25,7 +25,7 @@ public final class ElectricSpawnersContent {
 
         ElectricSpawnersMenus.register(api.menus());
         ElectricSpawnersGuide.register(api.guide());
-        ElectricSpawnersListeners.register(api.listeners());
+        ElectricSpawnersListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

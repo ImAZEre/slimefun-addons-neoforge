@@ -25,7 +25,7 @@ public final class GeneticChickengineeringContent {
 
         GeneticChickengineeringMenus.register(api.menus());
         GeneticChickengineeringGuide.register(api.guide());
-        GeneticChickengineeringListeners.register(api.listeners());
+        GeneticChickengineeringListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

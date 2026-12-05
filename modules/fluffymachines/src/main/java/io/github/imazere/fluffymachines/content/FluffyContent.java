@@ -26,7 +26,7 @@ public final class FluffyContent {
         FluffyMenus.register(api.menus());
         FluffyGuide.register(api.guide());
         CrankGeneratorMultiblock.register(api.multiblocks());
-        FluffyListeners.register(api.listeners());
+        FluffyListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

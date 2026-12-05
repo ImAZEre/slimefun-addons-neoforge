@@ -27,7 +27,7 @@ public final class BetterNuclearGeneratorContent {
         BetterNuclearGeneratorMenus.register(api.menus());
         BetterNuclearGeneratorGuide.register(api.guide());
         NuclearReactorMultiblock.register(api.multiblocks());
-        BetterNuclearGeneratorListeners.register(api.listeners());
+        BetterNuclearGeneratorListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

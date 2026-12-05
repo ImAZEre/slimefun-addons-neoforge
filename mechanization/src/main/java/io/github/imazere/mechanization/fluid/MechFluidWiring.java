@@ -1,0 +1,101 @@
+package io.github.imazere.mechanization.fluid;
+
+import java.util.Objects;
+
+import io.github.imazere.mechanization.items.Machines;
+import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.fluid.FluidNetwork;
+import io.github.imazere.slimefun.api.fluid.FluidStack;
+import io.github.imazere.slimefun.api.fluid.FluidTank;
+
+/**
+ * Registers Mechanization wooden / hardened / pressurized tanks and fluid pipes onto
+ * {@link FluidNetwork}.
+ */
+public final class MechFluidWiring {
+    public static final long WOODEN_CAPACITY_MB = 8_000L;
+    public static final long HARDENED_CAPACITY_MB = 32_000L;
+    public static final long PRESSURIZED_CAPACITY_MB = 128_000L;
+    public static final long PIPE_BUFFER_MB = 1_000L;
+
+    private final FluidNetwork network;
+    private final FluidTank wooden;
+    private final FluidTank hardened;
+    private final FluidTank pressurized;
+    private final FluidTank pipe;
+    private final FluidTank pipeX2;
+
+    private MechFluidWiring(
+            FluidNetwork network,
+            FluidTank wooden,
+            FluidTank hardened,
+            FluidTank pressurized,
+            FluidTank pipe,
+            FluidTank pipeX2) {
+        this.network = network;
+        this.wooden = wooden;
+        this.hardened = hardened;
+        this.pressurized = pressurized;
+        this.pipe = pipe;
+        this.pipeX2 = pipeX2;
+    }
+
+    public static MechFluidWiring register(SlimefunApi api) {
+        Objects.requireNonNull(api, "api");
+        FluidNetwork fluids = api.fluids();
+
+        FluidTank wooden = fluids.addTank(FluidTank.create(WOODEN_CAPACITY_MB, "minecraft:water"));
+        FluidTank hardened = fluids.addTank(FluidTank.create(HARDENED_CAPACITY_MB));
+        FluidTank pressurized = fluids.addTank(FluidTank.create(PRESSURIZED_CAPACITY_MB));
+        FluidTank pipe = fluids.addTank(FluidTank.create(PIPE_BUFFER_MB));
+        FluidTank pipeX2 = fluids.addTank(FluidTank.create(PIPE_BUFFER_MB * 2));
+
+        fluids.connect(wooden.id(), pipe.id());
+        fluids.connect(pipe.id(), hardened.id());
+        fluids.connect(hardened.id(), pipeX2.id());
+        fluids.connect(pipeX2.id(), pressurized.id());
+
+        Objects.requireNonNull(Machines.WOODEN_FLUID_TANK);
+        Objects.requireNonNull(Machines.HARDENED_FLUID_TANK);
+        Objects.requireNonNull(Machines.PRESSURIZED_FLUID_TANK);
+        Objects.requireNonNull(Machines.FLUID_PIPE);
+        Objects.requireNonNull(Machines.FLUID_PIPE_X2);
+
+        return new MechFluidWiring(fluids, wooden, hardened, pressurized, pipe, pipeX2);
+    }
+
+    /** Seeds the wooden tank and pumps water hop-by-hop toward the pressurized tank. */
+    public long pushWater(long amountMb) {
+        wooden.insert(FluidStack.water(amountMb));
+        long moved = 0;
+        moved += network.transfer(wooden.id(), pipe.id(), amountMb);
+        moved += network.transfer(pipe.id(), hardened.id(), amountMb);
+        moved += network.transfer(hardened.id(), pipeX2.id(), amountMb);
+        moved += network.transfer(pipeX2.id(), pressurized.id(), amountMb);
+        return moved;
+    }
+
+    public FluidNetwork network() {
+        return network;
+    }
+
+    public FluidTank wooden() {
+        return wooden;
+    }
+
+    public FluidTank hardened() {
+        return hardened;
+    }
+
+    public FluidTank pressurized() {
+        return pressurized;
+    }
+
+    public FluidTank pipe() {
+        return pipe;
+    }
+
+    public FluidTank pipeX2() {
+        return pipeX2;
+    }
+}

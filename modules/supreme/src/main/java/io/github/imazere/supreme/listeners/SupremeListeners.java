@@ -3,6 +3,7 @@ package io.github.imazere.supreme.listeners;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
+import io.github.imazere.slimefun.api.guide.GuideIndex;
 
 /**
  * Registers item-use / block-interact listeners for Supreme gear stubs and machines.
@@ -12,7 +13,8 @@ import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 public final class SupremeListeners {
     private SupremeListeners() {}
 
-    public static void register(AddonListenerRegistry listeners) {
+    public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
+        java.util.Objects.requireNonNull(guide, "guide");
         listeners.onItemUse(Materials.ADAMANTIUM_SWORD, ctx -> true);
         listeners.onItemUse(Materials.ADAMANTIUM_PICKAXE, ctx -> true);
         listeners.onItemUse(Materials.TITANIUM_SWORD, ctx -> true);
@@ -27,15 +29,30 @@ public final class SupremeListeners {
         listeners.onToolBreak(Materials.ADAMANTIUM_PICKAXE, ctx -> true);
         listeners.onToolBreak(Materials.TITANIUM_PICKAXE, ctx -> true);
 
-        listeners.onBlockInteract(Machines.CORE_FORGE, ctx -> true);
-        listeners.onBlockInteract(Machines.SUPREME_SMELTERY, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.CORE_FORGE,
+                ctx ->
+                        guide.progress()
+                                .of(ctx.playerId())
+                                .canAccessItem(guide.researches(), Machines.CORE_FORGE));
+        listeners.onBlockInteract(
+                Machines.SUPREME_SMELTERY,
+                ctx ->
+                        guide.progress()
+                                .of(ctx.playerId())
+                                .canAccessItem(guide.researches(), Machines.SUPREME_SMELTERY));
         listeners.onBlockInteract(Machines.FORGE_INGOT_I, ctx -> true);
         listeners.onBlockInteract(Machines.FOUNDRY_I, ctx -> true);
         listeners.onBlockInteract(Machines.MAGIC_ALTAR_I, ctx -> true);
         listeners.onBlockInteract(Machines.ELECTRIC_CRAFTER_I, ctx -> true);
         listeners.onBlockInteract(Machines.COAL_QUARRY, ctx -> true);
         listeners.onBlockInteract(Machines.MOB_COLLECTOR_MACHINE_I, ctx -> true);
-        listeners.onBlockInteract(Machines.SUPREME_GENERATOR, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.SUPREME_GENERATOR,
+                ctx ->
+                        guide.progress()
+                                .of(ctx.playerId())
+                                .canAccessItem(guide.researches(), Machines.SUPREME_GENERATOR));
         listeners.onBlockInteract(Machines.GEAR_FABRICATOR, ctx -> true);
     }
 }

@@ -69,12 +69,15 @@ class WarfareContentTest {
         assertNotNull(api.menus().create(loc, Machines.BULLET_PRESS));
         assertEquals(1, api.menus().liveMenuCount());
 
-        ItemUseContext use = ItemUseContext.inAir(
-                Guns.GUN_PISTOL,
-                UUID.fromString("00000000-0000-0000-0000-000000000042"),
-                "tester",
-                true);
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        ItemUseContext use = ItemUseContext.inAir(Guns.GUN_PISTOL, player, "tester", true);
+        assertTrue(!api.listeners().dispatchItemUse(use));
+        api.guide()
+                .progress()
+                .of(player)
+                .tryUnlock(api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).orElseThrow(), 25);
         assertTrue(api.listeners().dispatchItemUse(use));
+        assertTrue(api.combat().projectileCount() >= 5);
     }
 
     @Test

@@ -116,6 +116,18 @@ class MechContentTest {
                 "tester",
                 true);
         assertTrue(api.listeners().dispatchItemUse(use));
+
+        assertEquals(5, api.fluids().tankCount());
+        assertEquals(1, api.storage().size());
+        assertEquals(6, api.worldgen().oreCount());
+    }
+
+    @Test
+    void fluidNetworkPushesWaterThroughPipes() {
+        io.github.imazere.mechanization.fluid.MechFluidWiring wiring =
+                io.github.imazere.mechanization.fluid.MechFluidWiring.register(SlimefunApi.createDefault());
+        assertTrue(wiring.pushWater(500) > 0);
+        assertTrue(wiring.pressurized().storedMb() > 0 || wiring.hardened().storedMb() > 0);
     }
 
     private static MinecraftItemBridge bridge() {

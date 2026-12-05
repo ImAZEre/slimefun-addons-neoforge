@@ -25,7 +25,7 @@ public final class TranscEndenceContent {
 
         TranscEndenceMenus.register(api.menus());
         TranscEndenceGuide.register(api.guide());
-        TranscEndenceListeners.register(api.listeners());
+        TranscEndenceListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

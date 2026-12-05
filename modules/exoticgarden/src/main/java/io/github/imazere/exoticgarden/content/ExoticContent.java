@@ -6,9 +6,11 @@ import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Plants;
 import io.github.imazere.exoticgarden.items.Tools;
 import io.github.imazere.exoticgarden.items.Trees;
+import io.github.imazere.exoticgarden.food.ExoticFoodWiring;
 import io.github.imazere.exoticgarden.listeners.ExoticListeners;
 import io.github.imazere.exoticgarden.machines.PlantBehaviors;
 import io.github.imazere.exoticgarden.menu.ExoticMenus;
+import io.github.imazere.exoticgarden.worldgen.ExoticWorldgenWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -37,7 +39,9 @@ public final class ExoticContent {
 
         ExoticMenus.register(api.menus());
         ExoticGuide.register(api.guide());
-        ExoticListeners.register(api.listeners());
+        ExoticListeners.register(api.listeners(), api.guide());
+        ExoticFoodWiring.register(api);
+        ExoticWorldgenWiring.register(api);
 
         return PlantBehaviors.register(api);
     }

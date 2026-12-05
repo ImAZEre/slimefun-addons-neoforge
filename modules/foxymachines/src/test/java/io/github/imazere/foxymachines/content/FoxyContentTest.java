@@ -72,11 +72,13 @@ class FoxyContentTest {
         assertNotNull(api.menus().create(loc, Machines.POTION_MIXER));
         assertEquals(1, api.menus().liveMenuCount());
 
-        ItemUseContext use = ItemUseContext.inAir(
-                Gear.ELUCIDATOR,
-                UUID.fromString("00000000-0000-0000-0000-000000000042"),
-                "tester",
-                true);
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        ItemUseContext use = ItemUseContext.inAir(Gear.ELUCIDATOR, player, "tester", true);
+        assertTrue(!api.listeners().dispatchItemUse(use));
+        api.guide()
+                .progress()
+                .of(player)
+                .tryUnlock(api.guide().researches().get(FoxyGuide.RESEARCH_GEAR).orElseThrow(), 40);
         assertTrue(api.listeners().dispatchItemUse(use));
     }
 

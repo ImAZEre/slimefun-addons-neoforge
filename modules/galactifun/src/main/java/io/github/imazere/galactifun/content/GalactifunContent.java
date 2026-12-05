@@ -25,7 +25,7 @@ public final class GalactifunContent {
 
         GalMenus.register(api.menus());
         GalGuide.register(api.guide());
-        GalListeners.register(api.listeners());
+        GalListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

@@ -11,6 +11,7 @@ import io.github.imazere.slimefunwarfare.items.Melee;
 import io.github.imazere.slimefunwarfare.items.PowerSuits;
 import io.github.imazere.slimefunwarfare.items.RareEarths;
 import io.github.imazere.slimefunwarfare.items.SpaceResources;
+import io.github.imazere.slimefunwarfare.combat.WarfareCombatWiring;
 import io.github.imazere.slimefunwarfare.listeners.WarfareListeners;
 import io.github.imazere.slimefunwarfare.machines.MachineBehaviors;
 import io.github.imazere.slimefunwarfare.menu.WarfareMenus;
@@ -48,7 +49,8 @@ public final class WarfareContent {
 
         WarfareMenus.register(api.menus());
         WarfareGuide.register(api.guide());
-        WarfareListeners.register(api.listeners());
+        WarfareListeners.register(api.listeners(), api.guide());
+        WarfareCombatWiring.register(api);
 
         return MachineBehaviors.register(api);
     }

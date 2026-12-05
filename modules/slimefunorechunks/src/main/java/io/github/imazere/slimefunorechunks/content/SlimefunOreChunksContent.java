@@ -25,7 +25,7 @@ public final class SlimefunOreChunksContent {
 
         SlimefunOreChunksMenus.register(api.menus());
         SlimefunOreChunksGuide.register(api.guide());
-        SlimefunOreChunksListeners.register(api.listeners());
+        SlimefunOreChunksListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

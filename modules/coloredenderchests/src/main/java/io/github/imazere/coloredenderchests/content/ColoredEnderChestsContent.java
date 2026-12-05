@@ -25,7 +25,7 @@ public final class ColoredEnderChestsContent {
 
         ColoredEnderChestsMenus.register(api.menus());
         ColoredEnderChestsGuide.register(api.guide());
-        ColoredEnderChestsListeners.register(api.listeners());
+        ColoredEnderChestsListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

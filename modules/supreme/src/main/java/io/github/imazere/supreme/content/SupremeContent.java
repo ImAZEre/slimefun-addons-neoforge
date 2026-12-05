@@ -25,7 +25,7 @@ public final class SupremeContent {
 
         SupremeMenus.register(api.menus());
         SupremeGuide.register(api.guide());
-        SupremeListeners.register(api.listeners());
+        SupremeListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

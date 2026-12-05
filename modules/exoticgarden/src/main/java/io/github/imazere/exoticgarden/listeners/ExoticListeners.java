@@ -1,23 +1,28 @@
 package io.github.imazere.exoticgarden.listeners;
 
+import java.util.UUID;
+
 import io.github.imazere.exoticgarden.items.Plants;
 import io.github.imazere.exoticgarden.items.Tools;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
+import io.github.imazere.slimefun.api.guide.GuideIndex;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 /**
  * Registers item-use / tool-break / block-interact listeners for ExoticGarden tools and bushes.
- * Harvest world effects remain TODO; listeners claim events for wiring tests.
+ * Kitchen unlock is gated through {@code guide().progress()}.
  */
 public final class ExoticListeners {
     private ExoticListeners() {}
 
-    public static void register(AddonListenerRegistry listeners) {
+    public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onItemUse(Tools.CROOK, ctx -> true);
         listeners.onItemUse(Tools.GRASS_SEEDS, ctx -> true);
 
         listeners.onToolBreak(Tools.CROOK, ctx -> true);
 
-        listeners.onBlockInteract(Tools.KITCHEN, ctx -> true);
+        listeners.onBlockInteract(
+                Tools.KITCHEN, ctx -> canUse(guide, ctx.playerId(), Tools.KITCHEN));
         listeners.onBlockInteract(Plants.GRAPE_BUSH, ctx -> true);
         listeners.onBlockInteract(Plants.STRAWBERRY_BUSH, ctx -> true);
         listeners.onBlockInteract(Plants.TOMATO_BUSH, ctx -> true);
@@ -25,5 +30,9 @@ public final class ExoticListeners {
 
         listeners.onSlimefunBlockBreak(Plants.GRAPE_BUSH, ctx -> true);
         listeners.onSlimefunBlockBreak(Plants.BLUEBERRY_BUSH, ctx -> true);
+    }
+
+    private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {
+        return guide.progress().of(playerId).canAccessItem(guide.researches(), itemId);
     }
 }

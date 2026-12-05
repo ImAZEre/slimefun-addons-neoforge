@@ -25,7 +25,7 @@ public final class ExtraToolsContent {
 
         ExtraToolsMenus.register(api.menus());
         ExtraToolsGuide.register(api.guide());
-        ExtraToolsListeners.register(api.listeners());
+        ExtraToolsListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

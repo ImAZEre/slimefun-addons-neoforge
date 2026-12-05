@@ -68,12 +68,16 @@ class GastroContentTest {
         assertNotNull(api.menus().create(loc, Machines.GRAIN_MILL));
         assertEquals(1, api.menus().liveMenuCount());
 
-        ItemUseContext use = ItemUseContext.inAir(
-                Tools.CHEFS_HAT,
-                UUID.fromString("00000000-0000-0000-0000-000000000042"),
-                "tester",
-                true);
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        ItemUseContext use = ItemUseContext.inAir(Tools.CHEFS_HAT, player, "tester", true);
+        assertTrue(!api.listeners().dispatchItemUse(use));
+        api.guide()
+                .progress()
+                .of(player)
+                .tryUnlock(api.guide().researches().get(GastroGuide.RESEARCH_BASICS).orElseThrow(), 10);
         assertTrue(api.listeners().dispatchItemUse(use));
+        assertTrue(api.foods().size() >= 20);
+        assertTrue(api.worldgen().plantCount() >= 10);
     }
 
     @Test

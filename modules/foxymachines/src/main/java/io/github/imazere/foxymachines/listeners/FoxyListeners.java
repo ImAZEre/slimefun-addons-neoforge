@@ -4,6 +4,7 @@ import io.github.imazere.foxymachines.items.Gear;
 import io.github.imazere.foxymachines.items.Machines;
 import io.github.imazere.foxymachines.items.Tools;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
+import io.github.imazere.slimefun.api.guide.GuideIndex;
 
 /**
  * Registers item-use / block-interact listeners for FoxyMachines gear, tools, and machines.
@@ -13,10 +14,15 @@ import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 public final class FoxyListeners {
     private FoxyListeners() {}
 
-    public static void register(AddonListenerRegistry listeners) {
-        listeners.onItemUse(Gear.CURSED_SWORD, ctx -> true);
+    public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
+        java.util.Objects.requireNonNull(guide, "guide");
+        listeners.onItemUse(
+                Gear.CURSED_SWORD,
+                ctx -> guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), Gear.CURSED_SWORD));
         listeners.onItemUse(Gear.CELESTIAL_SWORD, ctx -> true);
-        listeners.onItemUse(Gear.ELUCIDATOR, ctx -> true);
+        listeners.onItemUse(
+                Gear.ELUCIDATOR,
+                ctx -> guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), Gear.ELUCIDATOR));
         listeners.onItemUse(Gear.HEALING_BOW, ctx -> true);
         listeners.onItemUse(Gear.ACRI_ARCUM, ctx -> true);
 
@@ -34,7 +40,12 @@ public final class FoxyListeners {
         listeners.onToolBreak(Tools.BERRY_BUSH_TRIMMER, ctx -> true);
 
         listeners.onBlockInteract(Machines.ELECTRIC_FURNACE, ctx -> true);
-        listeners.onBlockInteract(Machines.IMPROVEMENT_CHAMBER, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.IMPROVEMENT_CHAMBER,
+                ctx ->
+                        guide.progress()
+                                .of(ctx.playerId())
+                                .canAccessItem(guide.researches(), Machines.IMPROVEMENT_CHAMBER));
         listeners.onBlockInteract(Machines.ELECTRIC_GOLD_REFINERY, ctx -> true);
         listeners.onBlockInteract(Machines.POTION_MIXER, ctx -> true);
         listeners.onBlockInteract(Machines.IMPROVEMENT_FORGE, ctx -> true);

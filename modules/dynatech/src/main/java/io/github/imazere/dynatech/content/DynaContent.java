@@ -7,12 +7,14 @@ import io.github.imazere.dynatech.items.Tools;
 import io.github.imazere.dynatech.listeners.DynaListeners;
 import io.github.imazere.dynatech.machines.MachineBehaviors;
 import io.github.imazere.dynatech.menu.DynaMenus;
+import io.github.imazere.dynatech.network.DynaWirelessWiring;
+import io.github.imazere.dynatech.world.DynaEnvironmentWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the full DynaTech content pack into the core API + Minecraft bridge, and wires menus,
- * guide, listeners, and machine definitions.
+ * guide, listeners, machine definitions, world-env generators, and wireless networks.
  */
 public final class DynaContent {
     private DynaContent() {}
@@ -27,7 +29,9 @@ public final class DynaContent {
 
         DynaMenus.register(api.menus());
         DynaGuide.register(api.guide());
-        DynaListeners.register(api.listeners());
+        DynaListeners.register(api.listeners(), api.guide());
+        DynaEnvironmentWiring.register(api);
+        DynaWirelessWiring.register(api);
 
         return MachineBehaviors.register(api);
     }

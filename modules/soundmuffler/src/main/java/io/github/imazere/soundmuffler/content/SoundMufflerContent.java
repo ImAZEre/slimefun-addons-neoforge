@@ -25,7 +25,7 @@ public final class SoundMufflerContent {
 
         SoundMufflerMenus.register(api.menus());
         SoundMufflerGuide.register(api.guide());
-        SoundMufflerListeners.register(api.listeners());
+        SoundMufflerListeners.register(api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }
