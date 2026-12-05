@@ -13,21 +13,63 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * FluffyMachines tools and misc items (first slice + deepen).
+ * FluffyMachines tools and misc items — full upstream catalog (handheld / non-machine).
  *
  * <p>Ported from upstream {@code FluffyItems} / {@code FluffyItemSetup}
- * (NCBPFluffyBear). Tool use / interaction listeners are TODO.
+ * (NCBPFluffyBear). Tool use / interaction listeners are TODO (core event bridges missing).
  */
 public final class ToolsAndMisc {
+    // Tools
     public static final SlimefunItemId WATERING_CAN = id("watering_can");
     public static final SlimefunItemId SCYTHE = id("scythe");
     public static final SlimefunItemId FLUFFY_WRENCH = id("fluffy_wrench");
+    public static final SlimefunItemId REINFORCED_FLUFFY_WRENCH = id("reinforced_fluffy_wrench");
+    public static final SlimefunItemId CARBONADO_FLUFFY_WRENCH = id("carbonado_fluffy_wrench");
+    public static final SlimefunItemId PAXEL = id("paxel");
+    public static final SlimefunItemId UPGRADED_EXPLOSIVE_PICKAXE = id("upgraded_explosive_pickaxe");
+    public static final SlimefunItemId UPGRADED_EXPLOSIVE_SHOVEL = id("upgraded_explosive_shovel");
+    public static final SlimefunItemId UPGRADED_LUMBER_AXE = id("upgraded_lumber_axe");
+    public static final SlimefunItemId WARP_PAD_CONFIGURATOR = id("warp_pad_configurator");
+    public static final SlimefunItemId CARGO_MANIPULATOR = id("cargo_manipulator");
+    public static final SlimefunItemId ACB_UPGRADE_CARD = id("acb_upgrade_card");
+
+    // Portable chargers (5 tiers — replaces deepen-slice generic portable_charger)
+    public static final SlimefunItemId SMALL_PORTABLE_CHARGER = id("small_portable_charger");
+    public static final SlimefunItemId MEDIUM_PORTABLE_CHARGER = id("medium_portable_charger");
+    public static final SlimefunItemId BIG_PORTABLE_CHARGER = id("big_portable_charger");
+    public static final SlimefunItemId LARGE_PORTABLE_CHARGER = id("large_portable_charger");
+    public static final SlimefunItemId CARBONADO_PORTABLE_CHARGER = id("carbonado_portable_charger");
+
+    // Misc
     public static final SlimefunItemId HELICOPTER_HAT = id("helicopter_hat");
     public static final SlimefunItemId FIREPROOF_RUNE = id("fireproof_rune");
     public static final SlimefunItemId ANCIENT_BOOK = id("ancient_book");
-    public static final SlimefunItemId PAXEL = id("paxel");
     public static final SlimefunItemId DOLLY = id("dolly");
-    public static final SlimefunItemId PORTABLE_CHARGER = id("portable_charger");
+
+    /** All tool/misc IDs in registration order (for tests / catalog checks). */
+    public static final SlimefunItemId[] ALL = {
+        WATERING_CAN,
+        SCYTHE,
+        FLUFFY_WRENCH,
+        REINFORCED_FLUFFY_WRENCH,
+        CARBONADO_FLUFFY_WRENCH,
+        PAXEL,
+        UPGRADED_EXPLOSIVE_PICKAXE,
+        UPGRADED_EXPLOSIVE_SHOVEL,
+        UPGRADED_LUMBER_AXE,
+        WARP_PAD_CONFIGURATOR,
+        CARGO_MANIPULATOR,
+        ACB_UPGRADE_CARD,
+        SMALL_PORTABLE_CHARGER,
+        MEDIUM_PORTABLE_CHARGER,
+        BIG_PORTABLE_CHARGER,
+        LARGE_PORTABLE_CHARGER,
+        CARBONADO_PORTABLE_CHARGER,
+        HELICOPTER_HAT,
+        FIREPROOF_RUNE,
+        ANCIENT_BOOK,
+        DOLLY
+    };
 
     private ToolsAndMisc() {}
 
@@ -35,45 +77,37 @@ public final class ToolsAndMisc {
         bridge.registerBoundItem(items, item(WATERING_CAN, "Watering Can"));
         bridge.registerBoundItem(items, item(SCYTHE, "Scythe"));
         bridge.registerBoundItem(items, item(FLUFFY_WRENCH, "Fluffy Wrench"));
+        bridge.registerBoundItem(items, item(REINFORCED_FLUFFY_WRENCH, "Reinforced Fluffy Wrench"));
+        bridge.registerBoundItem(items, item(CARBONADO_FLUFFY_WRENCH, "Carbonado Fluffy Wrench"));
+        bridge.registerBoundItem(items, item(PAXEL, "Paxel"));
+        bridge.registerBoundItem(items, item(UPGRADED_EXPLOSIVE_PICKAXE, "Upgraded Explosive Pickaxe"));
+        bridge.registerBoundItem(items, item(UPGRADED_EXPLOSIVE_SHOVEL, "Upgraded Explosive Shovel"));
+        bridge.registerBoundItem(items, item(UPGRADED_LUMBER_AXE, "Upgraded Lumber Axe"));
+        bridge.registerBoundItem(items, item(WARP_PAD_CONFIGURATOR, "Warp Pad Configurator"));
+        bridge.registerBoundItem(items, item(CARGO_MANIPULATOR, "Cargo Manipulator"));
+        bridge.registerBoundItem(items, item(ACB_UPGRADE_CARD, "ACB Upgrade Card"));
+        bridge.registerBoundItem(items, item(SMALL_PORTABLE_CHARGER, "Small Portable Charger"));
+        bridge.registerBoundItem(items, item(MEDIUM_PORTABLE_CHARGER, "Medium Portable Charger"));
+        bridge.registerBoundItem(items, item(BIG_PORTABLE_CHARGER, "Big Portable Charger"));
+        bridge.registerBoundItem(items, item(LARGE_PORTABLE_CHARGER, "Large Portable Charger"));
+        bridge.registerBoundItem(items, item(CARBONADO_PORTABLE_CHARGER, "Carbonado Portable Charger"));
         bridge.registerBoundItem(items, item(HELICOPTER_HAT, "Helicopter Hat"));
         bridge.registerBoundItem(items, item(FIREPROOF_RUNE, "Fireproof Rune"));
         bridge.registerBoundItem(items, item(ANCIENT_BOOK, "Ancient Book"));
-        bridge.registerBoundItem(items, item(PAXEL, "Paxel"));
         bridge.registerBoundItem(items, item(DOLLY, "Dolly"));
-        bridge.registerBoundItem(items, item(PORTABLE_CHARGER, "Portable Charger"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        // Watering can: upstream uses iron + bucket (vanilla matching TODO)
-        recipes.register(new SlimefunRecipe(
-                WATERING_CAN, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-
-        recipes.register(new SlimefunRecipe(
-                SCYTHE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-
-        // Fluffy wrench: upstream needs copper ingots from Slimefun core — stub until those exist
-        recipes.register(new SlimefunRecipe(
-                FLUFFY_WRENCH, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-
-        recipes.register(new SlimefunRecipe(
-                HELICOPTER_HAT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-
-        recipes.register(new SlimefunRecipe(
-                FIREPROOF_RUNE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-
-        // Ancient book: upstream ANCIENT_ALTAR — use NULL until altar type exists in core
-        recipes.register(new SlimefunRecipe(
-                ANCIENT_BOOK, RecipeType.NULL, List.of()));
-
-        recipes.register(new SlimefunRecipe(
-                PAXEL, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-
-        recipes.register(new SlimefunRecipe(
-                DOLLY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-
-        // Portable charger: upstream needs capacitors from Slimefun core — stub
-        recipes.register(new SlimefunRecipe(
-                PORTABLE_CHARGER, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        // Stubs: upstream recipes need Slimefun core alloys/capacitors/copper — TODO when core content lands
+        for (SlimefunItemId itemId : ALL) {
+            if (itemId.equals(ANCIENT_BOOK)) {
+                // Upstream ANCIENT_ALTAR — use NULL until altar type exists in core
+                recipes.register(new SlimefunRecipe(ANCIENT_BOOK, RecipeType.NULL, List.of()));
+            } else {
+                recipes.register(new SlimefunRecipe(
+                        itemId, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+            }
+        }
     }
 
     private static SlimefunItemId id(String path) {
