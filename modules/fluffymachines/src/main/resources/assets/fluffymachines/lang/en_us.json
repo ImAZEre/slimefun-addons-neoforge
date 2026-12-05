@@ -6,6 +6,9 @@
   "item.fluffymachines.helicopter_hat": "Helicopter Hat",
   "item.fluffymachines.fireproof_rune": "Fireproof Rune",
   "item.fluffymachines.ancient_book": "Ancient Book",
+  "item.fluffymachines.paxel": "Paxel",
+  "item.fluffymachines.dolly": "Dolly",
+  "item.fluffymachines.portable_charger": "Portable Charger",
   "block.fluffymachines.auto_crafting_table": "Auto Crafting Table",
   "item.fluffymachines.auto_crafting_table": "Auto Crafting Table",
   "block.fluffymachines.water_sprinkler": "Water Sprinkler",
@@ -13,5 +16,15 @@
   "block.fluffymachines.generator_core": "Generator Core",
   "item.fluffymachines.generator_core": "Generator Core",
   "block.fluffymachines.mini_fluffy_barrel": "Mini Fluffy Barrel",
-  "item.fluffymachines.mini_fluffy_barrel": "Mini Fluffy Barrel"
+  "item.fluffymachines.mini_fluffy_barrel": "Mini Fluffy Barrel",
+  "block.fluffymachines.dust_fabricator": "Dust Fabricator",
+  "item.fluffymachines.dust_fabricator": "Dust Fabricator",
+  "block.fluffymachines.table_saw": "Table Saw",
+  "item.fluffymachines.table_saw": "Table Saw",
+  "block.fluffymachines.auto_ancient_altar": "Auto Ancient Altar",
+  "item.fluffymachines.auto_ancient_altar": "Auto Ancient Altar",
+  "block.fluffymachines.charging_bench": "Charging Bench",
+  "item.fluffymachines.charging_bench": "Charging Bench",
+  "block.fluffymachines.backpack_loader": "Backpack Loader",
+  "item.fluffymachines.backpack_loader": "Backpack Loader"
 }

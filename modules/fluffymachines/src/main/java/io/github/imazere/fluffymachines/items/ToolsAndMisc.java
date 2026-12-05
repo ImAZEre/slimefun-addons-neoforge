@@ -13,7 +13,7 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * First-slice FluffyMachines tools and misc items.
+ * FluffyMachines tools and misc items (first slice + deepen).
  *
  * <p>Ported from upstream {@code FluffyItems} / {@code FluffyItemSetup}
  * (NCBPFluffyBear). Tool use / interaction listeners are TODO.
@@ -25,6 +25,9 @@ public final class ToolsAndMisc {
     public static final SlimefunItemId HELICOPTER_HAT = id("helicopter_hat");
     public static final SlimefunItemId FIREPROOF_RUNE = id("fireproof_rune");
     public static final SlimefunItemId ANCIENT_BOOK = id("ancient_book");
+    public static final SlimefunItemId PAXEL = id("paxel");
+    public static final SlimefunItemId DOLLY = id("dolly");
+    public static final SlimefunItemId PORTABLE_CHARGER = id("portable_charger");
 
     private ToolsAndMisc() {}
 
@@ -35,6 +38,9 @@ public final class ToolsAndMisc {
         bridge.registerBoundItem(items, item(HELICOPTER_HAT, "Helicopter Hat"));
         bridge.registerBoundItem(items, item(FIREPROOF_RUNE, "Fireproof Rune"));
         bridge.registerBoundItem(items, item(ANCIENT_BOOK, "Ancient Book"));
+        bridge.registerBoundItem(items, item(PAXEL, "Paxel"));
+        bridge.registerBoundItem(items, item(DOLLY, "Dolly"));
+        bridge.registerBoundItem(items, item(PORTABLE_CHARGER, "Portable Charger"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
@@ -58,6 +64,16 @@ public final class ToolsAndMisc {
         // Ancient book: upstream ANCIENT_ALTAR — use NULL until altar type exists in core
         recipes.register(new SlimefunRecipe(
                 ANCIENT_BOOK, RecipeType.NULL, List.of()));
+
+        recipes.register(new SlimefunRecipe(
+                PAXEL, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+
+        recipes.register(new SlimefunRecipe(
+                DOLLY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+
+        // Portable charger: upstream needs capacitors from Slimefun core — stub
+        recipes.register(new SlimefunRecipe(
+                PORTABLE_CHARGER, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
     }
 
     private static SlimefunItemId id(String path) {

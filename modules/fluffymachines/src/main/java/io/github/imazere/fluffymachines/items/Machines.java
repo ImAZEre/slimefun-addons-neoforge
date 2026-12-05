@@ -12,15 +12,22 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * First-slice FluffyMachines placeable machines / components.
+ * FluffyMachines placeable machines / components (first slice + deepen).
  *
- * <p>World tick / energy / inventory behaviour is not wired yet (no BlockEntity bridge in core).
+ * <p>Logical tick/energy for selected machines is wired via
+ * {@link io.github.imazere.fluffymachines.machines.MachineBehaviors}. World BlockEntity
+ * placement still does not auto-spawn instances.
  */
 public final class Machines {
     public static final SlimefunItemId AUTO_CRAFTING_TABLE = id("auto_crafting_table");
     public static final SlimefunItemId WATER_SPRINKLER = id("water_sprinkler");
     public static final SlimefunItemId GENERATOR_CORE = id("generator_core");
     public static final SlimefunItemId MINI_FLUFFY_BARREL = id("mini_fluffy_barrel");
+    public static final SlimefunItemId DUST_FABRICATOR = id("dust_fabricator");
+    public static final SlimefunItemId TABLE_SAW = id("table_saw");
+    public static final SlimefunItemId AUTO_ANCIENT_ALTAR = id("auto_ancient_altar");
+    public static final SlimefunItemId CHARGING_BENCH = id("charging_bench");
+    public static final SlimefunItemId BACKPACK_LOADER = id("backpack_loader");
 
     private Machines() {}
 
@@ -29,6 +36,11 @@ public final class Machines {
         bridge.registerBoundBlock(items, item(WATER_SPRINKLER, "Water Sprinkler"));
         bridge.registerBoundBlock(items, item(GENERATOR_CORE, "Generator Core"));
         bridge.registerBoundBlock(items, item(MINI_FLUFFY_BARREL, "Mini Fluffy Barrel"));
+        bridge.registerBoundBlock(items, item(DUST_FABRICATOR, "Dust Fabricator"));
+        bridge.registerBoundBlock(items, item(TABLE_SAW, "Table Saw"));
+        bridge.registerBoundBlock(items, item(AUTO_ANCIENT_ALTAR, "Auto Ancient Altar"));
+        bridge.registerBoundBlock(items, item(CHARGING_BENCH, "Charging Bench"));
+        bridge.registerBoundBlock(items, item(BACKPACK_LOADER, "Backpack Loader"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
@@ -41,6 +53,16 @@ public final class Machines {
                 GENERATOR_CORE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(
                 MINI_FLUFFY_BARREL, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(
+                DUST_FABRICATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(
+                TABLE_SAW, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(
+                AUTO_ANCIENT_ALTAR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(
+                CHARGING_BENCH, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(
+                BACKPACK_LOADER, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
     }
 
     private static SlimefunItemId id(String path) {
