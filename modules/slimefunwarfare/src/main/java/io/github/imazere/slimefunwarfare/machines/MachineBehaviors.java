@@ -8,19 +8,15 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 
-/**
- * Wires first-slice machine logics into the core ticker + energy network.
- *
- * <p>Call {@link #register(SlimefunApi)} once during content registration. Returns the live
- * behavior handles for tests; world placement still does not auto-spawn instances.
- */
 public final class MachineBehaviors {
     public static final long BULLET_PRESS_CAPACITY = 6_000L;
     public static final long EXPLOSIVE_SYNTH_CAPACITY = 8_000L;
+    public static final long AIR_LIQUEFIER_CAPACITY = 2_048L;
 
     private final List<Object> behaviors = new ArrayList<>();
     private BulletPressLogic bulletPress;
     private ExplosiveSynthesizerLogic explosiveSynthesizer;
+    private AirLiquefierLogic airLiquefier;
 
     public BulletPressLogic bulletPress() {
         return bulletPress;
@@ -28,6 +24,10 @@ public final class MachineBehaviors {
 
     public ExplosiveSynthesizerLogic explosiveSynthesizer() {
         return explosiveSynthesizer;
+    }
+
+    public AirLiquefierLogic airLiquefier() {
+        return airLiquefier;
     }
 
     public List<Object> behaviors() {
@@ -42,11 +42,18 @@ public final class MachineBehaviors {
         pack.bulletPress = new BulletPressLogic(bulletPressNode);
         api.ticker().register(pack.bulletPress);
         pack.behaviors.add(pack.bulletPress);
+
         EnergyNode explosiveSynthesizerNode = EnergyNode.create(EnergyNodeType.CONSUMER, EXPLOSIVE_SYNTH_CAPACITY);
         api.energy().addNode(explosiveSynthesizerNode);
         pack.explosiveSynthesizer = new ExplosiveSynthesizerLogic(explosiveSynthesizerNode);
         api.ticker().register(pack.explosiveSynthesizer);
         pack.behaviors.add(pack.explosiveSynthesizer);
+
+        EnergyNode airLiquefierNode = EnergyNode.create(EnergyNodeType.CONSUMER, AIR_LIQUEFIER_CAPACITY);
+        api.energy().addNode(airLiquefierNode);
+        pack.airLiquefier = new AirLiquefierLogic(airLiquefierNode);
+        api.ticker().register(pack.airLiquefier);
+        pack.behaviors.add(pack.airLiquefier);
 
         return pack;
     }

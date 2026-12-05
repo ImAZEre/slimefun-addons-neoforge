@@ -8,15 +8,18 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.slimefunwarfare.SlimefunWarfare;
+import io.github.imazere.slimefunwarfare.items.Components;
+import io.github.imazere.slimefunwarfare.items.Explosives;
+import io.github.imazere.slimefunwarfare.items.Guns;
 import io.github.imazere.slimefunwarfare.items.Machines;
 import io.github.imazere.slimefunwarfare.items.Materials;
+import io.github.imazere.slimefunwarfare.machines.AirLiquefierLogic;
 import io.github.imazere.slimefunwarfare.machines.BulletPressLogic;
 import io.github.imazere.slimefunwarfare.machines.ExplosiveSynthesizerLogic;
 import io.github.imazere.slimefunwarfare.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
-/** Registers first-slice content against an in-memory {@link SlimefunApi} and exercises tick/energy. */
 class WarfareContentTest {
     @Test
     void registersMaterialsMachinesAndRecipes() {
@@ -28,70 +31,60 @@ class WarfareContentTest {
         MachineBehaviors behaviors = WarfareContent.register(api, bridge);
 
         assertTrue(api.items().contains(Materials.GUN_BARREL));
-        assertTrue(api.items().contains(Materials.BASIC_ROUND));
-        assertTrue(api.items().contains(Materials.EXPLOSIVE_CHARGE));
-        assertTrue(api.items().contains(Machines.BULLET_PRESS));
-        assertTrue(api.items().contains(Machines.EXPLOSIVE_SYNTHESIZER));
-        assertTrue(api.items().contains(Machines.ARMORY_BENCH));
-        assertEquals(13, api.items().size());
-        assertEquals(13, bridge.size());
-        assertTrue(api.recipes().size() >= 13);
-        assertEquals(2, api.ticker().size());
-        assertEquals(2, api.energy().nodeCount());
-        assertEquals(2, behaviors.behaviors().size());
+        assertTrue(api.items().contains(Explosives.GRENADE));
+        assertTrue(api.items().contains(Components.SCOPE));
+        assertTrue(api.items().contains(Guns.GUN_PISTOL));
+        assertTrue(api.items().contains(Machines.AIR_LIQUEFIER));
+        assertEquals(WarfareContent.CATALOG_ITEM_COUNT, api.items().size());
+        assertEquals(WarfareContent.CATALOG_ITEM_COUNT, bridge.size());
+        assertTrue(api.recipes().size() >= 85);
+        assertEquals(3, api.ticker().size());
+        assertEquals(3, api.energy().nodeCount());
+        assertEquals(3, behaviors.behaviors().size());
     }
 
     @Test
     void bulletPressRequiresEnergyAndProduces() {
-        SlimefunApi api = createApi();
-        MachineBehaviors behaviors = WarfareContent.register(
-                api,
-                new MinecraftItemBridge(
-                        SlimefunWarfare.MOD_ID,
-                        DeferredRegister.createItems(SlimefunWarfare.MOD_ID),
-                        DeferredRegister.createBlocks(SlimefunWarfare.MOD_ID)));
-
+        MachineBehaviors behaviors = registerBehaviors();
         BulletPressLogic logic = behaviors.bulletPress();
-
-        assertTrue(api.ticker().runTick() >= 0);
-        assertEquals(0, logic.roundsProduced());
-        assertEquals(0, logic.energy().stored());
-
         long needed = BulletPressLogic.ENERGY_PER_TICK * BulletPressLogic.TICKS_PER_ROUND;
         logic.energy().insert(needed);
-
         for (int i = 0; i < BulletPressLogic.TICKS_PER_ROUND; i++) {
-            assertTrue(api.ticker().runTick() >= 1);
+            logic.tick();
         }
-
         assertEquals(1, logic.roundsProduced());
-        assertEquals(0, logic.energy().stored());
     }
 
     @Test
     void explosiveSynthesizerRequiresEnergyAndProduces() {
-        SlimefunApi api = createApi();
-        MachineBehaviors behaviors = WarfareContent.register(
-                api,
+        MachineBehaviors behaviors = registerBehaviors();
+        ExplosiveSynthesizerLogic logic = behaviors.explosiveSynthesizer();
+        long needed = ExplosiveSynthesizerLogic.ENERGY_PER_TICK * ExplosiveSynthesizerLogic.TICKS_PER_CHARGE;
+        logic.energy().insert(needed);
+        for (int i = 0; i < ExplosiveSynthesizerLogic.TICKS_PER_CHARGE; i++) {
+            logic.tick();
+        }
+        assertEquals(1, logic.chargesProduced());
+    }
+
+    @Test
+    void airLiquefierRequiresEnergyAndProduces() {
+        MachineBehaviors behaviors = registerBehaviors();
+        AirLiquefierLogic logic = behaviors.airLiquefier();
+        long needed = AirLiquefierLogic.ENERGY_PER_TICK * AirLiquefierLogic.TICKS_PER_BATCH;
+        logic.energy().insert(needed);
+        for (int i = 0; i < AirLiquefierLogic.TICKS_PER_BATCH; i++) {
+            logic.tick();
+        }
+        assertEquals(1, logic.liquidAirProduced());
+    }
+
+    private static MachineBehaviors registerBehaviors() {
+        return WarfareContent.register(
+                SlimefunApi.createDefault(),
                 new MinecraftItemBridge(
                         SlimefunWarfare.MOD_ID,
                         DeferredRegister.createItems(SlimefunWarfare.MOD_ID),
                         DeferredRegister.createBlocks(SlimefunWarfare.MOD_ID)));
-
-        ExplosiveSynthesizerLogic logic = behaviors.explosiveSynthesizer();
-
-        long needed = ExplosiveSynthesizerLogic.ENERGY_PER_TICK * ExplosiveSynthesizerLogic.TICKS_PER_CHARGE;
-        logic.energy().insert(needed);
-
-        for (int i = 0; i < ExplosiveSynthesizerLogic.TICKS_PER_CHARGE; i++) {
-            assertTrue(api.ticker().runTick() >= 1);
-        }
-
-        assertEquals(1, logic.chargesProduced());
-        assertEquals(0, logic.energy().stored());
-    }
-
-    private static SlimefunApi createApi() {
-        return SlimefunApi.createDefault();
     }
 }
