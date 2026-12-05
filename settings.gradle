@@ -47,6 +47,31 @@ project(':gastronomicon').projectDir = file('modules/gastronomicon')
 include ':supreme'
 project(':supreme').projectDir = file('modules/supreme')
 
+// Wave-3 content (batch 1 first slices)
+include ':compressioncraft'
+project(':compressioncraft').projectDir = file('modules/compressioncraft')
+
+include ':ultimategenerators2'
+project(':ultimategenerators2').projectDir = file('modules/ultimategenerators2')
+
+include ':betternucleargenerator'
+project(':betternucleargenerator').projectDir = file('modules/betternucleargenerator')
+
+include ':fastmachines'
+project(':fastmachines').projectDir = file('modules/fastmachines')
+
+include ':extratools'
+project(':extratools').projectDir = file('modules/extratools')
+
+include ':advancedtech'
+project(':advancedtech').projectDir = file('modules/advancedtech')
+
+include ':fnamplifications'
+project(':fnamplifications').projectDir = file('modules/fnamplifications')
+
+include ':electricspawners'
+project(':electricspawners').projectDir = file('modules/electricspawners')
+
 // Optional composite build against a local slimefun4-neoforge checkout.
 // Disable with -Pslimefun.composite=false (e.g. when resolving from mavenLocal / GitHub Packages only).
 def compositeProp = providers.gradleProperty('slimefun.composite')

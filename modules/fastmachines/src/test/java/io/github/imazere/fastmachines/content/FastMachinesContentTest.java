@@ -1,0 +1,56 @@
+package io.github.imazere.fastmachines.content;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import io.github.imazere.fastmachines.FastMachines;
+import io.github.imazere.fastmachines.items.Machines;
+import io.github.imazere.fastmachines.items.Materials;
+import io.github.imazere.fastmachines.machines.ElectricConsumerLogic;
+import io.github.imazere.fastmachines.machines.MachineBehaviors;
+import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+
+class FastMachinesContentTest {
+    @Test
+    void registersMaterialsMachinesAndRecipes() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        DeferredRegister.Items items = DeferredRegister.createItems(FastMachines.MOD_ID);
+        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(FastMachines.MOD_ID);
+        MinecraftItemBridge bridge = new MinecraftItemBridge(FastMachines.MOD_ID, items, blocks);
+
+        MachineBehaviors behaviors = FastMachinesContent.register(api, bridge);
+
+        assertTrue(api.items().contains(Materials.SPEED_CIRCUIT));
+        assertTrue(api.items().contains(Machines.FAST_FURNACE));
+        assertEquals(8, api.items().size());
+        assertEquals(8, bridge.size());
+        assertTrue(api.recipes().size() >= 8);
+        assertEquals(4, api.ticker().size());
+        assertEquals(4, api.energy().nodeCount());
+        assertEquals(4, behaviors.consumerCount());
+        assertEquals(0, behaviors.generatorCount());
+    }
+
+    @Test
+    void consumerCompletesCycleWithEnergy() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MachineBehaviors behaviors = FastMachinesContent.register(
+                api,
+                new MinecraftItemBridge(
+                        FastMachines.MOD_ID,
+                        DeferredRegister.createItems(FastMachines.MOD_ID),
+                        DeferredRegister.createBlocks(FastMachines.MOD_ID)));
+
+        ElectricConsumerLogic logic = behaviors.consumer("fast_furnace");
+        logic.energy().insert(10_000L);
+        for (int i = 0; i < 40; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(logic.cycles() >= 1);
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "item.electricspawners.spawner_core": "Spawner Core",
+  "item.electricspawners.soul_fragment": "Soul Fragment",
+  "item.electricspawners.mob_essence_zombie": "Zombie Essence",
+  "item.electricspawners.mob_essence_skeleton": "Skeleton Essence",
+  "item.electricspawners.mob_essence_cow": "Cow Essence",
+  "block.electricspawners.electric_spawner_zombie": "Electric Zombie Spawner",
+  "block.electricspawners.electric_spawner_skeleton": "Electric Skeleton Spawner",
+  "block.electricspawners.electric_spawner_cow": "Electric Cow Spawner",
+  "block.electricspawners.essence_extractor": "Essence Extractor"
+}

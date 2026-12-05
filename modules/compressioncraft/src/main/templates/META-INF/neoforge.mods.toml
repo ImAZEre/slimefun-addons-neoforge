@@ -1,0 +1,32 @@
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ImAZEre"
+description='''
+CompressionCraft (NeoForge) - first playable slice: compressed materials + Compactor/Decompressor machines.
+Upstream reference: CompressionCraft (Slimefun addon).
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="slimefun"
+    type="required"
+    versionRange="[${slimefun_version},)"
+    ordering="NONE"
+    side="BOTH"
