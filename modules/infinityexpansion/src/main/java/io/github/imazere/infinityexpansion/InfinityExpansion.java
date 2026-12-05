@@ -15,10 +15,11 @@ import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * NeoForge entry for InfinityExpansion (first playable slice).
+ * NeoForge entry for InfinityExpansion (full catalog port).
  *
- * <p>Depends on {@code slimefun} core. Registers materials/machines into {@link Slimefun#api()} and
- * binds them to NeoForge items/blocks via a dedicated {@link MinecraftItemBridge}.
+ * <p>Depends on {@code slimefun} core. Registers materials/machines/generators/gear/storage into
+ * {@link Slimefun#api()} and binds them to NeoForge items/blocks via a dedicated
+ * {@link MinecraftItemBridge}.
  */
 @Mod(InfinityExpansion.MOD_ID)
 public class InfinityExpansion {
@@ -39,7 +40,7 @@ public class InfinityExpansion {
         InfinityContent.register(Slimefun.api(), itemBridge);
 
         LOGGER.info(
-                "InfinityExpansion first slice loaded (slimefun items={}, ie bindings={})",
+                "InfinityExpansion full catalog loaded (slimefun items={}, ie bindings={})",
                 Slimefun.api().items().size(),
                 itemBridge.size());
     }

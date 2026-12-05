@@ -1,29 +1,37 @@
 # infinityexpansion
 
-NeoForge port of [InfinityExpansion](https://github.com/Riley31415/InfinityExpansion) (upstream Mooy1 / Riley31415).
+NeoForge port of [InfinityExpansion](https://github.com/Mooy1/InfinityExpansion) (upstream Mooy1 / Riley31415).
 
 Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (MC **26.3** / NeoForge **26.3.0.119**).
 
-## Deepen slice (this PR)
+## Full catalog (this PR)
 
-Expands the first playable slice with more materials/machines and **logical** tick/energy behaviours via core `MachineTickScheduler` + `EnergyNetwork`.
+Registers essentially the full upstream item/machine/recipe surface that fits the current Slimefun NeoForge API, with logical tick/energy for generators and consumers.
 
 ### Ported (registered + Minecraft-bound)
 
-| Kind | IDs (`infinityexpansion:…`) |
+| Kind | Coverage |
 | --- | --- |
-| Materials (items) | `void_bit/dust/ingot`, `magsteel` (+ plate), `machine_circuit/core/plate`, cobble `1`–`5`, `titanium`, `mythril`, `adamantite`, `magnonium`, `ender_essence`, `infinity_ingot/circuit/core` |
-| Machines (blocks) | `void_harvester`, `cobble_press`, `quarry`, `resource_synthesizer`, `singularity_constructor`, `data_infuser` |
-| Recipe types | `void_harvester`, `quarry`, `resource_synthesizer` |
-| Tick / energy | `VoidHarvesterLogic`, `CobblePressLogic`, `QuarryLogic`, `ResourceSynthesizerLogic` registered on content load (consumers; idle without stored SF energy) |
+| Materials | Void chain, machine components, alloys, cobble 1–5, infinity components, **all singularities**, strainers |
+| Machines | Void/infinite harvesters, cobble press, synthesizer, constructors, farms/tree growers, bedrock, geo quarry, freezer, dust/ingot lines, uranium, decompressor, gear transformer, cobble/obsidian gens, stoneworks |
+| Generators | Hydro (+reinforced), geothermal (+reinforced), solar panels (basic→infinity), infinity reactor |
+| Gear | Armor, tools, matrix, shield, bow, vein-miner rune, ender flame |
+| Storage | Forge + basic→infinity storage units |
+| Blocks | Strainer base, advanced anvil, infinity workbench (+ recipe type) |
+| Quarries | Basic→infinity quarries + diamond/redstone/lapis/quartz/emerald oscillators |
+| Mob data | Empty card, infuser, chamber, **19** typed data cards |
+| SF extensions | Advanced geo/smeltery/charger/enchanter/disenchanter/reactor, infinity charger/enchanter/disenchanter, void/infinity capacitors |
+| Tick / energy | Void harvesters, cobble press, quarry, synthesizer, singularity constructor, virtual farm, geo quarry, mob sim; **all 10** generators; void/infinity capacitors as `CAPACITOR` nodes |
 
-### Remaining (explicit TODOs)
+### Remaining gaps (need core / world API)
 
-- Singularities roster, strainers, gear, storage, mob data, generators, infinity workbench, researches, guide groups
-- **World behaviour:** BlockEntity placement spawning logics, machine inventories, FE capability on blocks
-- Crafting fidelity once Slimefun core alloys / GEO_MINER / presses exist
-- Vanilla stack matching (9 cobblestone → cobble_1)
-- Textures / models (use [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack))
+See the project store gap list `internal/ie-full-catalog-gaps.md`. Short version:
+
+- World BlockEntity spawn, machine inventories, FE on blocks
+- Infinity Workbench 6×6 UI, strainer multi-block, storage unit networks
+- Gear combat/enchants, mob-sim drops, oscillator-biased quarry rolls
+- Crafting fidelity vs Slimefun-core alloys once those exist
+- Researches / guide groups, textures (resource pack)
 
 ## Build
 
