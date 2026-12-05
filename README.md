@@ -21,7 +21,7 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 | --- | --- |
 | `simpleutils` | Empty sample NeoForge addon (depends on slimefun) |
 | `infinityexpansion` | First playable slice (void materials + 2 machines) |
-| `exoticgarden` | Wave-1 stub |
+| `exoticgarden` | First playable slice (berries/plants + juices/foods) |
 | `fluffymachines` | Wave-1 stub |
 | `dynatech` | Wave-1 stub |
 
@@ -85,6 +85,7 @@ Build only one addon:
 ```bash
 ./gradlew :simpleutils:build
 ./gradlew :infinityexpansion:build
+./gradlew :exoticgarden:build
 ```
 
 Requires network access for Gradle, NeoForge, and the Java 25 toolchain (Foojay resolver).

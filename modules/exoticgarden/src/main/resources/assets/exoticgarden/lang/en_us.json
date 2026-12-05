@@ -1,0 +1,22 @@
+{
+  "mod.exoticgarden": "ExoticGarden",
+  "item.exoticgarden.grape": "Grape",
+  "item.exoticgarden.blueberry": "Blueberry",
+  "item.exoticgarden.strawberry": "Strawberry",
+  "item.exoticgarden.tomato": "Tomato",
+  "item.exoticgarden.lettuce": "Lettuce",
+  "item.exoticgarden.tea_leaf": "Tea Leaf",
+  "item.exoticgarden.ice_cube": "Ice Cube",
+  "item.exoticgarden.grape_juice": "Grape Juice",
+  "item.exoticgarden.blueberry_juice": "Blueberry Juice",
+  "item.exoticgarden.strawberry_juice": "Strawberry Juice",
+  "item.exoticgarden.grape_smoothie": "Grape Smoothie",
+  "item.exoticgarden.tomato_soup": "Tomato Soup",
+  "item.exoticgarden.strawberry_salad": "Strawberry Salad",
+  "block.exoticgarden.grape_bush": "Grape Bush",
+  "item.exoticgarden.grape_bush": "Grape Bush",
+  "block.exoticgarden.blueberry_bush": "Blueberry Bush",
+  "item.exoticgarden.blueberry_bush": "Blueberry Bush",
+  "block.exoticgarden.strawberry_bush": "Strawberry Bush",
+  "item.exoticgarden.strawberry_bush": "Strawberry Bush"
+}
