@@ -24,7 +24,6 @@ project(':exoticgarden').projectDir = file('modules/exoticgarden')
 include ':fluffymachines'
 project(':fluffymachines').projectDir = file('modules/fluffymachines')
 
-// Wave-1 stubs (placeholders until content ports land)
 include ':dynatech'
 project(':dynatech').projectDir = file('modules/dynatech')
 
