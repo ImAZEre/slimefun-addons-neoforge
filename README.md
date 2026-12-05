@@ -20,7 +20,7 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 | Module | Status |
 | --- | --- |
 | `simpleutils` | Empty sample NeoForge addon (depends on slimefun) |
-| `infinityexpansion` | Wave-1 stub |
+| `infinityexpansion` | First playable slice (void materials + 2 machines) |
 | `exoticgarden` | Wave-1 stub |
 | `fluffymachines` | Wave-1 stub |
 | `dynatech` | Wave-1 stub |
@@ -80,10 +80,11 @@ Or Gradle properties `gpr.user` / `gpr.key`.
 ./gradlew build
 ```
 
-Build only the sample addon:
+Build only one addon:
 
 ```bash
 ./gradlew :simpleutils:build
+./gradlew :infinityexpansion:build
 ```
 
 Requires network access for Gradle, NeoForge, and the Java 25 toolchain (Foojay resolver).

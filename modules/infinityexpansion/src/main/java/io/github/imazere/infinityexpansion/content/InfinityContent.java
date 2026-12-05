@@ -1,0 +1,21 @@
+package io.github.imazere.infinityexpansion.content;
+
+import io.github.imazere.infinityexpansion.items.Machines;
+import io.github.imazere.infinityexpansion.items.Materials;
+import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+
+/**
+ * Registers the first playable InfinityExpansion content pack into the core API + Minecraft bridge.
+ */
+public final class InfinityContent {
+    private InfinityContent() {}
+
+    public static void register(SlimefunApi api, MinecraftItemBridge bridge) {
+        Machines.registerTypes(api.recipes());
+        Materials.register(api.items(), bridge);
+        Machines.register(api.items(), bridge);
+        Materials.registerRecipes(api.recipes());
+        Machines.registerRecipes(api.recipes());
+    }
+}
