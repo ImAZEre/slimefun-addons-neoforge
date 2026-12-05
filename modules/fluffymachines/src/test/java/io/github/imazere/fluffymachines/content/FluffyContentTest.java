@@ -1,6 +1,7 @@
 package io.github.imazere.fluffymachines.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -12,17 +13,25 @@ import io.github.imazere.fluffymachines.items.Machines;
 import io.github.imazere.fluffymachines.items.ToolsAndMisc;
 import io.github.imazere.fluffymachines.machines.ChargingBenchLogic;
 import io.github.imazere.fluffymachines.machines.DustFabricatorLogic;
+import io.github.imazere.fluffymachines.machines.ElectricConsumerLogic;
 import io.github.imazere.fluffymachines.machines.GeneratorCoreLogic;
 import io.github.imazere.fluffymachines.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers deepen-slice content against an in-memory {@link SlimefunApi} and exercises tick/energy.
+ * Registers full FluffyMachines catalog against an in-memory {@link SlimefunApi} and exercises tick/energy.
  */
 class FluffyContentTest {
+    private static final int TOOL_COUNT = ToolsAndMisc.ALL.length;
+    private static final int MACHINE_COUNT = Machines.ALL.length;
+    private static final int CATALOG_SIZE = TOOL_COUNT + MACHINE_COUNT;
+    /** 4 deepen logics + 11 ElectricConsumerLogic instances. */
+    private static final int TICKER_COUNT = 15;
+
     @Test
-    void registersToolsMachinesAndRecipes() {
+    void registersFullCatalogToolsMachinesAndRecipes() {
         SlimefunApi api = SlimefunApi.createDefault();
         DeferredRegister.Items items = DeferredRegister.createItems(FluffyMachines.MOD_ID);
         DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(FluffyMachines.MOD_ID);
@@ -30,20 +39,25 @@ class FluffyContentTest {
 
         MachineBehaviors behaviors = FluffyContent.register(api, bridge);
 
-        assertTrue(api.items().contains(ToolsAndMisc.WATERING_CAN));
-        assertTrue(api.items().contains(ToolsAndMisc.PAXEL));
-        assertTrue(api.items().contains(ToolsAndMisc.PORTABLE_CHARGER));
-        assertTrue(api.items().contains(Machines.AUTO_CRAFTING_TABLE));
-        assertTrue(api.items().contains(Machines.DUST_FABRICATOR));
-        assertTrue(api.items().contains(Machines.CHARGING_BENCH));
-        assertTrue(api.items().contains(Machines.BACKPACK_LOADER));
-        // 9 tools/misc + 9 machines
-        assertEquals(18, api.items().size());
-        assertEquals(18, bridge.size());
-        assertTrue(api.recipes().size() >= 18);
-        assertEquals(4, api.ticker().size());
-        assertEquals(4, api.energy().nodeCount());
-        assertEquals(4, behaviors.behaviors().size());
+        for (SlimefunItemId id : ToolsAndMisc.ALL) {
+            assertTrue(api.items().contains(id), "missing tool/misc " + id);
+        }
+        for (SlimefunItemId id : Machines.ALL) {
+            assertTrue(api.items().contains(id), "missing machine " + id);
+        }
+
+        assertEquals(21, TOOL_COUNT);
+        assertEquals(30, MACHINE_COUNT);
+        assertEquals(51, CATALOG_SIZE);
+        assertEquals(CATALOG_SIZE, api.items().size());
+        assertEquals(CATALOG_SIZE, bridge.size());
+        assertTrue(api.recipes().size() >= CATALOG_SIZE);
+        assertEquals(TICKER_COUNT, api.ticker().size());
+        assertEquals(TICKER_COUNT, api.energy().nodeCount());
+        assertEquals(TICKER_COUNT, behaviors.behaviors().size());
+        assertEquals(11, behaviors.consumers().size());
+        assertNotNull(behaviors.consumer("smart_factory"));
+        assertNotNull(behaviors.consumer("dust_recycler"));
     }
 
     @Test
@@ -57,16 +71,19 @@ class FluffyContentTest {
         DustFabricatorLogic fabricator = behaviors.dustFabricator();
         ChargingBenchLogic bench = behaviors.chargingBench();
         GeneratorCoreLogic generator = behaviors.generatorCore();
+        ElectricConsumerLogic autoCrafter = behaviors.consumer("auto_crafting_table");
 
         // Without energy, consumers idle (generator still works)
         assertTrue(api.ticker().runTick() >= 1);
         assertEquals(0, fabricator.fabrications());
         assertEquals(0, bench.chargeCycles());
+        assertEquals(0, autoCrafter.cycles());
         assertEquals(1, generator.ticksGenerated());
         assertEquals(GeneratorCoreLogic.ENERGY_PER_TICK, generator.energy().stored());
 
         fabricator.energy().insert(DustFabricatorLogic.ENERGY_PER_TICK * DustFabricatorLogic.TICKS_PER_FABRICATION);
         bench.energy().insert(ChargingBenchLogic.ENERGY_PER_TICK * ChargingBenchLogic.TICKS_PER_CHARGE);
+        autoCrafter.energy().insert(autoCrafter.energyPerTick());
 
         for (int i = 0; i < DustFabricatorLogic.TICKS_PER_FABRICATION; i++) {
             assertTrue(api.ticker().runTick() >= 1);
@@ -74,8 +91,10 @@ class FluffyContentTest {
 
         assertEquals(1, fabricator.fabrications());
         assertEquals(1, bench.chargeCycles());
+        assertEquals(1, autoCrafter.cycles());
         assertEquals(0, fabricator.energy().stored());
         assertEquals(0, bench.energy().stored());
+        assertEquals(0, autoCrafter.energy().stored());
         assertEquals(1 + DustFabricatorLogic.TICKS_PER_FABRICATION, generator.ticksGenerated());
     }
 }

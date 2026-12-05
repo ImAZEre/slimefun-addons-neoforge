@@ -7,8 +7,8 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers FluffyMachines content into the core API + Minecraft bridge, and wires logical
- * machine tick/energy behaviours.
+ * Registers the full FluffyMachines catalog into the core API + Minecraft bridge, and wires
+ * logical machine tick/energy behaviours for electric machines.
  */
 public final class FluffyContent {
     private FluffyContent() {}

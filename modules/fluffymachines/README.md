@@ -4,28 +4,32 @@ NeoForge port of [FluffyMachines](https://github.com/NCBPFluffyBear/FluffyMachin
 
 Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (MC **26.3** / NeoForge **26.3.0.119**).
 
-## Deepen slice (this PR)
+## Full catalog
 
-Expands the first playable slice with more machines/tools and **logical** tick/energy behaviours via core `MachineTickScheduler` + `EnergyNetwork`.
+Registers essentially the entire upstream FluffyMachines item/machine roster (51 IDs) with Minecraft bindings, recipe stubs, and logical tick/energy for electric machines.
 
 ### Ported (registered + Minecraft-bound)
 
-| Kind | IDs (`fluffymachines:…`) |
-| --- | --- |
-| Tools / misc (items) | `watering_can`, `scythe`, `fluffy_wrench`, `helicopter_hat`, `fireproof_rune`, `ancient_book`, `paxel`, `dolly`, `portable_charger` |
-| Machines (blocks) | `auto_crafting_table`, `water_sprinkler`, `generator_core`, `mini_fluffy_barrel`, `dust_fabricator`, `table_saw`, `auto_ancient_altar`, `charging_bench`, `backpack_loader` |
-| Recipes (stubs) | Enhanced-crafting / NULL stubs (SF-core ingredients not available yet) |
-| Tick / energy | `DustFabricatorLogic`, `ChargingBenchLogic`, `GeneratorCoreLogic`, `WaterSprinklerLogic` registered on content load |
+| Kind | Count | Notes |
+| --- | ---: | --- |
+| Tools / misc (items) | 21 | Wrenches ×3, portable chargers ×5, explosives, lumber axe, paxel, dolly, cargo manipulator, ACB card, … |
+| Machines / blocks | 30 | Auto-crafters, dust fabricator/recycler, barrels ×7, multiblocks, ender chest nodes, warp pad, smart factory, … |
+| Recipes (stubs) | 51 | Enhanced-crafting / NULL stubs (SF-core ingredients not available yet) |
+| Tick / energy | 15 | Deepen logics + `ElectricConsumerLogic` for remaining electric consumers |
 
-### Remaining (explicit TODOs)
+Deepen-slice path IDs retained where already shipped: `dust_fabricator`, `table_saw`, `charging_bench` (upstream names differ slightly).
 
-- Rest of machines (auto forge/magic workbench, dust recycler, backpack unloader, advanced disenchanter, warp pad, smart factory, …)
-- Crank generator / foundry / exp dispenser multiblocks + superheated furnace
-- Barrel tier ladder, wrench upgrades, explosive tools, ender chest nodes
+### Remaining gaps (core API TODOs)
+
 - **World behaviour:** BlockEntity placement spawning logics, machine inventories, FE capability on blocks, tool listeners
-- Crafting fidelity once Slimefun core alloys/motors/capacitors exist
-- Item groups / researches / guide UI
-- Textures (use [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack))
+- **Multiblocks:** structure validation / click handlers for crank generator, foundry, exp dispenser
+- **Crafting fidelity** once Slimefun core alloys/motors/capacitors exist
+- **Recipe types:** `ANCIENT_ALTAR` (ancient book still `NULL`), magic workbench / armor forge types
+- **Item groups / researches / guide UI**
+- **Textures** (use [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack))
+- **Warp pad / elevator / barrel storage** gameplay (needs persistence + menus)
+
+See `internal/fm-full-catalog-gaps.md` in the project store for the gap matrix.
 
 ## Build
 

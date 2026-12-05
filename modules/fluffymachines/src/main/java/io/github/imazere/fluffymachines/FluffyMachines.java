@@ -16,7 +16,7 @@ import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * NeoForge entry for FluffyMachines (deepen slice with logical tick/energy).
+ * NeoForge entry for FluffyMachines (full upstream catalog with logical tick/energy).
  *
  * <p>Depends on {@code slimefun} core. Registers tools/machines into {@link Slimefun#api()} and
  * binds them to NeoForge items/blocks via a dedicated {@link MinecraftItemBridge}.
@@ -41,7 +41,7 @@ public class FluffyMachines {
         this.machineBehaviors = FluffyContent.register(Slimefun.api(), itemBridge);
 
         LOGGER.info(
-                "FluffyMachines deepen slice loaded (slimefun items={}, fm bindings={}, tickers={})",
+                "FluffyMachines full catalog loaded (slimefun items={}, fm bindings={}, tickers={})",
                 Slimefun.api().items().size(),
                 itemBridge.size(),
                 machineBehaviors.behaviors().size());
