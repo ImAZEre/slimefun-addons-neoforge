@@ -7,6 +7,7 @@ import io.github.imazere.infinityexpansion.InfinityExpansion;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -118,6 +119,11 @@ public final class Materials {
     public static void registerRecipes(RecipeRegistry recipes) {
         recipes.register(new SlimefunRecipe(VOID_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(VOID_BIT)));
         recipes.register(new SlimefunRecipe(VOID_INGOT, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(VOID_DUST)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        COBBLE_1,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofVanilla("minecraft:cobblestone", 9)));
         recipes.register(new SlimefunRecipe(COBBLE_2, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_1)));
         recipes.register(new SlimefunRecipe(COBBLE_3, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_2)));
         recipes.register(new SlimefunRecipe(COBBLE_4, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_3)));
