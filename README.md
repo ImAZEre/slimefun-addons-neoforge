@@ -24,6 +24,7 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 | `exoticgarden` | First playable slice (berries/plants + juices/foods) |
 | `fluffymachines` | First playable slice (tools/misc + early machines) |
 | `dynatech` | First playable slice (cores/materials + generators) |
+| `galactifun` | First playable slice (workshop + oxygen/circuits) |
 
 Sibling resource pack: [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack).
 
