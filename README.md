@@ -27,6 +27,7 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 | `galactifun` | First playable slice (workshop + oxygen/circuits) |
 | `slimefunwarfare` | First playable slice (ballistics + press/synth) |
 | `foxymachines` | First playable slice (furnace + improvement) |
+| `gastronomicon` | First playable slice (kitchen + stove/fermenter) |
 
 Sibling resource pack: [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack).
 

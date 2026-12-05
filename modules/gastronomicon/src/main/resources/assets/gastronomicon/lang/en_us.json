@@ -1,0 +1,18 @@
+{
+  "mod.gastronomicon": "Gastronomicon",
+  "item.gastronomicon.flour": "Flour",
+  "item.gastronomicon.dough": "Dough",
+  "item.gastronomicon.cheese": "Cheese",
+  "item.gastronomicon.tomato": "Tomato",
+  "item.gastronomicon.kitchen_knife": "Kitchen Knife",
+  "item.gastronomicon.yeast": "Yeast",
+  "item.gastronomicon.butter": "Butter",
+  "item.gastronomicon.bread_loaf": "Bread Loaf",
+  "item.gastronomicon.fermented_mash": "Fermented Mash",
+  "block.gastronomicon.culinary_workbench": "Culinary Workbench",
+  "item.gastronomicon.culinary_workbench": "Culinary Workbench",
+  "block.gastronomicon.electric_stove": "Electric Stove",
+  "item.gastronomicon.electric_stove": "Electric Stove",
+  "block.gastronomicon.fermenter": "Fermenter",
+  "item.gastronomicon.fermenter": "Fermenter"
+}
