@@ -1,0 +1,16 @@
+{
+  "mod.dynatech": "DynaTech",
+  "item.dynatech.wood_machine_core": "Wood Machine Core",
+  "item.dynatech.stone_machine_core": "Stone Machine Core",
+  "item.dynatech.iron_machine_core": "Iron Machine Core",
+  "item.dynatech.stainless_steel_ingot": "Stainless Steel Ingot",
+  "item.dynatech.stainless_steel_rotor": "Stainless Steel Rotor",
+  "item.dynatech.bee": "Bee",
+  "item.dynatech.scoop": "Scoop",
+  "block.dynatech.water_mill": "Water Mill",
+  "item.dynatech.water_mill": "Water Mill",
+  "block.dynatech.wind_mill": "Wind Mill",
+  "item.dynatech.wind_mill": "Wind Mill",
+  "block.dynatech.growth_chamber": "Growth Chamber",
+  "item.dynatech.growth_chamber": "Growth Chamber"
+}

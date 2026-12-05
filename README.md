@@ -23,7 +23,7 @@ Aligned with [slimefun4-neoforge `main`](https://github.com/ImAZEre/slimefun4-ne
 | `infinityexpansion` | First playable slice (void materials + 2 machines) |
 | `exoticgarden` | First playable slice (berries/plants + juices/foods) |
 | `fluffymachines` | First playable slice (tools/misc + early machines) |
-| `dynatech` | Wave-1 stub |
+| `dynatech` | First playable slice (cores/materials + generators) |
 
 Sibling resource pack: [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack).
 
@@ -87,6 +87,7 @@ Build only one addon:
 ./gradlew :infinityexpansion:build
 ./gradlew :exoticgarden:build
 ./gradlew :fluffymachines:build
+./gradlew :dynatech:build
 ```
 
 Requires network access for Gradle, NeoForge, and the Java 25 toolchain (Foojay resolver).
