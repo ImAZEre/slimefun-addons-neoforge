@@ -8,58 +8,74 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.infinityexpansion.InfinityExpansion;
+import io.github.imazere.infinityexpansion.items.Generators;
 import io.github.imazere.infinityexpansion.items.Machines;
 import io.github.imazere.infinityexpansion.items.Materials;
+import io.github.imazere.infinityexpansion.items.MobData;
+import io.github.imazere.infinityexpansion.items.Quarries;
 import io.github.imazere.infinityexpansion.machines.CobblePressLogic;
+import io.github.imazere.infinityexpansion.machines.EnergyGeneratorLogic;
 import io.github.imazere.infinityexpansion.machines.MachineBehaviors;
 import io.github.imazere.infinityexpansion.machines.VoidHarvesterLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers deepen-slice content against an in-memory {@link SlimefunApi} and exercises tick/energy.
+ * Registers the full InfinityExpansion catalog against an in-memory {@link SlimefunApi} and
+ * exercises tick/energy for generators and consumers.
  */
 class InfinityContentTest {
+    /** Upstream SlimefunItemStack-style catalog count (materials…extensions). */
+    private static final int EXPECTED_ITEMS = 146;
+
+    /** 9 consumers + 10 generators registered on the ticker. */
+    private static final int EXPECTED_TICKERS = 19;
+
+    /** Tickers + 2 capacitors. */
+    private static final int EXPECTED_ENERGY_NODES = 21;
+
     @Test
-    void registersMaterialsMachinesAndRecipes() {
-        SlimefunApi api = SlimefunApi.createDefault();
-        DeferredRegister.Items items = DeferredRegister.createItems(InfinityExpansion.MOD_ID);
-        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(InfinityExpansion.MOD_ID);
-        MinecraftItemBridge bridge = new MinecraftItemBridge(InfinityExpansion.MOD_ID, items, blocks);
+    void registersFullCatalog() {
+        SlimefunApi api = createApi();
+        MinecraftItemBridge bridge = createBridge();
 
         MachineBehaviors behaviors = InfinityContent.register(api, bridge);
 
         assertTrue(api.items().contains(Materials.VOID_BIT));
-        assertTrue(api.items().contains(Materials.INFINITY_CORE));
-        assertTrue(api.items().contains(Materials.COBBLE_5));
-        assertTrue(api.items().contains(Machines.VOID_HARVESTER));
-        assertTrue(api.items().contains(Machines.QUARRY));
-        assertTrue(api.items().contains(Machines.DATA_INFUSER));
-        // 21 materials + 6 machines
-        assertEquals(27, api.items().size());
-        assertEquals(27, bridge.size());
+        assertTrue(api.items().contains(Materials.INFINITY_SINGULARITY));
+        assertTrue(api.items().contains(Materials.REINFORCED_STRAINER));
+        assertTrue(api.items().contains(Machines.INFINITE_VOID_HARVESTER));
+        assertTrue(api.items().contains(Machines.STONEWORKS_FACTORY));
+        assertTrue(api.items().contains(Generators.INFINITY_REACTOR));
+        assertTrue(api.items().contains(Generators.INFINITE_PANEL));
+        assertTrue(api.items().contains(Quarries.INFINITY_QUARRY));
+        assertTrue(api.items().contains(Quarries.DIAMOND_OSCILLATOR));
+        assertTrue(api.items().contains(MobData.ENDER_DRAGON_DATA_CARD));
+        assertTrue(api.items().contains(MobData.DATA_INFUSER));
+
+        assertEquals(EXPECTED_ITEMS, api.items().size());
+        assertEquals(EXPECTED_ITEMS, bridge.size());
         assertTrue(api.recipes().getType(Machines.VOID_HARVESTER_TYPE.id()).isPresent());
-        assertTrue(api.recipes().getType(Machines.QUARRY_TYPE.id()).isPresent());
-        assertTrue(api.recipes().size() >= 16);
-        assertEquals(4, api.ticker().size());
-        assertEquals(4, api.energy().nodeCount());
-        assertEquals(4, behaviors.behaviors().size());
+        assertTrue(api.recipes().getType(Machines.SINGULARITY_CONSTRUCTOR_TYPE.id()).isPresent());
+        assertTrue(api.recipes().size() >= 100);
+        assertEquals(EXPECTED_TICKERS, api.ticker().size());
+        assertEquals(EXPECTED_ENERGY_NODES, api.energy().nodeCount());
+        assertEquals(EXPECTED_TICKERS, behaviors.behaviors().size());
+        assertEquals(10, behaviors.generators().size());
+        assertEquals(2, behaviors.capacitors().size());
     }
 
     @Test
     void voidHarvesterConsumesEnergyAndProducesBits() {
-        SlimefunApi api = SlimefunApi.createDefault();
-        DeferredRegister.Items items = DeferredRegister.createItems(InfinityExpansion.MOD_ID);
-        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(InfinityExpansion.MOD_ID);
-        MinecraftItemBridge bridge = new MinecraftItemBridge(InfinityExpansion.MOD_ID, items, blocks);
-
-        MachineBehaviors behaviors = InfinityContent.register(api, bridge);
+        SlimefunApi api = createApi();
+        MachineBehaviors behaviors = InfinityContent.register(api, createBridge());
         VoidHarvesterLogic harvester = behaviors.voidHarvester();
         CobblePressLogic press = behaviors.cobblePress();
 
-        // Without energy, machines idle
-        assertEquals(0, api.ticker().runTick());
+        // Generators still run; consumers idle without stored energy.
+        assertTrue(api.ticker().runTick() >= 1);
         assertEquals(0, harvester.bitsProduced());
+        assertEquals(0, press.compressions());
 
         harvester.energy().insert(VoidHarvesterLogic.ENERGY_PER_TICK * VoidHarvesterLogic.TICKS_PER_BIT);
         press.energy().insert(CobblePressLogic.ENERGY_PER_TICK * CobblePressLogic.TICKS_PER_COMPRESS);
@@ -71,5 +87,29 @@ class InfinityContentTest {
         assertEquals(1, harvester.bitsProduced());
         assertEquals(1, press.compressions());
         assertEquals(0, harvester.energy().stored());
+    }
+
+    @Test
+    void generatorsProduceEnergyEachTick() {
+        SlimefunApi api = createApi();
+        MachineBehaviors behaviors = InfinityContent.register(api, createBridge());
+        EnergyGeneratorLogic hydro = behaviors.generators().get("hydro_generator");
+        EnergyGeneratorLogic panel = behaviors.generators().get("basic_panel");
+
+        assertEquals(0, hydro.generated());
+        assertTrue(api.ticker().runTick() >= 1);
+        assertEquals(MachineBehaviors.HYDRO_RATE, hydro.generated());
+        assertEquals(MachineBehaviors.BASIC_PANEL_RATE, panel.generated());
+        assertEquals(MachineBehaviors.HYDRO_RATE, hydro.energy().stored());
+    }
+
+    private static SlimefunApi createApi() {
+        return SlimefunApi.createDefault();
+    }
+
+    private static MinecraftItemBridge createBridge() {
+        DeferredRegister.Items items = DeferredRegister.createItems(InfinityExpansion.MOD_ID);
+        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(InfinityExpansion.MOD_ID);
+        return new MinecraftItemBridge(InfinityExpansion.MOD_ID, items, blocks);
     }
 }
