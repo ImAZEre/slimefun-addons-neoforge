@@ -1,0 +1,19 @@
+{
+  "mod.galactifun": "Galactifun",
+  "item.galactifun.aluminum_composite": "Aluminum Composite",
+  "item.galactifun.aluminum_composite_sheet": "Aluminum Composite Sheet",
+  "item.galactifun.heavy_duty_sheet": "Heavy Duty Sheet",
+  "item.galactifun.redstone_circuit": "Redstone Circuit",
+  "item.galactifun.diamond_circuit": "Diamond Circuit",
+  "item.galactifun.reinforced_channel": "Reinforced Channel",
+  "item.galactifun.nozzle": "Nozzle",
+  "item.galactifun.fuel_tank": "Fuel Tank",
+  "item.galactifun.nose_cone": "Nose Cone",
+  "item.galactifun.oxygen_canister": "Oxygen Canister",
+  "block.galactifun.assembly_table": "Assembly Table",
+  "item.galactifun.assembly_table": "Assembly Table",
+  "block.galactifun.circuit_press": "Circuit Press",
+  "item.galactifun.circuit_press": "Circuit Press",
+  "block.galactifun.oxygen_collector": "Oxygen Collector",
+  "item.galactifun.oxygen_collector": "Oxygen Collector"
+}

@@ -27,6 +27,10 @@ project(':fluffymachines').projectDir = file('modules/fluffymachines')
 include ':dynatech'
 project(':dynatech').projectDir = file('modules/dynatech')
 
+// Wave-2 content
+include ':galactifun'
+project(':galactifun').projectDir = file('modules/galactifun')
+
 // Optional composite build against a local slimefun4-neoforge checkout.
 // Disable with -Pslimefun.composite=false (e.g. when resolving from mavenLocal / GitHub Packages only).
 def compositeProp = providers.gradleProperty('slimefun.composite')
