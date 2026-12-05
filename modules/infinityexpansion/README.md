@@ -4,36 +4,29 @@ NeoForge port of [InfinityExpansion](https://github.com/Riley31415/InfinityExpan
 
 Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (MC **26.3** / NeoForge **26.3.0.119**).
 
-## This PR — first playable slice
+## Deepen slice (this PR)
 
-Not a full addon. Only a coherent starter pack is registered:
+Expands the first playable slice with more materials/machines and **logical** tick/energy behaviours via core `MachineTickScheduler` + `EnergyNetwork`.
 
 ### Ported (registered + Minecraft-bound)
 
 | Kind | IDs (`infinityexpansion:…`) |
 | --- | --- |
-| Materials (items) | `void_bit`, `void_dust`, `void_ingot`, `magsteel`, `magsteel_plate`, `machine_circuit`, `machine_core`, `machine_plate`, `compressed_cobblestone_1`, `compressed_cobblestone_2` |
-| Machines (blocks) | `void_harvester`, `cobble_press` |
-| Recipe type | `infinityexpansion:void_harvester` |
-| Recipes (stubs) | Void dust/ingot craft chains; MagSteel plate; Void Harvester / Cobble Press crafts (IE-only ingredients); Void Bit from Void Harvester; Cobble Press `cobble_1`→`cobble_2` |
-
-Registration goes through core `SlimefunApi` + a module-local `MinecraftItemBridge` (same pattern as core bridge samples).
+| Materials (items) | `void_bit/dust/ingot`, `magsteel` (+ plate), `machine_circuit/core/plate`, cobble `1`–`5`, `titanium`, `mythril`, `adamantite`, `magnonium`, `ender_essence`, `infinity_ingot/circuit/core` |
+| Machines (blocks) | `void_harvester`, `cobble_press`, `quarry`, `resource_synthesizer`, `singularity_constructor`, `data_infuser` |
+| Recipe types | `void_harvester`, `quarry`, `resource_synthesizer` |
+| Tick / energy | `VoidHarvesterLogic`, `CobblePressLogic`, `QuarryLogic`, `ResourceSynthesizerLogic` registered on content load (consumers; idle without stored SF energy) |
 
 ### Remaining (explicit TODOs)
 
-- Rest of upstream materials (singularities, infinity ingot/circuit/core, strainers, ender essence, cobble 3–5, titanium / mythril / adamantite / magnonium, …)
-- Full machine roster (farms, quarries, synthesizers, singularity constructor, …)
-- Generators, gear, storage, mob data, infinity workbench, researches, guide groups
-- **World behaviour:** BlockEntity tick, energy draw, machine inventories (core has no BlockEntity bridge yet)
-- **Crafting fidelity:** recipes that need Slimefun core alloys (`MAGNESIUM_INGOT`, `STEEL_INGOT`, `GEO_MINER`, electric presses, …) once those exist in the NeoForge core
-- Vanilla stack matching (e.g. 9 cobblestone → `compressed_cobblestone_1`)
+- Singularities roster, strainers, gear, storage, mob data, generators, infinity workbench, researches, guide groups
+- **World behaviour:** BlockEntity placement spawning logics, machine inventories, FE capability on blocks
+- Crafting fidelity once Slimefun core alloys / GEO_MINER / presses exist
+- Vanilla stack matching (9 cobblestone → cobble_1)
 - Textures / models (use [slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack))
-- Upstream LiteXpansion / auto-update / Metrics hooks
 
 ## Build
 
-From the monorepo root (with composite core checkout):
-
 ```bash
-./gradlew :infinityexpansion:build
+./gradlew :infinityexpansion:build -Pslimefun.path=../slimefun4-neoforge
 ```
