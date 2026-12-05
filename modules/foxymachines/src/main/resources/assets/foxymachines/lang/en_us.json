@@ -1,0 +1,17 @@
+{
+  "mod.foxymachines": "FoxyMachines",
+  "item.foxymachines.schematic": "Schematic",
+  "item.foxymachines.improvement_core": "Improvement Core",
+  "item.foxymachines.wireless_transmitter": "Wireless Transmitter",
+  "item.foxymachines.electric_motor_frame": "Electric Motor Frame",
+  "item.foxymachines.heat_coil": "Heat Coil",
+  "item.foxymachines.stability_crystal": "Stability Crystal",
+  "item.foxymachines.boosted_ingot": "Boosted Ingot",
+  "item.foxymachines.improved_part": "Improved Part",
+  "block.foxymachines.electric_furnace": "Electric Furnace",
+  "item.foxymachines.electric_furnace": "Electric Furnace",
+  "block.foxymachines.improvement_chamber": "Improvement Chamber",
+  "item.foxymachines.improvement_chamber": "Improvement Chamber",
+  "block.foxymachines.chunk_loader": "Chunk Loader",
+  "item.foxymachines.chunk_loader": "Chunk Loader"
+}

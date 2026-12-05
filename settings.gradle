@@ -35,6 +35,10 @@ project(':galactifun').projectDir = file('modules/galactifun')
 include ':slimefunwarfare'
 project(':slimefunwarfare').projectDir = file('modules/slimefunwarfare')
 
+
+include ':foxymachines'
+project(':foxymachines').projectDir = file('modules/foxymachines')
+
 // Optional composite build against a local slimefun4-neoforge checkout.
 // Disable with -Pslimefun.composite=false (e.g. when resolving from mavenLocal / GitHub Packages only).
 def compositeProp = providers.gradleProperty('slimefun.composite')
