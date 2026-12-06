@@ -4,12 +4,17 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import io.github.imazere.mechanization.energy.MechCableAutoLink;
+import io.github.imazere.mechanization.energy.MechEnergyWiring;
 import io.github.imazere.mechanization.fluid.MechPipeAutoLink;
+import io.github.imazere.mechanization.items.Assembly;
 import io.github.imazere.mechanization.items.Gadgets;
 import io.github.imazere.mechanization.items.Machines;
 import io.github.imazere.mechanization.items.Materials;
 import io.github.imazere.mechanization.items.Nuclear;
 import io.github.imazere.mechanization.persistence.MechNamedStorageWiring;
+import io.github.imazere.mechanization.storage.MechItemPipeAutoLink;
+import io.github.imazere.mechanization.storage.MechStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.event.BlockInteractContext;
@@ -21,8 +26,8 @@ import io.github.imazere.slimefun.api.machine.MachineLocation;
  * Registers useful item-use / block-interact / tool-break listeners for Mechanization gadgets.
  *
  * <p>Researched items are gated through {@code guide().progress()}. Teleporter warps persist via
- * {@link MechNamedStorageWiring}. Fluid tanks/pipes auto-link adjacent typed pipe edges on
- * interact / pipe wrench use.
+ * {@link MechNamedStorageWiring}. Fluid tanks/pipes, energy cables, and MSS item pipes auto-link
+ * adjacent typed edges on interact / wrench use.
  */
 public final class MechListeners {
     /**
@@ -44,6 +49,16 @@ public final class MechListeners {
             GuideIndex guide,
             MechNamedStorageWiring named,
             SlimefunApi api) {
+        register(listeners, guide, named, api, null, null);
+    }
+
+    public static void register(
+            AddonListenerRegistry listeners,
+            GuideIndex guide,
+            MechNamedStorageWiring named,
+            SlimefunApi api,
+            MechEnergyWiring energy,
+            MechStorageWiring storage) {
         Objects.requireNonNull(named, "named");
         Objects.requireNonNull(api, "api");
         listeners.onItemUse(Gadgets.DRILL, ctx -> true);
@@ -53,7 +68,7 @@ public final class MechListeners {
         listeners.onItemUse(Gadgets.PORTABLE_BATTERY, ctx -> true);
         listeners.onItemUse(Materials.WRENCH, ctx -> true);
         listeners.onItemUse(Materials.MULTIMETER, ctx -> true);
-        listeners.onItemUse(Materials.PIPE_WRENCH, ctx -> linkWithPipeWrench(api, ctx));
+        listeners.onItemUse(Materials.PIPE_WRENCH, ctx -> linkWithPipeWrench(api, energy, storage, ctx));
 
         listeners.onToolBreak(Gadgets.DRILL, ctx -> true);
 
@@ -63,16 +78,30 @@ public final class MechListeners {
         listeners.onBlockInteract(Gadgets.CHARGING_STATION, ctx -> false);
         listeners.onBlockInteract(
                 Machines.SOLAR_PANEL, ctx -> canUse(guide, ctx.playerId(), Machines.SOLAR_PANEL));
-        listeners.onBlockInteract(
-                Machines.TIER1_BATTERY, ctx -> canUse(guide, ctx.playerId(), Machines.TIER1_BATTERY));
+        listeners.onBlockInteract(Machines.TIER1_BATTERY, ctx -> {
+            linkNeighborsAt(api, energy, storage, ctx.x(), ctx.y(), ctx.z());
+            return canUse(guide, ctx.playerId(), Machines.TIER1_BATTERY);
+        });
         listeners.onBlockInteract(
                 Nuclear.REACTOR_CORE, ctx -> !canUse(guide, ctx.playerId(), Nuclear.REACTOR_CORE));
 
-        registerFluidAutoLink(listeners, api, Machines.WOODEN_FLUID_TANK);
-        registerFluidAutoLink(listeners, api, Machines.HARDENED_FLUID_TANK);
-        registerFluidAutoLink(listeners, api, Machines.PRESSURIZED_FLUID_TANK);
-        registerFluidAutoLink(listeners, api, Machines.FLUID_PIPE);
-        registerFluidAutoLink(listeners, api, Machines.FLUID_PIPE_X2);
+        registerFluidAutoLink(listeners, api, energy, storage, Machines.WOODEN_FLUID_TANK);
+        registerFluidAutoLink(listeners, api, energy, storage, Machines.HARDENED_FLUID_TANK);
+        registerFluidAutoLink(listeners, api, energy, storage, Machines.PRESSURIZED_FLUID_TANK);
+        registerFluidAutoLink(listeners, api, energy, storage, Machines.FLUID_PIPE);
+        registerFluidAutoLink(listeners, api, energy, storage, Machines.FLUID_PIPE_X2);
+
+        registerEnergyAutoLink(listeners, api, energy, storage, Machines.COPPER_CABLE);
+        registerEnergyAutoLink(listeners, api, energy, storage, Machines.CONDUCTIVE_CABLE);
+        registerEnergyAutoLink(listeners, api, energy, storage, Machines.SUPER_CONDUCTIVE_CABLE);
+        registerEnergyAutoLink(listeners, api, energy, storage, Machines.ENERGY_RELAY);
+
+        registerMssAutoLink(listeners, api, energy, storage, Assembly.ITEM_PIPE);
+        registerMssAutoLink(listeners, api, energy, storage, Assembly.ITEM_PIPE_X2);
+        registerMssAutoLink(listeners, api, energy, storage, Assembly.ITEM_INJECTOR);
+        registerMssAutoLink(listeners, api, energy, storage, Assembly.ITEM_EXTRACTOR);
+        registerMssAutoLink(listeners, api, energy, storage, Assembly.MSS_DRIVE_BAY);
+        registerMssAutoLink(listeners, api, energy, storage, Assembly.MSS_TERMINAL);
 
         listeners.onSlimefunBlockBreak(
                 Machines.TIER1_BATTERY, ctx -> canUse(guide, ctx.playerId(), Machines.TIER1_BATTERY));
@@ -81,20 +110,53 @@ public final class MechListeners {
     }
 
     private static void registerFluidAutoLink(
-            AddonListenerRegistry listeners, SlimefunApi api, SlimefunItemId id) {
+            AddonListenerRegistry listeners,
+            SlimefunApi api,
+            MechEnergyWiring energy,
+            MechStorageWiring storage,
+            SlimefunItemId id) {
         listeners.onBlockInteract(id, ctx -> {
-            linkNeighborsAt(api, ctx.x(), ctx.y(), ctx.z());
+            linkNeighborsAt(api, energy, storage, ctx.x(), ctx.y(), ctx.z());
+            return false;
+        });
+    }
+
+    private static void registerEnergyAutoLink(
+            AddonListenerRegistry listeners,
+            SlimefunApi api,
+            MechEnergyWiring energy,
+            MechStorageWiring storage,
+            SlimefunItemId id) {
+        listeners.onBlockInteract(id, ctx -> {
+            linkNeighborsAt(api, energy, storage, ctx.x(), ctx.y(), ctx.z());
+            return false;
+        });
+    }
+
+    private static void registerMssAutoLink(
+            AddonListenerRegistry listeners,
+            SlimefunApi api,
+            MechEnergyWiring energy,
+            MechStorageWiring storage,
+            SlimefunItemId id) {
+        listeners.onBlockInteract(id, ctx -> {
+            linkNeighborsAt(api, energy, storage, ctx.x(), ctx.y(), ctx.z());
             return false;
         });
     }
 
     private static boolean linkWithPipeWrench(
-            SlimefunApi api, io.github.imazere.slimefun.api.event.ItemUseContext ctx) {
+            SlimefunApi api,
+            MechEnergyWiring energy,
+            MechStorageWiring storage,
+            io.github.imazere.slimefun.api.event.ItemUseContext ctx) {
         if (!ctx.hasTargetBlock()) {
             return true;
         }
         linkNeighborsAt(
                 api,
+                energy,
+                storage,
                 ctx.targetX().orElseThrow(),
                 ctx.targetY().orElseThrow(),
                 ctx.targetZ().orElseThrow());
@@ -103,11 +165,22 @@ public final class MechListeners {
 
     /** Resolve live BE dimension keys ({@code minecraft:overworld}) or unit-test bare keys. */
     static void linkNeighborsAt(SlimefunApi api, int x, int y, int z) {
+        linkNeighborsAt(api, null, null, x, y, z);
+    }
+
+    static void linkNeighborsAt(
+            SlimefunApi api, MechEnergyWiring energy, MechStorageWiring storage, int x, int y, int z) {
         Objects.requireNonNull(api, "api");
         for (String dimension : DIMENSION_CANDIDATES) {
             MachineLocation loc = MachineLocation.of(dimension, x, y, z);
             if (api.worldMachines().get(loc).isPresent()) {
                 MechPipeAutoLink.linkNeighbors(api.worldMachines(), loc);
+                if (energy != null) {
+                    MechCableAutoLink.linkNeighbors(api.worldMachines(), energy, loc);
+                }
+                if (storage != null) {
+                    storage.pipes().linkNeighbors(api.worldMachines(), loc);
+                }
                 return;
             }
         }
