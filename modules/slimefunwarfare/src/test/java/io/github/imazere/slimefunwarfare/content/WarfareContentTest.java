@@ -93,6 +93,20 @@ class WarfareContentTest {
                         .orElseThrow()
                         .placeBlockId()
                         .orElseThrow());
+        assertEquals(
+                "slimefunwarfare:structures/rare_earth_deposit",
+                api.worldgen()
+                        .getStructure(io.github.imazere.slimefunwarfare.items.RareEarths.TERFENOL_D_BLOCK)
+                        .orElseThrow()
+                        .schematicId());
+        assertNotNull(
+                WarfareContentTest.class.getResourceAsStream(
+                        "/data/slimefunwarfare/structure/structures/rare_earth_deposit.nbt"),
+                "rare earth deposit NBT pack missing");
+        assertNotNull(
+                WarfareContentTest.class.getResourceAsStream(
+                        "/data/slimefunwarfare/structure/structures/nether_alloy_cache.nbt"),
+                "nether alloy cache NBT pack missing");
     }
 
     @Test

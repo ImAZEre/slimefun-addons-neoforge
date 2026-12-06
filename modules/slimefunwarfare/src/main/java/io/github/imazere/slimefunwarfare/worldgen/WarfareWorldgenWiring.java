@@ -29,7 +29,7 @@ public final class WarfareWorldgenWiring {
                         .dimension("minecraft:overworld")
                         .build());
 
-        // Surface marker when schematic NBT is absent — core structure feature placer fallback.
+        // Datapack NBT under data/slimefunwarfare/structure/structures/; placeBlock = marker fallback.
         worldgen.registerStructure(
                 StructureFeatureDefinition.builder(RareEarths.TERFENOL_D_BLOCK)
                         .schematicId("slimefunwarfare:structures/rare_earth_deposit")

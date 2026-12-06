@@ -143,5 +143,16 @@ class ExoticContentTest {
                         .orElseThrow()
                         .placeBlockId()
                         .isPresent());
+        assertEquals(
+                "exoticgarden:trees/lemon_sapling",
+                api.worldgen().getStructure(Trees.LEMON_SAPLING).orElseThrow().schematicId());
+        assertNotNull(
+                ExoticContentTest.class.getResourceAsStream(
+                        "/data/exoticgarden/structure/trees/lemon_sapling.nbt"),
+                "lemon tree structure NBT pack missing");
+        assertNotNull(
+                ExoticContentTest.class.getResourceAsStream(
+                        "/data/exoticgarden/structure/trees/dragon_fruit_sapling.nbt"),
+                "dragon fruit tree structure NBT pack missing");
     }
 }
