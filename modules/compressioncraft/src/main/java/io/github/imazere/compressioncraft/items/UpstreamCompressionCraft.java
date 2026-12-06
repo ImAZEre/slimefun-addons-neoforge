@@ -1,7 +1,6 @@
 package io.github.imazere.compressioncraft.items;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import io.github.imazere.compressioncraft.CompressionCraft;
@@ -9,6 +8,7 @@ import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -364,325 +364,131 @@ public final class UpstreamCompressionCraft {
     }
 
     public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
+        // Exact upstream machine crafts from CompressionCraftItemSetup (9-slot ECT).
+        SlimefunItemId carbon = catalogId(catalog, "carbon");
+        SlimefunItemId compressedCarbon = catalogId(catalog, "compressed_carbon");
+        SlimefunItemId carbonChunk = catalogId(catalog, "carbon_chunk");
+        SlimefunItemId syntheticDiamond = catalogId(catalog, "synthetic_diamond");
+        SlimefunItemId rawCarbonado = catalogId(catalog, "raw_carbonado");
+        SlimefunItemId carbonado = catalogId(catalog, "carbonado");
         SlimefunItemId motor = catalogId(catalog, "electric_motor");
+        SlimefunItemId heating = catalogId(catalog, "heating_coil");
         SlimefunItemId smallCap = catalogId(catalog, "small_capacitor");
-        recipes.register(new SlimefunRecipe(id("jc_compressor_1"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_compressor_2"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_compressor_3"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_compressor_4"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_compressor_5"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_compressor_6"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_decompressor_1"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_decompressor_2"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_decompressor_3"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_decompressor_4"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_decompressor_5"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_decompressor_6"), RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, smallCap)));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_log_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_log_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_log_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_log_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_log_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_log_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_log_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_log_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_log_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_log_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_log_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_planks_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_planks_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_planks_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_planks_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_planks_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_planks_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_planks_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_planks_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_planks_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_acacia_planks_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_acacia_planks_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_block_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_block_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_block_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_block_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_block_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_block_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_block_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_block_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_block_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_block_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_block_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_cluster_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_cluster_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_cluster_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_cluster_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_cluster_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_cluster_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_cluster_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_cluster_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_cluster_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_cluster_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_cluster_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_shard_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_shard_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_shard_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_shard_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_shard_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_shard_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_shard_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_shard_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_shard_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_amethyst_shard_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_amethyst_shard_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_andesite_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_andesite_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_andesite_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_andesite_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_andesite_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_andesite_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_andesite_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_andesite_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_andesite_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_andesite_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_andesite_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_log_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_birch_log_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_log_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_log_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_log_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_log_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_log_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_log_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_log_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_log_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_log_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_planks_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_birch_planks_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_planks_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_planks_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_planks_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_planks_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_planks_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_planks_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_planks_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_birch_planks_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_birch_planks_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_charcoal_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_charcoal_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_charcoal_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_charcoal_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_charcoal_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_charcoal_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_charcoal_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_charcoal_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_charcoal_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_charcoal_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_charcoal_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_clay_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_ball_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_clay_ball_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_ball_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_ball_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_ball_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_ball_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_ball_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_ball_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_ball_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_clay_ball_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_clay_ball_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_coal_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_block_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_coal_block_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_block_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_block_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_block_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_block_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_block_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_block_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_block_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_coal_block_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_coal_block_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobbled_deepslate_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_cobbled_deepslate_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobbled_deepslate_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobbled_deepslate_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobbled_deepslate_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobbled_deepslate_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobbled_deepslate_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobbled_deepslate_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobbled_deepslate_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobbled_deepslate_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobbled_deepslate_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobblestone_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_cobblestone_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobblestone_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobblestone_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobblestone_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobblestone_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobblestone_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobblestone_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobblestone_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_cobblestone_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_cobblestone_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_crying_obsidian_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_crying_obsidian_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_crying_obsidian_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_crying_obsidian_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_crying_obsidian_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_crying_obsidian_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_crying_obsidian_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_crying_obsidian_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_crying_obsidian_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_log_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_log_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_log_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_log_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_log_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_log_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_log_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_log_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_log_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_log_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_log_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_planks_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_planks_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_planks_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_planks_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_planks_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_planks_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_planks_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_planks_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_planks_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_dark_oak_planks_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_dark_oak_planks_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_deepslate_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_deepslate_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_deepslate_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_deepslate_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_deepslate_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_deepslate_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_deepslate_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_deepslate_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_deepslate_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_deepslate_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_deepslate_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_block_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_block_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_block_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_block_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_block_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_block_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_block_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_block_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_block_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_diamond_block_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_diamond_block_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_diorite_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_diorite_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_diorite_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_diorite_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_diorite_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_diorite_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_diorite_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_diorite_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_diorite_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_diorite_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_diorite_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_dirt_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_dirt_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_dirt_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_dirt_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_dirt_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_dirt_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_dirt_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_dirt_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_dirt_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_dirt_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_dirt_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_block_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_block_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_block_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_block_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_block_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_block_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_block_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_block_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_block_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_emerald_block_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_emerald_block_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_flint_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_flint_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_flint_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_flint_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_flint_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_flint_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_flint_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_flint_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_flint_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_flint_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_flint_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_block_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_gold_block_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_block_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_block_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_block_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_block_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_block_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_block_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_block_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_block_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_block_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_ingot_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_gold_ingot_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_ingot_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_ingot_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_ingot_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_ingot_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_ingot_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_ingot_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_ingot_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_ingot_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_ingot_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_nugget_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_gold_nugget_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_nugget_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_nugget_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_nugget_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_nugget_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_nugget_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_nugget_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_nugget_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_gold_nugget_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_gold_nugget_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_granite_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_granite_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_granite_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_granite_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_granite_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_granite_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_granite_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_granite_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_granite_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_granite_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_granite_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_gravel_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_gravel_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_gravel_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_gravel_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_gravel_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_gravel_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_gravel_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_gravel_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_gravel_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_gravel_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_gravel_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_block_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_iron_block_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_block_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_block_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_block_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_block_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_block_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_block_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_block_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_block_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_block_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_ingot_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_iron_ingot_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_ingot_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_ingot_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_ingot_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_ingot_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_ingot_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_ingot_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_ingot_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_ingot_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_ingot_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_nugget_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_iron_nugget_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_nugget_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_nugget_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_nugget_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_nugget_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_nugget_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_nugget_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_nugget_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_iron_nugget_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_iron_nugget_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_log_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_log_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_log_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_log_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_log_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_log_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_log_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_log_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_log_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_log_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_log_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_planks_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_planks_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_planks_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_planks_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_planks_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_planks_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_planks_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_planks_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_planks_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_jungle_planks_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_jungle_planks_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_block_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_block_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_block_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_block_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_block_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_block_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_block_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_block_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_block_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_block_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_block_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_lazuli_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_lazuli_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_lazuli_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_lazuli_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_lazuli_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_lazuli_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_lazuli_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_lazuli_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_lazuli_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_lapis_lazuli_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_lapis_lazuli_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_large_amethyst_bud_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_large_amethyst_bud_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_large_amethyst_bud_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_large_amethyst_bud_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_large_amethyst_bud_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_large_amethyst_bud_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_large_amethyst_bud_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_large_amethyst_bud_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_large_amethyst_bud_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_large_amethyst_bud_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_large_amethyst_bud_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_medium_amethyst_bud_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_medium_amethyst_bud_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_medium_amethyst_bud_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_medium_amethyst_bud_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_medium_amethyst_bud_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_medium_amethyst_bud_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_medium_amethyst_bud_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_medium_amethyst_bud_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_medium_amethyst_bud_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_medium_amethyst_bud_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_medium_amethyst_bud_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_log_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_oak_log_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_log_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_log_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_log_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_log_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_log_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_log_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_log_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_log_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_log_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_planks_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_oak_planks_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_planks_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_planks_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_planks_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_planks_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_planks_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_planks_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_planks_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_oak_planks_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_oak_planks_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_obsidian_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_obsidian_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_obsidian_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_obsidian_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_obsidian_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_obsidian_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_obsidian_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_obsidian_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_obsidian_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_obsidian_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_obsidian_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_block_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_block_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_block_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_block_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_block_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_block_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_block_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_block_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_block_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_redstone_block_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_redstone_block_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_small_amethyst_bud_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_small_amethyst_bud_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_small_amethyst_bud_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_small_amethyst_bud_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_small_amethyst_bud_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_small_amethyst_bud_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_small_amethyst_bud_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_small_amethyst_bud_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_small_amethyst_bud_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_small_amethyst_bud_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_small_amethyst_bud_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_ball_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_snow_ball_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_ball_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_ball_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_ball_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_ball_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_ball_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_ball_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_ball_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_ball_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_ball_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_block_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_snow_block_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_block_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_block_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_block_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_block_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_block_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_block_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_block_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_snow_block_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_snow_block_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_log_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_log_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_log_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_log_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_log_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_log_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_log_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_log_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_log_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_log_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_log_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_planks_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_planks_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_planks_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_planks_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_planks_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_planks_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_planks_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_planks_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_planks_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_spruce_planks_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_spruce_planks_5"))));
-        recipes.register(new SlimefunRecipe(id("jc_stone_1"), RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(id("jc_stone_2"), Machines.COMPACTOR_TYPE, List.of(id("jc_stone_1"))));
-        recipes.register(new SlimefunRecipe(id("jc_stone_3"), Machines.COMPACTOR_TYPE, List.of(id("jc_stone_2"))));
-        recipes.register(new SlimefunRecipe(id("jc_stone_4"), Machines.COMPACTOR_TYPE, List.of(id("jc_stone_3"))));
-        recipes.register(new SlimefunRecipe(id("jc_stone_5"), Machines.COMPACTOR_TYPE, List.of(id("jc_stone_4"))));
-        recipes.register(new SlimefunRecipe(id("jc_stone_6"), Machines.COMPACTOR_TYPE, List.of(id("jc_stone_5"))));
+        SlimefunItemId mediumCap = catalogId(catalog, "medium_capacitor");
+        SlimefunItemId bigCap = catalogId(catalog, "big_capacitor");
+        SlimefunItemId largeCap = catalogId(catalog, "large_capacitor");
+        SlimefunItemId carbonadoCap = catalogId(catalog, "carbonado_edged_capacitor");
+        SlimefunItemId energizedCap = catalogId(catalog, "energized_capacitor");
+        RecipeIngredient piston = van("minecraft:piston");
+
+        craftTieredMachine(recipes, id("jc_compressor_1"), carbon, smallCap, motor, piston, heating);
+        craftTieredMachine(recipes, id("jc_compressor_2"), compressedCarbon, mediumCap, motor, sf(id("jc_compressor_1")), heating);
+        craftTieredMachine(recipes, id("jc_compressor_3"), carbonChunk, bigCap, motor, sf(id("jc_compressor_2")), heating);
+        craftTieredMachine(recipes, id("jc_compressor_4"), syntheticDiamond, largeCap, motor, sf(id("jc_compressor_3")), heating);
+        craftTieredMachine(recipes, id("jc_compressor_5"), rawCarbonado, carbonadoCap, motor, sf(id("jc_compressor_4")), heating);
+        craftTieredMachine(recipes, id("jc_compressor_6"), carbonado, energizedCap, motor, sf(id("jc_compressor_5")), heating);
+
+        craftTieredMachine(recipes, id("jc_decompressor_1"), carbon, smallCap, motor, sf(id("jc_compressor_1")), heating);
+        craftTieredMachine(recipes, id("jc_decompressor_2"), compressedCarbon, mediumCap, motor, sf(id("jc_decompressor_1")), heating);
+        craftTieredMachine(recipes, id("jc_decompressor_3"), carbonChunk, bigCap, motor, sf(id("jc_decompressor_2")), heating);
+        craftTieredMachine(recipes, id("jc_decompressor_4"), syntheticDiamond, largeCap, motor, sf(id("jc_decompressor_3")), heating);
+        craftTieredMachine(recipes, id("jc_decompressor_5"), rawCarbonado, carbonadoCap, motor, sf(id("jc_decompressor_4")), heating);
+        craftTieredMachine(recipes, id("jc_decompressor_6"), carbonado, energizedCap, motor, sf(id("jc_decompressor_5")), heating);
+
+        // Upstream CcItemCompressor: 8x input -> next compressed tier (ItemCompression).
+        compressChain(recipes, "acacia_log", "minecraft:acacia_log");
+        compressChain(recipes, "acacia_planks", "minecraft:acacia_planks");
+        compressChain(recipes, "amethyst_block", "minecraft:amethyst_block");
+        compressChain(recipes, "amethyst_cluster", "minecraft:amethyst_cluster");
+        compressChain(recipes, "amethyst_shard", "minecraft:amethyst_shard");
+        compressChain(recipes, "andesite", "minecraft:andesite");
+        compressChain(recipes, "birch_log", "minecraft:birch_log");
+        compressChain(recipes, "birch_planks", "minecraft:birch_planks");
+        compressChain(recipes, "charcoal", "minecraft:charcoal");
+        compressChain(recipes, "clay", "minecraft:clay");
+        compressChain(recipes, "clay_ball", "minecraft:clay_ball");
+        compressChain(recipes, "coal", "minecraft:coal");
+        compressChain(recipes, "coal_block", "minecraft:coal_block");
+        compressChain(recipes, "cobbled_deepslate", "minecraft:cobbled_deepslate");
+        compressChain(recipes, "cobblestone", "minecraft:cobblestone");
+        compressChain(recipes, "crying_obsidian", "minecraft:crying_obsidian");
+        compressChain(recipes, "dark_oak_log", "minecraft:dark_oak_log");
+        compressChain(recipes, "dark_oak_planks", "minecraft:dark_oak_planks");
+        compressChain(recipes, "deepslate", "minecraft:deepslate");
+        compressChain(recipes, "diamond", "minecraft:diamond");
+        compressChain(recipes, "diamond_block", "minecraft:diamond_block");
+        compressChain(recipes, "diorite", "minecraft:diorite");
+        compressChain(recipes, "dirt", "minecraft:dirt");
+        compressChain(recipes, "emerald", "minecraft:emerald");
+        compressChain(recipes, "emerald_block", "minecraft:emerald_block");
+        compressChain(recipes, "flint", "minecraft:flint");
+        compressChain(recipes, "gold_block", "minecraft:gold_block");
+        compressChain(recipes, "gold_ingot", "minecraft:gold_ingot");
+        compressChain(recipes, "gold_nugget", "minecraft:gold_nugget");
+        compressChain(recipes, "granite", "minecraft:granite");
+        compressChain(recipes, "gravel", "minecraft:gravel");
+        compressChain(recipes, "iron_block", "minecraft:iron_block");
+        compressChain(recipes, "iron_ingot", "minecraft:iron_ingot");
+        compressChain(recipes, "iron_nugget", "minecraft:iron_nugget");
+        compressChain(recipes, "jungle_log", "minecraft:jungle_log");
+        compressChain(recipes, "jungle_planks", "minecraft:jungle_planks");
+        compressChain(recipes, "lapis_block", "minecraft:lapis_block");
+        compressChain(recipes, "lapis_lazuli", "minecraft:lapis_lazuli");
+        compressChain(recipes, "large_amethyst_bud", "minecraft:large_amethyst_bud");
+        compressChain(recipes, "medium_amethyst_bud", "minecraft:medium_amethyst_bud");
+        compressChain(recipes, "oak_log", "minecraft:oak_log");
+        compressChain(recipes, "oak_planks", "minecraft:oak_planks");
+        compressChain(recipes, "obsidian", "minecraft:obsidian");
+        compressChain(recipes, "redstone", "minecraft:redstone");
+        compressChain(recipes, "redstone_block", "minecraft:redstone_block");
+        compressChain(recipes, "small_amethyst_bud", "minecraft:small_amethyst_bud");
+        compressChain(recipes, "snow_ball", "minecraft:snowball");
+        compressChain(recipes, "snow_block", "minecraft:snow_block");
+        compressChain(recipes, "spruce_log", "minecraft:spruce_log");
+        compressChain(recipes, "spruce_planks", "minecraft:spruce_planks");
+        compressChain(recipes, "stone", "minecraft:stone");
+    }
+
+    private static void craftTieredMachine(
+            RecipeRegistry recipes,
+            SlimefunItemId result,
+            SlimefunItemId corner,
+            SlimefunItemId capacitor,
+            SlimefunItemId motor,
+            RecipeIngredient center,
+            SlimefunItemId heating) {
+        recipes.register(SlimefunRecipe.ofIngredients(
+                result,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(corner),
+                sf(capacitor),
+                sf(corner),
+                sf(motor),
+                center,
+                sf(motor),
+                sf(corner),
+                sf(heating),
+                sf(corner)));
+    }
+
+    private static void compressChain(RecipeRegistry recipes, String base, String vanillaId) {
+        SlimefunItemId tier1 = id("jc_" + base + "_1");
+        recipes.register(SlimefunRecipe.ofIngredients(
+                tier1, Machines.COMPACTOR_TYPE, RecipeIngredient.ofVanilla(vanillaId, 8)));
+        for (int tier = 2; tier <= 6; tier++) {
+            SlimefunItemId prev = id("jc_" + base + "_" + (tier - 1));
+            SlimefunItemId cur = id("jc_" + base + "_" + tier);
+            recipes.register(SlimefunRecipe.ofIngredients(
+                    cur, Machines.COMPACTOR_TYPE, RecipeIngredient.ofSlimefun(prev, 8)));
+        }
+    }
+
+    private static RecipeIngredient sf(SlimefunItemId itemId) {
+        return RecipeIngredient.ofSlimefun(itemId);
+    }
+
+    private static RecipeIngredient van(String vanillaId) {
+        return RecipeIngredient.ofVanilla(vanillaId);
     }
 
     public static List<SlimefunItemId> machineIds() {

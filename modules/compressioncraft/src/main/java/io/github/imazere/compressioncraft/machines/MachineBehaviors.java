@@ -36,14 +36,14 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.DECOMPRESSOR, "decompressor", 10000L, 64L, 20);
         pack.addConsumer(api, Machines.AUTO_COMPRESSOR, "auto_compressor", 12000L, 80L, 25);
 
-        // Upstream JC_COMPRESSOR_1..6 / JC_DECOMPRESSOR_1..6 — tiered buffers from CompressionCraftItems lore.
+        // Upstream JC_COMPRESSOR/DECOMPRESSOR_1..6 — exact lore buffers + powerPerSecond/2.
         long[] caps = {250L, 500L, 750L, 1000L, 1250L, 1500L};
-        long[] rates = {25L, 50L, 75L, 100L, 125L, 150L}; // powerPerSecond/2 ≈ per tick stand-in
+        long[] rates = {25L, 50L, 75L, 100L, 125L, 150L};
+        int[] cycleTicks = {8, 16, 24, 32, 40, 48};
         int tier = 0;
         for (SlimefunItemId id : UpstreamCompressionCraft.machineIds()) {
-            long capacity = caps[Math.min(tier % 6, caps.length - 1)] * 8L;
-            long perTick = rates[Math.min(tier % 6, rates.length - 1)];
-            pack.addConsumer(api, id, id.path(), capacity, perTick, 10 + tier);
+            int idx = tier % 6;
+            pack.addConsumer(api, id, id.path(), caps[idx], rates[idx], cycleTicks[idx]);
             tier++;
         }
 
