@@ -140,20 +140,18 @@ public final class AutoRecipePullLogic implements TickingMachine {
     }
 
     private static List<LogicalItemStack> inputStacks(BlockMenu menu) {
-        List<LogicalItemStack> stacks = new ArrayList<>();
-        for (MenuSlotSpec spec : menu.preset().slots()) {
-            if (spec.role() == MenuSlotRole.INPUT) {
-                stacks.add(menu.get(spec.index()));
-            }
+        // Sorted by slot index — Map.copyOf(preset slots) iteration is unstable across JVMs,
+        // and AncientAltarRitual treats offerings.getFirst() as the catalyst.
+        List<MenuSlotSpec> inputs = inputSlotSpecs(menu);
+        List<LogicalItemStack> stacks = new ArrayList<>(inputs.size());
+        for (MenuSlotSpec spec : inputs) {
+            stacks.add(menu.get(spec.index()));
         }
         return stacks;
     }
 
     private static void consumeInputs(BlockMenu menu) {
-        for (MenuSlotSpec spec : menu.preset().slots()) {
-            if (spec.role() != MenuSlotRole.INPUT) {
-                continue;
-            }
+        for (MenuSlotSpec spec : inputSlotSpecs(menu)) {
             LogicalItemStack stack = menu.get(spec.index());
             if (!stack.isEmpty()) {
                 menu.set(spec.index(), stack.withCount(stack.count() - 1));
@@ -163,10 +161,7 @@ public final class AutoRecipePullLogic implements TickingMachine {
 
     private static boolean hasOutputSpace(BlockMenu menu, io.github.imazere.slimefun.api.item.SlimefunItemId result) {
         LogicalItemStack want = LogicalItemStack.ofSlimefun(result, 1);
-        for (MenuSlotSpec spec : menu.preset().slots()) {
-            if (spec.role() != MenuSlotRole.OUTPUT) {
-                continue;
-            }
+        for (MenuSlotSpec spec : outputSlotSpecs(menu)) {
             LogicalItemStack current = menu.get(spec.index());
             if (current.isEmpty() || (current.sameItem(want) && current.count() < 64)) {
                 return true;
@@ -176,10 +171,7 @@ public final class AutoRecipePullLogic implements TickingMachine {
     }
 
     private static void placeOutput(BlockMenu menu, LogicalItemStack stack) {
-        for (MenuSlotSpec spec : menu.preset().slots()) {
-            if (spec.role() != MenuSlotRole.OUTPUT) {
-                continue;
-            }
+        for (MenuSlotSpec spec : outputSlotSpecs(menu)) {
             LogicalItemStack current = menu.get(spec.index());
             if (current.isEmpty()) {
                 menu.set(spec.index(), stack);
@@ -190,5 +182,27 @@ public final class AutoRecipePullLogic implements TickingMachine {
                 return;
             }
         }
+    }
+
+    private static List<MenuSlotSpec> inputSlotSpecs(BlockMenu menu) {
+        List<MenuSlotSpec> inputs = new ArrayList<>();
+        for (MenuSlotSpec spec : menu.preset().slots()) {
+            if (spec.role() == MenuSlotRole.INPUT) {
+                inputs.add(spec);
+            }
+        }
+        inputs.sort((a, b) -> Integer.compare(a.index(), b.index()));
+        return inputs;
+    }
+
+    private static List<MenuSlotSpec> outputSlotSpecs(BlockMenu menu) {
+        List<MenuSlotSpec> outputs = new ArrayList<>();
+        for (MenuSlotSpec spec : menu.preset().slots()) {
+            if (spec.role() == MenuSlotRole.OUTPUT) {
+                outputs.add(spec);
+            }
+        }
+        outputs.sort((a, b) -> Integer.compare(a.index(), b.index()));
+        return outputs;
     }
 }
