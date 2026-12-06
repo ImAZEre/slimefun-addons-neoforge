@@ -15,13 +15,14 @@ public final class MechWorldgenWiring {
         Objects.requireNonNull(api, "api");
         WorldgenRegistry worldgen = api.worldgen();
 
+        // Y / vein sizes aligned to datapack register_ores.mcfunction scoreboards.
         worldgen.registerOre(
                 OreFeatureDefinition.builder(Materials.TIN_ORE)
                         .oreBlock(Materials.TIN_ORE)
                         .replaceBlock("minecraft:stone")
                         .veinSize(6)
                         .countPerChunk(10)
-                        .yRange(-16, 72)
+                        .yRange(-16, 32)
                         .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
@@ -41,7 +42,7 @@ public final class MechWorldgenWiring {
                         .replaceBlock("minecraft:stone")
                         .veinSize(4)
                         .countPerChunk(6)
-                        .yRange(-32, 48)
+                        .yRange(-60, -28)
                         .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
@@ -51,7 +52,7 @@ public final class MechWorldgenWiring {
                         .replaceBlock("minecraft:deepslate")
                         .veinSize(4)
                         .countPerChunk(5)
-                        .yRange(-64, 0)
+                        .yRange(-64, -28)
                         .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
@@ -61,7 +62,7 @@ public final class MechWorldgenWiring {
                         .replaceBlock("minecraft:stone")
                         .veinSize(3)
                         .countPerChunk(4)
-                        .yRange(-48, 24)
+                        .yRange(-48, -16)
                         .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
@@ -71,7 +72,7 @@ public final class MechWorldgenWiring {
                         .replaceBlock("minecraft:deepslate")
                         .veinSize(3)
                         .countPerChunk(3)
-                        .yRange(-64, -8)
+                        .yRange(-64, -16)
                         .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());

@@ -16,6 +16,10 @@ import io.github.imazere.mechanization.energy.EnergyCableProperties;
 import io.github.imazere.mechanization.energy.MechCableAutoLink;
 import io.github.imazere.mechanization.energy.MechEnergyWiring;
 import io.github.imazere.mechanization.fluid.MechFluidWiring;
+import io.github.imazere.mechanization.fluid.MechVialWiring;
+import io.github.imazere.mechanization.gadgets.MechDrillLogic;
+import io.github.imazere.mechanization.gadgets.MechEpacLogic;
+import io.github.imazere.mechanization.gadgets.MechJetpackLogic;
 import io.github.imazere.mechanization.guide.MechGuide;
 import io.github.imazere.mechanization.items.Assembly;
 import io.github.imazere.mechanization.items.Gadgets;
@@ -25,13 +29,19 @@ import io.github.imazere.mechanization.items.Nuclear;
 import io.github.imazere.mechanization.machines.ConsumerLogic;
 import io.github.imazere.mechanization.machines.GeneratorLogic;
 import io.github.imazere.mechanization.machines.MachineBehaviors;
+import io.github.imazere.mechanization.menu.MechMenuSync;
+import io.github.imazere.mechanization.nuclear.ReactorExplosionConfig;
 import io.github.imazere.mechanization.nuclear.ReactorHeatLogic;
+import io.github.imazere.mechanization.nuclear.ReactorHeatRingLogic;
+import io.github.imazere.mechanization.recipes.MechRecipeBooks;
 import io.github.imazere.mechanization.storage.MechStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.BlockInteractContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.fluid.FluidStack;
+import io.github.imazere.slimefun.api.fluid.FluidTank;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
+import io.github.imazere.slimefun.api.item.ItemCharge;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -61,8 +71,11 @@ class MechContentTest {
         assertEquals(6, behaviors.generators().size());
         assertEquals(1, behaviors.reactors().size());
         assertEquals(4, behaviors.batteries().size());
-        assertTrue(behaviors.consumers().size() >= 30);
+        assertTrue(behaviors.consumers().size() >= 25);
+        assertEquals(5, behaviors.processors().size());
         assertEquals(behaviors.behaviors().size(), api.ticker().size());
+        assertTrue(api.menus().hasPreset(Machines.ARC_FURNACE));
+        assertTrue(api.menus().hasPreset(Machines.CASTING_BASIN));
         // Demo cable graph nodes (6) sit beside per-machine behavior nodes.
         assertEquals(
                 behaviors.behaviors().size() + 6, api.energy().nodeCount());
@@ -446,6 +459,110 @@ class MechContentTest {
         assertEquals(
                 "overworld@8,70,8",
                 api.namedStorage().loadWarp("mechanization:" + player).orElseThrow());
+    }
+
+    @Test
+    void recipeBooksAndProcessorsCraftGrinderAndArc() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.MechRuntime runtime = MechContent.registerAll(api, bridge());
+
+        assertTrue(runtime.recipeBooks().recipeCount() >= 20);
+        assertTrue(api.recipes().byType(MechRecipeBooks.GRINDER).size() >= 6);
+
+        var grinder = runtime.behaviors().processor("grinder");
+        assertNotNull(grinder);
+        assertTrue(grinder.offer(Materials.TIN_ORE));
+        grinder.energy().insert(grinder.energyPerTick() * 20L);
+        for (int i = 0; i < 20; i++) {
+            api.ticker().runTick();
+        }
+        assertEquals(1, grinder.crafts());
+        assertEquals(Materials.TIN_RAW, grinder.lastOutput().orElseThrow());
+
+        var arc = runtime.behaviors().processor("arc_furnace");
+        assertNotNull(arc);
+        assertTrue(arc.offer(Materials.TIN_RAW));
+        arc.energy().insert(arc.energyPerTick() * 20L);
+        for (int i = 0; i < 20; i++) {
+            api.ticker().runTick();
+        }
+        assertEquals(1, arc.crafts());
+        assertEquals(Materials.TIN_INGOT, arc.lastOutput().orElseThrow());
+    }
+
+    @Test
+    void moltenVialsCapAtOneThousandMbAndDrainIntoTanks() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.MechRuntime runtime = MechContent.registerAll(api, bridge());
+
+        assertTrue(runtime.vials().vialCount() >= 20);
+        var vial = runtime.vials().get(Materials.VIAL_OF_MOLTEN_IRON).orElseThrow();
+        assertEquals(MechVialWiring.VIAL_CAPACITY_MB, vial.capacityMb());
+        assertEquals(MechVialWiring.VIAL_CAPACITY_MB, vial.storedMb());
+
+        FluidTank tank = api.fluids().addTank(FluidTank.create(8_000L, "mechanization:molten_iron"));
+        assertEquals(1_000L, runtime.vials().drainInto(Materials.VIAL_OF_MOLTEN_IRON, tank, 1_000L));
+        assertEquals(1_000L, tank.storedMb());
+        assertEquals(0L, vial.storedMb());
+    }
+
+    @Test
+    void jetpackDrillAndEpacDrainCharge() {
+        assertTrue(MechJetpackLogic.tryThrust(MechJetpackLogic.fullCharge()).isPresent());
+        assertEquals(0f, MechDrillLogic.tryBreak(new ItemCharge(MechDrillLogic.CAPACITY, 0.1f)));
+        assertTrue(MechDrillLogic.tryBreak(MechDrillLogic.fullCharge()) > 0f);
+        assertTrue(MechEpacLogic.tryShoot(MechEpacLogic.fullCharge()).isPresent());
+        assertTrue(MechEpacLogic.tryShoot(new ItemCharge(MechEpacLogic.CAPACITY, 1f)).isEmpty());
+    }
+
+    @Test
+    void reactorHeatRingsNeutronsAndMeltdown() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MachineBehaviors behaviors = MechContent.register(api, bridge());
+        ReactorHeatLogic reactor = behaviors.reactor("reactor_core");
+        assertNotNull(reactor);
+
+        reactor.setControlRodsInserted(false);
+        reactor.setFuelRod(Nuclear.PLUTONIUM_FUEL_ROD);
+        reactor.seedNeutronFlux(9);
+        for (int i = 0; i < ReactorHeatLogic.FUEL_LIFETIME_TICKS + 5; i++) {
+            api.ticker().runTick();
+            if (reactor.meltedDown()) {
+                break;
+            }
+        }
+        assertTrue(reactor.heatRings().ring1Dumped() > 0);
+        assertTrue(reactor.neutrons().neutronsEmitted() > 0);
+        assertTrue(reactor.meltedDown() || reactor.heat() >= ReactorHeatRingLogic.RING2_THRESHOLD);
+
+        reactor.explosion().setSmallExplosion(true);
+        assertEquals(ReactorExplosionConfig.SMALL_EXPLOSION_RADIUS, reactor.explosion().explosionRadius());
+        assertEquals(3, reactor.heatRings().activeRingCount(ReactorHeatRingLogic.RING3_THRESHOLD));
+    }
+
+    @Test
+    void oreChunkScanAndMenuSync() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.MechRuntime runtime = MechContent.registerAll(api, bridge());
+
+        int placed = runtime.oreScan().scanChunkDeterministic(2, 3);
+        assertEquals(6, placed);
+        assertEquals(6, runtime.oreScan().placementCount());
+        assertEquals(-16, api.worldgen().getOre(Materials.TIN_ORE).orElseThrow().minY());
+        assertEquals(32, api.worldgen().getOre(Materials.TIN_ORE).orElseThrow().maxY());
+        assertEquals(-60, api.worldgen().getOre(Materials.TITANIUM_ORE).orElseThrow().minY());
+
+        MachineLocation a = MachineLocation.of("overworld", 4, 64, 4);
+        MachineLocation b = MachineLocation.of("overworld", 5, 64, 4);
+        var menu = MechMenuSync.open(api.menus(), a, Machines.GRINDER);
+        int inputSlot =
+                MechMenuSync.insertInput(menu, LogicalItemStack.ofSlimefun(Materials.TIN_ORE, 4));
+        assertTrue(inputSlot >= 0);
+        menu.clear(inputSlot);
+        menu.set(15, LogicalItemStack.ofSlimefun(Materials.TIN_RAW, 2));
+        var mirror = MechMenuSync.open(api.menus(), b, Machines.GRINDER);
+        assertTrue(MechMenuSync.syncSlots(menu, mirror) > 0);
+        assertEquals(Materials.TIN_RAW, MechMenuSync.extractOutput(mirror).slimefunId().orElseThrow());
     }
 
     private static MinecraftItemBridge bridge() {

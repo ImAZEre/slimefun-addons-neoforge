@@ -10,11 +10,14 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /**
- * Simplified nuclear heat / radiation / fuel loop aligned with datapack reactor + heat exchanger.
+ * Nuclear heat / radiation / fuel / neutron / radial-ring loop aligned with datapack reactor + heat
+ * exchanger.
  *
  * <p>Fuel rods raise heat; control rods dampen gain; heat exchanger coolant (water) boils to steam
- * and lowers heat; excess heat raises radiation and can trip the core. Spent rods replace depleted
- * fuel. Energy is produced while the core runs below the trip threshold.
+ * and lowers heat; radial heat rings dump excess; neutrons emit while fuel is enriching; excess heat
+ * raises radiation and can trip / melt down the core (explosion grief via {@link
+ * ReactorExplosionConfig}). Spent rods replace depleted fuel. Energy is produced while the core
+ * runs below the trip threshold.
  */
 public final class ReactorHeatLogic implements TickingMachine {
     public static final String STEAM_FLUID_ID = "mechanization:steam";
@@ -39,6 +42,9 @@ public final class ReactorHeatLogic implements TickingMachine {
     private final long energyPerTick;
     private final FluidTank coolant;
     private final FluidTank steamSink;
+    private final ReactorHeatRingLogic heatRings = new ReactorHeatRingLogic();
+    private final ReactorNeutronLogic neutrons = new ReactorNeutronLogic();
+    private final ReactorExplosionConfig explosion = new ReactorExplosionConfig();
 
     private SlimefunItemId fuelRod = Nuclear.URANIUM_FUEL_ROD;
     private boolean controlRodsInserted = true;
@@ -49,6 +55,8 @@ public final class ReactorHeatLogic implements TickingMachine {
     private long steamProducedMb;
     private int exchanges;
     private boolean tripped;
+    private boolean meltedDown;
+    private int meltdownCount;
 
     public ReactorHeatLogic(
             EnergyNode energy, long energyPerTick, FluidTank coolant, FluidTank steamSink) {
@@ -90,6 +98,14 @@ public final class ReactorHeatLogic implements TickingMachine {
         return tripped;
     }
 
+    public boolean meltedDown() {
+        return meltedDown;
+    }
+
+    public int meltdownCount() {
+        return meltdownCount;
+    }
+
     public long generated() {
         return generated;
     }
@@ -110,14 +126,32 @@ public final class ReactorHeatLogic implements TickingMachine {
         return steamSink;
     }
 
+    public ReactorHeatRingLogic heatRings() {
+        return heatRings;
+    }
+
+    public ReactorNeutronLogic neutrons() {
+        return neutrons;
+    }
+
+    public ReactorExplosionConfig explosion() {
+        return explosion;
+    }
+
     public void setFuelRod(SlimefunItemId rod) {
         this.fuelRod = Objects.requireNonNull(rod, "rod");
         this.fuelRemaining = FUEL_LIFETIME_TICKS;
         this.tripped = false;
+        this.meltedDown = false;
     }
 
     public void setControlRodsInserted(boolean inserted) {
         this.controlRodsInserted = inserted;
+    }
+
+    /** Seeds neutron flux (datapack enrichment / incoming flux). */
+    public void seedNeutronFlux(int flux) {
+        neutrons.setFlux(flux);
     }
 
     /** Seeds coolant (water or heavy water) into the heat-exchanger tank. */
@@ -127,31 +161,48 @@ public final class ReactorHeatLogic implements TickingMachine {
 
     @Override
     public int tick() {
+        if (meltedDown) {
+            return 0;
+        }
         if (fuelRod.equals(Nuclear.SPENT_FUEL_ROD) || fuelRemaining <= 0) {
             fuelRod = Nuclear.SPENT_FUEL_ROD;
             fuelRemaining = 0;
-            // Residual heat still bleeds / can be cooled.
-            cool();
-            return coolOnlyWork();
+            // Residual heat still bleeds / can be cooled / rings dump.
+            int cooled = cool();
+            int dumped = applyHeatRings();
+            return cooled > 0 || dumped > 0 ? 1 : 0;
         }
 
         int gain = heatGain();
         if (controlRodsInserted) {
             gain = Math.max(0, gain / 2);
+            neutrons.interactControlRod();
         }
         heat += gain;
         fuelRemaining--;
 
+        // Neutron emission while enrichment / fuel is active.
+        neutrons.addFlux(1 + gain / 4);
+        int emitted = neutrons.emitTick();
+
         int cooled = cool();
+        int dumped = applyHeatRings();
         if (heat >= RADIATION_HEAT_THRESHOLD) {
             radiation += 1 + (heat - RADIATION_HEAT_THRESHOLD) / 20;
         }
         if (heat >= TRIP_HEAT) {
             tripped = true;
         }
+        if (heat >= ReactorExplosionConfig.MELTDOWN_HEAT) {
+            meltedDown = true;
+            tripped = true;
+            meltdownCount++;
+            heat = ReactorExplosionConfig.MELTDOWN_HEAT;
+            return 1;
+        }
 
         if (tripped) {
-            return cooled > 0 ? 1 : 0;
+            return cooled > 0 || dumped > 0 || emitted > 0 ? 1 : 0;
         }
 
         long inserted = energy.insert(energyPerTick);
@@ -162,7 +213,22 @@ public final class ReactorHeatLogic implements TickingMachine {
             fuelRod = Nuclear.SPENT_FUEL_ROD;
             fuelRemaining = 0;
         }
-        return inserted > 0 || cooled > 0 || gain > 0 ? 1 : 0;
+        return inserted > 0 || cooled > 0 || dumped > 0 || gain > 0 || emitted > 0 ? 1 : 0;
+    }
+
+    private int applyHeatRings() {
+        if (heat <= 20) {
+            return 0;
+        }
+        int dump = heatRings.dumpForHeat(heat);
+        if (dump <= 0) {
+            return 0;
+        }
+        heat = Math.max(20, heat - dump);
+        if (heat < TRIP_HEAT / 2) {
+            tripped = false;
+        }
+        return dump;
     }
 
     private int heatGain() {

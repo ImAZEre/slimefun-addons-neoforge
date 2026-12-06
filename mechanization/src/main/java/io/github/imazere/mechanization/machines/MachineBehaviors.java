@@ -12,8 +12,11 @@ import io.github.imazere.mechanization.items.Gadgets;
 import io.github.imazere.mechanization.items.Machines;
 import io.github.imazere.mechanization.items.Nuclear;
 import io.github.imazere.mechanization.nuclear.ReactorHeatLogic;
+import io.github.imazere.mechanization.recipes.MechRecipeBooks;
+import io.github.imazere.mechanization.recipes.RecipeProcessingLogic;
 import io.github.imazere.mechanization.storage.MechStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.catalog.gameplay.ProcessingConsumerLogic;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.fluid.FluidPipeProperties;
@@ -22,6 +25,7 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
@@ -35,6 +39,7 @@ public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
     private final Map<String, ConsumerLogic> consumers = new LinkedHashMap<>();
+    private final Map<String, RecipeProcessingLogic> processors = new LinkedHashMap<>();
     private final Map<String, BatteryLogic> batteries = new LinkedHashMap<>();
     private final Map<String, ReactorHeatLogic> reactors = new LinkedHashMap<>();
 
@@ -44,6 +49,10 @@ public final class MachineBehaviors {
 
     public Map<String, ConsumerLogic> consumers() {
         return Collections.unmodifiableMap(consumers);
+    }
+
+    public Map<String, RecipeProcessingLogic> processors() {
+        return Collections.unmodifiableMap(processors);
     }
 
     public Map<String, BatteryLogic> batteries() {
@@ -62,6 +71,10 @@ public final class MachineBehaviors {
         return consumers.get(key);
     }
 
+    public RecipeProcessingLogic processor(String key) {
+        return processors.get(key);
+    }
+
     public BatteryLogic battery(String key) {
         return batteries.get(key);
     }
@@ -75,6 +88,10 @@ public final class MachineBehaviors {
     }
 
     public static MachineBehaviors register(SlimefunApi api) {
+        return register(api, MechRecipeBooks.create());
+    }
+
+    public static MachineBehaviors register(SlimefunApi api, MechRecipeBooks recipeBooks) {
         MachineBehaviors pack = new MachineBehaviors();
 
         pack.addSolarGenerator(api, Machines.SOLAR_PANEL, "solar_panel", 1_000L, 16L);
@@ -91,17 +108,28 @@ public final class MachineBehaviors {
         pack.addBattery(api, Machines.TIER3_BATTERY, "tier3_battery", 500_000L);
         pack.addBattery(api, Machines.CREATIVE_BATTERY, "creative_battery", CREATIVE_BATTERY_CAPACITY);
 
-        pack.addConsumer(api, Machines.ALLOY_FURNACE, "alloy_furnace", 8_000L, 32L, 20);
-        pack.addConsumer(api, Machines.ARC_FURNACE, "arc_furnace", 16_000L, 64L, 20);
+        pack.addRecipeProcessor(
+                api, recipeBooks, Machines.ALLOY_FURNACE, "alloy_furnace", "alloy", MechRecipeBooks.ALLOY_FURNACE, 8_000L, 32L);
+        pack.addRecipeProcessor(
+                api, recipeBooks, Machines.ARC_FURNACE, "arc_furnace", "arc", MechRecipeBooks.ARC_FURNACE, 16_000L, 64L);
         pack.addConsumer(api, Machines.AUTO_FARM, "auto_farm", 4_000L, 16L, 40);
         pack.addConsumer(api, Machines.AUTO_FISHER, "auto_fisher", 2_000L, 8L, 40);
         pack.addConsumer(api, Machines.BLOCK_BREAKER, "block_breaker", 4_000L, 32L, 10);
-        pack.addConsumer(api, Machines.CASTING_BASIN, "casting_basin", 4_000L, 16L, 20);
+        pack.addRecipeProcessor(
+                api,
+                recipeBooks,
+                Machines.CASTING_BASIN,
+                "casting_basin",
+                "casting",
+                MechRecipeBooks.CASTING_BASIN,
+                4_000L,
+                16L);
         pack.addConsumer(api, Machines.ELECTRIC_FURNACE, "electric_furnace", 4_000L, 16L, 20);
         pack.addConsumer(api, Machines.ELECTRIC_LAMP, "electric_lamp", 500L, 1L, 10);
         pack.addConsumer(api, Machines.ENCHANTING_STATION, "enchanting_station", 8_000L, 64L, 40);
         pack.addFluidConsumer(api, Machines.FLUID_ACCUMULATOR, "fluid_accumulator", 2_000L, 8L, 20, 8_000L);
-        pack.addConsumer(api, Machines.GRINDER, "grinder", 4_000L, 16L, 20);
+        pack.addRecipeProcessor(
+                api, recipeBooks, Machines.GRINDER, "grinder", "grinder", MechRecipeBooks.GRINDER, 4_000L, 16L);
         pack.addConsumer(api, Machines.GROWTH_ACCELERATOR, "growth_accelerator", 4_000L, 32L, 20);
         pack.addConsumer(api, Machines.ITEM_REFORMER, "item_reformer", 8_000L, 32L, 20);
         pack.addConsumer(api, Machines.MACHINE_OBSERVER, "machine_observer", 1_000L, 4L, 20);
@@ -113,7 +141,15 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.ENERGY_RELAY, "energy_relay", 8_000L, 8L, 20);
 
         pack.addConsumer(api, Nuclear.ALCHEMY_CHAMBER, "alchemy_chamber", 16_000L, 64L, 40);
-        pack.addConsumer(api, Nuclear.CENTRIFUGE, "centrifuge", 16_000L, 64L, 20);
+        pack.addRecipeProcessor(
+                api,
+                recipeBooks,
+                Nuclear.CENTRIFUGE,
+                "centrifuge",
+                "centrifuge",
+                MechRecipeBooks.CENTRIFUGE,
+                16_000L,
+                64L);
         pack.addFluidConsumer(api, Nuclear.HEAT_EXCHANGER, "heat_exchanger", 8_000L, 16L, 10, 16_000L);
         pack.addFluidConsumer(api, Nuclear.STEAM_CONDENSER, "steam_condenser", 8_000L, 16L, 10, 16_000L);
 
@@ -240,6 +276,43 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CAPACITOR, capacity)
                                 .logic(ctx -> new BatteryLogic(requireEnergy(ctx)))
+                                .build());
+    }
+
+    private void addRecipeProcessor(
+            SlimefunApi api,
+            MechRecipeBooks recipeBooks,
+            SlimefunItemId id,
+            String key,
+            String bookKey,
+            RecipeType recipeType,
+            long capacity,
+            long energyPerTick) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        // Pack-level demo processor (offer/input driven) for unit tests without a live menu.
+        RecipeProcessingLogic logic =
+                new RecipeProcessingLogic(node, energyPerTick, recipeBooks, bookKey);
+        api.ticker().register(logic);
+        processors.put(key, logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = 20;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new ProcessingConsumerLogic(
+                                                        key,
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        tpc,
+                                                        api.recipes(),
+                                                        recipeType,
+                                                        () -> api.menus().get(ctx.location())))
                                 .build());
     }
 

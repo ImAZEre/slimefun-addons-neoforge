@@ -14,7 +14,8 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  *
  * <p>Structure NBT packs under {@code data/exoticgarden/structure/trees/} are converted from
  * upstream ExoticGarden GPL {@code *_TREE.schematic} assets (vanilla log/leaves/player_head
- * palette; fruit BlockStorage heads stay vanilla until fruit BoundBlocks exist). Sapling
+ * palette). Fruit items register as {@code BoundBlock} so tree NBT fruit markers can resolve to
+ * placeable SF fruit blocks (heads remain vanilla until a StructureProcessor remaps them). Sapling
  * {@code placeBlock} remains the marker fallback. Saplings register as BoundMachine so place→BE
  * attaches {@code SaplingGrowthLogic} MachineDefinitions. Live StructureTemplate paste on grow
  * is wired via {@code SaplingStructurePasteEvents} (logical tick marks {@code pendingPaste};
@@ -86,48 +87,62 @@ public final class Trees {
 
     private Trees() {}
 
+    /** Fruit BoundBlock ids (tree NBT head markers / harvest placeables). */
+    public static final List<SlimefunItemId> ALL_FRUIT_BLOCKS = List.of(
+            OAK_APPLE,
+            COCONUT,
+            CHERRY,
+            POMEGRANATE,
+            LEMON,
+            PLUM,
+            LIME,
+            ORANGE,
+            PEACH,
+            PEAR,
+            DRAGON_FRUIT);
+
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
         bridge.registerBoundMachine(items, EgIds.item(OAK_APPLE_SAPLING, "Oak Apple Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(OAK_APPLE, "Oak Apple"));
+        bridge.registerBoundBlock(items, EgIds.item(OAK_APPLE, "Oak Apple"));
         bridge.registerBoundItem(items, EgIds.item(OAK_APPLE_JUICE, "Oak Apple Juice"));
         bridge.registerBoundItem(items, EgIds.item(OAK_APPLE_PIE, "Oak Apple Pie"));
         bridge.registerBoundMachine(items, EgIds.item(COCONUT_SAPLING, "Coconut Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(COCONUT, "Coconut"));
+        bridge.registerBoundBlock(items, EgIds.item(COCONUT, "Coconut"));
         bridge.registerBoundItem(items, EgIds.item(COCONUT_MILK, "Coconut Milk"));
         bridge.registerBoundMachine(items, EgIds.item(CHERRY_SAPLING, "Cherry Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(CHERRY, "Cherry"));
+        bridge.registerBoundBlock(items, EgIds.item(CHERRY, "Cherry"));
         bridge.registerBoundItem(items, EgIds.item(CHERRY_JUICE, "Cherry Juice"));
         bridge.registerBoundItem(items, EgIds.item(CHERRY_PIE, "Cherry Pie"));
         bridge.registerBoundMachine(items, EgIds.item(POMEGRANATE_SAPLING, "Pomegranate Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(POMEGRANATE, "Pomegranate"));
+        bridge.registerBoundBlock(items, EgIds.item(POMEGRANATE, "Pomegranate"));
         bridge.registerBoundItem(items, EgIds.item(POMEGRANATE_JUICE, "Pomegranate Juice"));
         bridge.registerBoundItem(items, EgIds.item(POMEGRANATE_PIE, "Pomegranate Pie"));
         bridge.registerBoundMachine(items, EgIds.item(LEMON_SAPLING, "Lemon Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(LEMON, "Lemon"));
+        bridge.registerBoundBlock(items, EgIds.item(LEMON, "Lemon"));
         bridge.registerBoundItem(items, EgIds.item(LEMON_JUICE, "Lemon Juice"));
         bridge.registerBoundItem(items, EgIds.item(LEMON_PIE, "Lemon Pie"));
         bridge.registerBoundMachine(items, EgIds.item(PLUM_SAPLING, "Plum Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(PLUM, "Plum"));
+        bridge.registerBoundBlock(items, EgIds.item(PLUM, "Plum"));
         bridge.registerBoundItem(items, EgIds.item(PLUM_JUICE, "Plum Juice"));
         bridge.registerBoundItem(items, EgIds.item(PLUM_PIE, "Plum Pie"));
         bridge.registerBoundMachine(items, EgIds.item(LIME_SAPLING, "Lime Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(LIME, "Lime"));
+        bridge.registerBoundBlock(items, EgIds.item(LIME, "Lime"));
         bridge.registerBoundItem(items, EgIds.item(LIME_JUICE, "Lime Juice"));
         bridge.registerBoundItem(items, EgIds.item(LIME_PIE, "Lime Pie"));
         bridge.registerBoundMachine(items, EgIds.item(ORANGE_SAPLING, "Orange Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(ORANGE, "Orange"));
+        bridge.registerBoundBlock(items, EgIds.item(ORANGE, "Orange"));
         bridge.registerBoundItem(items, EgIds.item(ORANGE_JUICE, "Orange Juice"));
         bridge.registerBoundItem(items, EgIds.item(ORANGE_PIE, "Orange Pie"));
         bridge.registerBoundMachine(items, EgIds.item(PEACH_SAPLING, "Peach Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(PEACH, "Peach"));
+        bridge.registerBoundBlock(items, EgIds.item(PEACH, "Peach"));
         bridge.registerBoundItem(items, EgIds.item(PEACH_JUICE, "Peach Juice"));
         bridge.registerBoundItem(items, EgIds.item(PEACH_PIE, "Peach Pie"));
         bridge.registerBoundMachine(items, EgIds.item(PEAR_SAPLING, "Pear Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(PEAR, "Pear"));
+        bridge.registerBoundBlock(items, EgIds.item(PEAR, "Pear"));
         bridge.registerBoundItem(items, EgIds.item(PEAR_JUICE, "Pear Juice"));
         bridge.registerBoundItem(items, EgIds.item(PEAR_PIE, "Pear Pie"));
         bridge.registerBoundMachine(items, EgIds.item(DRAGON_FRUIT_SAPLING, "Dragon Fruit Sapling"));
-        bridge.registerBoundItem(items, EgIds.item(DRAGON_FRUIT, "Dragon Fruit"));
+        bridge.registerBoundBlock(items, EgIds.item(DRAGON_FRUIT, "Dragon Fruit"));
         bridge.registerBoundItem(items, EgIds.item(DRAGON_FRUIT_JUICE, "Dragon Fruit Juice"));
         bridge.registerBoundItem(items, EgIds.item(DRAGON_FRUIT_PIE, "Dragon Fruit Pie"));
     }

@@ -45,6 +45,12 @@ public final class ExoticListeners {
 
         listeners.onSlimefunBlockBreak(Plants.GRAPE_BUSH, ctx -> true);
         listeners.onSlimefunBlockBreak(Plants.BLUEBERRY_BUSH, ctx -> true);
+
+        // Fruit BoundBlocks — harvest / break claims for tree NBT fruit heads.
+        for (SlimefunItemId fruit : Trees.ALL_FRUIT_BLOCKS) {
+            listeners.onBlockInteract(fruit, ctx -> true);
+            listeners.onSlimefunBlockBreak(fruit, ctx -> true);
+        }
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

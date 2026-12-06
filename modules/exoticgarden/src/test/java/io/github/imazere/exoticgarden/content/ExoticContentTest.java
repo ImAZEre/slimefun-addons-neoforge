@@ -223,15 +223,22 @@ class ExoticContentTest {
                 ExoticContentTest.class.getResourceAsStream(
                         "/data/exoticgarden/structure/trees/dragon_fruit_sapling.nbt"),
                 "dragon fruit tree structure NBT pack missing");
-        // Upstream-converted packs use player_head fruit markers (EG Schematic.parseId case 144).
+        // Fruit BoundBlocks + NBT palette swap (no ARR head skins).
+        for (var fruit : Trees.ALL_FRUIT_BLOCKS) {
+            assertTrue(bridge.get(fruit).orElseThrow().hasBlock(), fruit + " must be BoundBlock");
+        }
         assertTrue(
+                nbtResourceContains(
+                        "/data/exoticgarden/structure/trees/lemon_sapling.nbt", "exoticgarden:lemon"),
+                "lemon NBT should embed BoundBlock fruit id");
+        assertTrue(
+                nbtResourceContains(
+                        "/data/exoticgarden/structure/trees/pear_sapling.nbt", "exoticgarden:pear"),
+                "pear NBT should embed BoundBlock fruit id");
+        assertFalse(
                 nbtResourceContains(
                         "/data/exoticgarden/structure/trees/lemon_sapling.nbt", "minecraft:player_head"),
-                "lemon NBT should include upstream fruit head markers");
-        assertTrue(
-                nbtResourceContains(
-                        "/data/exoticgarden/structure/trees/pear_sapling.nbt", "minecraft:player_head"),
-                "pear NBT should include upstream fruit head markers");
+                "lemon NBT should no longer use player_head fruit markers");
     }
 
     private static boolean nbtResourceContains(String resourcePath, String needle) {
