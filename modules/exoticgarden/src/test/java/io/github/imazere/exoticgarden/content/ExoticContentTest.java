@@ -163,6 +163,14 @@ class ExoticContentTest {
         logic.clearPendingPaste();
         assertEquals(1, logic.treesGrown());
 
+        api.menus().create(location, Tools.KITCHEN);
+        assertEquals(1, api.worldMachines().size());
+        assertTrue(api.menus().get(location).isPresent());
+        io.github.imazere.exoticgarden.events.SaplingStructurePasteEvents.afterSuccessfulPaste(
+                api, location);
+        assertEquals(0, api.worldMachines().size());
+        assertTrue(api.menus().get(location).isEmpty());
+
         SaplingGrowthLogic prototype =
                 new SaplingGrowthLogic(Trees.LEMON_SAPLING, Trees.schematicId(Trees.LEMON_SAPLING));
         for (int i = 0; i < SaplingGrowthLogic.TICKS_PER_TREE; i++) {

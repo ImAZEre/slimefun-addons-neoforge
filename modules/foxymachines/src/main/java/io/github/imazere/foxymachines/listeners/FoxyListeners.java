@@ -73,13 +73,18 @@ public final class FoxyListeners {
                 ctx -> {
                     ctx.heldItemId()
                             .ifPresent(
-                                    held ->
-                                            SacrificialAltarRitual.tryDepositHeldCatalyst(
-                                                    menus,
-                                                    ctx.x(),
-                                                    ctx.y(),
-                                                    ctx.z(),
-                                                    held));
+                                    held -> {
+                                        if (SacrificialAltarRitual.tryDepositHeldCatalyst(
+                                                menus,
+                                                ctx.x(),
+                                                ctx.y(),
+                                                ctx.z(),
+                                                held)) {
+                                            SacrificialAltarRitual.tryConsumeOneHeldFromPlayer(
+                                                    ctx.playerId(), held);
+                                        }
+                                    });
+                    // false → do not cancel useBlock so BoundMachine menus still open.
                     return false;
                 });
     }

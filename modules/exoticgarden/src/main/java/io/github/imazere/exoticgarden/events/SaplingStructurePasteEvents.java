@@ -6,10 +6,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -20,6 +22,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import io.github.imazere.exoticgarden.ExoticGarden;
 import io.github.imazere.exoticgarden.machines.SaplingGrowthLogic;
 import io.github.imazere.slimefun.Slimefun;
+import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachine;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
@@ -38,7 +41,8 @@ public final class SaplingStructurePasteEvents {
         if (server == null) {
             return;
         }
-        for (PlacedMachine machine : Slimefun.api().worldMachines().all()) {
+        SlimefunApi api = Slimefun.api();
+        for (PlacedMachine machine : api.worldMachines().all()) {
             Optional<TickingMachine> logic = machine.logic();
             if (logic.isEmpty() || !(logic.get() instanceof SaplingGrowthLogic sapling)) {
                 continue;
@@ -47,20 +51,33 @@ public final class SaplingStructurePasteEvents {
                 continue;
             }
             MachineLocation location = machine.location();
-            tryPaste(server, location, sapling);
+            boolean pasted = tryPaste(server, location, sapling);
             sapling.clearPendingPaste();
+            if (pasted) {
+                afterSuccessfulPaste(api, location);
+            }
         }
     }
 
-    private static void tryPaste(MinecraftServer server, MachineLocation location, SaplingGrowthLogic sapling) {
+    /**
+     * Removes the grown sapling's world machine + live menu so growth does not re-fire after a
+     * successful StructureTemplate paste.
+     */
+    public static void afterSuccessfulPaste(SlimefunApi api, MachineLocation location) {
+        api.menus().remove(location);
+        api.worldMachines().remove(location);
+    }
+
+    private static boolean tryPaste(
+            MinecraftServer server, MachineLocation location, SaplingGrowthLogic sapling) {
         try {
             Optional<String> dimension = location.dimension();
             if (dimension.isEmpty()) {
-                return;
+                return false;
             }
             Optional<ServerLevel> level = resolveLevel(server, dimension.get());
             if (level.isEmpty()) {
-                return;
+                return false;
             }
             int x = location.x().orElse(0);
             int y = location.y().orElse(64);
@@ -71,17 +88,19 @@ public final class SaplingStructurePasteEvents {
             Identifier schematicId = Identifier.parse(sapling.schematicId());
             Optional<StructureTemplate> template = manager.get(schematicId);
             if (template.isEmpty()) {
-                template = manager.get(Identifier.parse("minecraft:" + sapling.schematicId()));
-            }
-            if (template.isEmpty()) {
-                return;
+                return false;
             }
 
-            level.get().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-            StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
-            template.get().placeInWorld(level.get(), pos, pos, settings, level.get().getRandom(), 2);
+            ServerLevel world = level.get();
+            RandomSource random = world.getRandom();
+            world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            StructurePlaceSettings settings = new StructurePlaceSettings()
+                    .setRotation(Rotation.getRandom(random))
+                    .setIgnoreEntities(true);
+            return template.get().placeInWorld(world, pos, pos, settings, random, 2);
         } catch (RuntimeException ignored) {
             // Missing schematics / unloaded dimensions are non-fatal catalog gaps.
+            return false;
         }
     }
 

@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -18,6 +19,7 @@ import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.multiblock.MatchedMultiblock;
+import io.github.imazere.slimefun.api.multiblock.MultiblockInteraction;
 import io.github.imazere.slimefun.api.multiblock.RelativeBlockPos;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -30,9 +32,10 @@ import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
  * Dimension candidates cover unit-test keys ({@code overworld}) and live BE keys
  * ({@code minecraft:overworld}).
  *
- * <p>Held-item catalyst deposit uses {@link #tryDepositHeldCatalyst}. On successful craft, results
- * are given to the interacting player when a live {@link ServerPlayer} is resolvable; otherwise the
- * result stays on the mat OUTPUT slot (unit tests / offline).
+ * <p>Held-item catalyst deposit uses {@link #tryDepositHeldCatalyst} from block interact or
+ * {@link MultiblockInteraction#heldItemId()}. On successful craft, results are given to the
+ * interacting player when a live {@link ServerPlayer} is resolvable; otherwise the result stays on
+ * the mat OUTPUT slot (unit tests / offline).
  */
 public final class SacrificialAltarRitual {
     /** Catalyst INPUT slot on the sacrificial mat menu. */
@@ -58,6 +61,33 @@ public final class SacrificialAltarRitual {
             "minecraft:the_end");
 
     private SacrificialAltarRitual() {}
+
+    /**
+     * Deposits a held catalyst when the mat slot is empty, then crafts. Consumes one held item from
+     * the player inventory when a live deposit succeeds.
+     */
+    public static Optional<SlimefunRecipe> tryInteract(
+            BlockMenuRegistry menus, RecipeRegistry recipes, MultiblockInteraction interaction) {
+        Objects.requireNonNull(menus, "menus");
+        Objects.requireNonNull(recipes, "recipes");
+        Objects.requireNonNull(interaction, "interaction");
+
+        MatchedMultiblock matched = interaction.matched();
+        interaction
+                .heldItemId()
+                .ifPresent(
+                        held -> {
+                            if (tryDepositHeldCatalyst(
+                                    menus,
+                                    matched.originX(),
+                                    matched.originY(),
+                                    matched.originZ(),
+                                    held)) {
+                                tryConsumeOneHeldFromPlayer(interaction.playerId(), held);
+                            }
+                        });
+        return tryCraft(menus, recipes, matched, interaction.playerId());
+    }
 
     /**
      * Reads mat/pedestal menus around {@code matched}, runs {@link AncientAltarRitual}, and on
@@ -157,6 +187,35 @@ public final class SacrificialAltarRitual {
             return false;
         }
         matMenu.get().set(MAT_CATALYST_SLOT, LogicalItemStack.ofSlimefun(heldItemId, 1));
+        return true;
+    }
+
+    /**
+     * Shrinks the player's main-hand stack by one when it matches {@code heldItemId}.
+     *
+     * @return true when a live player stack was consumed
+     */
+    public static boolean tryConsumeOneHeldFromPlayer(UUID playerId, SlimefunItemId heldItemId) {
+        if (playerId == null || heldItemId == null) {
+            return false;
+        }
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return false;
+        }
+        ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+        if (player == null) {
+            return false;
+        }
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        Optional<SlimefunItemId> id = LogicalItemStackBridge.fromItemStack(held).slimefunId();
+        if (id.isEmpty() || !id.get().equals(heldItemId)) {
+            return false;
+        }
+        held.shrink(1);
+        if (held.isEmpty()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
         return true;
     }
 
