@@ -54,7 +54,12 @@ public final class UltimateGenerators2Guide {
                                 .displayName("Upstream Catalog")
                                 .parent(GROUP_ROOT)
                                 .tier(2)
-                                .items(UpstreamUg2.DIESEL_GENERATOR, UpstreamUg2.ENDLESS_GENERATOR)
+                                .items(
+                                        UpstreamUg2.DIESEL_GENERATOR,
+                                        UpstreamUg2.QUANTUM_SOLAR_GENERATOR,
+                                        UpstreamUg2.BASIC_ELECTRICITY_STORAGE,
+                                        UpstreamUg2.HEAVY_WATER_REFINING_MACHINE,
+                                        UpstreamUg2.ENDLESS_GENERATOR)
                                 .build());
 
         guide.researches()

@@ -1,6 +1,7 @@
 package io.github.imazere.exoticgarden.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,6 +24,9 @@ import io.github.imazere.exoticgarden.machines.KitchenLogic;
 import io.github.imazere.exoticgarden.machines.PlantBehaviors;
 import io.github.imazere.exoticgarden.machines.SaplingGrowthLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
+import io.github.imazere.slimefun.api.machine.PlacedMachine;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
@@ -136,6 +140,35 @@ class ExoticContentTest {
                 behaviors.sapling(Trees.DRAGON_FRUIT_SAPLING).treesGrown());
         assertEquals(0, grape.progress());
         assertEquals(0, lemon.progress());
+    }
+
+    @Test
+    void saplingWithWorldLocationMarksPendingPasteAfterGrowth() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        DeferredRegister.Items items = DeferredRegister.createItems(ExoticGarden.MOD_ID);
+        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(ExoticGarden.MOD_ID);
+        MinecraftItemBridge bridge = new MinecraftItemBridge(ExoticGarden.MOD_ID, items, blocks);
+        ExoticContent.register(api, bridge);
+
+        MachineDefinition definition =
+                api.machineDefinitions().get(Trees.LEMON_SAPLING).orElseThrow();
+        MachineLocation location = MachineLocation.of("overworld", 8, 72, 8);
+        PlacedMachine placed = api.worldMachines().place(definition, location);
+        SaplingGrowthLogic logic = (SaplingGrowthLogic) placed.logic().orElseThrow();
+
+        for (int i = 0; i < SaplingGrowthLogic.TICKS_PER_TREE; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(logic.pendingPaste());
+        logic.clearPendingPaste();
+        assertEquals(1, logic.treesGrown());
+
+        SaplingGrowthLogic prototype =
+                new SaplingGrowthLogic(Trees.LEMON_SAPLING, Trees.schematicId(Trees.LEMON_SAPLING));
+        for (int i = 0; i < SaplingGrowthLogic.TICKS_PER_TREE; i++) {
+            prototype.tick();
+        }
+        assertFalse(prototype.pendingPaste());
     }
 
     @Test

@@ -101,5 +101,26 @@ public final class FastMachinesMenus {
                         .inputSlots(10, 11, 12)
                         .outputSlots(14, 15, 16)
                         .build());
-}
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_ARMOR_FORGE, "Fast Armor Forge");
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_MAGIC_WORKBENCH, "Fast Magic Workbench");
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_TABLE_SAW, "Fast Table Saw");
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_COMPOSTER, "Fast Composter");
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_PANNING_MACHINE, "Fast Panning Machine");
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_INFINITY_WORKBENCH, "Fast Infinity Workbench");
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_MOB_DATA_INFUSER, "Fast Mob Data Infuser");
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_SLIMEFRAME_FOUNDRY, "Fast SlimeFrame Foundry");
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_INFINITY_WORKBENCH_2, "Fast Infinity Workbench II");
+        registerFastMachineMenu(menus, UpstreamFastMachines.FAST_MOB_DATA_INFUSER_2, "Fast Mob Data Infuser II");
+    }
+
+    private static void registerFastMachineMenu(
+            BlockMenuRegistry menus, io.github.imazere.slimefun.api.item.SlimefunItemId id, String title) {
+        menus.registerPreset(
+                BlockMenuPreset.builder(id)
+                        .title(title)
+                        .rows(3)
+                        .inputSlots(10, 11, 12)
+                        .outputSlots(14, 15, 16)
+                        .build());
+    }
 }

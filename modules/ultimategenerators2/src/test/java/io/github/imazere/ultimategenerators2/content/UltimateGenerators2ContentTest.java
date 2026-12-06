@@ -31,13 +31,13 @@ class UltimateGenerators2ContentTest {
         assertTrue(api.items().contains(UpstreamUg2.DIESEL_GENERATOR));
         assertTrue(api.items().contains(Materials.GENERATOR_CORE));
         assertTrue(api.items().contains(Machines.BIO_GENERATOR));
-        assertEquals(25 + api.catalog().size(), api.items().size());
-        assertEquals(25, bridge.size());
-        assertTrue(api.recipes().size() >= 25);
-        assertEquals(13, api.ticker().size());
-        assertEquals(13, api.energy().nodeCount());
-        assertEquals(3, behaviors.consumerCount());
-        assertEquals(10, behaviors.generatorCount());
+        assertEquals(47 + api.catalog().size(), api.items().size());
+        assertEquals(47, bridge.size());
+        assertTrue(api.recipes().size() >= 47);
+        assertEquals(15, api.ticker().size());
+        assertEquals(15, api.energy().nodeCount());
+        assertEquals(4, behaviors.consumerCount());
+        assertEquals(11, behaviors.generatorCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.BIO_GENERATOR));
         assertTrue(api.menus().hasPreset(Machines.BIO_GENERATOR));

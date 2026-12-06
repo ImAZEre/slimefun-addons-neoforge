@@ -48,6 +48,16 @@ public final class MachineBehaviors {
         pack.addConsumer(api, UpstreamFastMachines.FAST_COMPRESSOR, "fast_compressor", 1024L, 8L, 1);
         pack.addConsumer(api, UpstreamFastMachines.FAST_PRESSURE_CHAMBER, "fast_pressure_chamber", 1024L, 8L, 1);
         pack.addConsumer(api, UpstreamFastMachines.FAST_ANCIENT_ALTAR, "fast_ancient_altar", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_ARMOR_FORGE, "fm_fast_armor_forge", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_MAGIC_WORKBENCH, "fm_fast_magic_workbench", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_TABLE_SAW, "fm_fast_table_saw", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_COMPOSTER, "fm_fast_composter", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_PANNING_MACHINE, "fm_fast_panning_machine", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_INFINITY_WORKBENCH, "fm_fast_infinity_workbench", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_MOB_DATA_INFUSER, "fm_fast_mob_data_infuser", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_SLIMEFRAME_FOUNDRY, "fm_fast_slimeframe_foundry", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_INFINITY_WORKBENCH_2, "fm_fast_infinity_workbench_2", 1024L, 8L, 1);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_MOB_DATA_INFUSER_2, "fm_fast_mob_data_infuser_2", 1024L, 8L, 1);
 
         return pack;
     }
