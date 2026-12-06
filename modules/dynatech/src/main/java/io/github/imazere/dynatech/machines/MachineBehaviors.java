@@ -14,6 +14,8 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.network.NetworkChannelType;
+import io.github.imazere.slimefun.api.network.WirelessEndpoint;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
@@ -188,9 +190,29 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.ORECHID, 16_384L, 64L, 40);
         pack.addConsumer(api, Machines.EXTERNAL_HEATER, 2_048L, 32L, 10);
         pack.addConsumer(api, Machines.PETAL_APOTHECARY, 512L, 8L, 20);
-        pack.addConsumer(api, Machines.WIRELESS_CHARGER, 1_024L, 16L, 10);
+        pack.addWirelessCharger(api, Machines.WIRELESS_CHARGER, 1_024L, 16L, 10);
 
         return pack;
+    }
+
+    private void addWirelessCharger(
+            SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick, int ticksPerCycle) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        ConsumerLogic logic = new ConsumerLogic(node, energyPerTick, ticksPerCycle);
+        api.ticker().register(logic);
+        consumers.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .wireless(NetworkChannelType.ENERGY, WirelessEndpoint.Role.BIDIRECTIONAL)
+                                .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
+                                .build());
     }
 
     private void addGenerator(SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick) {

@@ -18,9 +18,12 @@ import io.github.imazere.foxymachines.items.Materials;
 import io.github.imazere.foxymachines.machines.ElectricFurnaceLogic;
 import io.github.imazere.foxymachines.machines.ElectricGoldRefineryLogic;
 import io.github.imazere.foxymachines.machines.ImprovementChamberLogic;
+import io.github.imazere.foxymachines.machines.ImprovementForgeLogic;
 import io.github.imazere.foxymachines.machines.MachineBehaviors;
 import io.github.imazere.foxymachines.machines.PotionMixerLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.combat.DamageContext;
+import io.github.imazere.slimefun.api.combat.DamageType;
 import io.github.imazere.slimefun.api.event.BlockBreakContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -45,14 +48,20 @@ class FoxyContentTest {
         assertEquals(EXPECTED_ITEM_COUNT, api.items().size());
         assertEquals(EXPECTED_ITEM_COUNT, bridge.size());
         assertTrue(api.recipes().size() >= 70);
-        assertEquals(4, api.ticker().size());
-        assertEquals(4, api.energy().nodeCount());
-        assertEquals(4, behaviors.behaviors().size());
+        assertEquals(5, api.ticker().size());
+        assertEquals(5, api.energy().nodeCount());
+        assertEquals(5, behaviors.behaviors().size());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_FURNACE));
         assertTrue(api.machineDefinitions().isRegistered(Machines.IMPROVEMENT_CHAMBER));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.IMPROVEMENT_FORGE));
         assertTrue(api.machineDefinitions().isRegistered(Machines.POTION_MIXER));
-        assertEquals(4, api.machineDefinitions().size());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.FORCEFIELD_ENGINE));
+        assertTrue(api.machineDefinitions().get(Machines.FORCEFIELD_ENGINE).orElseThrow().hasWireless());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.FORCEFIELD_STABILIZER));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.FORCEFIELD_DOME));
+        assertEquals(8, api.machineDefinitions().size());
+        assertTrue(api.wireless().channelCount() >= 1);
         assertTrue(api.menus().hasPreset(Machines.ELECTRIC_FURNACE));
         assertTrue(api.menus().hasPreset(Machines.IMPROVEMENT_FORGE));
         assertTrue(
@@ -62,6 +71,17 @@ class FoxyContentTest {
         assertTrue(api.guide().researches().get(FoxyGuide.RESEARCH_GEAR).isPresent());
         assertTrue(api.listeners().itemUseListenerCount() >= 1);
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+
+        DamageContext cursed =
+                new DamageContext(
+                        playerUuid(),
+                        playerUuid(),
+                        Gear.CURSED_SWORD,
+                        null,
+                        DamageType.MELEE,
+                        10.0f);
+        assertTrue(api.combat().dispatchDamage(cursed));
+        assertEquals(12.5f, cursed.amount(), 0.001f);
     }
 
     @Test
@@ -113,6 +133,18 @@ class FoxyContentTest {
     }
 
     @Test
+    void improvementForgeRequiresEnergyAndProduces() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        ImprovementForgeLogic logic = FoxyContent.register(api, bridge()).improvementForge();
+        long needed = ImprovementForgeLogic.ENERGY_PER_TICK * ImprovementForgeLogic.TICKS_PER_FORGE;
+        logic.energy().insert(needed);
+        for (int i = 0; i < ImprovementForgeLogic.TICKS_PER_FORGE; i++) {
+            assertTrue(api.ticker().runTick() >= 1);
+        }
+        assertEquals(1, logic.forgeCycles());
+    }
+
+    @Test
     void electricGoldRefineryRequiresEnergyAndProduces() {
         SlimefunApi api = SlimefunApi.createDefault();
         ElectricGoldRefineryLogic logic = FoxyContent.register(api, bridge()).electricGoldRefinery();
@@ -134,6 +166,10 @@ class FoxyContentTest {
             assertTrue(api.ticker().runTick() >= 1);
         }
         assertEquals(1, logic.mixCycles());
+    }
+
+    private static UUID playerUuid() {
+        return UUID.fromString("00000000-0000-0000-0000-000000000042");
     }
 
     private static MinecraftItemBridge bridge() {

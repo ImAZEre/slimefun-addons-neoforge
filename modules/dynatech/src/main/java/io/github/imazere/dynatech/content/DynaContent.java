@@ -1,5 +1,6 @@
 package io.github.imazere.dynatech.content;
 
+import io.github.imazere.dynatech.fluid.DynaFluidWiring;
 import io.github.imazere.dynatech.guide.DynaGuide;
 import io.github.imazere.dynatech.items.Machines;
 import io.github.imazere.dynatech.items.Materials;
@@ -29,7 +30,8 @@ public final class DynaContent {
 
         DynaMenus.register(api.menus());
         DynaGuide.register(api.guide());
-        DynaListeners.register(api.listeners(), api.guide());
+        DynaFluidWiring fluid = DynaFluidWiring.register(api);
+        DynaListeners.register(api.listeners(), api.guide(), fluid);
         DynaEnvironmentWiring.register(api);
         DynaWirelessWiring.register(api);
 

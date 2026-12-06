@@ -21,6 +21,7 @@ import io.github.imazere.mechanization.machines.ConsumerLogic;
 import io.github.imazere.mechanization.machines.GeneratorLogic;
 import io.github.imazere.mechanization.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.BlockInteractContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
@@ -140,6 +141,28 @@ class MechContentTest {
                 io.github.imazere.mechanization.fluid.MechFluidWiring.register(SlimefunApi.createDefault());
         assertTrue(wiring.pushWater(500) > 0);
         assertTrue(wiring.pressurized().storedMb() > 0 || wiring.hardened().storedMb() > 0);
+    }
+
+    @Test
+    void teleporterInteractPersistsWarps() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.register(api, bridge());
+
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        BlockInteractContext first =
+                new BlockInteractContext(Machines.TELEPORTER, player, "tester", 8, 70, 8, true, null);
+        assertTrue(api.listeners().dispatchBlockInteract(first));
+        assertEquals(
+                "overworld@8,70,8",
+                api.namedStorage().loadWarp("mechanization:" + player).orElseThrow());
+        assertTrue(api.namedStorage().loadWarp("mechanization:pad:overworld@8,70,8").isPresent());
+
+        BlockInteractContext second =
+                new BlockInteractContext(Machines.TELEPORTER, player, "tester", 20, 80, 20, true, null);
+        assertTrue(api.listeners().dispatchBlockInteract(second));
+        assertEquals(
+                "overworld@8,70,8",
+                api.namedStorage().loadWarp("mechanization:" + player).orElseThrow());
     }
 
     private static MinecraftItemBridge bridge() {

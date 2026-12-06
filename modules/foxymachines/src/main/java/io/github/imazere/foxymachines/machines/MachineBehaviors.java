@@ -15,12 +15,14 @@ import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 public final class MachineBehaviors {
     public static final long ELECTRIC_FURNACE_CAPACITY = 5_000L;
     public static final long IMPROVEMENT_CHAMBER_CAPACITY = 10_000L;
+    public static final long IMPROVEMENT_FORGE_CAPACITY = 15_000L;
     public static final long ELECTRIC_GOLD_REFINERY_CAPACITY = 12_000L;
     public static final long POTION_MIXER_CAPACITY = 6_000L;
 
     private final List<Object> behaviors = new ArrayList<>();
     private ElectricFurnaceLogic electricFurnace;
     private ImprovementChamberLogic improvementChamber;
+    private ImprovementForgeLogic improvementForge;
     private ElectricGoldRefineryLogic electricGoldRefinery;
     private PotionMixerLogic potionMixer;
 
@@ -30,6 +32,10 @@ public final class MachineBehaviors {
 
     public ImprovementChamberLogic improvementChamber() {
         return improvementChamber;
+    }
+
+    public ImprovementForgeLogic improvementForge() {
+        return improvementForge;
     }
 
     public ElectricGoldRefineryLogic electricGoldRefinery() {
@@ -71,6 +77,19 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(Machines.IMPROVEMENT_CHAMBER)
                                 .energy(EnergyNodeType.CONSUMER, IMPROVEMENT_CHAMBER_CAPACITY)
                                 .logic(ctx -> new ImprovementChamberLogic(requireEnergy(ctx)))
+                                .build());
+
+        EnergyNode improvementForgeNode =
+                EnergyNode.create(EnergyNodeType.CONSUMER, IMPROVEMENT_FORGE_CAPACITY);
+        api.energy().addNode(improvementForgeNode);
+        pack.improvementForge = new ImprovementForgeLogic(improvementForgeNode);
+        api.ticker().register(pack.improvementForge);
+        pack.behaviors.add(pack.improvementForge);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.IMPROVEMENT_FORGE)
+                                .energy(EnergyNodeType.CONSUMER, IMPROVEMENT_FORGE_CAPACITY)
+                                .logic(ctx -> new ImprovementForgeLogic(requireEnergy(ctx)))
                                 .build());
 
         EnergyNode goldRefineryNode =

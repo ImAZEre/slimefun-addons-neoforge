@@ -24,17 +24,20 @@ public final class DynaWirelessWiring {
     public static final String ENERGY_CHANNEL = "dynatech:wireless_energy";
     public static final String ITEM_CHANNEL = "dynatech:wireless_item";
     public static final String TESSERACT_CHANNEL = "dynatech:tesseract";
+    public static final String CHARGER_CHANNEL = "dynatech:wireless_charger";
 
     private final WirelessNetwork network;
     private final NetworkChannel energyChannel;
     private final NetworkChannel itemChannel;
     private final NetworkChannel tesseractChannel;
+    private final NetworkChannel chargerChannel;
     private final WirelessEndpoint energyPoint;
     private final WirelessEndpoint energyBank;
     private final WirelessEndpoint itemInput;
     private final WirelessEndpoint itemOutput;
     private final WirelessEndpoint tesseractA;
     private final WirelessEndpoint tesseractB;
+    private final WirelessEndpoint charger;
     private final ConcurrentHashMap<java.util.UUID, AtomicLong> buffers = new ConcurrentHashMap<>();
 
     private DynaWirelessWiring(
@@ -42,22 +45,26 @@ public final class DynaWirelessWiring {
             NetworkChannel energyChannel,
             NetworkChannel itemChannel,
             NetworkChannel tesseractChannel,
+            NetworkChannel chargerChannel,
             WirelessEndpoint energyPoint,
             WirelessEndpoint energyBank,
             WirelessEndpoint itemInput,
             WirelessEndpoint itemOutput,
             WirelessEndpoint tesseractA,
-            WirelessEndpoint tesseractB) {
+            WirelessEndpoint tesseractB,
+            WirelessEndpoint charger) {
         this.network = network;
         this.energyChannel = energyChannel;
         this.itemChannel = itemChannel;
         this.tesseractChannel = tesseractChannel;
+        this.chargerChannel = chargerChannel;
         this.energyPoint = energyPoint;
         this.energyBank = energyBank;
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
         this.tesseractA = tesseractA;
         this.tesseractB = tesseractB;
+        this.charger = charger;
     }
 
     public static DynaWirelessWiring register(SlimefunApi api) {
@@ -68,6 +75,8 @@ public final class DynaWirelessWiring {
         NetworkChannel item = wireless.createChannel(ITEM_CHANNEL, NetworkChannelType.ITEM);
         NetworkChannel tesseract =
                 wireless.createChannel(TESSERACT_CHANNEL, NetworkChannelType.MIXED);
+        NetworkChannel chargerChannel =
+                wireless.createChannel(CHARGER_CHANNEL, NetworkChannelType.ENERGY);
 
         WirelessEndpoint energyPoint =
                 wireless.addEndpoint(
@@ -114,6 +123,14 @@ public final class DynaWirelessWiring {
         wireless.bind(tesseractA.id(), tesseract.id());
         wireless.bind(tesseractB.id(), tesseract.id());
 
+        WirelessEndpoint charger =
+                wireless.addEndpoint(
+                        WirelessEndpoint.create(
+                                MachineLocation.of("minecraft:overworld", 12, 64, 0),
+                                NetworkChannelType.ENERGY,
+                                WirelessEndpoint.Role.BIDIRECTIONAL));
+        wireless.bind(charger.id(), chargerChannel.id());
+
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(Machines.WIRELESS_ENERGY_POINT)
@@ -139,18 +156,21 @@ public final class DynaWirelessWiring {
                         MachineDefinition.builder(Machines.TESSERACT)
                                 .wireless(NetworkChannelType.MIXED, WirelessEndpoint.Role.BIDIRECTIONAL)
                                 .build());
+        // WIRELESS_CHARGER MD (energy + wireless) is registered in MachineBehaviors.
 
         return new DynaWirelessWiring(
                 wireless,
                 energy,
                 item,
                 tesseract,
+                chargerChannel,
                 energyPoint,
                 energyBank,
                 itemInput,
                 itemOutput,
                 tesseractA,
-                tesseractB);
+                tesseractB,
+                charger);
     }
 
     /**
@@ -215,6 +235,10 @@ public final class DynaWirelessWiring {
         return tesseractChannel;
     }
 
+    public NetworkChannel chargerChannel() {
+        return chargerChannel;
+    }
+
     public WirelessEndpoint energyPoint() {
         return energyPoint;
     }
@@ -237,5 +261,9 @@ public final class DynaWirelessWiring {
 
     public WirelessEndpoint tesseractB() {
         return tesseractB;
+    }
+
+    public WirelessEndpoint charger() {
+        return charger;
     }
 }

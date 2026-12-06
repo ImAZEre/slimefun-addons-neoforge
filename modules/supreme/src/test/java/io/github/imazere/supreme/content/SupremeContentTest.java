@@ -44,15 +44,28 @@ class SupremeContentTest {
         assertEquals(139, bridge.size());
         assertTrue(api.recipes().size() >= 139);
         assertEquals(14, api.ticker().size());
-        assertEquals(14, api.energy().nodeCount());
+        assertEquals(19, api.energy().nodeCount());
         assertEquals(8, behaviors.consumerCount());
         assertEquals(4, behaviors.generatorCount());
+        assertEquals(5, behaviors.capacitorCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.CORE_FORGE));
         assertTrue(api.machineDefinitions().isRegistered(Machines.SUPREME_SMELTERY));
         assertTrue(api.machineDefinitions().isRegistered(Machines.COAL_QUARRY));
         assertTrue(api.machineDefinitions().isRegistered(Machines.SUPREME_GENERATOR));
-        assertEquals(14, api.machineDefinitions().size());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.TITANIUM_CAPACITOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.ADAMANTIUM_CAPACITOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.AURUM_CAPACITOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.THORNIUM_CAPACITOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.SUPREME_CAPACITOR));
+        assertTrue(
+                api.machineDefinitions()
+                        .get(Machines.SUPREME_CAPACITOR)
+                        .orElseThrow()
+                        .energyType()
+                        .orElseThrow()
+                        == io.github.imazere.slimefun.api.energy.EnergyNodeType.CAPACITOR);
+        assertEquals(19, api.machineDefinitions().size());
         assertTrue(api.menus().hasPreset(Machines.CORE_FORGE));
         assertTrue(api.menus().hasPreset(Machines.COAL_QUARRY));
         assertTrue(api.guide().itemGroups().get(SupremeGuide.GROUP_ROOT).isPresent());
