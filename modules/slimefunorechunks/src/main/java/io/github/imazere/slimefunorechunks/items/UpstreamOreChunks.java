@@ -16,10 +16,13 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  * https://github.com/Slimefun-Addon-Community/SlimefunOreChunks OreChunks.java.
  *
  * <p>Existing Materials already covers iron/gold/copper/tin/silver/lead/aluminum.
- * Upstream registration uses GEO_MINER with empty inputs (ported as RecipeType.NULL).
+ * Upstream registration uses {@code RecipeType.GEO_MINER} with empty inputs.
  */
 public final class UpstreamOreChunks {
     public static final int ITEM_COUNT = 4;
+
+    /** Upstream {@code RecipeType.GEO_MINER} marker for GEO ore-chunk obtain recipes. */
+    public static final RecipeType GEO_MINER = new RecipeType(SlimefunOreChunks.MOD_ID, "geo_miner");
 
     public static final SlimefunItemId ZINC_ORE_CHUNK = id("zinc_ore_chunk");
     public static final SlimefunItemId MAGNESIUM_ORE_CHUNK = id("magnesium_ore_chunk");
@@ -36,10 +39,10 @@ public final class UpstreamOreChunks {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(ZINC_ORE_CHUNK, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MAGNESIUM_ORE_CHUNK, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(NICKEL_ORE_CHUNK, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(COBALT_ORE_CHUNK, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(ZINC_ORE_CHUNK, GEO_MINER, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(MAGNESIUM_ORE_CHUNK, GEO_MINER, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(NICKEL_ORE_CHUNK, GEO_MINER, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(COBALT_ORE_CHUNK, GEO_MINER, Collections.emptyList()));
     }
 
     private static void registerItem(

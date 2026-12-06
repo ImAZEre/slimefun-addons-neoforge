@@ -21,6 +21,11 @@ public final class TranscEndenceGuide {
     public static final SlimefunItemId RESEARCH_ZOTS = id("zots");
     public static final SlimefunItemId RESEARCH_DAXIS = id("daxis");
     public static final SlimefunItemId RESEARCH_POLARIZERS = id("polarizers");
+    public static final SlimefunItemId RESEARCH_NANOBOT_CRAFTER = id("nanobot_crafter");
+    public static final SlimefunItemId RESEARCH_QUIRP_OSCILLATOR = id("quirp_oscillator");
+    public static final SlimefunItemId RESEARCH_QUIRP_ANNIHILATOR = id("quirp_annihilator");
+    public static final SlimefunItemId RESEARCH_QUIRP_SCATTERER = id("quirp_scatterer");
+    public static final SlimefunItemId RESEARCH_ZOT_OVERLOADER = id("zot_overloader");
 
     private TranscEndenceGuide() {}
 
@@ -103,6 +108,41 @@ public final class TranscEndenceGuide {
                                 .displayName("Polarizers")
                                 .cost(25)
                                 .unlock(UpstreamEndence.VERTICAL_POLARIZER, UpstreamEndence.HORIZONTAL_POLARIZER)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_NANOBOT_CRAFTER)
+                                .displayName("Nanobot Crafter")
+                                .cost(30)
+                                .unlock(UpstreamEndence.NANOBOT_CRAFTER)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_QUIRP_OSCILLATOR)
+                                .displayName("Quirp Oscillator")
+                                .cost(20)
+                                .unlock(UpstreamEndence.QUIRP_OSCILLATOR)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_QUIRP_ANNIHILATOR)
+                                .displayName("Quirp Annihilator")
+                                .cost(25)
+                                .unlock(UpstreamEndence.QUIRP_ANNIHILATOR)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_QUIRP_SCATTERER)
+                                .displayName("Quirp Scatterer")
+                                .cost(40)
+                                .unlock(UpstreamEndence.QUIRP_SCATTERER)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_ZOT_OVERLOADER)
+                                .displayName("Zot Overloader")
+                                .cost(35)
+                                .unlock(UpstreamEndence.ZOT_OVERLOADER)
                                 .build());
     }
 
