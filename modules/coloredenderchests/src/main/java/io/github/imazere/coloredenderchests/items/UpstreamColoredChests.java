@@ -76,10 +76,11 @@ public final class UpstreamColoredChests {
             for (int c2 = 0; c2 < COLOR_COUNT; c2++) {
                 for (int c3 = 0; c3 < COLOR_COUNT; c3++) {
                     String label = COLOR_NAMES[c1] + "/" + COLOR_NAMES[c2] + "/" + COLOR_NAMES[c3];
-                    bridge.registerBoundBlock(
+                    // BoundMachine so place→BE attaches BlockMenuPreset (plain BoundBlock has no menu host).
+                    bridge.registerBoundMachine(
                             items,
                             new SlimefunItem(small(c1, c2, c3), "Colored Ender Chest Small (" + label + ")"));
-                    bridge.registerBoundBlock(
+                    bridge.registerBoundMachine(
                             items,
                             new SlimefunItem(big(c1, c2, c3), "Colored Ender Chest Big (" + label + ")"));
                 }
