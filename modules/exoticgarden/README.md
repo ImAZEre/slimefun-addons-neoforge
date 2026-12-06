@@ -28,7 +28,7 @@ Registration goes through core `SlimefunApi` + a module-local `MinecraftItemBrid
 
 - `SaplingGrowthLogic` ×11 saplings + `MachineDefinition` place→BE factories
 - Item-use / block-interact / break listeners for all saplings
-- Structure NBT packs under `data/exoticgarden/structure/trees/` (paste via schematicId)
+- Structure NBT packs under `data/exoticgarden/structure/trees/` converted from upstream GPL `*_TREE.schematic` (paste via schematicId)
 
 ### Explicit TODOs (need new core / world APIs)
 

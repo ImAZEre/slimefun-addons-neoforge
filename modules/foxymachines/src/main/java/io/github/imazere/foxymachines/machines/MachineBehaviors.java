@@ -117,6 +117,19 @@ public final class MachineBehaviors {
                                 .logic(ctx -> new PotionMixerLogic(requireEnergy(ctx)))
                                 .build());
 
+        // Sacrificial mat + ring-brick pedestals: inventory via BlockMenu presets; MD attaches
+        // place→BE tracker (idle ticker) so menus/ItemHandlers stay world-bound.
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE)
+                                .logic(ctx -> () -> 0)
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)
+                                .logic(ctx -> () -> 0)
+                                .build());
+
         return pack;
     }
 

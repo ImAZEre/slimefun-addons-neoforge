@@ -107,6 +107,28 @@ class WarfareContentTest {
                 WarfareContentTest.class.getResourceAsStream(
                         "/data/slimefunwarfare/structure/structures/nether_alloy_cache.nbt"),
                 "nether alloy cache NBT pack missing");
+        assertTrue(
+                nbtResourceContains(
+                        "/data/slimefunwarfare/structure/structures/rare_earth_deposit.nbt",
+                        "slimefunwarfare:monazite"),
+                "rare earth deposit NBT must embed BoundBlock monazite");
+        assertTrue(
+                nbtResourceContains(
+                        "/data/slimefunwarfare/structure/structures/nether_alloy_cache.nbt",
+                        "slimefunwarfare:ndfeb_alloy_block"),
+                "nether alloy cache NBT must embed BoundBlock ndfeb_alloy_block");
+    }
+
+    private static boolean nbtResourceContains(String resourcePath, String needle) {
+        try (var in = WarfareContentTest.class.getResourceAsStream(resourcePath)) {
+            assertNotNull(in, resourcePath);
+            byte[] gzipped = in.readAllBytes();
+            byte[] raw = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(gzipped))
+                    .readAllBytes();
+            return new String(raw, java.nio.charset.StandardCharsets.ISO_8859_1).contains(needle);
+        } catch (java.io.IOException e) {
+            throw new AssertionError("failed reading " + resourcePath, e);
+        }
     }
 
     @Test
