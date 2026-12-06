@@ -17,6 +17,7 @@ import io.github.imazere.supreme.items.Cards;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.supreme.items.ThorniumGear;
+import io.github.imazere.supreme.items.UpstreamSupremeResidual;
 import io.github.imazere.supreme.machines.CoreForgeLogic;
 import io.github.imazere.supreme.machines.ElectricConsumerLogic;
 import io.github.imazere.supreme.machines.GeneratorLogic;
@@ -52,10 +53,13 @@ class SupremeContentTest {
         assertTrue(api.items().contains(Machines.CORE_FORGE));
         assertTrue(api.items().contains(Machines.COAL_QUARRY));
         assertTrue(api.items().contains(Machines.AQUA_GENERATOR));
-        // 222 deepen + 54 resource cores
-        assertEquals(276 + api.catalog().size(), api.items().size());
-        assertEquals(276, bridge.size());
-        assertTrue(api.recipes().size() >= 276);
+        assertTrue(api.items().contains(UpstreamSupremeResidual.CARRIAGE_MACHINE));
+        assertTrue(api.items().contains(UpstreamSupremeResidual.THORNERITE));
+        assertTrue(api.items().contains(UpstreamSupremeResidual.GENE_BERSERK));
+        // 222 deepen + 54 resource cores + 14 residual components
+        assertEquals(290 + api.catalog().size(), api.items().size());
+        assertEquals(290, bridge.size());
+        assertTrue(api.recipes().size() >= 290);
         assertEquals(14, api.ticker().size());
         assertEquals(19, api.energy().nodeCount());
         assertEquals(8, behaviors.consumerCount());

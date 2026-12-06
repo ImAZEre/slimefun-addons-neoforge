@@ -7,6 +7,7 @@ import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.supreme.items.ResourceCores;
 import io.github.imazere.supreme.items.ThorniumGear;
+import io.github.imazere.supreme.items.UpstreamSupremeResidual;
 import io.github.imazere.supreme.listeners.SupremeListeners;
 import io.github.imazere.supreme.machines.MachineBehaviors;
 import io.github.imazere.supreme.menu.SupremeMenus;
@@ -23,12 +24,14 @@ public final class SupremeContent {
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
+        UpstreamSupremeResidual.register(api.items(), bridge);
         ResourceCores.register(api.items(), bridge);
         Cards.register(api.items(), bridge);
         BasicTools.register(api.items(), bridge);
         ThorniumGear.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
+        UpstreamSupremeResidual.registerRecipes(api.recipes());
         ResourceCores.registerRecipes(api.recipes());
         Cards.registerRecipes(api.recipes(), api.catalog());
         BasicTools.registerRecipes(api.recipes());
