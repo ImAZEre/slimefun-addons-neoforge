@@ -24,10 +24,16 @@ import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 public final class MachineBehaviors {
     public static final long CORE_FORGE_CAPACITY = 12_000L;
     public static final long SUPREME_SMELTERY_CAPACITY = 16_000L;
+    public static final long TITANIUM_CAPACITOR_CAPACITY = 1_000_000L;
+    public static final long ADAMANTIUM_CAPACITOR_CAPACITY = 4_000_000L;
+    public static final long AURUM_CAPACITOR_CAPACITY = 8_000_000L;
+    public static final long THORNIUM_CAPACITOR_CAPACITY = 16_000_000L;
+    public static final long SUPREME_CAPACITOR_CAPACITY = 64_000_000L;
 
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    private final Map<String, EnergyNode> capacitors = new LinkedHashMap<>();
     private CoreForgeLogic coreForge;
     private SupremeSmelteryLogic supremeSmeltery;
 
@@ -47,6 +53,10 @@ public final class MachineBehaviors {
         return generators.get(name);
     }
 
+    public EnergyNode capacitor(String name) {
+        return capacitors.get(name);
+    }
+
     public List<Object> behaviors() {
         return Collections.unmodifiableList(behaviors);
     }
@@ -57,6 +67,10 @@ public final class MachineBehaviors {
 
     public int generatorCount() {
         return generators.size();
+    }
+
+    public int capacitorCount() {
+        return capacitors.size();
     }
 
     public static MachineBehaviors register(SlimefunApi api) {
@@ -102,7 +116,25 @@ public final class MachineBehaviors {
         pack.addGenerator(api, Machines.THORNIUM_GENERATOR, "thornium_generator", 32_000L, 512L);
         pack.addGenerator(api, Machines.SUPREME_GENERATOR, "supreme_generator", 64_000L, 1024L);
 
+        pack.addCapacitor(api, Machines.TITANIUM_CAPACITOR, TITANIUM_CAPACITOR_CAPACITY);
+        pack.addCapacitor(api, Machines.ADAMANTIUM_CAPACITOR, ADAMANTIUM_CAPACITOR_CAPACITY);
+        pack.addCapacitor(api, Machines.AURUM_CAPACITOR, AURUM_CAPACITOR_CAPACITY);
+        pack.addCapacitor(api, Machines.THORNIUM_CAPACITOR, THORNIUM_CAPACITOR_CAPACITY);
+        pack.addCapacitor(api, Machines.SUPREME_CAPACITOR, SUPREME_CAPACITOR_CAPACITY);
+
         return pack;
+    }
+
+    private void addCapacitor(SlimefunApi api, SlimefunItemId id, long capacity) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CAPACITOR, capacity);
+        api.energy().addNode(node);
+        capacitors.put(id.path(), node);
+
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CAPACITOR, capacity)
+                                .build());
     }
 
     private void addConsumer(

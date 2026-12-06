@@ -11,6 +11,7 @@ import io.github.imazere.mechanization.listeners.MechListeners;
 import io.github.imazere.mechanization.machines.MachineBehaviors;
 import io.github.imazere.mechanization.menu.MechMenus;
 import io.github.imazere.mechanization.multiblock.ReactorMultiblock;
+import io.github.imazere.mechanization.persistence.MechNamedStorageWiring;
 import io.github.imazere.mechanization.storage.MechStorageWiring;
 import io.github.imazere.mechanization.worldgen.MechWorldgenWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -36,7 +37,8 @@ public final class MechContent {
         MechMenus.register(api.menus());
         MechGuide.register(api.guide());
         ReactorMultiblock.register(api.multiblocks(), api.guide());
-        MechListeners.register(api.listeners(), api.guide());
+        MechNamedStorageWiring named = MechNamedStorageWiring.register(api);
+        MechListeners.register(api.listeners(), api.guide(), named);
         MechFluidWiring.register(api);
         MechStorageWiring.register(api);
         MechWorldgenWiring.register(api);

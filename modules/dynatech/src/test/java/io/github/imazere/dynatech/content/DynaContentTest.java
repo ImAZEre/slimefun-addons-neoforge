@@ -70,8 +70,9 @@ class DynaContentTest {
         assertEquals(36, api.energy().nodeCount());
         assertEquals(6, behaviors.generators().size());
         assertEquals(20, behaviors.consumers().size());
-        assertTrue(api.wireless().channelCount() >= 3);
-        assertTrue(api.wireless().endpointCount() >= 6);
+        assertTrue(api.wireless().channelCount() >= 4);
+        assertTrue(api.wireless().endpointCount() >= 7);
+        assertEquals(2, api.fluids().tankCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.WATER_MILL));
         assertTrue(api.machineDefinitions().isRegistered(Machines.HYDRO_TURBINE));
@@ -82,8 +83,11 @@ class DynaContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Machines.ORECHID));
         assertTrue(api.machineDefinitions().isRegistered(Machines.WIRELESS_ENERGY_POINT));
         assertTrue(api.machineDefinitions().isRegistered(Machines.TESSERACT));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.WIRELESS_CHARGER));
         assertTrue(api.machineDefinitions().get(Machines.WATER_MILL).orElseThrow().hasLogic());
         assertTrue(api.machineDefinitions().get(Machines.TESSERACT).orElseThrow().hasWireless());
+        assertTrue(api.machineDefinitions().get(Machines.WIRELESS_CHARGER).orElseThrow().hasWireless());
+        assertTrue(api.machineDefinitions().get(Machines.WIRELESS_CHARGER).orElseThrow().hasEnergy());
         assertTrue(api.menus().hasPreset(Machines.GROWTH_CHAMBER));
         assertTrue(api.menus().hasPreset(Machines.ORECHID));
         assertTrue(api.guide().itemGroups().get(DynaGuide.GROUP_ROOT).isPresent());
@@ -249,6 +253,36 @@ class DynaContentTest {
         assertTrue(wiring.bufferOf(wiring.energyBank().id()) > 0);
         assertTrue(wiring.transferItems(12) > 0);
         assertTrue(wiring.bufferOf(wiring.itemOutput().id()) > 0);
+        assertNotNull(wiring.chargerChannel());
+        assertNotNull(wiring.charger());
+    }
+
+    @Test
+    void portableTanksFillViaItemUse() {
+        SlimefunApi api = createApi();
+        DynaContent.register(
+                api,
+                new MinecraftItemBridge(
+                        DynaTech.MOD_ID,
+                        DeferredRegister.createItems(DynaTech.MOD_ID),
+                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        assertEquals(2, api.fluids().tankCount());
+        assertTrue(
+                api.listeners()
+                        .dispatchItemUse(ItemUseContext.inAir(Tools.FLUID_TANK, player, "tester", true)));
+        assertTrue(
+                api.listeners()
+                        .dispatchItemUse(ItemUseContext.inAir(Tools.LIQUID_TANK, player, "tester", true)));
+
+        var wiring = io.github.imazere.dynatech.fluid.DynaFluidWiring.register(SlimefunApi.createDefault());
+        assertTrue(wiring.fillFluidTank(500) > 0);
+        assertTrue(wiring.transferToLiquid(250) > 0);
+        assertTrue(wiring.liquidTank().storedMb() > 0);
+
+        var lavaOnly = io.github.imazere.dynatech.fluid.DynaFluidWiring.register(SlimefunApi.createDefault());
+        assertTrue(lavaOnly.fillLiquidTank(500) > 0);
     }
 
     @Test

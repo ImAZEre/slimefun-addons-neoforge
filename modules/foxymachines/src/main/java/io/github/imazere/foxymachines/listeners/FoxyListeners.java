@@ -9,7 +9,8 @@ import io.github.imazere.slimefun.api.guide.GuideIndex;
 /**
  * Registers item-use / block-interact listeners for FoxyMachines gear, tools, and machines.
  *
- * <p>Combat FX and forcefields remain TODO; listeners claim events for wiring tests.
+ * <p>Combat damage modifiers and forcefield wireless MDs are wired via {@code FoxyCombatWiring} /
+ * {@code FoxyWirelessWiring}; listeners claim use/interact events for research gates + wiring tests.
  */
 public final class FoxyListeners {
     private FoxyListeners() {}

@@ -20,6 +20,7 @@ import io.github.imazere.fluffymachines.machines.ElectricConsumerLogic;
 import io.github.imazere.fluffymachines.machines.GeneratorCoreLogic;
 import io.github.imazere.fluffymachines.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.BlockInteractContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -148,6 +149,40 @@ class FluffyContentTest {
         assertEquals("overworld@10,70,10", wiring.loadWarp("home").orElseThrow());
         assertTrue(wiring.capacityOf(Machines.MINI_FLUFFY_BARREL).isPresent());
         assertTrue(api.guide().progress().playerCount() >= 0);
+    }
+
+    @Test
+    void barrelAndWarpGameplayPathsPersistViaListeners() {
+        SlimefunApi api = createApi();
+        FluffyContent.register(api, bridge());
+
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        BlockInteractContext barrel =
+                new BlockInteractContext(Machines.MINI_FLUFFY_BARREL, player, "tester", 1, 64, 2, true, null);
+        assertTrue(api.listeners().dispatchBlockInteract(barrel));
+        assertTrue(api.namedStorage().loadBarrel("overworld@1,64,2").isPresent());
+
+        ItemUseContext configure =
+                new ItemUseContext(
+                        ToolsAndMisc.WARP_PAD_CONFIGURATOR,
+                        player,
+                        "tester",
+                        true,
+                        10,
+                        70,
+                        10,
+                        "minecraft:stone");
+        assertTrue(api.listeners().dispatchItemUse(configure));
+        assertEquals(
+                "overworld@10,70,10",
+                api.namedStorage()
+                        .loadWarp("fluffy:" + player)
+                        .orElseThrow());
+
+        BlockInteractContext pad =
+                new BlockInteractContext(Machines.WARP_PAD, player, "tester", 0, 64, 0, true, null);
+        assertTrue(api.listeners().dispatchBlockInteract(pad));
+        assertTrue(api.namedStorage().loadWarp("pad:overworld@0,64,0").isPresent());
     }
 
     private static MinecraftItemBridge bridge() {

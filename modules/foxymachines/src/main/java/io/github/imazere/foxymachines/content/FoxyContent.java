@@ -1,5 +1,6 @@
 package io.github.imazere.foxymachines.content;
 
+import io.github.imazere.foxymachines.combat.FoxyCombatWiring;
 import io.github.imazere.foxymachines.guide.FoxyGuide;
 import io.github.imazere.foxymachines.items.Gear;
 import io.github.imazere.foxymachines.items.Machines;
@@ -9,6 +10,7 @@ import io.github.imazere.foxymachines.listeners.FoxyListeners;
 import io.github.imazere.foxymachines.machines.MachineBehaviors;
 import io.github.imazere.foxymachines.menu.FoxyMenus;
 import io.github.imazere.foxymachines.multiblock.SacrificialAltarMultiblock;
+import io.github.imazere.foxymachines.network.FoxyWirelessWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -34,6 +36,8 @@ public final class FoxyContent {
         FoxyGuide.register(api.guide());
         SacrificialAltarMultiblock.register(api.multiblocks());
         FoxyListeners.register(api.listeners(), api.guide());
+        FoxyCombatWiring.register(api);
+        FoxyWirelessWiring.register(api);
 
         return MachineBehaviors.register(api);
     }
