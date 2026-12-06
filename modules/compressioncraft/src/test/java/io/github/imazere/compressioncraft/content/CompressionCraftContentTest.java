@@ -31,7 +31,7 @@ class CompressionCraftContentTest {
         assertTrue(api.items().contains(Machines.COMPACTOR));
         assertTrue(api.items().contains(UpstreamCompressionCraft.JC_COMPRESSOR_1));
         assertTrue(api.items().contains(UpstreamCompressionCraft.JC_COBBLESTONE_6));
-        int bound = 8 + UpstreamCompressionCraft.ITEM_COUNT;
+        int bound = 9 + UpstreamCompressionCraft.ITEM_COUNT;
         assertEquals(bound + api.catalog().size(), api.items().size());
         assertEquals(bound, bridge.size());
         assertTrue(api.recipes().size() >= bound);

@@ -16,6 +16,7 @@ import io.github.imazere.supreme.items.BasicTools;
 import io.github.imazere.supreme.items.Cards;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
+import io.github.imazere.supreme.items.ThorniumEnchantTiers;
 import io.github.imazere.supreme.items.ThorniumGear;
 import io.github.imazere.supreme.items.UpstreamSupremeResidual;
 import io.github.imazere.supreme.machines.CoreForgeLogic;
@@ -56,10 +57,14 @@ class SupremeContentTest {
         assertTrue(api.items().contains(UpstreamSupremeResidual.CARRIAGE_MACHINE));
         assertTrue(api.items().contains(UpstreamSupremeResidual.THORNERITE));
         assertTrue(api.items().contains(UpstreamSupremeResidual.GENE_BERSERK));
-        // 222 deepen + 54 resource cores + 14 residual components
-        assertEquals(290 + api.catalog().size(), api.items().size());
-        assertEquals(290, bridge.size());
-        assertTrue(api.recipes().size() >= 290);
+        assertTrue(api.items().contains(new io.github.imazere.slimefun.api.item.SlimefunItemId(
+                Supreme.MOD_ID, "helmet_magic")));
+        assertTrue(api.items().contains(new io.github.imazere.slimefun.api.item.SlimefunItemId(
+                Supreme.MOD_ID, "axe_supreme")));
+        // 222 deepen + 54 resource cores + 14 residual components + 58 enchant tiers
+        assertEquals(290 + ThorniumEnchantTiers.ITEM_COUNT + api.catalog().size(), api.items().size());
+        assertEquals(290 + ThorniumEnchantTiers.ITEM_COUNT, bridge.size());
+        assertTrue(api.recipes().size() >= 290 + ThorniumEnchantTiers.ITEM_COUNT);
         assertEquals(14, api.ticker().size());
         assertEquals(19, api.energy().nodeCount());
         assertEquals(8, behaviors.consumerCount());

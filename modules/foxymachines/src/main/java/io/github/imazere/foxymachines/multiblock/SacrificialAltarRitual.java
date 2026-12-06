@@ -4,6 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
+
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import io.github.imazere.slimefun.api.altar.AncientAltarRitual;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
@@ -15,6 +21,7 @@ import io.github.imazere.slimefun.api.multiblock.MatchedMultiblock;
 import io.github.imazere.slimefun.api.multiblock.RelativeBlockPos;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
+import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 
 /**
  * World-bound sacrificial altar ritual: mat catalyst + ring-brick pedestal menus.
@@ -23,8 +30,9 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
  * Dimension candidates cover unit-test keys ({@code overworld}) and live BE keys
  * ({@code minecraft:overworld}).
  *
- * <p>Held-item catalyst deposit uses {@link #tryDepositHeldCatalyst} from block interact; automatic
- * player-give (no held context) remains unsupported for {@code MultiblockInteraction}.
+ * <p>Held-item catalyst deposit uses {@link #tryDepositHeldCatalyst}. On successful craft, results
+ * are given to the interacting player when a live {@link ServerPlayer} is resolvable; otherwise the
+ * result stays on the mat OUTPUT slot (unit tests / offline).
  */
 public final class SacrificialAltarRitual {
     /** Catalyst INPUT slot on the sacrificial mat menu. */
@@ -53,12 +61,21 @@ public final class SacrificialAltarRitual {
 
     /**
      * Reads mat/pedestal menus around {@code matched}, runs {@link AncientAltarRitual}, and on
-     * success consumes catalyst + offerings then writes the result to the mat OUTPUT slot.
+     * success consumes catalyst + offerings then writes the result to the mat OUTPUT slot (or gives
+     * it to {@code playerId} when online).
      *
      * @return the matched recipe when a craft was applied
      */
     public static Optional<SlimefunRecipe> tryCraft(
             BlockMenuRegistry menus, RecipeRegistry recipes, MatchedMultiblock matched) {
+        return tryCraft(menus, recipes, matched, null);
+    }
+
+    public static Optional<SlimefunRecipe> tryCraft(
+            BlockMenuRegistry menus,
+            RecipeRegistry recipes,
+            MatchedMultiblock matched,
+            UUID playerId) {
         Objects.requireNonNull(menus, "menus");
         Objects.requireNonNull(recipes, "recipes");
         Objects.requireNonNull(matched, "matched");
@@ -98,7 +115,11 @@ public final class SacrificialAltarRitual {
         for (BlockMenu pedestal : pedestalMenus) {
             pedestal.clear(PEDESTAL_SLOT);
         }
-        matMenu.get().set(MAT_OUTPUT_SLOT, LogicalItemStack.ofSlimefun(recipe.get().result(), 1));
+
+        LogicalItemStack result = LogicalItemStack.ofSlimefun(recipe.get().result(), 1);
+        if (!tryGiveToPlayer(playerId, result)) {
+            matMenu.get().set(MAT_OUTPUT_SLOT, result);
+        }
         return recipe;
     }
 
@@ -136,6 +157,33 @@ public final class SacrificialAltarRitual {
             return false;
         }
         matMenu.get().set(MAT_CATALYST_SLOT, LogicalItemStack.ofSlimefun(heldItemId, 1));
+        return true;
+    }
+
+    /**
+     * Gives {@code result} to the online player when the Minecraft server + binding exist.
+     *
+     * @return true when the stack was added to the player inventory
+     */
+    static boolean tryGiveToPlayer(UUID playerId, LogicalItemStack result) {
+        if (playerId == null || result == null || result.isEmpty()) {
+            return false;
+        }
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return false;
+        }
+        ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+        if (player == null) {
+            return false;
+        }
+        ItemStack stack = LogicalItemStackBridge.toItemStack(result);
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (!player.addItem(stack)) {
+            player.spawnAtLocation(player.level(), stack);
+        }
         return true;
     }
 

@@ -19,6 +19,8 @@ public final class Machines {
     public static final SlimefunItemId COMPACTOR = id("compactor");
     public static final SlimefunItemId DECOMPRESSOR = id("decompressor");
     public static final SlimefunItemId AUTO_COMPRESSOR = id("auto_compressor");
+    /** Inventory soft-id {@code ITEMCOMPRESSION} (upstream class / family marker). */
+    public static final SlimefunItemId ITEMCOMPRESSION = id("itemcompression");
 
     private Machines() {}
 
@@ -31,12 +33,14 @@ public final class Machines {
         bridge.registerBoundMachine(items, item(COMPACTOR, "Compactor"));
         bridge.registerBoundMachine(items, item(DECOMPRESSOR, "Decompressor"));
         bridge.registerBoundMachine(items, item(AUTO_COMPRESSOR, "Auto Compressor"));
+        bridge.registerBoundMachine(items, item(ITEMCOMPRESSION, "Item Compression"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
         recipes.register(new SlimefunRecipe(COMPACTOR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.COMPRESSED_COBBLESTONE)));
         recipes.register(new SlimefunRecipe(DECOMPRESSOR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.DOUBLE_COMPRESSED_COBBLESTONE)));
         recipes.register(new SlimefunRecipe(AUTO_COMPRESSOR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.COMPRESSED_DIRT)));
+        recipes.register(new SlimefunRecipe(ITEMCOMPRESSION, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.COMPRESSION_PLATE)));
         recipes.register(new SlimefunRecipe(Materials.DENSE_MATTER, Machines.COMPACTOR_TYPE, List.of(Materials.COMPRESSED_COBBLESTONE)));
     }
 

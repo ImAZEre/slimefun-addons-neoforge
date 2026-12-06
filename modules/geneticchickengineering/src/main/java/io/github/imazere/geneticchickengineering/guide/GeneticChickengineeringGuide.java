@@ -16,6 +16,8 @@ public final class GeneticChickengineeringGuide {
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
     public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
+    /** Upstream NamespacedKey {@code genetic_chickengineering} / inventory {@code GENETIC_CHICKENGINEERING}. */
+    public static final SlimefunItemId RESEARCH_GENETIC_CHICKENGINEERING = id("genetic_chickengineering");
 
     private GeneticChickengineeringGuide() {}
 
@@ -64,6 +66,16 @@ public final class GeneticChickengineeringGuide {
                                 .unlock(UpstreamGce.CHICKEN_NET, UpstreamGce.GROWTH_CHAMBER)
                                 .build());
 
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_GENETIC_CHICKENGINEERING)
+                                .displayName("Defying Nature")
+                                .cost(13)
+                                .unlock(
+                                        UpstreamGce.CHICKEN_NET,
+                                        UpstreamGce.GENETIC_SEQUENCER,
+                                        UpstreamGce.GROWTH_CHAMBER)
+                                .build());
     }
 
     private static SlimefunItemId id(String path) {

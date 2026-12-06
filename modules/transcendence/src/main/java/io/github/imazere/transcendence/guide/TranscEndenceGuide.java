@@ -16,6 +16,11 @@ public final class TranscEndenceGuide {
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
     public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
+    public static final SlimefunItemId RESEARCH_UNSTABLE = id("unstable");
+    public static final SlimefunItemId RESEARCH_STABLE = id("stable");
+    public static final SlimefunItemId RESEARCH_ZOTS = id("zots");
+    public static final SlimefunItemId RESEARCH_DAXIS = id("daxis");
+    public static final SlimefunItemId RESEARCH_POLARIZERS = id("polarizers");
 
     private TranscEndenceGuide() {}
 
@@ -64,6 +69,41 @@ public final class TranscEndenceGuide {
                                 .unlock(UpstreamEndence.QUIRP_UP, UpstreamEndence.STABLEINGOT)
                                 .build());
 
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_UNSTABLE)
+                                .displayName("Unstable")
+                                .cost(20)
+                                .unlock(UpstreamEndence.QUIRP_UP)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_STABLE)
+                                .displayName("Stable")
+                                .cost(20)
+                                .unlock(UpstreamEndence.STABLEINGOT)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_ZOTS)
+                                .displayName("Zots")
+                                .cost(25)
+                                .unlock(UpstreamEndence.QUIRP_UP)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_DAXIS)
+                                .displayName("Daxes")
+                                .cost(25)
+                                .unlock(UpstreamEndence.QUIRP_UP)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_POLARIZERS)
+                                .displayName("Polarizers")
+                                .cost(25)
+                                .unlock(UpstreamEndence.VERTICAL_POLARIZER, UpstreamEndence.HORIZONTAL_POLARIZER)
+                                .build());
     }
 
     private static SlimefunItemId id(String path) {

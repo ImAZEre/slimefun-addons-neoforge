@@ -5,6 +5,7 @@ import io.github.imazere.dynatech.guide.DynaGuide;
 import io.github.imazere.dynatech.items.Machines;
 import io.github.imazere.dynatech.items.Materials;
 import io.github.imazere.dynatech.items.Tools;
+import io.github.imazere.dynatech.items.UpstreamDynaResidual;
 import io.github.imazere.dynatech.listeners.DynaListeners;
 import io.github.imazere.dynatech.machines.MachineBehaviors;
 import io.github.imazere.dynatech.menu.DynaMenus;
@@ -24,9 +25,11 @@ public final class DynaContent {
         Materials.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Tools.register(api.items(), bridge);
+        UpstreamDynaResidual.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
         Tools.registerRecipes(api.recipes());
+        UpstreamDynaResidual.registerRecipes(api.recipes());
 
         DynaMenus.register(api.menus());
         DynaGuide.register(api.guide());
@@ -40,6 +43,9 @@ public final class DynaContent {
 
     /** Expected slimefun item count for the full catalog (materials + machines + tools). */
     public static int expectedItemCount() {
-        return Materials.catalogSize() + Machines.catalogSize() + Tools.catalogSize();
+        return Materials.catalogSize()
+                + Machines.catalogSize()
+                + Tools.catalogSize()
+                + UpstreamDynaResidual.ITEM_COUNT;
     }
 }

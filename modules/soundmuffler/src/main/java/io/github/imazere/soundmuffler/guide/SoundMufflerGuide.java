@@ -16,6 +16,8 @@ public final class SoundMufflerGuide {
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
     public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
+    /** Inventory soft-id {@code SOUND_MUFFLER_RESEARCH} (upstream key {@code sound_muffler}). */
+    public static final SlimefunItemId RESEARCH_SOUND_MUFFLER = id("sound_muffler_research");
 
     private SoundMufflerGuide() {}
 
@@ -63,6 +65,13 @@ public final class SoundMufflerGuide {
                                 .unlock(UpstreamSoundMuffler.SOUND_MUFFLER)
                                 .build());
 
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_SOUND_MUFFLER)
+                                .displayName("Sound Muffler")
+                                .cost(11)
+                                .unlock(Machines.SOUND_MUFFLER, UpstreamSoundMuffler.SOUND_MUFFLER)
+                                .build());
     }
 
     private static SlimefunItemId id(String path) {

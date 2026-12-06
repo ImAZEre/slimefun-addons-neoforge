@@ -16,6 +16,8 @@ public final class AdvancedTechGuide {
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
     public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
+    /** Upstream NamespacedKey / inventory {@code ADVANCED_TECH}. */
+    public static final SlimefunItemId RESEARCH_ADVANCED_TECH = id("advanced_tech");
 
     private AdvancedTechGuide() {}
 
@@ -64,6 +66,13 @@ public final class AdvancedTechGuide {
                                 .unlock(UpstreamBaseItems.COMMAND_HUB, UpstreamBaseItems.ADVANCED_SOLAR_GEN)
                                 .build());
 
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_ADVANCED_TECH)
+                                .displayName("Advanced Tech")
+                                .cost(65)
+                                .unlock(Machines.ADVANCED_ASSEMBLER, UpstreamBaseItems.COMMAND_HUB)
+                                .build());
     }
 
     private static SlimefunItemId id(String path) {

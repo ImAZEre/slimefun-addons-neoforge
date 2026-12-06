@@ -31,12 +31,18 @@ public final class Machines {
     public static final SlimefunItemId ELECTRIC_STOVE = GastroIds.id("electric_stove");
     public static final SlimefunItemId FERMENTER = GastroIds.id("fermenter");
     public static final SlimefunItemId GRAIN_MILL = GastroIds.id("grain_mill");
+    /** Upstream {@code GN_MILL} after GN_ strip. */
+    public static final SlimefunItemId MILL = GastroIds.id("mill");
     public static final SlimefunItemId REFRIGERATOR = GastroIds.id("refrigerator");
     public static final SlimefunItemId MULTI_STOVE = GastroIds.id("multi_stove");
     public static final SlimefunItemId ELECTRIC_KITCHEN = GastroIds.id("electric_kitchen");
+    /** Upstream {@code GN_ELECTRIC_KITCHEN_I}. */
+    public static final SlimefunItemId ELECTRIC_KITCHEN_I = GastroIds.id("electric_kitchen_i");
     public static final SlimefunItemId ELECTRIC_KITCHEN_II = GastroIds.id("electric_kitchen_ii");
     public static final SlimefunItemId ELECTRIC_KITCHEN_III = GastroIds.id("electric_kitchen_iii");
     public static final SlimefunItemId FISHING_NET = GastroIds.id("fishing_net");
+    /** Upstream {@code GN_FISHING_NET_I}. */
+    public static final SlimefunItemId FISHING_NET_I = GastroIds.id("fishing_net_i");
     public static final SlimefunItemId FISHING_NET_II = GastroIds.id("fishing_net_ii");
     public static final SlimefunItemId FISHING_NET_III = GastroIds.id("fishing_net_iii");
     public static final SlimefunItemId HUNTING_TRAP = GastroIds.id("hunting_trap");
@@ -61,12 +67,16 @@ public final class Machines {
         bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_STOVE, "Electric Stove"));
         bridge.registerBoundMachine(items, GastroIds.item(FERMENTER, "Fermenter"));
         bridge.registerBoundMachine(items, GastroIds.item(GRAIN_MILL, "Grain Mill"));
+        // Upstream stack IDs strip GN_ → mill / fishing_net_i / electric_kitchen_i (soft-match aliases).
+        bridge.registerBoundMachine(items, GastroIds.item(MILL, "Grain Mill"));
         bridge.registerBoundMachine(items, GastroIds.item(REFRIGERATOR, "Refrigerator"));
         bridge.registerBoundMachine(items, GastroIds.item(MULTI_STOVE, "Multi-Stove"));
         bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_KITCHEN, "Electric Kitchen"));
+        bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_KITCHEN_I, "Electric Kitchen"));
         bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_KITCHEN_II, "Electric Kitchen II"));
         bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_KITCHEN_III, "Electric Kitchen III"));
         bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET, "Fishing Net"));
+        bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET_I, "Fishing Net"));
         bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET_II, "Fishing Net II"));
         bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET_III, "Fishing Net III"));
         bridge.registerBoundMachine(items, GastroIds.item(HUNTING_TRAP, "Hunting Trap"));

@@ -14,8 +14,9 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 /**
  * Base Thornium armor + weapons/tools (upstream ArmorThornium / WeaponsThornium / ToolsThornium base tier).
  *
- * <p>Magic/Rare/Epic/Legendary/Supreme enchant tiers skipped (product-shaped combat polish).
- * Bow/shield already registered as Materials.BOW_THORNIUM / SHIELD_THORNIUM.
+ * <p>Enchant rarity tiers (magic→supreme) and inventory-aligned {@code *_thornium} paths live in
+ * {@link ThorniumEnchantTiers}. Bow/shield base remain {@link Materials#BOW_THORNIUM} /
+ * {@link Materials#SHIELD_THORNIUM}.
  */
 public final class ThorniumGear {
     public static final int ITEM_COUNT = 8;

@@ -16,8 +16,9 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  * {@code SetupSupremeComponents} / {@code SetupTechComponents}: abstract machine tiers,
  * thornerite, supreme gem, empty mobtech, and genes.
  *
- * <p>Skipped (no public registered stacks / prior product skip): enchant gear rarity tiers,
- * {@code MAIN_ITEM}/{@code ELECTRIC_ITEM} guide icons, {@code ELECTRIC_CORE_*}/{@code MULTIBLOCK_*} abstracts.
+ * <p>Skipped (no public registered stacks): {@code MAIN_ITEM}/{@code ELECTRIC_ITEM} guide icons,
+ * {@code ELECTRIC_CORE_*}/{@code ELECTRIC_GEAR_*}/{@code ELECTRIC_MAGICAL_*}/{@code MULTIBLOCK_*} abstracts.
+ * Enchant rarity tiers live in {@link ThorniumEnchantTiers}.
  */
 public final class UpstreamSupremeResidual {
     public static final int ITEM_COUNT = 14;

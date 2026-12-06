@@ -17,7 +17,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /** Registers Gastronomicon catalog + logical tick/energy behaviours + menus/guide/listeners. */
 public final class GastroContent {
-    public static final int CATALOG_ITEM_COUNT = 291;
+    public static final int CATALOG_ITEM_COUNT = 294;
 
     private GastroContent() {}
 
