@@ -28,6 +28,7 @@ public final class Machines {
     public static void registerTypes(RecipeRegistry recipes) {
         recipes.registerType(CHUNK_PROCESS_TYPE);
         recipes.registerType(ORE_CRUSHER_CHUNKS_TYPE);
+        recipes.registerType(UpstreamOreChunks.GEO_MINER);
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
