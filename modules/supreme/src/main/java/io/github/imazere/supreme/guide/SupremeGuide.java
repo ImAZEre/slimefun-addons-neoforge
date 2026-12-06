@@ -1,6 +1,7 @@
 package io.github.imazere.supreme.guide;
 
 import io.github.imazere.supreme.Supreme;
+import io.github.imazere.supreme.items.BasicTools;
 import io.github.imazere.supreme.items.Cards;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
@@ -92,6 +93,8 @@ public final class SupremeGuide {
                                         Materials.AURUM_SWORD,
                                         ThorniumGear.THORNIUM_SWORD,
                                         ThorniumGear.THORNIUM_HELMET,
+                                        ThorniumGear.THORNIUM_PICKAXE,
+                                        BasicTools.ADAMANTIUM_AXE,
                                         Materials.MOB_COLLECTOR_TOOL_I)
                                 .build());
         guide.itemGroups()
@@ -107,7 +110,9 @@ public final class SupremeGuide {
                                         Cards.CARD_IRON,
                                         Cards.CARD_STEEL,
                                         Cards.CARD_ELECTRIC_MOTOR,
-                                        Cards.CARD_DIAMOND)
+                                        Cards.CARD_DIAMOND,
+                                        Cards.CARD_CARBONADO,
+                                        Cards.CARD_BLAZE_ROD)
                                 .build());
 
         guide.researches()
@@ -143,7 +148,7 @@ public final class SupremeGuide {
                         Research.builder(RESEARCH_CARDS)
                                 .displayName("Machine Cards")
                                 .cost(30)
-                                .unlock(Cards.CARD_IRON, Cards.CARD_STEEL)
+                                .unlock(Cards.CARD_IRON, Cards.CARD_STEEL, Cards.CARD_CARBONADO)
                                 .build());
     }
 

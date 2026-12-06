@@ -20,7 +20,8 @@ public final class ExoticGuide {
     public static final SlimefunItemId GROUP_FOODS = id("guide_foods");
     public static final SlimefunItemId GROUP_TOOLS = id("guide_tools");
 
-    public static final SlimefunItemId RESEARCH_KITCHEN = id("research_kitchen");
+    /** Upstream kitchen research path id (was research_kitchen stub). */
+    public static final SlimefunItemId RESEARCH_KITCHEN = id("kitchen");
     public static final SlimefunItemId RESEARCH_MAGICAL = id("research_magical");
 
     private ExoticGuide() {}

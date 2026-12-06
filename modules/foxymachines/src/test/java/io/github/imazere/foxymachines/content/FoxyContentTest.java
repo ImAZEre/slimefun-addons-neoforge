@@ -78,6 +78,9 @@ class FoxyContentTest {
                         .isRegistered(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE));
         assertTrue(api.guide().itemGroups().get(FoxyGuide.GROUP_ROOT).isPresent());
         assertTrue(api.guide().researches().get(FoxyGuide.RESEARCH_GEAR).isPresent());
+        assertTrue(api.guide().researches().get(new io.github.imazere.slimefun.api.item.SlimefunItemId(FoxyMachines.MOD_ID, "ingots")).isPresent());
+        assertTrue(api.guide().researches().get(new io.github.imazere.slimefun.api.item.SlimefunItemId(FoxyMachines.MOD_ID, "ultimate_sword")).isPresent());
+        assertTrue(api.guide().researches().get(new io.github.imazere.slimefun.api.item.SlimefunItemId(FoxyMachines.MOD_ID, "build_wands")).isPresent());
         assertTrue(api.listeners().itemUseListenerCount() >= 1);
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
 

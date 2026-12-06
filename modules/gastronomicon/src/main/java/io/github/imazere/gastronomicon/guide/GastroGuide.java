@@ -5,13 +5,14 @@ import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Foods;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Materials;
+import io.github.imazere.gastronomicon.items.RemainingDishes;
 import io.github.imazere.gastronomicon.items.Tools;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
 import io.github.imazere.slimefun.api.guide.Research;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
-/** Guide ItemGroups + starter researches for Gastronomicon. */
+/** Guide ItemGroups + researches for Gastronomicon (upstream GastroResearch ids). */
 public final class GastroGuide {
     public static final SlimefunItemId GROUP_ROOT = id("guide_root");
     public static final SlimefunItemId GROUP_CROPS = id("guide_crops");
@@ -23,6 +24,14 @@ public final class GastroGuide {
     public static final SlimefunItemId RESEARCH_KITCHEN = id("research_kitchen");
     public static final SlimefunItemId RESEARCH_HARVEST = id("research_harvest");
     public static final SlimefunItemId RESEARCH_DISHES = id("research_dishes");
+
+    /** Upstream GastroResearch path ids (inventory PARTIAL stubs). */
+    public static final SlimefunItemId RESEARCH_CHEFS_HAT = id("chefs_hat");
+    public static final SlimefunItemId RESEARCH_CULINARY_WORKBENCH = id("culinary_workbench");
+    public static final SlimefunItemId RESEARCH_ELECTRIC_KITCHEN = id("electric_kitchen");
+    public static final SlimefunItemId RESEARCH_FERMENTER = id("fermenter");
+    public static final SlimefunItemId RESEARCH_GRAIN_MILL = id("grain_mill");
+    public static final SlimefunItemId RESEARCH_MULTI_STOVE = id("multi_stove");
 
     private GastroGuide() {}
 
@@ -40,7 +49,7 @@ public final class GastroGuide {
                                 .displayName("Crops")
                                 .parent(GROUP_ROOT)
                                 .tier(1)
-                                .items(Crops.ASPARAGUS, Materials.FLOUR)
+                                .items(Crops.ASPARAGUS, Materials.FLOUR, RemainingDishes.RICE)
                                 .build());
         guide.itemGroups()
                 .register(
@@ -51,11 +60,13 @@ public final class GastroGuide {
                                 .items(
                                         Machines.ELECTRIC_STOVE,
                                         Machines.FERMENTER,
+                                        Machines.LARGE_FERMENTER,
                                         Machines.GRAIN_MILL,
                                         Machines.ELECTRIC_KITCHEN,
                                         Machines.CULINARY_WORKBENCH,
                                         Machines.REFRIGERATOR,
-                                        Machines.MULTI_STOVE)
+                                        Machines.MULTI_STOVE,
+                                        Machines.CHEF_ANDROID)
                                 .build());
         guide.itemGroups()
                 .register(
@@ -86,7 +97,11 @@ public final class GastroGuide {
                                         Foods.CHICKEN_PESTO_PASTA,
                                         Foods.CHICKEN_NOODLE_SOUP,
                                         Foods.CREAM_OF_MUSHROOM_SOUP,
-                                        Foods.TEMPURA_SHRIMP)
+                                        Foods.TEMPURA_SHRIMP,
+                                        RemainingDishes.BUTTER_CHICKEN,
+                                        RemainingDishes.VANILLA_ICE_CREAM,
+                                        RemainingDishes.TEMPURA_SHRIMP_ROLL,
+                                        RemainingDishes.BEER)
                                 .build());
 
         guide.researches()
@@ -115,7 +130,54 @@ public final class GastroGuide {
                         Research.builder(RESEARCH_DISHES)
                                 .displayName("Signature Dishes")
                                 .cost(30)
-                                .unlock(Foods.GREEK_SALAD, Foods.CHICKEN_PESTO_PASTA)
+                                .unlock(
+                                        Foods.GREEK_SALAD,
+                                        Foods.CHICKEN_PESTO_PASTA,
+                                        RemainingDishes.BUTTER_CHICKEN,
+                                        RemainingDishes.VANILLA_ICE_CREAM)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_CHEFS_HAT)
+                                .displayName("Chef's Hat")
+                                .cost(8)
+                                .unlock(Tools.CHEFS_HAT)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_CULINARY_WORKBENCH)
+                                .displayName("Culinary Workbench")
+                                .cost(12)
+                                .unlock(Machines.CULINARY_WORKBENCH)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_ELECTRIC_KITCHEN)
+                                .displayName("Electric Kitchen Tier")
+                                .cost(28)
+                                .unlock(Machines.ELECTRIC_KITCHEN, Machines.ELECTRIC_KITCHEN_II)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_FERMENTER)
+                                .displayName("Fermenter")
+                                .cost(18)
+                                .unlock(Machines.FERMENTER, Machines.LARGE_FERMENTER)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_GRAIN_MILL)
+                                .displayName("Grain Mill")
+                                .cost(14)
+                                .unlock(Machines.GRAIN_MILL)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_MULTI_STOVE)
+                                .displayName("Multi-Stove")
+                                .cost(16)
+                                .unlock(Machines.MULTI_STOVE)
                                 .build());
     }
 
