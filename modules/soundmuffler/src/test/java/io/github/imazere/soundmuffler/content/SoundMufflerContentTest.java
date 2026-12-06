@@ -30,8 +30,8 @@ class SoundMufflerContentTest {
         assertTrue(api.items().contains(UpstreamSoundMuffler.SOUND_MUFFLER));
         assertTrue(api.items().contains(Materials.ACOUSTIC_FOAM));
         assertTrue(api.items().contains(Machines.SOUND_MUFFLER));
-        assertEquals(7 + api.catalog().size(), api.items().size());
-        assertEquals(7, bridge.size());
+        assertEquals(8 + api.catalog().size(), api.items().size());
+        assertEquals(8, bridge.size());
         assertTrue(api.recipes().size() >= 7);
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());

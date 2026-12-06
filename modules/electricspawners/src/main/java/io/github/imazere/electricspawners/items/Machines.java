@@ -15,6 +15,8 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 public final class Machines {
     public static final RecipeType ESSENCE_EXTRACT_TYPE = new RecipeType(ElectricSpawners.MOD_ID, "essence_extract");
 
+    /** Inventory family soft-id {@code ELECTRIC_SPAWNER}. */
+    public static final SlimefunItemId ELECTRIC_SPAWNER = id("electric_spawner");
     public static final SlimefunItemId ELECTRIC_SPAWNER_ZOMBIE = id("electric_spawner_zombie");
     public static final SlimefunItemId ELECTRIC_SPAWNER_SKELETON = id("electric_spawner_skeleton");
     public static final SlimefunItemId ELECTRIC_SPAWNER_COW = id("electric_spawner_cow");
@@ -27,6 +29,7 @@ public final class Machines {
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
+        bridge.registerBoundMachine(items, item(ELECTRIC_SPAWNER, "Electric Spawner"));
         bridge.registerBoundMachine(items, item(ELECTRIC_SPAWNER_ZOMBIE, "Electric Zombie Spawner"));
         bridge.registerBoundMachine(items, item(ELECTRIC_SPAWNER_SKELETON, "Electric Skeleton Spawner"));
         bridge.registerBoundMachine(items, item(ELECTRIC_SPAWNER_COW, "Electric Cow Spawner"));
@@ -34,6 +37,7 @@ public final class Machines {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
+        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.SPAWNER_CORE)));
         recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_ZOMBIE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.SPAWNER_CORE)));
         recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_SKELETON, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.SOUL_FRAGMENT)));
         recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_COW, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.MOB_ESSENCE_ZOMBIE)));

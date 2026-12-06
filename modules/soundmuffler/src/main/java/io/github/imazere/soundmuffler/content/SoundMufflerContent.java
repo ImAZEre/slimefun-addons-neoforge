@@ -3,6 +3,7 @@ package io.github.imazere.soundmuffler.content;
 import io.github.imazere.soundmuffler.guide.SoundMufflerGuide;
 import io.github.imazere.soundmuffler.items.Machines;
 import io.github.imazere.soundmuffler.items.Materials;
+import io.github.imazere.soundmuffler.items.SoundMufflerSystems;
 import io.github.imazere.soundmuffler.items.UpstreamSoundMuffler;
 import io.github.imazere.soundmuffler.listeners.SoundMufflerListeners;
 import io.github.imazere.soundmuffler.machines.MachineBehaviors;
@@ -22,9 +23,11 @@ public final class SoundMufflerContent {
         Materials.register(api.items(), bridge);
         UpstreamSoundMuffler.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
+        SoundMufflerSystems.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         UpstreamSoundMuffler.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
+        SoundMufflerSystems.registerRecipes(api.recipes());
 
         SoundMufflerMenus.register(api.menus());
         SoundMufflerGuide.register(api.guide());

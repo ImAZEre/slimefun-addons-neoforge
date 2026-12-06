@@ -30,9 +30,9 @@ class WorldEditSlimefunContentTest {
         assertTrue(api.items().contains(UpstreamWand.WESF_WAND));
         assertTrue(api.items().contains(Materials.SCHEMATIC_TOKEN));
         assertTrue(api.items().contains(Machines.SCHEMATIC_BINDER));
-        assertEquals(7 + api.catalog().size(), api.items().size());
-        assertEquals(7, bridge.size());
-        assertTrue(api.recipes().size() >= 7);
+        assertEquals(10 + api.catalog().size(), api.items().size());
+        assertEquals(10, bridge.size());
+        assertTrue(api.recipes().size() >= 10);
         assertEquals(2, api.ticker().size());
         assertEquals(2, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());

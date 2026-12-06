@@ -7,7 +7,9 @@ import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 
+import io.github.imazere.sfcalc.bridge.SFCalcCommands;
 import io.github.imazere.sfcalc.content.SFCalcContent;
 import io.github.imazere.sfcalc.machines.MachineBehaviors;
 import io.github.imazere.sfcalc.registry.ModBlocks;
@@ -40,6 +42,7 @@ public class SFCalc {
         ModItems.ITEMS.register(modEventBus);
 
         this.machineBehaviors = SFCalcContent.register(Slimefun.api(), itemBridge);
+        NeoForge.EVENT_BUS.addListener(SFCalcCommands::onRegisterCommands);
 
         LOGGER.info(
                 "SFCalc first slice loaded (slimefun items={}, bindings={}, tickers={})",

@@ -16,6 +16,8 @@ public final class ElectricSpawnersGuide {
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
     public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
+    /** Upstream NamespacedKey {@code electric_spawners}. */
+    public static final SlimefunItemId RESEARCH_ELECTRIC_SPAWNERS = id("electric_spawners");
 
     private ElectricSpawnersGuide() {}
 
@@ -65,6 +67,16 @@ public final class ElectricSpawnersGuide {
                                 .unlock(UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE, UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER)
                                 .build());
 
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_ELECTRIC_SPAWNERS)
+                                .displayName("Powered Spawners")
+                                .cost(30)
+                                .unlock(
+                                        Machines.ELECTRIC_SPAWNER_ZOMBIE,
+                                        UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE,
+                                        UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER)
+                                .build());
     }
 
     private static SlimefunItemId id(String path) {
