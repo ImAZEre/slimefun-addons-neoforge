@@ -4,10 +4,14 @@ import java.util.Objects;
 
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.worldgen.OreFeatureDefinition;
+import io.github.imazere.slimefun.api.worldgen.StructureFeatureDefinition;
 import io.github.imazere.slimefun.api.worldgen.WorldgenRegistry;
 import io.github.imazere.slimefunwarfare.items.RareEarths;
 
-/** Registers Warfare monazite into {@link WorldgenRegistry} for core ore feature placement. */
+/**
+ * Registers Warfare monazite ore + rare-earth deposit structure markers into
+ * {@link WorldgenRegistry}.
+ */
 public final class WarfareWorldgenWiring {
     private WarfareWorldgenWiring() {}
 
@@ -21,7 +25,29 @@ public final class WarfareWorldgenWiring {
                         .veinSize(3)
                         .countPerChunk(4)
                         .yRange(-48, 32)
+                        .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
+                        .build());
+
+        // Surface marker when schematic NBT is absent — core structure feature placer fallback.
+        worldgen.registerStructure(
+                StructureFeatureDefinition.builder(RareEarths.TERFENOL_D_BLOCK)
+                        .schematicId("slimefunwarfare:structures/rare_earth_deposit")
+                        .placeBlock(RareEarths.MONAZITE.toString())
+                        .rarityWeight(24)
+                        .yRange(40, 90)
+                        .biome("#minecraft:is_overworld")
+                        .dimension("minecraft:overworld")
+                        .build());
+
+        worldgen.registerStructure(
+                StructureFeatureDefinition.builder(RareEarths.NDFEB_ALLOY_BLOCK)
+                        .schematicId("slimefunwarfare:structures/nether_alloy_cache")
+                        .placeBlock(RareEarths.NDFEB_ALLOY_BLOCK.toString())
+                        .rarityWeight(40)
+                        .yRange(20, 100)
+                        .biome("#minecraft:is_nether")
+                        .dimension("minecraft:the_nether")
                         .build());
     }
 }

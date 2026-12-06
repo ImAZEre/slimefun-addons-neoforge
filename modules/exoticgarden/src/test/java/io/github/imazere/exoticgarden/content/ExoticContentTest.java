@@ -58,7 +58,7 @@ class ExoticContentTest {
         assertTrue(api.items().contains(Tools.CROOK));
         assertTrue(api.items().contains(Tools.GRASS_SEEDS));
 
-        assertEquals(ExoticContent.CATALOG_ITEM_COUNT, api.items().size());
+        assertEquals(ExoticContent.CATALOG_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(ExoticContent.CATALOG_ITEM_COUNT, bridge.size());
         assertTrue(api.recipes().getType(Foods.HARVEST_BUSH.id()).isPresent());
         assertTrue(api.recipes().getType(Foods.HARVEST_TREE.id()).isPresent());
@@ -129,7 +129,19 @@ class ExoticContentTest {
                 true);
         assertTrue(api.listeners().dispatchItemUse(use));
         assertTrue(api.foods().size() >= 50);
-        assertTrue(api.worldgen().plantCount() >= Plants.ALL_BUSHES.size());
+        assertTrue(api.worldgen().plantCount() >= Plants.ALL_BUSHES.size() + 4);
         assertTrue(api.worldgen().structureCount() >= 9);
+        assertTrue(
+                api.worldgen()
+                        .getPlant(MagicalPlants.NETHERITE_PLANT)
+                        .orElseThrow()
+                        .biomes()
+                        .contains("#minecraft:is_nether"));
+        assertTrue(
+                api.worldgen()
+                        .getStructure(Trees.LEMON_SAPLING)
+                        .orElseThrow()
+                        .placeBlockId()
+                        .isPresent());
     }
 }

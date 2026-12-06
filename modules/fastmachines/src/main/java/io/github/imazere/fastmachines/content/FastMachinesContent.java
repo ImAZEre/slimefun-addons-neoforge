@@ -20,7 +20,7 @@ public final class FastMachinesContent {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
-        Materials.registerRecipes(api.recipes());
+        Materials.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
 
         FastMachinesMenus.register(api.menus());

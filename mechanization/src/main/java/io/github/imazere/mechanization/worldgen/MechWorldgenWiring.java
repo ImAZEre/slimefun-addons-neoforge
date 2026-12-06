@@ -22,6 +22,7 @@ public final class MechWorldgenWiring {
                         .veinSize(6)
                         .countPerChunk(10)
                         .yRange(-16, 72)
+                        .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
         worldgen.registerOre(
@@ -31,6 +32,7 @@ public final class MechWorldgenWiring {
                         .veinSize(6)
                         .countPerChunk(8)
                         .yRange(-64, 0)
+                        .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
         worldgen.registerOre(
@@ -40,6 +42,7 @@ public final class MechWorldgenWiring {
                         .veinSize(4)
                         .countPerChunk(6)
                         .yRange(-32, 48)
+                        .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
         worldgen.registerOre(
@@ -49,6 +52,7 @@ public final class MechWorldgenWiring {
                         .veinSize(4)
                         .countPerChunk(5)
                         .yRange(-64, 0)
+                        .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
         worldgen.registerOre(
@@ -58,6 +62,7 @@ public final class MechWorldgenWiring {
                         .veinSize(3)
                         .countPerChunk(4)
                         .yRange(-48, 24)
+                        .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
         worldgen.registerOre(
@@ -67,6 +72,7 @@ public final class MechWorldgenWiring {
                         .veinSize(3)
                         .countPerChunk(3)
                         .yRange(-64, -8)
+                        .biome("#minecraft:is_overworld")
                         .dimension("minecraft:overworld")
                         .build());
     }

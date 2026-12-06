@@ -45,7 +45,7 @@ class FoxyContentTest {
         assertTrue(api.items().contains(Machines.IMPROVEMENT_FORGE));
         assertTrue(api.items().contains(Machines.IMPROVEMENT_CHAMBER));
         assertTrue(api.items().contains(Machines.ELECTRIC_GOLD_REFINERY));
-        assertEquals(EXPECTED_ITEM_COUNT, api.items().size());
+        assertEquals(EXPECTED_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(EXPECTED_ITEM_COUNT, bridge.size());
         assertTrue(api.recipes().size() >= 70);
         assertEquals(5, api.ticker().size());

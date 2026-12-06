@@ -62,7 +62,7 @@ class InfinityContentTest {
         assertTrue(api.items().contains(MobData.ENDER_DRAGON_DATA_CARD));
         assertTrue(api.items().contains(MobData.DATA_INFUSER));
 
-        assertEquals(EXPECTED_ITEMS, api.items().size());
+        assertEquals(EXPECTED_ITEMS + api.catalog().size(), api.items().size());
         assertEquals(EXPECTED_ITEMS, bridge.size());
         assertTrue(api.recipes().getType(Machines.VOID_HARVESTER_TYPE.id()).isPresent());
         assertTrue(api.recipes().getType(Machines.SINGULARITY_CONSTRUCTOR_TYPE.id()).isPresent());

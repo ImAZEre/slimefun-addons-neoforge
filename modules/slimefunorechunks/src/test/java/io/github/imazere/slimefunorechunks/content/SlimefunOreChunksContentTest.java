@@ -28,7 +28,7 @@ class SlimefunOreChunksContentTest {
 
         assertTrue(api.items().contains(Materials.IRON_ORE_CHUNK));
         assertTrue(api.items().contains(Machines.CHUNK_GRINDER));
-        assertEquals(11, api.items().size());
+        assertEquals(11 + api.catalog().size(), api.items().size());
         assertEquals(11, bridge.size());
         assertTrue(api.recipes().size() >= 11);
         assertEquals(3, api.ticker().size());

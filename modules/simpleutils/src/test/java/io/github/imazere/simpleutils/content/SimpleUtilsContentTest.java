@@ -28,7 +28,7 @@ class SimpleUtilsContentTest {
 
         assertTrue(api.items().contains(Materials.UTILITY_CORE));
         assertTrue(api.items().contains(Machines.AUTO_CRAFTER));
-        assertEquals(9, api.items().size());
+        assertEquals(9 + api.catalog().size(), api.items().size());
         assertEquals(9, bridge.size());
         assertTrue(api.recipes().size() >= 9);
         assertEquals(3, api.ticker().size());

@@ -45,7 +45,7 @@ class MechContentTest {
         assertTrue(api.items().contains(Assembly.MSS_TERMINAL));
 
         int expected = MechContent.expectedItemCount();
-        assertEquals(expected, api.items().size());
+        assertEquals(expected + api.catalog().size(), api.items().size());
         assertEquals(expected, bridge.size());
         assertTrue(api.recipes().size() >= expected);
 
@@ -137,10 +137,25 @@ class MechContentTest {
 
     @Test
     void fluidNetworkPushesWaterThroughPipes() {
+        SlimefunApi api = SlimefunApi.createDefault();
         io.github.imazere.mechanization.fluid.MechFluidWiring wiring =
-                io.github.imazere.mechanization.fluid.MechFluidWiring.register(SlimefunApi.createDefault());
+                io.github.imazere.mechanization.fluid.MechFluidWiring.register(api);
+        assertEquals(4, api.fluids().edgeCount());
+        assertEquals(
+                io.github.imazere.slimefun.api.fluid.FluidPipeProperties.PIPE,
+                api.fluids().edgeProperties(wiring.wooden().id(), wiring.pipe().id()).orElseThrow());
+        assertEquals(
+                io.github.imazere.slimefun.api.fluid.FluidPipeProperties.PRESSURIZED,
+                api.fluids()
+                        .edgeProperties(wiring.pipeX2().id(), wiring.pressurized().id())
+                        .orElseThrow());
         assertTrue(wiring.pushWater(500) > 0);
+        assertTrue(wiring.lastTransfer().hops() >= 2);
         assertTrue(wiring.pressurized().storedMb() > 0 || wiring.hardened().storedMb() > 0);
+
+        var portable = io.github.imazere.slimefun.api.fluid.PortableFluidContents.create(1_000);
+        portable.insert(io.github.imazere.slimefun.api.fluid.FluidStack.water(400));
+        assertTrue(wiring.drainPortableIntoWooden(portable, 400) > 0);
     }
 
     @Test

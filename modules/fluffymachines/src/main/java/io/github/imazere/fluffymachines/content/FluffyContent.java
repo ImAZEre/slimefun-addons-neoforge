@@ -1,5 +1,6 @@
 package io.github.imazere.fluffymachines.content;
 
+import io.github.imazere.fluffymachines.altar.FluffyAltarWiring;
 import io.github.imazere.fluffymachines.guide.FluffyGuide;
 import io.github.imazere.fluffymachines.items.Machines;
 import io.github.imazere.fluffymachines.items.ToolsAndMisc;
@@ -13,7 +14,8 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the full FluffyMachines catalog into the core API + Minecraft bridge, and wires
- * menus, guide, listeners, multiblocks, named barrel/warp storage, and machine definitions.
+ * menus, guide, listeners, multiblocks, named barrel/warp storage, altar rituals, and machine
+ * definitions.
  */
 public final class FluffyContent {
     private FluffyContent() {}
@@ -21,8 +23,9 @@ public final class FluffyContent {
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         ToolsAndMisc.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
-        ToolsAndMisc.registerRecipes(api.recipes());
-        Machines.registerRecipes(api.recipes());
+        ToolsAndMisc.registerRecipes(api.recipes(), api.catalog());
+        Machines.registerRecipes(api.recipes(), api.catalog());
+        FluffyAltarWiring.register(api);
 
         FluffyMenus.register(api.menus());
         FluffyGuide.register(api.guide());

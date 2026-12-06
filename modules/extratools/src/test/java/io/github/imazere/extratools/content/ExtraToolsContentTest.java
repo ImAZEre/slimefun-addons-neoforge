@@ -28,7 +28,7 @@ class ExtraToolsContentTest {
 
         assertTrue(api.items().contains(Materials.REINFORCED_HANDLE));
         assertTrue(api.items().contains(Machines.TOOL_FORGE));
-        assertEquals(10, api.items().size());
+        assertEquals(10 + api.catalog().size(), api.items().size());
         assertEquals(10, bridge.size());
         assertTrue(api.recipes().size() >= 10);
         assertEquals(1, api.ticker().size());

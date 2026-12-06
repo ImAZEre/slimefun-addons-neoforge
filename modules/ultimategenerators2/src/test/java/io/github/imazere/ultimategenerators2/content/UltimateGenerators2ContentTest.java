@@ -28,7 +28,7 @@ class UltimateGenerators2ContentTest {
 
         assertTrue(api.items().contains(Materials.GENERATOR_CORE));
         assertTrue(api.items().contains(Machines.BIO_GENERATOR));
-        assertEquals(9, api.items().size());
+        assertEquals(9 + api.catalog().size(), api.items().size());
         assertEquals(9, bridge.size());
         assertTrue(api.recipes().size() >= 9);
         assertEquals(4, api.ticker().size());

@@ -1,12 +1,11 @@
 package io.github.imazere.fastmachines.items;
 
-import java.util.Collections;
-import java.util.List;
-
 import io.github.imazere.fastmachines.FastMachines;
+import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -28,11 +27,41 @@ public final class Materials {
         bridge.registerBoundItem(items, item(FLUX_CAPACITOR_SHARD, "Flux Capacitor Shard"));
     }
 
-    public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(SPEED_CIRCUIT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(OVERCLOCK_CHIP, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SPEED_CIRCUIT)));
-        recipes.register(new SlimefunRecipe(MACHINE_FRAME_FAST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(OVERCLOCK_CHIP)));
-        recipes.register(new SlimefunRecipe(FLUX_CAPACITOR_SHARD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(MACHINE_FRAME_FAST)));
+    public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
+        SlimefunItemId motor = catalogId(catalog, "electric_motor");
+        SlimefunItemId smallCap = catalogId(catalog, "small_capacitor");
+        SlimefunItemId steel = catalogId(catalog, "steel_ingot");
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        SPEED_CIRCUIT,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(motor),
+                        RecipeIngredient.ofSlimefun(smallCap)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        OVERCLOCK_CHIP,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(SPEED_CIRCUIT),
+                        RecipeIngredient.ofSlimefun(catalogId(catalog, "medium_capacitor"))));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        MACHINE_FRAME_FAST,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(OVERCLOCK_CHIP),
+                        RecipeIngredient.ofSlimefun(steel)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        FLUX_CAPACITOR_SHARD,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(MACHINE_FRAME_FAST),
+                        RecipeIngredient.ofSlimefun(catalogId(catalog, "large_capacitor"))));
+    }
+
+    private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
+        SlimefunItemId id = SlimefunItemId.parse("slimefun:" + path);
+        return catalog.get(id)
+                .orElseThrow(() -> new IllegalStateException("missing catalog ingredient: " + id))
+                .id();
     }
 
     private static SlimefunItemId id(String path) {

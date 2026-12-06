@@ -28,7 +28,7 @@ class ElectricSpawnersContentTest {
 
         assertTrue(api.items().contains(Materials.SPAWNER_CORE));
         assertTrue(api.items().contains(Machines.ELECTRIC_SPAWNER_ZOMBIE));
-        assertEquals(9, api.items().size());
+        assertEquals(9 + api.catalog().size(), api.items().size());
         assertEquals(9, bridge.size());
         assertTrue(api.recipes().size() >= 9);
         assertEquals(4, api.ticker().size());

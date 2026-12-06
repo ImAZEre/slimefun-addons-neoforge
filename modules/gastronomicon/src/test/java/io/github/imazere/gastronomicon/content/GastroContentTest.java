@@ -42,7 +42,7 @@ class GastroContentTest {
         assertTrue(api.items().contains(Foods.GREEK_SALAD));
         assertTrue(api.items().contains(Machines.GRAIN_MILL));
         assertTrue(api.items().contains(Materials.FLOUR));
-        assertEquals(GastroContent.CATALOG_ITEM_COUNT, api.items().size());
+        assertEquals(GastroContent.CATALOG_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(4, api.ticker().size());
         assertEquals(4, behaviors.behaviors().size());
 

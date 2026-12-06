@@ -23,8 +23,7 @@ public final class GastroWorldgenWiring {
                             .soilBlock("minecraft:farmland")
                             .triesPerChunk(2)
                             .dimension("minecraft:overworld")
-                            .biome("minecraft:plains")
-                            .biome("minecraft:sunflower_plains")
+                            .biome("#minecraft:is_overworld")
                             .build());
             count++;
         }

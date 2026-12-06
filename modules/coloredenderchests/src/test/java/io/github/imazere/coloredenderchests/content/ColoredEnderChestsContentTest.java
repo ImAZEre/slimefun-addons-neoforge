@@ -29,7 +29,7 @@ class ColoredEnderChestsContentTest {
 
         assertTrue(api.items().contains(Materials.ENDER_CHEST_FRAME));
         assertTrue(api.items().contains(Machines.WHITE_ENDER_CHEST));
-        assertEquals(8, api.items().size());
+        assertEquals(8 + api.catalog().size(), api.items().size());
         assertEquals(8, bridge.size());
         assertTrue(api.recipes().size() >= 8);
         assertEquals(5, api.ticker().size());

@@ -41,7 +41,7 @@ class WarfareContentTest {
         assertTrue(api.items().contains(Components.SCOPE));
         assertTrue(api.items().contains(Guns.GUN_PISTOL));
         assertTrue(api.items().contains(Machines.AIR_LIQUEFIER));
-        assertEquals(WarfareContent.CATALOG_ITEM_COUNT, api.items().size());
+        assertEquals(WarfareContent.CATALOG_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(WarfareContent.CATALOG_ITEM_COUNT, bridge.size());
         assertTrue(api.recipes().size() >= 85);
         assertEquals(3, api.ticker().size());
@@ -60,6 +60,13 @@ class WarfareContentTest {
         assertTrue(api.listeners().itemUseListenerCount() >= 1);
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
         assertEquals(1, api.worldgen().oreCount());
+        assertEquals(2, api.worldgen().structureCount());
+        assertTrue(
+                api.worldgen()
+                        .getOre(io.github.imazere.slimefunwarfare.items.RareEarths.MONAZITE)
+                        .orElseThrow()
+                        .biomes()
+                        .contains("#minecraft:is_overworld"));
     }
 
     @Test
