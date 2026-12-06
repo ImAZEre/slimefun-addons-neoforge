@@ -144,6 +144,24 @@ class GastroContentTest {
         assertEquals(1, logic.batchesProduced());
     }
 
+
+    @Test
+    void dishRecipesHaveIngredients() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        GastroContent.register(api, bridge());
+        var pbj = api.recipes().recipes().stream()
+                .filter(r -> r.result().equals(Foods.PBJ_SANDWICH))
+                .findFirst()
+                .orElseThrow();
+        assertTrue(pbj.ingredients().size() >= 2);
+        var greek = api.recipes().recipes().stream()
+                .filter(r -> r.result().equals(Foods.GREEK_SALAD))
+                .findFirst()
+                .orElseThrow();
+        assertTrue(greek.ingredients().size() >= 2);
+        assertTrue(api.guide().researches().get(GastroGuide.RESEARCH_DISHES).isPresent());
+    }
+
     private static MinecraftItemBridge bridge() {
         return new MinecraftItemBridge(
                 Gastronomicon.MOD_ID,

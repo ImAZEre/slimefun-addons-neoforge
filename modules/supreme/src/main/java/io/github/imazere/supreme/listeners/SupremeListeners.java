@@ -1,7 +1,9 @@
 package io.github.imazere.supreme.listeners;
 
+import io.github.imazere.supreme.items.Cards;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
+import io.github.imazere.supreme.items.ThorniumGear;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 
@@ -25,6 +27,12 @@ public final class SupremeListeners {
         listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_II, ctx -> true);
         listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_III, ctx -> true);
         listeners.onItemUse(Materials.SHIELD_THORNIUM, ctx -> true);
+        listeners.onItemUse(ThorniumGear.THORNIUM_SWORD, ctx ->
+                guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), ThorniumGear.THORNIUM_SWORD));
+        listeners.onItemUse(ThorniumGear.THORNIUM_HELMET, ctx -> true);
+        listeners.onItemUse(Cards.CARD_IRON, ctx ->
+                guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), Cards.CARD_IRON));
+        listeners.onItemUse(Cards.CARD_STEEL, ctx -> true);
 
         listeners.onToolBreak(Materials.ADAMANTIUM_PICKAXE, ctx -> true);
         listeners.onToolBreak(Materials.TITANIUM_PICKAXE, ctx -> true);

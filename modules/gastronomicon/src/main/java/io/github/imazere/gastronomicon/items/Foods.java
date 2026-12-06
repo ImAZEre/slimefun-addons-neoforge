@@ -1,9 +1,10 @@
 package io.github.imazere.gastronomicon.items;
 
-import java.util.Collections;
+import java.util.List;
 
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -143,69 +144,113 @@ public final class Foods {
         bridge.registerBoundItem(items, GastroIds.item(CREAM_OF_BROCCOLI_SOUP, "Cream of Broccoli Soup"));
     }
 
+
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(PBJ_SANDWICH, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MARMALADE_SANDWICH, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BAKED_BEANS_AND_TOAST, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(AVOCADO_TOAST, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TUNA_SANDWICH, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BREAKFAST_SANDWICH, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(HAM_SANDWICH, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(EGG_SALAD_SANDWICH, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ROAST_BEEF_SANDWICH, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(GREEK_SALAD, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CAESAR_SALAD, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FIDDLEHEAD_SALAD, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(PAN_SEARED_SALMON, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FRIED_SHRIMP, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TEMPURA_SHRIMP, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TEMPURA_BROCCOLI, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FRIED_CALAMARI, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CHICKEN_PESTO_PASTA, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SQUID_INK_PASTA, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(GLOWING_SQUID_INK_PASTA, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TUNA_CASSEROLE, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CHICKEN_RAVIOLI, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MUSHROOM_RAVIOLI, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(OATMEAL, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BARLEY_PORRIDGE, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CONGEE, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CHICKEN_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CHICKEN_AND_QUINOA_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CHICKEN_NOODLE_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CHICKEN_NOODLE_SOUP_WITH_BOK_CHOY, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SPLIT_PEA_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(HAM_AND_SPLIT_PEA_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(LENTIL_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BEEF_AND_LENTIL_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CARROT_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MUSHROOM_BARLEY_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CHICKEN_BARLEY_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BEEF_BARLEY_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CREAM_OF_MUSHROOM_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CREAM_OF_BROCCOLI_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BARLEY_FLOUR, Machines.GRAIN_MILL_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SORGHUM_FLOUR, Machines.GRAIN_MILL_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(RYE_FLOUR, Machines.GRAIN_MILL_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TOAST, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(NAAN_BREAD, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(PEANUT_BUTTER, Machines.FERMENTER_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FRIED_EGG, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(HARD_BOILED_EGG, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SCRAMBLED_EGGS, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CUSTARD, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CARAMEL, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MARMALADE, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(KETCHUP, Machines.FERMENTER_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(PULLED_PORK, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(GROUND_BEEF, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BAKED_BEANS, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MISO, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TOFU, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SOY_SAUCE, Machines.FERMENTER_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TURMERIC_POWDER, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(RED_BEAN_PASTE, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TAPIOCA_STARCH, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TAPIOCA_PEARLS, Machines.MULTI_STOVE_TYPE, Collections.emptyList()));
+        // Flours / processed ingredients
+        recipes.register(new SlimefunRecipe(BARLEY_FLOUR, Machines.GRAIN_MILL_TYPE, List.of(Crops.BARLEY)));
+        recipes.register(new SlimefunRecipe(SORGHUM_FLOUR, Machines.GRAIN_MILL_TYPE, List.of(Crops.SORGHUM)));
+        recipes.register(new SlimefunRecipe(RYE_FLOUR, Machines.GRAIN_MILL_TYPE, List.of(Crops.RYE)));
+        recipes.register(new SlimefunRecipe(TOAST, Machines.MULTI_STOVE_TYPE, List.of(Materials.BREAD_LOAF)));
+        recipes.register(new SlimefunRecipe(NAAN_BREAD, Machines.MULTI_STOVE_TYPE, List.of(Materials.DOUGH, Materials.BUTTER)));
+        recipes.register(new SlimefunRecipe(PEANUT_BUTTER, Machines.FERMENTER_TYPE, List.of(Crops.PEANUTS)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FRIED_EGG, Machines.MULTI_STOVE_TYPE, RecipeIngredient.ofVanilla("minecraft:egg")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                HARD_BOILED_EGG, Machines.MULTI_STOVE_TYPE, RecipeIngredient.ofVanilla("minecraft:egg")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                SCRAMBLED_EGGS, Machines.MULTI_STOVE_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:egg"), RecipeIngredient.ofSlimefun(Materials.BUTTER)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CUSTARD, Machines.MULTI_STOVE_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:egg"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CARAMEL, Machines.MULTI_STOVE_TYPE, RecipeIngredient.ofVanilla("minecraft:sugar")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                MARMALADE, Machines.MULTI_STOVE_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:orange_dye"), RecipeIngredient.ofVanilla("minecraft:sugar")));
+        recipes.register(new SlimefunRecipe(KETCHUP, Machines.FERMENTER_TYPE, List.of(Materials.TOMATO)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                PULLED_PORK, Machines.MULTI_STOVE_TYPE, RecipeIngredient.ofVanilla("minecraft:cooked_porkchop")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                GROUND_BEEF, Machines.MULTI_STOVE_TYPE, RecipeIngredient.ofVanilla("minecraft:beef")));
+        recipes.register(new SlimefunRecipe(BAKED_BEANS, Machines.MULTI_STOVE_TYPE, List.of(Crops.BEANS)));
+        recipes.register(new SlimefunRecipe(MISO, Machines.MULTI_STOVE_TYPE, List.of(Crops.SOYBEANS)));
+        recipes.register(new SlimefunRecipe(TOFU, Machines.MULTI_STOVE_TYPE, List.of(Crops.SOYBEANS)));
+        recipes.register(new SlimefunRecipe(SOY_SAUCE, Machines.FERMENTER_TYPE, List.of(Crops.SOYBEANS)));
+        recipes.register(new SlimefunRecipe(TURMERIC_POWDER, Machines.MULTI_STOVE_TYPE, List.of(Crops.TURMERIC)));
+        recipes.register(new SlimefunRecipe(RED_BEAN_PASTE, Machines.MULTI_STOVE_TYPE, List.of(Crops.RED_BEANS)));
+        recipes.register(new SlimefunRecipe(TAPIOCA_STARCH, Machines.MULTI_STOVE_TYPE, List.of(Crops.CASSAVA)));
+        recipes.register(new SlimefunRecipe(TAPIOCA_PEARLS, Machines.MULTI_STOVE_TYPE, List.of(TAPIOCA_STARCH)));
+
+        // Sandwiches / salads / seafood / pasta / soups
+        recipes.register(new SlimefunRecipe(PBJ_SANDWICH, Machines.MULTI_STOVE_TYPE, List.of(PEANUT_BUTTER, TOAST, MARMALADE)));
+        recipes.register(new SlimefunRecipe(MARMALADE_SANDWICH, Machines.MULTI_STOVE_TYPE, List.of(MARMALADE, TOAST)));
+        recipes.register(new SlimefunRecipe(BAKED_BEANS_AND_TOAST, Machines.MULTI_STOVE_TYPE, List.of(BAKED_BEANS, TOAST)));
+        recipes.register(new SlimefunRecipe(AVOCADO_TOAST, Machines.MULTI_STOVE_TYPE, List.of(Crops.AVOCADO, TOAST)));
+        recipes.register(new SlimefunRecipe(TUNA_SANDWICH, Machines.MULTI_STOVE_TYPE, List.of(Crops.COOKED_TUNA, TOAST)));
+        recipes.register(new SlimefunRecipe(BREAKFAST_SANDWICH, Machines.MULTI_STOVE_TYPE, List.of(FRIED_EGG, TOAST, Materials.CHEESE)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                HAM_SANDWICH, Machines.MULTI_STOVE_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_porkchop"), RecipeIngredient.ofSlimefun(TOAST)));
+        recipes.register(new SlimefunRecipe(EGG_SALAD_SANDWICH, Machines.MULTI_STOVE_TYPE, List.of(HARD_BOILED_EGG, TOAST)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ROAST_BEEF_SANDWICH, Machines.MULTI_STOVE_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_beef"), RecipeIngredient.ofSlimefun(TOAST)));
+        recipes.register(new SlimefunRecipe(GREEK_SALAD, Machines.MULTI_STOVE_TYPE, List.of(Crops.CUCUMBER, Materials.TOMATO, Materials.CHEESE)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CAESAR_SALAD, Machines.MULTI_STOVE_TYPE,
+                RecipeIngredient.ofSlimefun(Crops.SPINACH), RecipeIngredient.ofSlimefun(Materials.CHEESE)));
+        recipes.register(new SlimefunRecipe(FIDDLEHEAD_SALAD, Machines.MULTI_STOVE_TYPE, List.of(Crops.FIDDLEHEADS, Crops.SPINACH)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                PAN_SEARED_SALMON, Machines.MULTI_STOVE_TYPE, RecipeIngredient.ofVanilla("minecraft:salmon")));
+        recipes.register(new SlimefunRecipe(FRIED_SHRIMP, Machines.MULTI_STOVE_TYPE, List.of(Crops.SHRIMP)));
+        recipes.register(new SlimefunRecipe(TEMPURA_SHRIMP, Machines.MULTI_STOVE_TYPE, List.of(Crops.SHRIMP, BARLEY_FLOUR)));
+        recipes.register(new SlimefunRecipe(TEMPURA_BROCCOLI, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.BROCCOLI, BARLEY_FLOUR)));
+        recipes.register(new SlimefunRecipe(FRIED_CALAMARI, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.COOKED_SQUID, BARLEY_FLOUR)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CHICKEN_PESTO_PASTA, Machines.ELECTRIC_KITCHEN_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_chicken"), RecipeIngredient.ofSlimefun(Crops.BASIL),
+                RecipeIngredient.ofSlimefun(Materials.DOUGH)));
+        recipes.register(new SlimefunRecipe(SQUID_INK_PASTA, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.RAW_SQUID, Materials.DOUGH)));
+        recipes.register(new SlimefunRecipe(GLOWING_SQUID_INK_PASTA, Machines.ELECTRIC_KITCHEN_TYPE, List.of(SQUID_INK_PASTA)));
+        recipes.register(new SlimefunRecipe(TUNA_CASSEROLE, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.COOKED_TUNA, Materials.CHEESE, Materials.DOUGH)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CHICKEN_RAVIOLI, Machines.ELECTRIC_KITCHEN_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_chicken"), RecipeIngredient.ofSlimefun(Materials.DOUGH)));
+        recipes.register(new SlimefunRecipe(MUSHROOM_RAVIOLI, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.BUTTON_MUSHROOM, Materials.DOUGH)));
+        recipes.register(new SlimefunRecipe(OATMEAL, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.OATS)));
+        recipes.register(new SlimefunRecipe(BARLEY_PORRIDGE, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.BARLEY)));
+        recipes.register(new SlimefunRecipe(CONGEE, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.SORGHUM)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CHICKEN_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, RecipeIngredient.ofVanilla("minecraft:cooked_chicken")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CHICKEN_AND_QUINOA_SOUP, Machines.ELECTRIC_KITCHEN_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_chicken"), RecipeIngredient.ofSlimefun(Crops.QUINOA)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CHICKEN_NOODLE_SOUP, Machines.ELECTRIC_KITCHEN_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_chicken"), RecipeIngredient.ofSlimefun(Materials.DOUGH)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CHICKEN_NOODLE_SOUP_WITH_BOK_CHOY, Machines.ELECTRIC_KITCHEN_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_chicken"), RecipeIngredient.ofSlimefun(Crops.BOK_CHOY),
+                RecipeIngredient.ofSlimefun(Materials.DOUGH)));
+        recipes.register(new SlimefunRecipe(SPLIT_PEA_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.PEAS)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                HAM_AND_SPLIT_PEA_SOUP, Machines.ELECTRIC_KITCHEN_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_porkchop"), RecipeIngredient.ofSlimefun(Crops.PEAS)));
+        recipes.register(new SlimefunRecipe(LENTIL_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.LENTILS)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                BEEF_AND_LENTIL_SOUP, Machines.ELECTRIC_KITCHEN_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_beef"), RecipeIngredient.ofSlimefun(Crops.LENTILS)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CARROT_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, RecipeIngredient.ofVanilla("minecraft:carrot")));
+        recipes.register(new SlimefunRecipe(MUSHROOM_BARLEY_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.BUTTON_MUSHROOM, Crops.BARLEY)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CHICKEN_BARLEY_SOUP, Machines.ELECTRIC_KITCHEN_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_chicken"), RecipeIngredient.ofSlimefun(Crops.BARLEY)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                BEEF_BARLEY_SOUP, Machines.ELECTRIC_KITCHEN_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:cooked_beef"), RecipeIngredient.ofSlimefun(Crops.BARLEY)));
+        recipes.register(new SlimefunRecipe(CREAM_OF_MUSHROOM_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.BUTTON_MUSHROOM, Materials.BUTTER)));
+        recipes.register(new SlimefunRecipe(CREAM_OF_BROCCOLI_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.BROCCOLI, Materials.BUTTER)));
     }
 }

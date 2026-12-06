@@ -23,6 +23,8 @@ public final class WarfareGuide {
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId RESEARCH_FIREARMS = id("research_firearms");
     public static final SlimefunItemId RESEARCH_POWER_SUIT = id("research_power_suit");
+    public static final SlimefunItemId RESEARCH_EXPLOSIVES = id("research_explosives");
+    public static final SlimefunItemId RESEARCH_HEAVY_WEAPONS = id("research_heavy_weapons");
 
     private WarfareGuide() {}
 
@@ -97,21 +99,55 @@ public final class WarfareGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("Warfare Basics")
                                 .cost(10)
-                                .unlock(Materials.GUN_BARREL, Materials.BULLET_CASING)
+                                .unlock(Materials.GUN_BARREL, Materials.BULLET_CASING, Materials.GUNPOWDER_CHARGE, Machines.ARMORY_BENCH)
                                 .build());
         guide.researches()
                 .register(
                         Research.builder(RESEARCH_FIREARMS)
                                 .displayName("Firearms")
                                 .cost(25)
-                                .unlock(Guns.GUN_PISTOL, Machines.BULLET_PRESS)
+                                .unlock(
+                                        Guns.GUN_PISTOL,
+                                        Guns.GUN_REVOLVER,
+                                        Guns.GUN_RIFLE,
+                                        Guns.GUN_SHOTGUN,
+                                        Machines.BULLET_PRESS)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_HEAVY_WEAPONS)
+                                .displayName("Heavy Weapons")
+                                .cost(40)
+                                .unlock(
+                                        Guns.GUN_ASSAULT_RIFLE,
+                                        Guns.GUN_SNIPER,
+                                        Guns.GUN_MACHINE_GUN,
+                                        Guns.GUN_MINIGUN,
+                                        Guns.GUN_ENERGY_RIFLE,
+                                        Melee.ENERGY_BLADE)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_EXPLOSIVES)
+                                .displayName("Explosives")
+                                .cost(30)
+                                .unlock(
+                                        Explosives.GRENADE,
+                                        Explosives.PYRO_POWDER,
+                                        Machines.EXPLOSIVE_SYNTHESIZER,
+                                        Machines.AIR_LIQUEFIER)
                                 .build());
         guide.researches()
                 .register(
                         Research.builder(RESEARCH_POWER_SUIT)
                                 .displayName("Power Suit Systems")
                                 .cost(50)
-                                .unlock(PowerSuits.POWER_SUIT_CHESTPLATE, PowerSuits.MODULE_CASE)
+                                .unlock(
+                                        PowerSuits.POWER_SUIT_HELMET,
+                                        PowerSuits.POWER_SUIT_CHESTPLATE,
+                                        PowerSuits.POWER_SUIT_LEGGINGS,
+                                        PowerSuits.POWER_SUIT_BOOTS,
+                                        PowerSuits.MODULE_CASE)
                                 .build());
     }
 

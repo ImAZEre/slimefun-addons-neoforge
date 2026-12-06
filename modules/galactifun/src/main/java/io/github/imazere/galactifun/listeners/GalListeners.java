@@ -2,6 +2,7 @@ package io.github.imazere.galactifun.listeners;
 
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.Materials;
+import io.github.imazere.galactifun.items.RocketsAndSuits;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 
@@ -46,5 +47,13 @@ public final class GalListeners {
         listeners.onItemUse(Materials.ION_ENGINE, ctx -> true);
         listeners.onItemUse(Materials.ROCKET_ENGINE, ctx -> true);
         listeners.onItemUse(Materials.LIFE_SUPPORT_MODULE, ctx -> true);
+        listeners.onItemUse(RocketsAndSuits.ROCKET_TIER_ONE, ctx ->
+                guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), RocketsAndSuits.ROCKET_TIER_ONE));
+        listeners.onItemUse(RocketsAndSuits.ION_ROCKET, ctx -> true);
+        listeners.onItemUse(RocketsAndSuits.SPACE_SUIT_HELMET, ctx -> true);
+        listeners.onItemUse(RocketsAndSuits.SPACE_SUIT_CHEST, ctx ->
+                guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), RocketsAndSuits.SPACE_SUIT_CHEST));
+        listeners.onBlockInteract(Machines.SPACE_SUIT_UPGRADER, ctx ->
+                guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), Machines.SPACE_SUIT_UPGRADER));
     }
 }

@@ -14,6 +14,7 @@ import io.github.imazere.galactifun.Galactifun;
 import io.github.imazere.galactifun.guide.GalGuide;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.Materials;
+import io.github.imazere.galactifun.items.RocketsAndSuits;
 import io.github.imazere.galactifun.machines.CircuitPressLogic;
 import io.github.imazere.galactifun.machines.ConsumerLogic;
 import io.github.imazere.galactifun.machines.GeneratorLogic;
@@ -25,7 +26,7 @@ import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class GalactifunContentTest {
-    private static final int EXPECTED_ITEM_COUNT = 68;
+    private static final int EXPECTED_ITEM_COUNT = 80;
 
     @Test
     void registersMaterialsMachinesAndRecipes() {
@@ -36,6 +37,10 @@ class GalactifunContentTest {
 
         assertTrue(api.items().contains(Materials.ION_ENGINE));
         assertTrue(api.items().contains(Machines.FUSION_REACTOR));
+        assertTrue(api.items().contains(RocketsAndSuits.ROCKET_TIER_ONE));
+        assertTrue(api.items().contains(RocketsAndSuits.SPACE_SUIT_CHEST));
+        assertTrue(api.items().contains(Machines.SPACE_SUIT_UPGRADER));
+        assertTrue(api.guide().researches().get(GalGuide.RESEARCH_ROCKETS).isPresent());
         assertEquals(EXPECTED_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(EXPECTED_ITEM_COUNT, bridge.size());
         assertTrue(api.recipes().size() >= EXPECTED_ITEM_COUNT);
