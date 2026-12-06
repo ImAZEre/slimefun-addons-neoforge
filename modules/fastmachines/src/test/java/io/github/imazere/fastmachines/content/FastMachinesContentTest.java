@@ -28,7 +28,7 @@ class FastMachinesContentTest {
 
         assertTrue(api.items().contains(Materials.SPEED_CIRCUIT));
         assertTrue(api.items().contains(Machines.FAST_FURNACE));
-        assertEquals(8, api.items().size());
+        assertEquals(8 + api.catalog().size(), api.items().size());
         assertEquals(8, bridge.size());
         assertTrue(api.recipes().size() >= 8);
         assertEquals(4, api.ticker().size());

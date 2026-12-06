@@ -29,7 +29,7 @@ class AdvancedTechContentTest {
 
         assertTrue(api.items().contains(Materials.ADVANCED_CIRCUIT));
         assertTrue(api.items().contains(Machines.ADVANCED_ASSEMBLER));
-        assertEquals(7, api.items().size());
+        assertEquals(7 + api.catalog().size(), api.items().size());
         assertEquals(7, bridge.size());
         assertTrue(api.recipes().size() >= 7);
         assertEquals(3, api.ticker().size());

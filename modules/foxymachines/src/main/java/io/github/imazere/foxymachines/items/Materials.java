@@ -122,8 +122,9 @@ public final class Materials {
         recipes.register(new SlimefunRecipe(SWEETENED_SWEET_INGOT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SWEET_INGOT)));
         recipes.register(new SlimefunRecipe(MAGIC_LUMP_4, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(MAGIC_LUMP_5, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(MAGIC_LUMP_4)));
-        recipes.register(new SlimefunRecipe(CURSED_SHARD, RecipeType.NULL, List.of(BLOOD)));
-        recipes.register(new SlimefunRecipe(CELESTIAL_SHARD, RecipeType.NULL, List.of(POSEIDONS_BLESSING)));
+        recipes.register(new SlimefunRecipe(CURSED_SHARD, RecipeType.ANCIENT_ALTAR, List.of(BLOOD)));
+        recipes.register(
+                new SlimefunRecipe(CELESTIAL_SHARD, RecipeType.ANCIENT_ALTAR, List.of(POSEIDONS_BLESSING)));
         recipes.register(new SlimefunRecipe(EQUANIMOUS_GEM, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(AQUATIC_NETHERITE_INGOT, RecipeType.SMELTERY, List.of(TROPICAL_FISH_SCALE)));
         recipes.register(new SlimefunRecipe(BLOOD, RecipeType.GRIND_STONE, Collections.emptyList()));

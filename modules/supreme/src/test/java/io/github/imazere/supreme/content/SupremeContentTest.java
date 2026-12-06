@@ -40,7 +40,7 @@ class SupremeContentTest {
         assertTrue(api.items().contains(Machines.CORE_FORGE));
         assertTrue(api.items().contains(Machines.COAL_QUARRY));
         assertTrue(api.items().contains(Machines.AQUA_GENERATOR));
-        assertEquals(139, api.items().size());
+        assertEquals(139 + api.catalog().size(), api.items().size());
         assertEquals(139, bridge.size());
         assertTrue(api.recipes().size() >= 139);
         assertEquals(14, api.ticker().size());

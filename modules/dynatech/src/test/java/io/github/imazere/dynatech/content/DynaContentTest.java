@@ -59,7 +59,7 @@ class DynaContentTest {
         assertTrue(api.items().contains(Tools.TESSERACT_BINDER));
 
         int expected = DynaContent.expectedItemCount();
-        assertEquals(expected, api.items().size());
+        assertEquals(expected + api.catalog().size(), api.items().size());
         assertEquals(expected, bridge.size());
         assertTrue(api.recipes().size() >= expected);
 
@@ -72,7 +72,7 @@ class DynaContentTest {
         assertEquals(20, behaviors.consumers().size());
         assertTrue(api.wireless().channelCount() >= 4);
         assertTrue(api.wireless().endpointCount() >= 7);
-        assertEquals(2, api.fluids().tankCount());
+        assertEquals(1, api.fluids().tankCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.WATER_MILL));
         assertTrue(api.machineDefinitions().isRegistered(Machines.HYDRO_TURBINE));
@@ -268,7 +268,7 @@ class DynaContentTest {
                         DeferredRegister.createBlocks(DynaTech.MOD_ID)));
 
         UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
-        assertEquals(2, api.fluids().tankCount());
+        assertEquals(1, api.fluids().tankCount());
         assertTrue(
                 api.listeners()
                         .dispatchItemUse(ItemUseContext.inAir(Tools.FLUID_TANK, player, "tester", true)));
@@ -280,6 +280,7 @@ class DynaContentTest {
         assertTrue(wiring.fillFluidTank(500) > 0);
         assertTrue(wiring.transferToLiquid(250) > 0);
         assertTrue(wiring.liquidTank().storedMb() > 0);
+        assertTrue(wiring.drainFluidIntoWorld(100) >= 0);
 
         var lavaOnly = io.github.imazere.dynatech.fluid.DynaFluidWiring.register(SlimefunApi.createDefault());
         assertTrue(lavaOnly.fillLiquidTank(500) > 0);

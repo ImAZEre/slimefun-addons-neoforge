@@ -29,7 +29,7 @@ class BetterNuclearGeneratorContentTest {
 
         assertTrue(api.items().contains(Materials.URANIUM_PELLET));
         assertTrue(api.items().contains(Machines.NUCLEAR_REACTOR));
-        assertEquals(8, api.items().size());
+        assertEquals(8 + api.catalog().size(), api.items().size());
         assertEquals(8, bridge.size());
         assertTrue(api.recipes().size() >= 8);
         assertEquals(3, api.ticker().size());

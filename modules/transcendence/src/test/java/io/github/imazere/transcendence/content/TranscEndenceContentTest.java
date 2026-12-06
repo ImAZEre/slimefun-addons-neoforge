@@ -29,7 +29,7 @@ class TranscEndenceContentTest {
 
         assertTrue(api.items().contains(Materials.END_FRAGMENT));
         assertTrue(api.items().contains(Machines.VOID_COLLECTOR));
-        assertEquals(8, api.items().size());
+        assertEquals(8 + api.catalog().size(), api.items().size());
         assertEquals(8, bridge.size());
         assertTrue(api.recipes().size() >= 8);
         assertEquals(3, api.ticker().size());

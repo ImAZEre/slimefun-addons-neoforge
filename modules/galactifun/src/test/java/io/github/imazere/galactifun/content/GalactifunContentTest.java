@@ -36,7 +36,7 @@ class GalactifunContentTest {
 
         assertTrue(api.items().contains(Materials.ION_ENGINE));
         assertTrue(api.items().contains(Machines.FUSION_REACTOR));
-        assertEquals(EXPECTED_ITEM_COUNT, api.items().size());
+        assertEquals(EXPECTED_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(EXPECTED_ITEM_COUNT, bridge.size());
         assertTrue(api.recipes().size() >= EXPECTED_ITEM_COUNT);
     }

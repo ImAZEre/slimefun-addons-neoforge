@@ -34,7 +34,7 @@ public final class FoxyContent {
 
         FoxyMenus.register(api.menus());
         FoxyGuide.register(api.guide());
-        SacrificialAltarMultiblock.register(api.multiblocks());
+        SacrificialAltarMultiblock.register(api.multiblocks(), api.recipes());
         FoxyListeners.register(api.listeners(), api.guide());
         FoxyCombatWiring.register(api);
         FoxyWirelessWiring.register(api);

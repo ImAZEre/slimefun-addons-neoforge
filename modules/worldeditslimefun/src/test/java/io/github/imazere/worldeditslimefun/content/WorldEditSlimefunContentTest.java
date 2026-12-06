@@ -28,7 +28,7 @@ class WorldEditSlimefunContentTest {
 
         assertTrue(api.items().contains(Materials.SCHEMATIC_TOKEN));
         assertTrue(api.items().contains(Machines.SCHEMATIC_BINDER));
-        assertEquals(6, api.items().size());
+        assertEquals(6 + api.catalog().size(), api.items().size());
         assertEquals(6, bridge.size());
         assertTrue(api.recipes().size() >= 6);
         assertEquals(2, api.ticker().size());

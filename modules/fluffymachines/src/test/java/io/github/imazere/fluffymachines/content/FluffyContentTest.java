@@ -56,7 +56,7 @@ class FluffyContentTest {
         assertEquals(21, TOOL_COUNT);
         assertEquals(30, MACHINE_COUNT);
         assertEquals(51, CATALOG_SIZE);
-        assertEquals(CATALOG_SIZE, api.items().size());
+        assertEquals(CATALOG_SIZE + api.catalog().size(), api.items().size());
         assertEquals(CATALOG_SIZE, bridge.size());
         assertTrue(api.recipes().size() >= CATALOG_SIZE);
         assertEquals(TICKER_COUNT, api.ticker().size());
@@ -76,6 +76,23 @@ class FluffyContentTest {
         assertTrue(api.guide().itemGroups().get(FluffyGuide.GROUP_ROOT).isPresent());
         assertTrue(api.guide().researches().get(FluffyGuide.RESEARCH_AUTOCRAFT).isPresent());
         assertTrue(api.listeners().itemUseListenerCount() >= 1);
+
+        assertTrue(api.catalog().get(SlimefunItemId.parse("slimefun:electric_motor")).isPresent());
+        assertTrue(
+                api.recipes().byType(io.github.imazere.slimefun.api.recipe.RecipeType.ANCIENT_ALTAR)
+                        .stream()
+                        .anyMatch(r -> r.result().equals(ToolsAndMisc.ANCIENT_BOOK)));
+        assertTrue(
+                io.github.imazere.fluffymachines.altar.FluffyAltarWiring.matchAncientBook(api)
+                        .isPresent());
+        // RoleAware Item.BLOCK automation uses INPUT/OUTPUT slots from BlockMenuPreset.
+        var dustPreset = api.menus().getPreset(Machines.DUST_FABRICATOR).orElseThrow();
+        assertTrue(
+                dustPreset.slots().stream()
+                        .anyMatch(s -> s.role() == io.github.imazere.slimefun.api.inventory.MenuSlotRole.INPUT));
+        assertTrue(
+                dustPreset.slots().stream()
+                        .anyMatch(s -> s.role() == io.github.imazere.slimefun.api.inventory.MenuSlotRole.OUTPUT));
     }
 
     @Test

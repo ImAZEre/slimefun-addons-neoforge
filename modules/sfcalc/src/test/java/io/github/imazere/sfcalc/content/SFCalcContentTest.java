@@ -28,7 +28,7 @@ class SFCalcContentTest {
 
         assertTrue(api.items().contains(Materials.CALC_CHIP));
         assertTrue(api.items().contains(Machines.RECIPE_ANALYZER));
-        assertEquals(6, api.items().size());
+        assertEquals(6 + api.catalog().size(), api.items().size());
         assertEquals(6, bridge.size());
         assertTrue(api.recipes().size() >= 6);
         assertEquals(2, api.ticker().size());
