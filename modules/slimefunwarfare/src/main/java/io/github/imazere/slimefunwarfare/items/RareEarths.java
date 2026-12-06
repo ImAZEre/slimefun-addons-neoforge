@@ -43,7 +43,8 @@ public final class RareEarths {
         bridge.registerBoundItem(items, item(TERFENOL_D, "Terfenol-D"));
         bridge.registerBoundItem(items, item(TERFENOL_D_BLOCK, "Block of Terfenol-D"));
         bridge.registerBoundItem(items, item(NDFEB_ALLOY, "NdFeB Alloy"));
-        bridge.registerBoundItem(items, item(NDFEB_ALLOY_BLOCK, "Block of NdFeB Alloy"));
+        // BoundBlock so nether structure placeBlock markers resolve in BuiltInRegistries.BLOCK.
+        bridge.registerBoundBlock(items, item(NDFEB_ALLOY_BLOCK, "Block of NdFeB Alloy"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
