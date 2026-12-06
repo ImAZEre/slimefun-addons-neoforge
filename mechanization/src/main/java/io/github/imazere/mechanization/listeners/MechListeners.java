@@ -1,5 +1,6 @@
 package io.github.imazere.mechanization.listeners;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -24,6 +25,18 @@ import io.github.imazere.slimefun.api.machine.MachineLocation;
  * interact / pipe wrench use.
  */
 public final class MechListeners {
+    /**
+     * Live BEs key as {@code minecraft:overworld}; unit tests often use bare {@code overworld}.
+     * Mirror Foxy sacrificial altar dimension fan-out.
+     */
+    private static final List<String> DIMENSION_CANDIDATES = List.of(
+            "overworld",
+            "minecraft:overworld",
+            "the_nether",
+            "minecraft:the_nether",
+            "the_end",
+            "minecraft:the_end");
+
     private MechListeners() {}
 
     public static void register(
@@ -70,8 +83,7 @@ public final class MechListeners {
     private static void registerFluidAutoLink(
             AddonListenerRegistry listeners, SlimefunApi api, SlimefunItemId id) {
         listeners.onBlockInteract(id, ctx -> {
-            MechPipeAutoLink.linkNeighbors(
-                    api.worldMachines(), MachineLocation.of("overworld", ctx.x(), ctx.y(), ctx.z()));
+            linkNeighborsAt(api, ctx.x(), ctx.y(), ctx.z());
             return false;
         });
     }
@@ -81,14 +93,24 @@ public final class MechListeners {
         if (!ctx.hasTargetBlock()) {
             return true;
         }
-        MachineLocation loc =
-                MachineLocation.of(
-                        "overworld",
-                        ctx.targetX().orElseThrow(),
-                        ctx.targetY().orElseThrow(),
-                        ctx.targetZ().orElseThrow());
-        MechPipeAutoLink.linkNeighbors(api.worldMachines(), loc);
+        linkNeighborsAt(
+                api,
+                ctx.targetX().orElseThrow(),
+                ctx.targetY().orElseThrow(),
+                ctx.targetZ().orElseThrow());
         return true;
+    }
+
+    /** Resolve live BE dimension keys ({@code minecraft:overworld}) or unit-test bare keys. */
+    static void linkNeighborsAt(SlimefunApi api, int x, int y, int z) {
+        Objects.requireNonNull(api, "api");
+        for (String dimension : DIMENSION_CANDIDATES) {
+            MachineLocation loc = MachineLocation.of(dimension, x, y, z);
+            if (api.worldMachines().get(loc).isPresent()) {
+                MechPipeAutoLink.linkNeighbors(api.worldMachines(), loc);
+                return;
+            }
+        }
     }
 
     private static boolean useTeleporter(MechNamedStorageWiring named, BlockInteractContext ctx) {

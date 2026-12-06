@@ -214,6 +214,35 @@ class MechContentTest {
     }
 
     @Test
+    void fluidInteractAutoLinkFindsLiveMinecraftOverworldKeys() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.register(api, bridge());
+
+        var woodenDef = api.machineDefinitions().get(Machines.WOODEN_FLUID_TANK).orElseThrow();
+        var pipeDef = api.machineDefinitions().get(Machines.FLUID_PIPE).orElseThrow();
+
+        // Live BEs key as minecraft:overworld — interact must fan out dimension candidates.
+        MachineLocation woodenLoc = MachineLocation.of("minecraft:overworld", 10, 64, 10);
+        MachineLocation pipeLoc = MachineLocation.of("minecraft:overworld", 11, 64, 10);
+        var wooden = api.worldMachines().place(woodenDef, woodenLoc);
+        var pipe = api.worldMachines().place(pipeDef, pipeLoc);
+
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        assertTrue(
+                !api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.FLUID_PIPE, player, "tester", 11, 64, 10, true, null)));
+
+        assertEquals(
+                io.github.imazere.slimefun.api.fluid.FluidPipeProperties.PIPE,
+                api.fluids()
+                        .edgeProperties(
+                                wooden.fluidTankId().orElseThrow(), pipe.fluidTankId().orElseThrow())
+                        .orElseThrow());
+    }
+
+    @Test
     void teleporterInteractPersistsWarps() {
         SlimefunApi api = SlimefunApi.createDefault();
         MechContent.register(api, bridge());

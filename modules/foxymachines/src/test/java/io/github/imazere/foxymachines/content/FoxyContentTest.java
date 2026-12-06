@@ -27,6 +27,7 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.combat.DamageContext;
 import io.github.imazere.slimefun.api.combat.DamageType;
 import io.github.imazere.slimefun.api.event.BlockBreakContext;
+import io.github.imazere.slimefun.api.event.BlockInteractContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -122,6 +123,39 @@ class FoxyContentTest {
                 .tryUnlock(api.guide().researches().get(FoxyGuide.RESEARCH_GEAR).orElseThrow(), 40);
         assertTrue(api.listeners().dispatchItemUse(use));
         assertTrue(api.listeners().dispatchBlockBreak(toolBreak));
+    }
+
+    @Test
+    void sacrificialMatAndBrickInteractDoNotCancelMenus() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        FoxyContent.register(api, bridge());
+
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        // Returning true would cancel NeoForge useBlock and skip MachineBlock.openMenu.
+        assertTrue(
+                !api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE,
+                                        player,
+                                        "tester",
+                                        0,
+                                        64,
+                                        0,
+                                        true,
+                                        null)));
+        assertTrue(
+                !api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS,
+                                        player,
+                                        "tester",
+                                        1,
+                                        64,
+                                        0,
+                                        true,
+                                        null)));
     }
 
     @Test
