@@ -20,12 +20,13 @@ public final class CompressionCraftMenus {
     }
 
     private static void registerConsumer(BlockMenuRegistry menus, SlimefunItemId id, String title) {
+        // Match Slimefun AContainer layout used by CcItemCompressor / CcItemDecompressor.
         menus.registerPreset(
                 BlockMenuPreset.builder(id)
                         .title(title)
-                        .rows(3)
-                        .inputSlots(10, 11, 12)
-                        .outputSlots(14, 15, 16)
+                        .rows(6)
+                        .inputSlots(19)
+                        .outputSlots(24)
                         .build());
     }
 }

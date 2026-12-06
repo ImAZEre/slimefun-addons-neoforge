@@ -1,12 +1,12 @@
 package io.github.imazere.fastmachines.items;
 
-import java.util.List;
 
 import io.github.imazere.fastmachines.FastMachines;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -51,20 +51,123 @@ public final class UpstreamFastMachines {
 
     public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
         SlimefunItemId smallCap = catalogId(catalog, "small_capacitor");
-        SlimefunItemId motor = catalogId(catalog, "electric_motor");
+        SlimefunItemId redstoneAlloy = catalogId(catalog, "redstone_alloy");
+        SlimefunItemId ignition = catalogId(catalog, "ignition_chamber");
+        SlimefunItemId ancientPedestal = catalogId(catalog, "ancient_pedestal");
+        SlimefunItemId outputChest = catalogId(catalog, "output_chest");
+        SlimefunItemId ancientAltar = catalogId(catalog, "ancient_altar");
 
-        recipes.register(new SlimefunRecipe(ETERNAL_FIRE, RecipeType.MAGIC_WORKBENCH, List.of(motor)));
-        recipes.register(new SlimefunRecipe(FAST_CORE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(smallCap)));
-        recipes.register(new SlimefunRecipe(STACKED_ANCIENT_PEDESTAL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAST_CORE)));
-        recipes.register(new SlimefunRecipe(FAST_CRAFTING_TABLE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAST_CORE)));
-        recipes.register(new SlimefunRecipe(FAST_ENHANCED_CRAFTING_TABLE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAST_CORE, motor)));
-        recipes.register(new SlimefunRecipe(FAST_GRIND_STONE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAST_CORE)));
-        recipes.register(new SlimefunRecipe(FAST_JUICER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAST_CORE)));
-        recipes.register(new SlimefunRecipe(FAST_ORE_CRUSHER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAST_CORE, motor)));
-        recipes.register(new SlimefunRecipe(FAST_ORE_WASHER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAST_CORE)));
-        recipes.register(new SlimefunRecipe(FAST_COMPRESSOR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAST_CORE, motor)));
-        recipes.register(new SlimefunRecipe(FAST_PRESSURE_CHAMBER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAST_CORE)));
-        recipes.register(new SlimefunRecipe(FAST_ANCIENT_ALTAR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(STACKED_ANCIENT_PEDESTAL, FAST_CORE)));
+        // ETERNAL_FIRE — MAGIC_WORKBENCH FFF / CNC (FMItems.kt)
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ETERNAL_FIRE,
+                RecipeType.MAGIC_WORKBENCH,
+                RecipeIngredient.ofVanilla("minecraft:flint_and_steel"),
+                RecipeIngredient.ofVanilla("minecraft:flint_and_steel"),
+                RecipeIngredient.ofVanilla("minecraft:flint_and_steel"),
+                RecipeIngredient.ofSlimefun(ignition),
+                RecipeIngredient.ofVanilla("minecraft:netherrack"),
+                RecipeIngredient.ofSlimefun(ignition)));
+
+        // FAST_CORE — SMALL_CAPACITOR over REDSTONE_ALLOY
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_CORE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(smallCap),
+                RecipeIngredient.ofSlimefun(redstoneAlloy)));
+
+        // STACKED_ANCIENT_PEDESTAL — four ANCIENT_PEDESTAL corners
+        recipes.register(SlimefunRecipe.ofIngredients(
+                STACKED_ANCIENT_PEDESTAL,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(ancientPedestal),
+                RecipeIngredient.ofSlimefun(ancientPedestal),
+                RecipeIngredient.ofSlimefun(ancientPedestal),
+                RecipeIngredient.ofSlimefun(ancientPedestal)));
+
+        // FAST_CRAFTING_TABLE — chest / crafting_table / FAST_CORE
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_CRAFTING_TABLE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:chest"),
+                RecipeIngredient.ofVanilla("minecraft:crafting_table"),
+                RecipeIngredient.ofSlimefun(FAST_CORE)));
+
+        // FAST_ENHANCED_CRAFTING_TABLE — crafting_table / OUTPUT_CHEST+DISPENSER+FAST_CORE
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_ENHANCED_CRAFTING_TABLE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:crafting_table"),
+                RecipeIngredient.ofSlimefun(outputChest),
+                RecipeIngredient.ofVanilla("minecraft:dispenser"),
+                RecipeIngredient.ofSlimefun(FAST_CORE)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_GRIND_STONE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:oak_fence"),
+                RecipeIngredient.ofSlimefun(outputChest),
+                RecipeIngredient.ofVanilla("minecraft:dispenser"),
+                RecipeIngredient.ofSlimefun(FAST_CORE)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_JUICER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:glass"),
+                RecipeIngredient.ofVanilla("minecraft:nether_brick_fence"),
+                RecipeIngredient.ofSlimefun(outputChest),
+                RecipeIngredient.ofVanilla("minecraft:dispenser"),
+                RecipeIngredient.ofSlimefun(FAST_CORE)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_ORE_CRUSHER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(outputChest),
+                RecipeIngredient.ofVanilla("minecraft:nether_brick_fence"),
+                RecipeIngredient.ofSlimefun(FAST_CORE),
+                RecipeIngredient.ofVanilla("minecraft:iron_bars"),
+                RecipeIngredient.ofVanilla("minecraft:dispenser"),
+                RecipeIngredient.ofVanilla("minecraft:iron_bars")));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_ORE_WASHER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:glass"),
+                RecipeIngredient.ofVanilla("minecraft:oak_fence"),
+                RecipeIngredient.ofSlimefun(outputChest),
+                RecipeIngredient.ofVanilla("minecraft:dispenser"),
+                RecipeIngredient.ofSlimefun(FAST_CORE)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_COMPRESSOR,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(outputChest),
+                RecipeIngredient.ofVanilla("minecraft:nether_brick_fence"),
+                RecipeIngredient.ofSlimefun(FAST_CORE),
+                RecipeIngredient.ofVanilla("minecraft:piston"),
+                RecipeIngredient.ofVanilla("minecraft:dispenser"),
+                RecipeIngredient.ofVanilla("minecraft:piston")));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_PRESSURE_CHAMBER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(outputChest),
+                RecipeIngredient.ofVanilla("minecraft:dispenser"),
+                RecipeIngredient.ofSlimefun(FAST_CORE),
+                RecipeIngredient.ofVanilla("minecraft:piston"),
+                RecipeIngredient.ofVanilla("minecraft:glass"),
+                RecipeIngredient.ofVanilla("minecraft:piston"),
+                RecipeIngredient.ofVanilla("minecraft:piston"),
+                RecipeIngredient.ofVanilla("minecraft:cauldron"),
+                RecipeIngredient.ofVanilla("minecraft:piston")));
+
+        // FAST_ANCIENT_ALTAR — MAGIC_WORKBENCH FAST_CORE / STACKED_PEDESTAL + ANCIENT_ALTAR
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_ANCIENT_ALTAR,
+                RecipeType.MAGIC_WORKBENCH,
+                RecipeIngredient.ofSlimefun(FAST_CORE),
+                RecipeIngredient.ofSlimefun(STACKED_ANCIENT_PEDESTAL),
+                RecipeIngredient.ofSlimefun(ancientAltar),
+                RecipeIngredient.ofSlimefun(STACKED_ANCIENT_PEDESTAL)));
     }
 
     private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {

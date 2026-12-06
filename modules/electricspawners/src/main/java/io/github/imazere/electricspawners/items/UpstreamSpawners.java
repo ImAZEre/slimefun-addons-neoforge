@@ -1,12 +1,12 @@
 package io.github.imazere.electricspawners.items;
 
-import java.util.List;
 
 import io.github.imazere.electricspawners.ElectricSpawners;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -17,7 +17,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  * (https://github.com/Slimefun-Addon-Community/ElectricSpawners).
  *
  * <p>IDs mirror ELECTRIC_SPAWNER_&lt;MOB&gt; as lowercase paths. Recipes use IngredientCatalog
- * motor + large capacitor (stand-in for plutonium / blistering / reinforced spawner).
+ * Exact ElectricSpawner craft: plutonium, motors, vanilla spawner, blistering_ingot_3, large capacitor.
  */
 public final class UpstreamSpawners {
     public static final int ITEM_COUNT = 24;
@@ -77,33 +77,252 @@ public final class UpstreamSpawners {
     }
 
     public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
+        SlimefunItemId plutonium = catalogId(catalog, "plutonium");
         SlimefunItemId motor = catalogId(catalog, "electric_motor");
+        SlimefunItemId blistering = catalogId(catalog, "blistering_ingot_3");
         SlimefunItemId largeCap = catalogId(catalog, "large_capacitor");
+        RecipeIngredient spawner = RecipeIngredient.ofVanilla("minecraft:spawner");
 
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_BLAZE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_CAVE_SPIDER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_CHICKEN, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_CREEPER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_ENDERMAN, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_ENDERMITE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_GHAST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_GUARDIAN, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_HORSE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_IRON_GOLEM, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_MAGMA_CUBE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_MUSHROOM_COW, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_OCELOT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_PIG, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_RABBIT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_SHEEP, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_SILVERFISH, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_SLIME, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_SPIDER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_SQUID, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_VILLAGER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_WITHER_SKELETON, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_WITCH, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_SPAWNER_WOLF, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, largeCap)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_BLAZE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_CAVE_SPIDER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_CHICKEN,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_CREEPER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_ENDERMAN,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_ENDERMITE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_GHAST,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_GUARDIAN,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_HORSE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_IRON_GOLEM,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_MAGMA_CUBE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_MUSHROOM_COW,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_OCELOT,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_PIG,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_RABBIT,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_SHEEP,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_SILVERFISH,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_SLIME,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_SPIDER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_SQUID,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_VILLAGER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_WITHER_SKELETON,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_WITCH,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                ELECTRIC_SPAWNER_WOLF,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(plutonium),
+                RecipeIngredient.ofSlimefun(motor),
+                spawner,
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(blistering),
+                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(blistering)));
     }
 
     private static void registerMachine(
