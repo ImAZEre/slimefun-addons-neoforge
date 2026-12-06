@@ -33,6 +33,18 @@ public final class GastroGuide {
     public static final SlimefunItemId RESEARCH_GRAIN_MILL = id("grain_mill");
     public static final SlimefunItemId RESEARCH_MULTI_STOVE = id("multi_stove");
 
+    /** Upstream GastroResearch keys still MISSING / PARTIAL in inventory. */
+    public static final SlimefunItemId RESEARCH_WOODEN_TOOLS = id("wooden_tools");
+    public static final SlimefunItemId RESEARCH_STEEL_TOOLS = id("steel_tools");
+    public static final SlimefunItemId RESEARCH_REFRIDGERATOR = id("refridgerator");
+    public static final SlimefunItemId RESEARCH_TRAPS = id("traps");
+    public static final SlimefunItemId RESEARCH_FISHING_NETS = id("fishing_nets");
+    public static final SlimefunItemId RESEARCH_CHEF_ANDROID = id("chef_android");
+    public static final SlimefunItemId RESEARCH_SICKLES = id("sickles");
+    public static final SlimefunItemId RESEARCH_RAW_INGREDIENTS = id("raw_ingredients");
+    public static final SlimefunItemId RESEARCH_PROCESSED_INGREDIENTS = id("processed_ingredients");
+    public static final SlimefunItemId RESEARCH_FOOD = id("food");
+
     private GastroGuide() {}
 
     public static void register(GuideIndex guide) {
@@ -178,6 +190,81 @@ public final class GastroGuide {
                                 .displayName("Multi-Stove")
                                 .cost(16)
                                 .unlock(Machines.MULTI_STOVE)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_WOODEN_TOOLS)
+                                .displayName("Basic Tools")
+                                .cost(10)
+                                .unlock(Tools.ROLLING_PIN, Tools.BAKING_TRAY, Tools.FRYING_PAN)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_STEEL_TOOLS)
+                                .displayName("Steel Tools")
+                                .cost(15)
+                                .unlock(Tools.STEEL_POT, Tools.STEEL_BOWL, Tools.STEEL_WIRE)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_REFRIDGERATOR)
+                                .displayName("Refrigerator")
+                                .cost(17)
+                                .unlock(Machines.REFRIGERATOR)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_TRAPS)
+                                .displayName("Traps")
+                                .cost(18)
+                                .unlock(Machines.HUNTING_TRAP, Tools.CRAB_TRAP)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_FISHING_NETS)
+                                .displayName("Fishing Nets")
+                                .cost(10)
+                                .unlock(Machines.FISHING_NET, Machines.FISHING_NET_II, Machines.FISHING_NET_III)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_CHEF_ANDROID)
+                                .displayName("Chef Android")
+                                .cost(20)
+                                .unlock(Machines.CHEF_ANDROID, Machines.CHEF_ANDROID_TRAINER)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_SICKLES)
+                                .displayName("Gathering Tools")
+                                .cost(18)
+                                .unlock(Tools.WOODEN_SICKLE, Tools.STEEL_SICKLE, Tools.REINFORCED_SICKLE)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_RAW_INGREDIENTS)
+                                .displayName("Raw Ingredients")
+                                .cost(11)
+                                .unlock(Crops.ASPARAGUS, RemainingDishes.RICE)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_PROCESSED_INGREDIENTS)
+                                .displayName("Processed Ingredients")
+                                .cost(19)
+                                .unlock(Materials.FLOUR, Materials.DOUGH, Materials.BUTTER)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_FOOD)
+                                .displayName("Haute Cuisine")
+                                .cost(32)
+                                .unlock(
+                                        Foods.GREEK_SALAD,
+                                        RemainingDishes.BUTTER_CHICKEN,
+                                        RemainingDishes.VANILLA_ICE_CREAM,
+                                        RemainingDishes.TEMPURA_SHRIMP_ROLL)
                                 .build());
     }
 

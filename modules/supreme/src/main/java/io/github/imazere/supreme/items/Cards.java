@@ -1,12 +1,14 @@
 package io.github.imazere.supreme.items;
 
 import java.util.List;
+import java.util.Optional;
 
 import io.github.imazere.supreme.Supreme;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -164,6 +166,7 @@ public final class Cards {
         registerItem(bridge, items, CARD_SYNTHETIC_SAPPHIRE, "Card Machine Synthetic Sapphire");
     }
 
+
     public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
         SlimefunItemId aluminumDust = catalogId(catalog, "aluminum_dust");
         SlimefunItemId copperDust = catalogId(catalog, "copper_dust");
@@ -174,10 +177,32 @@ public final class Cards {
         SlimefunItemId tinDust = catalogId(catalog, "tin_dust");
         SlimefunItemId zincDust = catalogId(catalog, "zinc_dust");
         SlimefunItemId magnesiumDust = catalogId(catalog, "magnesium_dust");
+        Optional<SlimefunItemId> carbon = optionalCatalog(catalog, "carbon");
+        Optional<SlimefunItemId> silicon = optionalCatalog(catalog, "silicon");
+        Optional<SlimefunItemId> sulfate = optionalCatalog(catalog, "sulfate");
+        Optional<SlimefunItemId> nickel = optionalCatalog(catalog, "nickel_ingot");
+        Optional<SlimefunItemId> cobalt = optionalCatalog(catalog, "cobalt_ingot");
+        Optional<SlimefunItemId> ferrosilicon = optionalCatalog(catalog, "ferrosilicon");
+        Optional<SlimefunItemId> duralumin = optionalCatalog(catalog, "duralumin_ingot");
+        Optional<SlimefunItemId> aluminumBronze = optionalCatalog(catalog, "aluminum_bronze_ingot");
+        Optional<SlimefunItemId> aluminumBrass = optionalCatalog(catalog, "aluminum_brass_ingot");
+        Optional<SlimefunItemId> corinthian = optionalCatalog(catalog, "corinthian_bronze_ingot");
+        Optional<SlimefunItemId> gold24k = optionalCatalog(catalog, "gold_24k");
+        Optional<SlimefunItemId> compressedCarbon = optionalCatalog(catalog, "compressed_carbon");
+        Optional<SlimefunItemId> syntheticSapphire = optionalCatalog(catalog, "synthetic_sapphire");
+        Optional<SlimefunItemId> syntheticEmerald = optionalCatalog(catalog, "synthetic_emerald");
+        Optional<SlimefunItemId> syntheticDiamond = optionalCatalog(catalog, "synthetic_diamond");
+        Optional<SlimefunItemId> battery = optionalCatalog(catalog, "battery");
+        Optional<SlimefunItemId> magnet = optionalCatalog(catalog, "magnet");
+        Optional<SlimefunItemId> plastic = optionalCatalog(catalog, "plastic_sheet");
+        Optional<SlimefunItemId> hardenedMetal = optionalCatalog(catalog, "hardened_metal_ingot");
+        Optional<SlimefunItemId> redstoneAlloy = optionalCatalog(catalog, "redstone_alloy");
+        Optional<SlimefunItemId> carbonado = optionalCatalog(catalog, "carbonado");
+        Optional<SlimefunItemId> solder = optionalCatalog(catalog, "solder_ingot");
         SlimefunItemId aluminumIngot = catalogId(catalog, "aluminum_ingot");
-        SlimefunItemId tinIngot = catalogId(catalog, "tin_ingot");
+        Optional<SlimefunItemId> tinIngot = optionalCatalog(catalog, "tin_ingot");
         SlimefunItemId bronze = catalogId(catalog, "bronze_ingot");
-        SlimefunItemId billon = catalogId(catalog, "billon_ingot");
+        Optional<SlimefunItemId> billon = optionalCatalog(catalog, "billon_ingot");
         SlimefunItemId brass = catalogId(catalog, "brass_ingot");
         SlimefunItemId steel = catalogId(catalog, "steel_ingot");
         SlimefunItemId damascus = catalogId(catalog, "damascus_steel_ingot");
@@ -185,77 +210,112 @@ public final class Cards {
         SlimefunItemId motor = catalogId(catalog, "electric_motor");
         SlimefunItemId electromagnet = catalogId(catalog, "electromagnet");
         SlimefunItemId coil = catalogId(catalog, "heating_coil");
-        SlimefunItemId smallCap = catalogId(catalog, "small_capacitor");
 
-        recipes.register(new SlimefunRecipe(CARD_ALUMINUM_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, aluminumDust)));
-        recipes.register(new SlimefunRecipe(CARD_AMETHYST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.DUST_AMETHYST)));
-        recipes.register(new SlimefunRecipe(CARD_ANDESITE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_APPLE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_BLAZE_ROD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_CLAY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_COAL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_COPPER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_COPPER_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, copperDust)));
-        recipes.register(new SlimefunRecipe(CARD_DIAMOND, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SYNTHETIC_RUBY)));
-        recipes.register(new SlimefunRecipe(CARD_DIORITE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_EMERALD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SYNTHETIC_AMETHYST)));
-        recipes.register(new SlimefunRecipe(CARD_ENDSTONE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_GLOW_INK_SAC, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.DUST_GLOW_INK)));
-        recipes.register(new SlimefunRecipe(CARD_GOLD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_GOLD_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, goldDust)));
-        recipes.register(new SlimefunRecipe(CARD_GRANITE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_GRAVEL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_HONEY_BOTTLE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_INK_SAC, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_IRON, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_IRON_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, ironDust)));
-        recipes.register(new SlimefunRecipe(CARD_LAPIS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_LEAD_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, leadDust)));
-        recipes.register(new SlimefunRecipe(CARD_MAGNESIUM_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, magnesiumDust)));
-        recipes.register(new SlimefunRecipe(CARD_NETHERITE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.DUST_NETHERITE)));
-        recipes.register(new SlimefunRecipe(CARD_NETHER_STAR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_QUARTZ, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_QUARTZ_BLOCK, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_REDSTONE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_SAND, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_SILVER_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, silverDust)));
-        recipes.register(new SlimefunRecipe(CARD_SLIME_BALL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_SNOW, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_STONE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_TIN_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, tinDust)));
-        recipes.register(new SlimefunRecipe(CARD_WITHER_ROSE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_ZINC_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_SIMPLE, zincDust)));
-        recipes.register(new SlimefunRecipe(CARD_ALUMINUM_BRASS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, brass)));
-        recipes.register(new SlimefunRecipe(CARD_ALUMINUM_BRONZE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, bronze)));
-        recipes.register(new SlimefunRecipe(CARD_BATTERY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ULTIMATE, smallCap)));
-        recipes.register(new SlimefunRecipe(CARD_BILLON, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, billon)));
-        recipes.register(new SlimefunRecipe(CARD_BRASS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, brass)));
-        recipes.register(new SlimefunRecipe(CARD_BRONZE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, bronze)));
-        recipes.register(new SlimefunRecipe(CARD_CARBON, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_CARBONADO, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ULTIMATE, Materials.THORNIUM_CARBONADO)));
-        recipes.register(new SlimefunRecipe(CARD_CARBON_PRESS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, Materials.THORNIUM_CARBONADO)));
-        recipes.register(new SlimefunRecipe(CARD_COBALT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, steel)));
-        recipes.register(new SlimefunRecipe(CARD_CORINTHIAN_BRONZE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, bronze)));
-        recipes.register(new SlimefunRecipe(CARD_DAMASCUS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, damascus)));
-        recipes.register(new SlimefunRecipe(CARD_DURALUMIN, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, aluminumIngot)));
-        recipes.register(new SlimefunRecipe(CARD_ELECTRIC_MOTOR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ULTIMATE, motor, smallCap)));
-        recipes.register(new SlimefunRecipe(CARD_ELECTRO_MAGNET, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ULTIMATE, electromagnet)));
-        recipes.register(new SlimefunRecipe(CARD_FERROSILICON, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, steel)));
-        recipes.register(new SlimefunRecipe(CARD_GOLD24K, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, goldDust)));
-        recipes.register(new SlimefunRecipe(CARD_HARDENED_METAL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ULTIMATE, reinforced)));
-        recipes.register(new SlimefunRecipe(CARD_HEATING_COIL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ULTIMATE, coil)));
-        recipes.register(new SlimefunRecipe(CARD_MAGNET, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ULTIMATE, electromagnet)));
-        recipes.register(new SlimefunRecipe(CARD_NICKEL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, steel)));
-        recipes.register(new SlimefunRecipe(CARD_PLASTIC_SHEET, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, Materials.ALLOY_PLATE)));
-        recipes.register(new SlimefunRecipe(CARD_REDSTONE_ALLOY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, reinforced)));
-        recipes.register(new SlimefunRecipe(CARD_REINFORCED_ALLOY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ULTIMATE, reinforced)));
-        recipes.register(new SlimefunRecipe(CARD_SILICON, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_SOLDER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, tinIngot)));
-        recipes.register(new SlimefunRecipe(CARD_STEEL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, steel)));
-        recipes.register(new SlimefunRecipe(CARD_SULFATE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, Materials.SUPREME_DUST)));
-        recipes.register(new SlimefunRecipe(CARD_SYNTHETIC_DIAMOND, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, Materials.SYNTHETIC_RUBY)));
-        recipes.register(new SlimefunRecipe(CARD_SYNTHETIC_EMERALD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, Materials.SYNTHETIC_AMETHYST)));
-        recipes.register(new SlimefunRecipe(CARD_SYNTHETIC_SAPPHIRE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CENTER_CARD_ADVANCED, Materials.SYNTHETIC_AMETHYST)));
+        // Simple cards — TechGenerator.preSetup 9-slot [in1,in2,in1 / in2,CENTER,in2 / in1,in2,in1]
+        techCard(recipes, CARD_STONE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:stone"), vanilla("minecraft:cobblestone"));
+        techCard(recipes, CARD_GRANITE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:polished_granite"), vanilla("minecraft:granite"));
+        techCard(recipes, CARD_DIORITE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:polished_diorite"), vanilla("minecraft:diorite"));
+        techCard(recipes, CARD_ANDESITE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:polished_andesite"), vanilla("minecraft:andesite"));
+        techCard(recipes, CARD_GRAVEL, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:gravel"), vanilla("minecraft:gravel"));
+        techCard(recipes, CARD_SAND, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:sandstone"), vanilla("minecraft:sand"));
+        techCard(recipes, CARD_ENDSTONE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:end_stone_bricks"), vanilla("minecraft:end_stone"));
+        techCard(recipes, CARD_CLAY, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:clay"), vanilla("minecraft:clay"));
+        techCard(recipes, CARD_SNOW, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:snow_block"), vanilla("minecraft:snow_block"));
+        techCard(recipes, CARD_APPLE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:apple"), vanilla("minecraft:apple"));
+        techCard(recipes, CARD_NETHER_STAR, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:nether_star"), vanilla("minecraft:nether_star"));
+        techCard(recipes, CARD_WITHER_ROSE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:wither_rose"), vanilla("minecraft:wither_rose"));
+        techCard(recipes, CARD_SLIME_BALL, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:slime_ball"), vanilla("minecraft:slime_ball"));
+        techCard(recipes, CARD_INK_SAC, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:ink_sac"), vanilla("minecraft:ink_sac"));
+        techCard(recipes, CARD_GLOW_INK_SAC, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:glow_ink_sac"), vanilla("minecraft:glow_ink_sac"));
+        techCard(recipes, CARD_HONEY_BOTTLE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:honey_bottle"), vanilla("minecraft:honey_bottle"));
+        techCard(recipes, CARD_COAL, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:coal_block"), vanilla("minecraft:coal"));
+        techCard(recipes, CARD_IRON, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:iron_block"), vanilla("minecraft:iron_ingot"));
+        techCard(recipes, CARD_COPPER, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:copper_block"), vanilla("minecraft:copper_ingot"));
+        techCard(recipes, CARD_GOLD, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:gold_block"), vanilla("minecraft:gold_ingot"));
+        techCard(recipes, CARD_QUARTZ, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:quartz"), vanilla("minecraft:quartz"));
+        techCard(recipes, CARD_QUARTZ_BLOCK, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:quartz_block"), vanilla("minecraft:quartz_block"));
+        techCard(recipes, CARD_LAPIS, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:lapis_lazuli"), vanilla("minecraft:lapis_lazuli"));
+        techCard(recipes, CARD_REDSTONE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:redstone_block"), vanilla("minecraft:redstone"));
+        techCard(recipes, CARD_DIAMOND, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:diamond_block"), vanilla("minecraft:diamond"));
+        techCard(recipes, CARD_EMERALD, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:emerald_block"), vanilla("minecraft:emerald"));
+        techCard(recipes, CARD_BLAZE_ROD, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:blaze_rod"), vanilla("minecraft:blaze_rod"));
+        techCard(recipes, CARD_NETHERITE, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:netherite_block"), vanilla("minecraft:netherite_ingot"));
+        techCard(recipes, CARD_AMETHYST, Materials.CENTER_CARD_SIMPLE, vanilla("minecraft:amethyst_block"), vanilla("minecraft:amethyst_shard"));
+        techCard(recipes, CARD_IRON_DUST, Materials.CENTER_CARD_SIMPLE, sf(ironDust), sf(ironDust));
+        techCard(recipes, CARD_LEAD_DUST, Materials.CENTER_CARD_SIMPLE, sf(leadDust), sf(leadDust));
+        techCard(recipes, CARD_GOLD_DUST, Materials.CENTER_CARD_SIMPLE, sf(goldDust), sf(goldDust));
+        techCard(recipes, CARD_COPPER_DUST, Materials.CENTER_CARD_SIMPLE, sf(copperDust), sf(copperDust));
+        techCard(recipes, CARD_MAGNESIUM_DUST, Materials.CENTER_CARD_SIMPLE, sf(magnesiumDust), sf(magnesiumDust));
+        techCard(recipes, CARD_ALUMINUM_DUST, Materials.CENTER_CARD_SIMPLE, sf(aluminumDust), sf(aluminumDust));
+        techCard(recipes, CARD_SILVER_DUST, Materials.CENTER_CARD_SIMPLE, sf(silverDust), sf(silverDust));
+        techCard(recipes, CARD_TIN_DUST, Materials.CENTER_CARD_SIMPLE, sf(tinDust), sf(tinDust));
+        techCard(recipes, CARD_ZINC_DUST, Materials.CENTER_CARD_SIMPLE, sf(zincDust), sf(zincDust));
+
+        // Advanced / ultimate cards
+        techCard(recipes, CARD_SOLDER, Materials.CENTER_CARD_SIMPLE, sf(solder.orElse(tinIngot.orElse(tinDust))), sf(solder.orElse(tinIngot.orElse(tinDust))));
+        techCard(recipes, CARD_BILLON, Materials.CENTER_CARD_SIMPLE, sf(billon.orElse(bronze)), sf(billon.orElse(bronze)));
+        techCard(recipes, CARD_BRONZE, Materials.CENTER_CARD_SIMPLE, sf(bronze), sf(bronze));
+        techCard(recipes, CARD_BRASS, Materials.CENTER_CARD_SIMPLE, sf(brass), sf(brass));
+        techCard(recipes, CARD_SULFATE, Materials.CENTER_CARD_SIMPLE, sf(sulfate.orElse(Materials.SUPREME_DUST)), sf(sulfate.orElse(Materials.SUPREME_DUST)));
+        techCard(recipes, CARD_CARBON, Materials.CENTER_CARD_SIMPLE, sf(carbon.orElse(Materials.SUPREME_DUST)), sf(carbon.orElse(Materials.SUPREME_DUST)));
+        techCard(recipes, CARD_SILICON, Materials.CENTER_CARD_SIMPLE, sf(silicon.orElse(Materials.SUPREME_DUST)), sf(silicon.orElse(Materials.SUPREME_DUST)));
+        techCard(recipes, CARD_STEEL, Materials.CENTER_CARD_SIMPLE, sf(steel), sf(steel));
+        techCard(recipes, CARD_NICKEL, Materials.CENTER_CARD_SIMPLE, sf(nickel.orElse(steel)), sf(nickel.orElse(steel)));
+        techCard(recipes, CARD_DURALUMIN, Materials.CENTER_CARD_SIMPLE, sf(duralumin.orElse(aluminumIngot)), sf(duralumin.orElse(aluminumIngot)));
+        techCard(recipes, CARD_FERROSILICON, Materials.CENTER_CARD_ADVANCED, sf(ferrosilicon.orElse(steel)), sf(ferrosilicon.orElse(steel)));
+        techCard(recipes, CARD_DAMASCUS, Materials.CENTER_CARD_ADVANCED, sf(damascus), sf(damascus));
+        techCard(recipes, CARD_COBALT, Materials.CENTER_CARD_ADVANCED, sf(cobalt.orElse(steel)), sf(cobalt.orElse(steel)));
+        techCard(recipes, CARD_ALUMINUM_BRONZE, Materials.CENTER_CARD_ADVANCED, sf(aluminumBronze.orElse(bronze)), sf(aluminumBronze.orElse(bronze)));
+        techCard(recipes, CARD_ALUMINUM_BRASS, Materials.CENTER_CARD_ADVANCED, sf(aluminumBrass.orElse(brass)), sf(aluminumBrass.orElse(brass)));
+        techCard(recipes, CARD_CORINTHIAN_BRONZE, Materials.CENTER_CARD_ADVANCED, sf(corinthian.orElse(bronze)), sf(corinthian.orElse(bronze)));
+        techCard(recipes, CARD_GOLD24K, Materials.CENTER_CARD_ADVANCED, sf(gold24k.orElse(goldDust)), sf(gold24k.orElse(goldDust)));
+        techCard(recipes, CARD_CARBON_PRESS, Materials.CENTER_CARD_ADVANCED, sf(compressedCarbon.orElse(Materials.THORNIUM_CARBONADO)), sf(compressedCarbon.orElse(Materials.THORNIUM_CARBONADO)));
+        techCard(recipes, CARD_SYNTHETIC_SAPPHIRE, Materials.CENTER_CARD_ADVANCED, sf(syntheticSapphire.orElse(Materials.SYNTHETIC_AMETHYST)), sf(syntheticSapphire.orElse(Materials.SYNTHETIC_AMETHYST)));
+        techCard(recipes, CARD_SYNTHETIC_EMERALD, Materials.CENTER_CARD_ADVANCED, sf(syntheticEmerald.orElse(Materials.SYNTHETIC_AMETHYST)), sf(syntheticEmerald.orElse(Materials.SYNTHETIC_AMETHYST)));
+        techCard(recipes, CARD_BATTERY, Materials.CENTER_CARD_ADVANCED, sf(battery.orElse(Materials.CENTER_CARD_ADVANCED)), sf(battery.orElse(Materials.CENTER_CARD_ADVANCED)));
+        techCard(recipes, CARD_MAGNET, Materials.CENTER_CARD_ADVANCED, sf(magnet.orElse(electromagnet)), sf(magnet.orElse(electromagnet)));
+        techCard(recipes, CARD_PLASTIC_SHEET, Materials.CENTER_CARD_ADVANCED, sf(plastic.orElse(Materials.ALLOY_PLATE)), sf(plastic.orElse(Materials.ALLOY_PLATE)));
+        techCard(recipes, CARD_HARDENED_METAL, Materials.CENTER_CARD_ULTIMATE, sf(hardenedMetal.orElse(reinforced)), sf(Materials.TITANIUM_PLATE));
+        techCard(recipes, CARD_REDSTONE_ALLOY, Materials.CENTER_CARD_ULTIMATE, sf(redstoneAlloy.orElse(reinforced)), sf(Materials.TITANIUM_PLATE));
+        techCard(recipes, CARD_ELECTRO_MAGNET, Materials.CENTER_CARD_ULTIMATE, sf(electromagnet), sf(Materials.IRIDIUM_PLATE));
+        techCard(recipes, CARD_ELECTRIC_MOTOR, Materials.CENTER_CARD_ULTIMATE, sf(motor), sf(Materials.AURUM_PLATE));
+        techCard(recipes, CARD_HEATING_COIL, Materials.CENTER_CARD_ULTIMATE, sf(coil), sf(Materials.AURUM_PLATE));
+        techCard(recipes, CARD_SYNTHETIC_DIAMOND, Materials.CENTER_CARD_ULTIMATE, sf(syntheticDiamond.orElse(Materials.SYNTHETIC_RUBY)), sf(Materials.ADAMANTIUM_PLATE));
+        techCard(recipes, CARD_CARBONADO, Materials.CENTER_CARD_ULTIMATE, sf(carbonado.orElse(Materials.THORNIUM_CARBONADO)), sf(Materials.ADAMANTIUM_PLATE));
+        techCard(recipes, CARD_REINFORCED_ALLOY, Materials.CENTER_CARD_ULTIMATE, sf(reinforced), sf(Materials.ADAMANTIUM_PLATE));
+    }
+
+    /** Upstream TechGenerator.preSetup craft: in1/in2 alternating around center card. */
+    private static void techCard(
+            RecipeRegistry recipes,
+            SlimefunItemId result,
+            SlimefunItemId center,
+            RecipeIngredient in1,
+            RecipeIngredient in2) {
+        recipes.register(SlimefunRecipe.ofIngredients(
+                result,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                in1,
+                in2,
+                in1,
+                in2,
+                RecipeIngredient.ofSlimefun(center),
+                in2,
+                in1,
+                in2,
+                in1));
+    }
+
+    private static RecipeIngredient vanilla(String id) {
+        return RecipeIngredient.ofVanilla(id);
+    }
+
+    private static RecipeIngredient sf(SlimefunItemId id) {
+        return RecipeIngredient.ofSlimefun(id);
+    }
+
+    private static Optional<SlimefunItemId> optionalCatalog(IngredientCatalog catalog, String path) {
+        return catalog.get(SlimefunItemId.parse("slimefun:" + path)).map(e -> e.id());
     }
 
     private static void registerItem(

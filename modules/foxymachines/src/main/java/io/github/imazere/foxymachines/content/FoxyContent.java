@@ -30,7 +30,7 @@ public final class FoxyContent {
         Materials.registerRecipes(api.recipes());
         Gear.registerRecipes(api.recipes());
         Tools.registerRecipes(api.recipes());
-        Machines.registerRecipes(api.recipes());
+        Machines.registerRecipes(api.recipes(), api.catalog());
 
         FoxyMenus.register(api.menus());
         FoxyGuide.register(api.guide());
