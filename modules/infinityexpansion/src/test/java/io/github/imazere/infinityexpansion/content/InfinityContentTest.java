@@ -79,7 +79,13 @@ class InfinityContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Machines.BASIC_VIRTUAL_FARM));
         assertTrue(api.machineDefinitions().isRegistered(MobData.MOB_SIMULATION_CHAMBER));
         assertTrue(api.machineDefinitions().isRegistered(Generators.HYDRO_GENERATOR));
+        assertTrue(api.machineDefinitions().isRegistered(Generators.GEOTHERMAL_GENERATOR));
+        assertTrue(api.machineDefinitions().isRegistered(Generators.VOID_PANEL));
         assertTrue(api.machineDefinitions().isRegistered(Generators.INFINITE_PANEL));
+        assertTrue(api.machineDefinitions().get(Generators.HYDRO_GENERATOR).orElseThrow().hasLogic());
+        assertTrue(api.machineDefinitions().get(Generators.GEOTHERMAL_GENERATOR).orElseThrow().hasLogic());
+        assertTrue(api.machineDefinitions().get(Generators.VOID_PANEL).orElseThrow().hasLogic());
+        assertTrue(api.machineDefinitions().get(Generators.INFINITE_PANEL).orElseThrow().hasLogic());
         assertTrue(api.machineDefinitions().isRegistered(SlimefunExtension.VOID_CAPACITOR));
         assertTrue(api.machineDefinitions().isRegistered(SlimefunExtension.INFINITY_CAPACITOR));
         assertTrue(api.machineDefinitions().isRegistered(Storage.BASIC_STORAGE));

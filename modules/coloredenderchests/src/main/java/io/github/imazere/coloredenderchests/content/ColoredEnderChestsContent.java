@@ -6,12 +6,13 @@ import io.github.imazere.coloredenderchests.items.Materials;
 import io.github.imazere.coloredenderchests.listeners.ColoredEnderChestsListeners;
 import io.github.imazere.coloredenderchests.machines.MachineBehaviors;
 import io.github.imazere.coloredenderchests.menu.ColoredEnderChestsMenus;
+import io.github.imazere.coloredenderchests.persistence.ColoredEnderNamedStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Registers the first-playable ColoredEnderChests content pack into the core API + Minecraft bridge,
- * and wires logical tick/energy behaviours.
+ * and wires logical tick/energy behaviours plus named color-keyed inventories.
  */
 public final class ColoredEnderChestsContent {
     private ColoredEnderChestsContent() {}
@@ -26,6 +27,7 @@ public final class ColoredEnderChestsContent {
         ColoredEnderChestsMenus.register(api.menus());
         ColoredEnderChestsGuide.register(api.guide());
         ColoredEnderChestsListeners.register(api.listeners(), api.guide());
+        ColoredEnderNamedStorageWiring.register(api);
 
         return MachineBehaviors.register(api);
     }

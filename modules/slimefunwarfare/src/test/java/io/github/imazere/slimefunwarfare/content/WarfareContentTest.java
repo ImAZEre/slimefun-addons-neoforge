@@ -51,6 +51,7 @@ class WarfareContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Machines.BULLET_PRESS));
         assertTrue(api.machineDefinitions().isRegistered(Machines.EXPLOSIVE_SYNTHESIZER));
         assertTrue(api.machineDefinitions().isRegistered(Machines.AIR_LIQUEFIER));
+        assertTrue(api.machineDefinitions().get(Machines.AIR_LIQUEFIER).orElseThrow().hasFluidTank());
         assertEquals(3, api.machineDefinitions().size());
         assertTrue(api.menus().hasPreset(Machines.BULLET_PRESS));
         assertTrue(api.menus().hasPreset(Machines.ARMORY_BENCH));
@@ -58,6 +59,7 @@ class WarfareContentTest {
         assertTrue(api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).isPresent());
         assertTrue(api.listeners().itemUseListenerCount() >= 1);
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+        assertEquals(1, api.worldgen().oreCount());
     }
 
     @Test

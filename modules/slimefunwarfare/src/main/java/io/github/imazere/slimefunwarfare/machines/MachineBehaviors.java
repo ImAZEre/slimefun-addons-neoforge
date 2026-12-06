@@ -75,6 +75,7 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(Machines.AIR_LIQUEFIER)
                                 .energy(EnergyNodeType.CONSUMER, AIR_LIQUEFIER_CAPACITY)
+                                .fluidTank(8_000L, "slimefunwarfare:liquid_air")
                                 .logic(ctx -> new AirLiquefierLogic(requireEnergy(ctx)))
                                 .build());
 

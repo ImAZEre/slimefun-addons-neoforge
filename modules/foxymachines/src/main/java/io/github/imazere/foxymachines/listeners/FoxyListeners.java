@@ -35,8 +35,12 @@ public final class FoxyListeners {
         listeners.onItemUse(Tools.SPONGE_WAND, ctx -> true);
         listeners.onItemUse(Tools.GHOST_BLOCK_REMOVER, ctx -> true);
 
-        listeners.onToolBreak(Gear.CURSED_SWORD, ctx -> true);
-        listeners.onToolBreak(Gear.ELUCIDATOR, ctx -> true);
+        listeners.onToolBreak(
+                Gear.CURSED_SWORD,
+                ctx -> guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), Gear.CURSED_SWORD));
+        listeners.onToolBreak(
+                Gear.ELUCIDATOR,
+                ctx -> guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), Gear.ELUCIDATOR));
         listeners.onToolBreak(Tools.BERRY_BUSH_TRIMMER, ctx -> true);
 
         listeners.onBlockInteract(

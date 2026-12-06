@@ -21,6 +21,7 @@ import io.github.imazere.foxymachines.machines.ImprovementChamberLogic;
 import io.github.imazere.foxymachines.machines.MachineBehaviors;
 import io.github.imazere.foxymachines.machines.PotionMixerLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.BlockBreakContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
@@ -75,11 +76,15 @@ class FoxyContentTest {
         UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
         ItemUseContext use = ItemUseContext.inAir(Gear.ELUCIDATOR, player, "tester", true);
         assertTrue(!api.listeners().dispatchItemUse(use));
+        BlockBreakContext toolBreak =
+                new BlockBreakContext(player, "tester", 0, 64, 0, "minecraft:stone", null, Gear.ELUCIDATOR);
+        assertTrue(!api.listeners().dispatchBlockBreak(toolBreak));
         api.guide()
                 .progress()
                 .of(player)
                 .tryUnlock(api.guide().researches().get(FoxyGuide.RESEARCH_GEAR).orElseThrow(), 40);
         assertTrue(api.listeners().dispatchItemUse(use));
+        assertTrue(api.listeners().dispatchBlockBreak(toolBreak));
     }
 
     @Test

@@ -12,8 +12,10 @@ import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
  * Wires Supreme machine logics into the core ticker + energy network, and registers
@@ -95,8 +97,8 @@ public final class MachineBehaviors {
         pack.addConsumer(
                 api, Machines.MOB_COLLECTOR_MACHINE_I, "mob_collector_machine_i", 9_000L, 80L, 25);
 
-        pack.addGenerator(api, Machines.BASIC_AQUA_GENERATOR, "basic_aqua_generator", 4_000L, 32L);
-        pack.addGenerator(api, Machines.AQUA_GENERATOR, "aqua_generator", 8_000L, 128L);
+        pack.addAquaGenerator(api, Machines.BASIC_AQUA_GENERATOR, "basic_aqua_generator", 4_000L, 32L);
+        pack.addAquaGenerator(api, Machines.AQUA_GENERATOR, "aqua_generator", 8_000L, 128L);
         pack.addGenerator(api, Machines.THORNIUM_GENERATOR, "thornium_generator", 32_000L, 512L);
         pack.addGenerator(api, Machines.SUPREME_GENERATOR, "supreme_generator", 64_000L, 1024L);
 
@@ -149,9 +151,39 @@ public final class MachineBehaviors {
                                 .build());
     }
 
+    private void addAquaGenerator(
+            SlimefunApi api, SlimefunItemId id, String name, long capacity, long perTick) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        GeneratorLogic logic = new GeneratorLogic(name, node, perTick);
+        api.ticker().register(logic);
+        generators.put(name, logic);
+        behaviors.add(logic);
+
+        final long ept = perTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeAqua(ctx, ept))
+                                .build());
+    }
+
     private static TickingMachine placeGenerator(
             PlacedMachineContext ctx, String name, long energyPerTick) {
         return new GeneratorLogic(name, requireEnergy(ctx), energyPerTick);
+    }
+
+    private static TickingMachine placeAqua(PlacedMachineContext ctx, long energyPerTick) {
+        WorldEnvironmentView env = ctx.requireEnvironment();
+        MachineLocation loc = ctx.location();
+        return new AquaGeneratorLogic(
+                requireEnergy(ctx),
+                env,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                energyPerTick);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

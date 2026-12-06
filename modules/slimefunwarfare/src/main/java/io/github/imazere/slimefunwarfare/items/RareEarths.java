@@ -31,7 +31,7 @@ public final class RareEarths {
     private RareEarths() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundItem(items, item(MONAZITE, "Monazite"));
+        bridge.registerBoundBlock(items, item(MONAZITE, "Monazite"));
         bridge.registerBoundItem(items, item(LANTHANUM_INGOT, "Lanthanum Ingot"));
         bridge.registerBoundItem(items, item(NEODYMIUM_INGOT, "Neodymium Ingot"));
         bridge.registerBoundItem(items, item(GADOLINIUM_INGOT, "Gadolinium Ingot"));
