@@ -42,6 +42,9 @@ class GastroContentTest {
         assertTrue(api.items().contains(Foods.GREEK_SALAD));
         assertTrue(api.items().contains(Machines.GRAIN_MILL));
         assertTrue(api.items().contains(Materials.FLOUR));
+        assertTrue(api.items().contains(io.github.imazere.gastronomicon.items.RemainingDishes.VANILLA_ICE_CREAM));
+        assertTrue(api.items().contains(Machines.LARGE_FERMENTER));
+        assertTrue(api.guide().researches().get(GastroGuide.RESEARCH_CHEFS_HAT).isPresent());
         assertEquals(GastroContent.CATALOG_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(4, api.ticker().size());
         assertEquals(4, behaviors.behaviors().size());

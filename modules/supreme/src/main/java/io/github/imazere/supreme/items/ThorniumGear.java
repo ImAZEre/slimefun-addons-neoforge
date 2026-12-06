@@ -12,19 +12,22 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Base Thornium armor + sword (upstream ArmorThornium / WeaponsThornium base tier only).
+ * Base Thornium armor + weapons/tools (upstream ArmorThornium / WeaponsThornium / ToolsThornium base tier).
  *
  * <p>Magic/Rare/Epic/Legendary/Supreme enchant tiers skipped (product-shaped combat polish).
  * Bow/shield already registered as Materials.BOW_THORNIUM / SHIELD_THORNIUM.
  */
 public final class ThorniumGear {
-    public static final int ITEM_COUNT = 5;
+    public static final int ITEM_COUNT = 8;
 
     public static final SlimefunItemId THORNIUM_HELMET = id("thornium_helmet");
     public static final SlimefunItemId THORNIUM_CHESTPLATE = id("thornium_chestplate");
     public static final SlimefunItemId THORNIUM_LEGGINGS = id("thornium_leggings");
     public static final SlimefunItemId THORNIUM_BOOTS = id("thornium_boots");
     public static final SlimefunItemId THORNIUM_SWORD = id("thornium_sword");
+    public static final SlimefunItemId THORNIUM_AXE = id("thornium_axe");
+    public static final SlimefunItemId THORNIUM_PICKAXE = id("thornium_pickaxe");
+    public static final SlimefunItemId THORNIUM_SHOVEL = id("thornium_shovel");
 
     private ThorniumGear() {}
 
@@ -34,6 +37,9 @@ public final class ThorniumGear {
         registerItem(bridge, items, THORNIUM_LEGGINGS, "Thornium Leggings");
         registerItem(bridge, items, THORNIUM_BOOTS, "Thornium Boots");
         registerItem(bridge, items, THORNIUM_SWORD, "Thornium Sword");
+        registerItem(bridge, items, THORNIUM_AXE, "Thornium Axe");
+        registerItem(bridge, items, THORNIUM_PICKAXE, "Thornium Pickaxe");
+        registerItem(bridge, items, THORNIUM_SHOVEL, "Thornium Shovel");
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
@@ -53,6 +59,15 @@ public final class ThorniumGear {
         recipes.register(new SlimefunRecipe(
                 THORNIUM_SWORD, RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(t, t, Materials.CETRUS_LUMIUM)));
+        recipes.register(new SlimefunRecipe(
+                THORNIUM_AXE, RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(t, t, Materials.CETRUS_IGNIS)));
+        recipes.register(new SlimefunRecipe(
+                THORNIUM_PICKAXE, RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(t, t, t, Materials.CETRUS_VENTUS)));
+        recipes.register(new SlimefunRecipe(
+                THORNIUM_SHOVEL, RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(t, Materials.CETRUS_AQUA)));
     }
 
     private static void registerItem(

@@ -1,6 +1,7 @@
 package io.github.imazere.supreme.content;
 
 import io.github.imazere.supreme.guide.SupremeGuide;
+import io.github.imazere.supreme.items.BasicTools;
 import io.github.imazere.supreme.items.Cards;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
@@ -22,10 +23,12 @@ public final class SupremeContent {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
         Cards.register(api.items(), bridge);
+        BasicTools.register(api.items(), bridge);
         ThorniumGear.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
         Cards.registerRecipes(api.recipes(), api.catalog());
+        BasicTools.registerRecipes(api.recipes());
         ThorniumGear.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
 

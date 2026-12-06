@@ -40,7 +40,9 @@ public final class Machines {
     public static final SlimefunItemId FISHING_NET_II = GastroIds.id("fishing_net_ii");
     public static final SlimefunItemId FISHING_NET_III = GastroIds.id("fishing_net_iii");
     public static final SlimefunItemId HUNTING_TRAP = GastroIds.id("hunting_trap");
+    public static final SlimefunItemId CHEF_ANDROID = GastroIds.id("chef_android");
     public static final SlimefunItemId CHEF_ANDROID_TRAINER = GastroIds.id("chef_android_trainer");
+    public static final SlimefunItemId LARGE_FERMENTER = GastroIds.id("large_fermenter");
 
     private Machines() {}
 
@@ -68,7 +70,9 @@ public final class Machines {
         bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET_II, "Fishing Net II"));
         bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET_III, "Fishing Net III"));
         bridge.registerBoundMachine(items, GastroIds.item(HUNTING_TRAP, "Hunting Trap"));
+        bridge.registerBoundMachine(items, GastroIds.item(CHEF_ANDROID, "Chef Android"));
         bridge.registerBoundMachine(items, GastroIds.item(CHEF_ANDROID_TRAINER, "Chef Android Trainer"));
+        bridge.registerBoundMachine(items, GastroIds.item(LARGE_FERMENTER, "Large Fermenter"));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
@@ -85,6 +89,8 @@ public final class Machines {
         recipes.register(new SlimefunRecipe(FISHING_NET_II, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FISHING_NET)));
         recipes.register(new SlimefunRecipe(FISHING_NET_III, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FISHING_NET_II)));
         recipes.register(new SlimefunRecipe(HUNTING_TRAP, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Tools.STEEL_SPRING)));
-        recipes.register(new SlimefunRecipe(CHEF_ANDROID_TRAINER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(CULINARY_WORKBENCH, Tools.CHEFS_HAT)));
+        recipes.register(new SlimefunRecipe(CHEF_ANDROID, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(CULINARY_WORKBENCH, Tools.CHEFS_HAT)));
+        recipes.register(new SlimefunRecipe(CHEF_ANDROID_TRAINER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(CHEF_ANDROID)));
+        recipes.register(new SlimefunRecipe(LARGE_FERMENTER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FERMENTER, FERMENTER)));
     }
 }
