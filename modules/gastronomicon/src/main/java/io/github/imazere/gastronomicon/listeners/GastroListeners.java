@@ -35,14 +35,14 @@ public final class GastroListeners {
 
         listeners.onBlockInteract(
                 Machines.ELECTRIC_STOVE,
-                ctx -> canUse(guide, ctx.playerId(), Machines.ELECTRIC_STOVE));
-        listeners.onBlockInteract(Machines.FERMENTER, ctx -> true);
-        listeners.onBlockInteract(Machines.GRAIN_MILL, ctx -> true);
+                ctx -> !canUse(guide, ctx.playerId(), Machines.ELECTRIC_STOVE));
+        listeners.onBlockInteract(Machines.FERMENTER, ctx -> false);
+        listeners.onBlockInteract(Machines.GRAIN_MILL, ctx -> false);
         listeners.onBlockInteract(
                 Machines.ELECTRIC_KITCHEN,
-                ctx -> canUse(guide, ctx.playerId(), Machines.ELECTRIC_KITCHEN));
-        listeners.onBlockInteract(Machines.CULINARY_WORKBENCH, ctx -> true);
-        listeners.onBlockInteract(Machines.REFRIGERATOR, ctx -> true);
+                ctx -> !canUse(guide, ctx.playerId(), Machines.ELECTRIC_KITCHEN));
+        listeners.onBlockInteract(Machines.CULINARY_WORKBENCH, ctx -> false);
+        listeners.onBlockInteract(Machines.REFRIGERATOR, ctx -> false);
         listeners.onBlockInteract(Machines.MULTI_STOVE, ctx -> true);
     }
 

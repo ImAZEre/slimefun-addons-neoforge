@@ -13,10 +13,10 @@ public final class BetterNuclearGeneratorListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.NUCLEAR_REACTOR, ctx -> canUse(guide, ctx.playerId(), Machines.NUCLEAR_REACTOR));
+                Machines.NUCLEAR_REACTOR, ctx -> !canUse(guide, ctx.playerId(), Machines.NUCLEAR_REACTOR));
         listeners.onBlockInteract(
-                Machines.FUEL_ENRICHER, ctx -> canUse(guide, ctx.playerId(), Machines.FUEL_ENRICHER));
-        listeners.onBlockInteract(Machines.COOLANT_INJECTOR, ctx -> true);
+                Machines.FUEL_ENRICHER, ctx -> !canUse(guide, ctx.playerId(), Machines.FUEL_ENRICHER));
+        listeners.onBlockInteract(Machines.COOLANT_INJECTOR, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

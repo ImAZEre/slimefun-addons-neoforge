@@ -161,6 +161,68 @@ class FoxyContentTest {
     }
 
     @Test
+    void menuMachineInteractsDoNotCancelWhenUnlocked() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        FoxyContent.register(api, bridge());
+
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        // Gold refinery / potion mixer used to return true and cancel MachineBlock.openMenu.
+        assertFalse(
+                api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.ELECTRIC_GOLD_REFINERY,
+                                        player,
+                                        "tester",
+                                        2,
+                                        64,
+                                        0,
+                                        true,
+                                        null)));
+        assertFalse(
+                api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.POTION_MIXER,
+                                        player,
+                                        "tester",
+                                        3,
+                                        64,
+                                        0,
+                                        true,
+                                        null)));
+        // Research polarity: unlocked players must not cancel (menu opens); locked may cancel.
+        assertTrue(
+                api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.ELECTRIC_FURNACE,
+                                        player,
+                                        "tester",
+                                        4,
+                                        64,
+                                        0,
+                                        true,
+                                        null)));
+        api.guide()
+                .progress()
+                .of(player)
+                .tryUnlock(api.guide().researches().get(FoxyGuide.RESEARCH_BASICS).orElseThrow(), 10);
+        assertFalse(
+                api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.ELECTRIC_FURNACE,
+                                        player,
+                                        "tester",
+                                        4,
+                                        64,
+                                        0,
+                                        true,
+                                        null)));
+    }
+
+    @Test
     void electricFurnaceRequiresEnergyAndProduces() {
         SlimefunApi api = SlimefunApi.createDefault();
         ElectricFurnaceLogic logic = FoxyContent.register(api, bridge()).electricFurnace();

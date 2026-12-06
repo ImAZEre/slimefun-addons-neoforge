@@ -13,11 +13,11 @@ public final class ElectricSpawnersListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.ELECTRIC_SPAWNER_ZOMBIE, ctx -> canUse(guide, ctx.playerId(), Machines.ELECTRIC_SPAWNER_ZOMBIE));
+                Machines.ELECTRIC_SPAWNER_ZOMBIE, ctx -> !canUse(guide, ctx.playerId(), Machines.ELECTRIC_SPAWNER_ZOMBIE));
         listeners.onBlockInteract(
-                Machines.ELECTRIC_SPAWNER_SKELETON, ctx -> canUse(guide, ctx.playerId(), Machines.ELECTRIC_SPAWNER_SKELETON));
-        listeners.onBlockInteract(Machines.ELECTRIC_SPAWNER_COW, ctx -> true);
-        listeners.onBlockInteract(Machines.ESSENCE_EXTRACTOR, ctx -> true);
+                Machines.ELECTRIC_SPAWNER_SKELETON, ctx -> !canUse(guide, ctx.playerId(), Machines.ELECTRIC_SPAWNER_SKELETON));
+        listeners.onBlockInteract(Machines.ELECTRIC_SPAWNER_COW, ctx -> false);
+        listeners.onBlockInteract(Machines.ESSENCE_EXTRACTOR, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

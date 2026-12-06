@@ -13,10 +13,10 @@ public final class TranscEndenceListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.VOID_COLLECTOR, ctx -> canUse(guide, ctx.playerId(), Machines.VOID_COLLECTOR));
+                Machines.VOID_COLLECTOR, ctx -> !canUse(guide, ctx.playerId(), Machines.VOID_COLLECTOR));
         listeners.onBlockInteract(
-                Machines.TRANSCENDENT_ALTAR, ctx -> canUse(guide, ctx.playerId(), Machines.TRANSCENDENT_ALTAR));
-        listeners.onBlockInteract(Machines.HORIZON_GENERATOR, ctx -> true);
+                Machines.TRANSCENDENT_ALTAR, ctx -> !canUse(guide, ctx.playerId(), Machines.TRANSCENDENT_ALTAR));
+        listeners.onBlockInteract(Machines.HORIZON_GENERATOR, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

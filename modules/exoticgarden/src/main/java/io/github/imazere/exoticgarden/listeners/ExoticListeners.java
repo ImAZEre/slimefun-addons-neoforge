@@ -24,7 +24,7 @@ public final class ExoticListeners {
         listeners.onToolBreak(Tools.CROOK, ctx -> true);
 
         listeners.onBlockInteract(
-                Tools.KITCHEN, ctx -> canUse(guide, ctx.playerId(), Tools.KITCHEN));
+                Tools.KITCHEN, ctx -> !canUse(guide, ctx.playerId(), Tools.KITCHEN));
         listeners.onBlockInteract(Plants.GRAPE_BUSH, ctx -> true);
         listeners.onBlockInteract(Plants.STRAWBERRY_BUSH, ctx -> true);
         listeners.onBlockInteract(Plants.TOMATO_BUSH, ctx -> true);

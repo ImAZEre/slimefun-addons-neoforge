@@ -16,29 +16,26 @@ public final class GalListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         java.util.Objects.requireNonNull(guide, "guide");
-        listeners.onBlockInteract(
-                Machines.CIRCUIT_PRESS,
+        listeners.onBlockInteract(Machines.CIRCUIT_PRESS,
                 ctx ->
-                        guide.progress()
+                        !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.CIRCUIT_PRESS));
-        listeners.onBlockInteract(
-                Machines.OXYGEN_COLLECTOR,
+        listeners.onBlockInteract(Machines.OXYGEN_COLLECTOR,
                 ctx ->
-                        guide.progress()
+                        !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.OXYGEN_COLLECTOR));
-        listeners.onBlockInteract(Machines.DIAMOND_ANVIL, ctx -> true);
-        listeners.onBlockInteract(Machines.ATMOSPHERIC_HARVESTER, ctx -> true);
-        listeners.onBlockInteract(Machines.CHEMICAL_REACTOR, ctx -> true);
-        listeners.onBlockInteract(Machines.ELECTROLYZER, ctx -> true);
-        listeners.onBlockInteract(
-                Machines.FUSION_REACTOR,
+        listeners.onBlockInteract(Machines.DIAMOND_ANVIL, ctx -> false);
+        listeners.onBlockInteract(Machines.ATMOSPHERIC_HARVESTER, ctx -> false);
+        listeners.onBlockInteract(Machines.CHEMICAL_REACTOR, ctx -> false);
+        listeners.onBlockInteract(Machines.ELECTROLYZER, ctx -> false);
+        listeners.onBlockInteract(Machines.FUSION_REACTOR,
                 ctx ->
-                        guide.progress()
+                        !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.FUSION_REACTOR));
-        listeners.onBlockInteract(Machines.ASSEMBLY_TABLE, ctx -> true);
+        listeners.onBlockInteract(Machines.ASSEMBLY_TABLE, ctx -> false);
         listeners.onBlockInteract(Machines.OXYGEN_FILLER, ctx -> true);
         listeners.onBlockInteract(Machines.STARGATE_CONTROLLER, ctx -> true);
         listeners.onBlockInteract(Machines.LAUNCH_PAD_CORE, ctx -> true);

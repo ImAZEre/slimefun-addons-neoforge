@@ -13,8 +13,9 @@ import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
  *
  * <p>Combat damage modifiers and forcefield wireless MDs are wired via {@code FoxyCombatWiring} /
  * {@code FoxyWirelessWiring}; listeners claim use/interact events for research gates + wiring tests.
- * Sacrificial mat registers a deposit-only interact handler that always returns {@code false} so
- * {@code MachineBlock} menus still open.
+ * Block interacts on menu machines return {@code false} (or cancel only when research is denied) so
+ * NeoForge does not skip {@code MachineBlock.openMenu}. Sacrificial mat deposits catalysts then
+ * returns {@code false} for the same reason.
  */
 public final class FoxyListeners {
     private FoxyListeners() {}
@@ -49,24 +50,21 @@ public final class FoxyListeners {
                 ctx -> guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), Gear.ELUCIDATOR));
         listeners.onToolBreak(Tools.BERRY_BUSH_TRIMMER, ctx -> true);
 
-        listeners.onBlockInteract(
-                Machines.ELECTRIC_FURNACE,
+        listeners.onBlockInteract(Machines.ELECTRIC_FURNACE,
                 ctx ->
-                        guide.progress()
+                        !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.ELECTRIC_FURNACE));
-        listeners.onBlockInteract(
-                Machines.IMPROVEMENT_CHAMBER,
+        listeners.onBlockInteract(Machines.IMPROVEMENT_CHAMBER,
                 ctx ->
-                        guide.progress()
+                        !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.IMPROVEMENT_CHAMBER));
-        listeners.onBlockInteract(Machines.ELECTRIC_GOLD_REFINERY, ctx -> true);
-        listeners.onBlockInteract(Machines.POTION_MIXER, ctx -> true);
-        listeners.onBlockInteract(
-                Machines.IMPROVEMENT_FORGE,
+        listeners.onBlockInteract(Machines.ELECTRIC_GOLD_REFINERY, ctx -> false);
+        listeners.onBlockInteract(Machines.POTION_MIXER, ctx -> false);
+        listeners.onBlockInteract(Machines.IMPROVEMENT_FORGE,
                 ctx ->
-                        guide.progress()
+                        !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.IMPROVEMENT_FORGE));
         listeners.onBlockInteract(Machines.FORCEFIELD_ENGINE, ctx -> true);

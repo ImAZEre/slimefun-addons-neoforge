@@ -38,15 +38,15 @@ public final class InfinityListeners {
 
         listeners.onBlockInteract(
                 Machines.VOID_HARVESTER,
-                ctx -> canUse(guide, ctx.playerId(), Machines.VOID_HARVESTER));
+                ctx -> !canUse(guide, ctx.playerId(), Machines.VOID_HARVESTER));
         listeners.onBlockInteract(
                 Generators.INFINITE_PANEL,
-                ctx -> canUse(guide, ctx.playerId(), Generators.INFINITE_PANEL));
-        listeners.onBlockInteract(Machines.COBBLE_PRESS, ctx -> true);
-        listeners.onBlockInteract(Quarries.BASIC_QUARRY, ctx -> true);
-        listeners.onBlockInteract(Blocks.INFINITY_FORGE, ctx -> true);
-        listeners.onBlockInteract(Storage.STORAGE_FORGE, ctx -> true);
-        listeners.onBlockInteract(Storage.BASIC_STORAGE, ctx -> true);
+                ctx -> !canUse(guide, ctx.playerId(), Generators.INFINITE_PANEL));
+        listeners.onBlockInteract(Machines.COBBLE_PRESS, ctx -> false);
+        listeners.onBlockInteract(Quarries.BASIC_QUARRY, ctx -> false);
+        listeners.onBlockInteract(Blocks.INFINITY_FORGE, ctx -> false);
+        listeners.onBlockInteract(Storage.STORAGE_FORGE, ctx -> false);
+        listeners.onBlockInteract(Storage.BASIC_STORAGE, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

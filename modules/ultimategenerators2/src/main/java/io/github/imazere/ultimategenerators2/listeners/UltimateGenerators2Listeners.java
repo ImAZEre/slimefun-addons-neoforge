@@ -13,11 +13,11 @@ public final class UltimateGenerators2Listeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.BIO_GENERATOR, ctx -> canUse(guide, ctx.playerId(), Machines.BIO_GENERATOR));
+                Machines.BIO_GENERATOR, ctx -> !canUse(guide, ctx.playerId(), Machines.BIO_GENERATOR));
         listeners.onBlockInteract(
-                Machines.ADVANCED_SOLAR_GENERATOR, ctx -> canUse(guide, ctx.playerId(), Machines.ADVANCED_SOLAR_GENERATOR));
-        listeners.onBlockInteract(Machines.ENDER_GENERATOR, ctx -> true);
-        listeners.onBlockInteract(Machines.MAGMA_GENERATOR, ctx -> true);
+                Machines.ADVANCED_SOLAR_GENERATOR, ctx -> !canUse(guide, ctx.playerId(), Machines.ADVANCED_SOLAR_GENERATOR));
+        listeners.onBlockInteract(Machines.ENDER_GENERATOR, ctx -> false);
+        listeners.onBlockInteract(Machines.MAGMA_GENERATOR, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

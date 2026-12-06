@@ -13,7 +13,7 @@ public final class ExtraToolsListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.TOOL_FORGE, ctx -> canUse(guide, ctx.playerId(), Machines.TOOL_FORGE));
+                Machines.TOOL_FORGE, ctx -> !canUse(guide, ctx.playerId(), Machines.TOOL_FORGE));
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

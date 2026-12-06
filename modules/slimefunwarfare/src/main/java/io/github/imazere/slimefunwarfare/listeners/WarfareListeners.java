@@ -45,11 +45,11 @@ public final class WarfareListeners {
                 ctx -> canUse(guide, ctx.playerId(), PowerSuits.MODULE_CASE));
 
         listeners.onBlockInteract(
-                Machines.BULLET_PRESS, ctx -> canUse(guide, ctx.playerId(), Machines.BULLET_PRESS));
-        listeners.onBlockInteract(Machines.EXPLOSIVE_SYNTHESIZER, ctx -> true);
-        listeners.onBlockInteract(Machines.AIR_LIQUEFIER, ctx -> true);
-        listeners.onBlockInteract(Machines.ARMORY_BENCH, ctx -> true);
-        listeners.onBlockInteract(Machines.MODULE_MANIPULATOR, ctx -> true);
+                Machines.BULLET_PRESS, ctx -> !canUse(guide, ctx.playerId(), Machines.BULLET_PRESS));
+        listeners.onBlockInteract(Machines.EXPLOSIVE_SYNTHESIZER, ctx -> false);
+        listeners.onBlockInteract(Machines.AIR_LIQUEFIER, ctx -> false);
+        listeners.onBlockInteract(Machines.ARMORY_BENCH, ctx -> false);
+        listeners.onBlockInteract(Machines.MODULE_MANIPULATOR, ctx -> false);
         listeners.onBlockInteract(Machines.METEOR_ATTRACTOR, ctx -> true);
     }
 

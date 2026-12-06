@@ -13,10 +13,10 @@ public final class SimpleUtilsListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.AUTO_CRAFTER, ctx -> canUse(guide, ctx.playerId(), Machines.AUTO_CRAFTER));
+                Machines.AUTO_CRAFTER, ctx -> !canUse(guide, ctx.playerId(), Machines.AUTO_CRAFTER));
         listeners.onBlockInteract(
-                Machines.BLOCK_PLACER, ctx -> canUse(guide, ctx.playerId(), Machines.BLOCK_PLACER));
-        listeners.onBlockInteract(Machines.BLOCK_BREAKER, ctx -> true);
+                Machines.BLOCK_PLACER, ctx -> !canUse(guide, ctx.playerId(), Machines.BLOCK_PLACER));
+        listeners.onBlockInteract(Machines.BLOCK_BREAKER, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

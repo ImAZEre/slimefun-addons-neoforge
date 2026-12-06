@@ -47,15 +47,15 @@ public final class FluffyListeners {
         for (SlimefunItemId barrelId : named.barrelCapacities().keySet()) {
             listeners.onBlockInteract(barrelId, ctx -> openBarrel(named, barrelId, ctx));
         }
-        listeners.onBlockInteract(Machines.DUST_FABRICATOR, ctx -> true);
-        listeners.onBlockInteract(Machines.CHARGING_BENCH, ctx -> true);
+        listeners.onBlockInteract(Machines.DUST_FABRICATOR, ctx -> false);
+        listeners.onBlockInteract(Machines.CHARGING_BENCH, ctx -> false);
         listeners.onBlockInteract(
                 Machines.GENERATOR_CORE, ctx -> canUse(guide, ctx.playerId(), Machines.GENERATOR_CORE));
         listeners.onBlockInteract(
                 Machines.AUTO_CRAFTING_TABLE,
-                ctx -> canUse(guide, ctx.playerId(), Machines.AUTO_CRAFTING_TABLE));
+                ctx -> !canUse(guide, ctx.playerId(), Machines.AUTO_CRAFTING_TABLE));
         listeners.onBlockInteract(
-                Machines.SMART_FACTORY, ctx -> canUse(guide, ctx.playerId(), Machines.SMART_FACTORY));
+                Machines.SMART_FACTORY, ctx -> !canUse(guide, ctx.playerId(), Machines.SMART_FACTORY));
     }
 
     private static boolean openBarrel(
