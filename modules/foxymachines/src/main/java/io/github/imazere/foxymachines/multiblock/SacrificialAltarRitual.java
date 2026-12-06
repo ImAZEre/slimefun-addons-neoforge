@@ -21,6 +21,10 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
  * <p>Ring bricks act as pedestals (1-slot INPUT). The mat holds catalyst INPUT + result OUTPUT.
  * Dimension candidates cover unit-test keys ({@code overworld}) and live BE keys
  * ({@code minecraft:overworld}).
+ *
+ * <p>Held-item catalyst / player-give remain blocked: {@code MultiblockInteraction} has no item
+ * context and SlimefunApi has no player-inventory consume/give bridge. Menu GUI + ItemHandler
+ * automation remain the supported inventory path.
  */
 public final class SacrificialAltarRitual {
     /** Catalyst INPUT slot on the sacrificial mat menu. */

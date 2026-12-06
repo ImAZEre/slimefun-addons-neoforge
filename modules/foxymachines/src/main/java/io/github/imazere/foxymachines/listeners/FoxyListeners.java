@@ -66,5 +66,7 @@ public final class FoxyListeners {
                                 .canAccessItem(guide.researches(), Machines.IMPROVEMENT_FORGE));
         listeners.onBlockInteract(Machines.FORCEFIELD_ENGINE, ctx -> true);
         listeners.onBlockInteract(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE, ctx -> true);
+        // Ring-brick pedestals: claim interact so GUI/ItemHandler inventory path is gated like the mat.
+        listeners.onBlockInteract(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS, ctx -> true);
     }
 }

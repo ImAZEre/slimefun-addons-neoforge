@@ -29,7 +29,8 @@ public final class WarfareWorldgenWiring {
                         .dimension("minecraft:overworld")
                         .build());
 
-        // Datapack NBT under data/slimefunwarfare/structure/structures/; placeBlock = marker fallback.
+        // Datapack NBT under data/slimefunwarfare/structure/structures/ embeds BoundBlock ids
+        // (monazite / ndfeb_alloy_block); placeBlock remains marker fallback if template missing.
         worldgen.registerStructure(
                 StructureFeatureDefinition.builder(RareEarths.TERFENOL_D_BLOCK)
                         .schematicId("slimefunwarfare:structures/rare_earth_deposit")

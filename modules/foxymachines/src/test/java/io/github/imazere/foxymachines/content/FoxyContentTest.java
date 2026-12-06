@@ -67,7 +67,12 @@ class FoxyContentTest {
         assertTrue(api.machineDefinitions().get(Machines.FORCEFIELD_ENGINE).orElseThrow().hasWireless());
         assertTrue(api.machineDefinitions().isRegistered(Machines.FORCEFIELD_STABILIZER));
         assertTrue(api.machineDefinitions().isRegistered(Machines.FORCEFIELD_DOME));
-        assertEquals(8, api.machineDefinitions().size());
+        assertTrue(
+                api.machineDefinitions()
+                        .isRegistered(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE));
+        assertTrue(
+                api.machineDefinitions().isRegistered(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS));
+        assertEquals(10, api.machineDefinitions().size());
         assertTrue(api.wireless().channelCount() >= 1);
         assertTrue(api.menus().hasPreset(Machines.ELECTRIC_FURNACE));
         assertTrue(api.menus().hasPreset(Machines.IMPROVEMENT_FORGE));

@@ -171,5 +171,26 @@ class ExoticContentTest {
                 ExoticContentTest.class.getResourceAsStream(
                         "/data/exoticgarden/structure/trees/dragon_fruit_sapling.nbt"),
                 "dragon fruit tree structure NBT pack missing");
+        // Upstream-converted packs use player_head fruit markers (EG Schematic.parseId case 144).
+        assertTrue(
+                nbtResourceContains(
+                        "/data/exoticgarden/structure/trees/lemon_sapling.nbt", "minecraft:player_head"),
+                "lemon NBT should include upstream fruit head markers");
+        assertTrue(
+                nbtResourceContains(
+                        "/data/exoticgarden/structure/trees/pear_sapling.nbt", "minecraft:player_head"),
+                "pear NBT should include upstream fruit head markers");
+    }
+
+    private static boolean nbtResourceContains(String resourcePath, String needle) {
+        try (var in = ExoticContentTest.class.getResourceAsStream(resourcePath)) {
+            assertNotNull(in, resourcePath);
+            byte[] gzipped = in.readAllBytes();
+            byte[] raw = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(gzipped))
+                    .readAllBytes();
+            return new String(raw, java.nio.charset.StandardCharsets.ISO_8859_1).contains(needle);
+        } catch (java.io.IOException e) {
+            throw new AssertionError("failed reading " + resourcePath, e);
+        }
     }
 }

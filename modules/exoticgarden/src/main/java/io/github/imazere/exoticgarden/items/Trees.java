@@ -12,9 +12,12 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 /**
  * Full ExoticGarden fruit-tree catalog (upstream registerTree).
  *
- * <p>Structure NBT packs live under {@code data/exoticgarden/structure/trees/} (wired via
- * {@code schematicId}); sapling {@code placeBlock} remains the marker fallback. Sapling growth
- * ticks + MachineDefinitions paste-ready cycles live in {@code SaplingGrowthLogic}.
+ * <p>Structure NBT packs under {@code data/exoticgarden/structure/trees/} are converted from
+ * upstream ExoticGarden GPL {@code *_TREE.schematic} assets (vanilla log/leaves/player_head
+ * palette; fruit BlockStorage heads stay vanilla until fruit BoundBlocks exist). Sapling
+ * {@code placeBlock} remains the marker fallback. Sapling growth ticks + MachineDefinitions
+ * paste-ready cycles live in {@code SaplingGrowthLogic}; live StructureTemplate paste on grow
+ * still needs a world paste bridge.
  */
 public final class Trees {
     public static final SlimefunItemId OAK_APPLE = EgIds.id("oak_apple");
