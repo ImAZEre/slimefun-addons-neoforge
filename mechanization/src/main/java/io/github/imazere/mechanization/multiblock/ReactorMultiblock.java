@@ -10,10 +10,10 @@ import io.github.imazere.slimefun.api.multiblock.MultiblockRegistry;
 import io.github.imazere.slimefun.api.multiblock.StructureBlockMatcher;
 
 /**
- * Simplified reactor multiblock: core at origin with adjacent reactor cells.
+ * Nuclear reactor multiblock: core with cells, control rod, heat exchanger, and a water cell.
  *
- * <p>Upstream datapack uses a much richer nuclear layout; full geometry parity needs world
- * structure APIs and heat/fluid simulation (see port gaps).
+ * <p>Upstream datapack uses a much richer radial heat layout; this pattern covers the heat /
+ * coolant / control loop pieces exercised by {@code ReactorHeatLogic}.
  */
 public final class ReactorMultiblock {
     private ReactorMultiblock() {}
@@ -24,9 +24,10 @@ public final class ReactorMultiblock {
                 MultiblockPattern.builder()
                         .origin(StructureBlockMatcher.slimefun(Nuclear.REACTOR_CORE))
                         .at(1, 0, 0, StructureBlockMatcher.slimefun(Nuclear.REACTOR_CELL))
-                        .at(-1, 0, 0, StructureBlockMatcher.slimefun(Nuclear.REACTOR_CELL))
+                        .at(-1, 0, 0, StructureBlockMatcher.slimefun(Nuclear.WATER_REACTOR_CELL))
                         .at(0, 0, 1, StructureBlockMatcher.slimefun(Nuclear.CONTROL_ROD))
                         .at(0, 0, -1, StructureBlockMatcher.slimefun(Nuclear.HEAT_EXCHANGER))
+                        .at(0, 1, 0, StructureBlockMatcher.slimefun(Nuclear.STEAM_CONDENSER))
                         .rotatable(true)
                         .build();
 

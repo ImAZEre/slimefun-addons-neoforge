@@ -1,6 +1,7 @@
 package io.github.imazere.mechanization.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,6 +12,10 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.mechanization.Mechanization;
+import io.github.imazere.mechanization.energy.EnergyCableProperties;
+import io.github.imazere.mechanization.energy.MechCableAutoLink;
+import io.github.imazere.mechanization.energy.MechEnergyWiring;
+import io.github.imazere.mechanization.fluid.MechFluidWiring;
 import io.github.imazere.mechanization.guide.MechGuide;
 import io.github.imazere.mechanization.items.Assembly;
 import io.github.imazere.mechanization.items.Gadgets;
@@ -20,9 +25,13 @@ import io.github.imazere.mechanization.items.Nuclear;
 import io.github.imazere.mechanization.machines.ConsumerLogic;
 import io.github.imazere.mechanization.machines.GeneratorLogic;
 import io.github.imazere.mechanization.machines.MachineBehaviors;
+import io.github.imazere.mechanization.nuclear.ReactorHeatLogic;
+import io.github.imazere.mechanization.storage.MechStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.BlockInteractContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.fluid.FluidStack;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -49,11 +58,14 @@ class MechContentTest {
         assertEquals(expected, bridge.size());
         assertTrue(api.recipes().size() >= expected);
 
-        assertEquals(7, behaviors.generators().size());
+        assertEquals(6, behaviors.generators().size());
+        assertEquals(1, behaviors.reactors().size());
         assertEquals(4, behaviors.batteries().size());
         assertTrue(behaviors.consumers().size() >= 30);
         assertEquals(behaviors.behaviors().size(), api.ticker().size());
-        assertEquals(behaviors.behaviors().size(), api.energy().nodeCount());
+        // Demo cable graph nodes (6) sit beside per-machine behavior nodes.
+        assertEquals(
+                behaviors.behaviors().size() + 6, api.energy().nodeCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.SOLAR_PANEL));
         assertTrue(api.machineDefinitions().isRegistered(Machines.QUARRY));
@@ -62,10 +74,15 @@ class MechContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Machines.FLUID_PIPE));
         assertTrue(api.machineDefinitions().isRegistered(Machines.FLUID_ACCUMULATOR));
         assertTrue(api.machineDefinitions().isRegistered(Machines.LIGHTNING_GENERATOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.COPPER_CABLE));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.CONDUCTIVE_CABLE));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.SUPER_CONDUCTIVE_CABLE));
+        assertTrue(api.machineDefinitions().isRegistered(Assembly.ITEM_PIPE));
         assertTrue(api.machineDefinitions().get(Machines.WOODEN_FLUID_TANK).orElseThrow().hasFluidTank());
         assertTrue(api.machineDefinitions().get(Machines.FLUID_ACCUMULATOR).orElseThrow().hasFluidTank());
         assertTrue(api.machineDefinitions().get(Nuclear.HEAT_EXCHANGER).orElseThrow().hasFluidTank());
         assertTrue(api.machineDefinitions().get(Nuclear.STEAM_CONDENSER).orElseThrow().hasFluidTank());
+        assertTrue(api.machineDefinitions().get(Nuclear.REACTOR_CORE).orElseThrow().hasFluidTank());
         assertTrue(api.machineDefinitions().get(Machines.LIGHTNING_GENERATOR).orElseThrow().hasLogic());
         assertTrue(api.machineDefinitions().get(Assembly.MSS_TERMINAL).orElseThrow().hasStorage());
         assertTrue(api.machineDefinitions().get(Assembly.MSS_DRIVE_BAY).orElseThrow().hasStorage());
@@ -84,10 +101,11 @@ class MechContentTest {
         MachineBehaviors behaviors = MechContent.register(api, bridge());
 
         GeneratorLogic solar = behaviors.generator("solar_panel");
-        GeneratorLogic reactor = behaviors.generator("reactor_core");
+        ReactorHeatLogic reactor = behaviors.reactor("reactor_core");
         assertNotNull(solar);
         assertNotNull(reactor);
 
+        reactor.fillCoolant(FluidStack.water(2_000));
         final int ticks = 5;
         for (int i = 0; i < ticks; i++) {
             assertTrue(api.ticker().runTick() >= 1);
@@ -95,6 +113,8 @@ class MechContentTest {
 
         assertEquals(solar.energyPerTick() * ticks, solar.energy().stored());
         assertEquals(reactor.energyPerTick() * ticks, reactor.energy().stored());
+        assertTrue(reactor.heat() >= 0);
+        assertTrue(reactor.steamProducedMb() > 0 || reactor.coolant().storedMb() < 2_000);
     }
 
     @Test
@@ -130,7 +150,8 @@ class MechContentTest {
                 true);
         assertTrue(api.listeners().dispatchItemUse(use));
 
-        assertEquals(5, api.fluids().tankCount());
+        // 5 tank/pipe demo + heat exchanger + steam condenser + reactor coolant/steam
+        assertEquals(9, api.fluids().tankCount());
         assertEquals(1, api.storage().size());
         assertEquals(6, api.worldgen().oreCount());
     }
@@ -138,9 +159,9 @@ class MechContentTest {
     @Test
     void fluidNetworkPushesWaterThroughPipes() {
         SlimefunApi api = SlimefunApi.createDefault();
-        io.github.imazere.mechanization.fluid.MechFluidWiring wiring =
-                io.github.imazere.mechanization.fluid.MechFluidWiring.register(api);
-        assertEquals(4, api.fluids().edgeCount());
+        MechFluidWiring wiring = MechFluidWiring.register(api);
+        // 4 tank/pipe edges + heat-exchanger↔steam-condenser
+        assertEquals(5, api.fluids().edgeCount());
         assertEquals(
                 io.github.imazere.slimefun.api.fluid.FluidPipeProperties.PIPE,
                 api.fluids().edgeProperties(wiring.wooden().id(), wiring.pipe().id()).orElseThrow());
@@ -156,6 +177,12 @@ class MechContentTest {
         var portable = io.github.imazere.slimefun.api.fluid.PortableFluidContents.create(1_000);
         portable.insert(io.github.imazere.slimefun.api.fluid.FluidStack.water(400));
         assertTrue(wiring.drainPortableIntoWooden(portable, 400) > 0);
+
+        wiring.heatExchanger().insert(FluidStack.water(500));
+        assertTrue(wiring.exchangeSteam(200) > 0);
+        assertTrue(wiring.steamCondenser().storedMb() > 0);
+        assertEquals(ReactorHeatLogic.STEAM_FLUID_ID, wiring.steamCondenser().content().fluidId());
+        assertTrue(wiring.condenseSteam(100) > 0);
     }
 
     @Test
@@ -240,6 +267,163 @@ class MechContentTest {
                         .edgeProperties(
                                 wooden.fluidTankId().orElseThrow(), pipe.fluidTankId().orElseThrow())
                         .orElseThrow());
+    }
+
+    @Test
+    void energyCablesTransferWithDatapackRatesAndLoss() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechEnergyWiring wiring = MechEnergyWiring.register(api);
+
+        assertEquals(5, wiring.edgeCount());
+        assertEquals(
+                EnergyCableProperties.COPPER,
+                wiring.edgeProperties(wiring.generator().id(), wiring.copper().id()).orElseThrow());
+        assertEquals(
+                EnergyCableProperties.SUPER,
+                wiring.edgeProperties(wiring.battery().id(), wiring.superCable().id()).orElseThrow());
+
+        var result = wiring.pushEnergy(200);
+        assertTrue(result.moved());
+        assertTrue(result.hops() >= 2);
+        assertTrue(result.delivered() > 0);
+        assertTrue(result.delivered() <= result.extracted());
+        // Copper 256 throughput caps a 200 request; resistance may eat a few units.
+        assertTrue(result.delivered() <= MechEnergyWiring.COPPER_RATE);
+        assertTrue(wiring.consumer().stored() > 0);
+    }
+
+    @Test
+    void adjacentEnergyCablesAutoLinkWithTypedEdges() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.MechRuntime runtime = MechContent.registerAll(api, bridge());
+
+        // BIO_GENERATOR (not solar) — place without WorldEnvironmentView.
+        var genDef = api.machineDefinitions().get(Machines.BIO_GENERATOR).orElseThrow();
+        var copperDef = api.machineDefinitions().get(Machines.COPPER_CABLE).orElseThrow();
+        var batteryDef = api.machineDefinitions().get(Machines.TIER1_BATTERY).orElseThrow();
+
+        MachineLocation genLoc = MachineLocation.of("overworld", 0, 70, 0);
+        MachineLocation copperLoc = MachineLocation.of("overworld", 1, 70, 0);
+        MachineLocation batteryLoc = MachineLocation.of("overworld", 2, 70, 0);
+
+        var gen = api.worldMachines().place(genDef, genLoc);
+        var copper = api.worldMachines().place(copperDef, copperLoc);
+        var battery = api.worldMachines().place(batteryDef, batteryLoc);
+
+        int linked = MechCableAutoLink.linkAll(api.worldMachines(), runtime.energy());
+        assertTrue(linked >= 2);
+        assertTrue(
+                runtime.energy()
+                        .areReachable(
+                                gen.energyId().orElseThrow(), battery.energyId().orElseThrow()));
+        assertEquals(
+                EnergyCableProperties.COPPER,
+                runtime.energy()
+                        .edgeProperties(gen.energyId().orElseThrow(), copper.energyId().orElseThrow())
+                        .orElseThrow());
+
+        gen.energy().orElseThrow().insert(100);
+        var transfer =
+                runtime.energy()
+                        .transferAlongPath(
+                                gen.energyId().orElseThrow(),
+                                battery.energyId().orElseThrow(),
+                                80);
+        assertTrue(transfer.delivered() > 0);
+        assertTrue(battery.energy().orElseThrow().stored() > 0);
+
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        assertFalse(
+                api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.COPPER_CABLE, player, "tester", 1, 70, 0, true, null)));
+    }
+
+    @Test
+    void mssTerminalRoutesItemsThroughPipesWithFilter() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.MechRuntime runtime = MechContent.registerAll(api, bridge());
+        MechStorageWiring storage = runtime.storage();
+
+        var bayDef = api.machineDefinitions().get(Assembly.MSS_DRIVE_BAY).orElseThrow();
+        var pipeDef = api.machineDefinitions().get(Assembly.ITEM_PIPE).orElseThrow();
+        var terminalDef = api.machineDefinitions().get(Assembly.MSS_TERMINAL).orElseThrow();
+
+        MachineLocation bayLoc = MachineLocation.of("overworld", 0, 60, 0);
+        MachineLocation pipeLoc = MachineLocation.of("overworld", 1, 60, 0);
+        MachineLocation terminalLoc = MachineLocation.of("overworld", 2, 60, 0);
+
+        // Drive bay + terminal share one MSS pool (datapack drive-bay ↔ terminal).
+        var shared =
+                io.github.imazere.slimefun.api.machine.PlacementExtras.EMPTY.withStorage(
+                        storage.network().id());
+        var bay =
+                api.worldMachines()
+                        .place(bayDef, bayLoc, null, 0L, null, shared);
+        api.worldMachines().place(pipeDef, pipeLoc);
+        var terminal =
+                api.worldMachines()
+                        .place(terminalDef, terminalLoc, null, 0L, null, shared);
+
+        storage.pipes().linkAll(api.worldMachines());
+        assertTrue(storage.pipes().areReachable(bayLoc, terminalLoc));
+        assertTrue(storage.pipes().findStorage(api.worldMachines(), pipeLoc).isPresent());
+        assertEquals(storage.network().id(), bay.storageId().orElseThrow());
+        assertEquals(storage.network().id(), terminal.storageId().orElseThrow());
+
+        storage.mountDrive();
+        assertEquals(
+                MechStorageWiring.MSS_CAPACITY + MechStorageWiring.DRIVE_CAPACITY,
+                storage.effectiveCapacity());
+
+        LogicalItemStack steel = LogicalItemStack.ofSlimefun(Materials.STEEL_INGOT, 16);
+        storage.allowFilter(Materials.STEEL_INGOT);
+        assertEquals(0, storage.insert(LogicalItemStack.ofSlimefun(Materials.TIN_INGOT, 4)));
+        assertEquals(16, storage.insertViaPipes(api.worldMachines(), pipeLoc, steel));
+
+        LogicalItemStack extracted =
+                storage.extractViaPipes(
+                        api.worldMachines(),
+                        terminalLoc,
+                        LogicalItemStack.ofSlimefun(Materials.STEEL_INGOT, 1),
+                        8);
+        assertEquals(8, extracted.count());
+        assertEquals(8, storage.network().stored());
+    }
+
+    @Test
+    void reactorHeatProducesSteamAndCanTripWithoutCoolant() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MachineBehaviors behaviors = MechContent.register(api, bridge());
+        ReactorHeatLogic reactor = behaviors.reactor("reactor_core");
+        assertNotNull(reactor);
+
+        reactor.setControlRodsInserted(false);
+        reactor.setFuelRod(Nuclear.PLUTONIUM_FUEL_ROD);
+        // No coolant — heat climbs toward trip.
+        for (int i = 0; i < 30; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(reactor.heat() >= ReactorHeatLogic.RADIATION_HEAT_THRESHOLD);
+        assertTrue(reactor.radiation() > 0);
+
+        reactor.fillCoolant(FluidStack.water(5_000));
+        long beforeSteam = reactor.steamProducedMb();
+        for (int i = 0; i < 10; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(reactor.steamProducedMb() > beforeSteam);
+
+        // Burn through fuel lifetime.
+        reactor.setFuelRod(Nuclear.URANIUM_FUEL_ROD);
+        reactor.setControlRodsInserted(true);
+        reactor.fillCoolant(FluidStack.water(8_000));
+        for (int i = 0; i < ReactorHeatLogic.FUEL_LIFETIME_TICKS + 5; i++) {
+            api.ticker().runTick();
+        }
+        assertEquals(Nuclear.SPENT_FUEL_ROD, reactor.fuelRod());
+        assertEquals(0, reactor.fuelRemaining());
     }
 
     @Test

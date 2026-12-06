@@ -31,3 +31,11 @@ When a user PAT can create repos, split this directory into
 Registers base materials, machines, gadgets, nuclear, and assembly against the
 slimefun4-neoforge core API (items, recipes, tick/energy, MachineDefinition place->BE,
 BlockMenu presets, guide groups, reactor multiblock, listeners).
+
+## Runtime parity (datapack-aligned)
+
+- **Energy:** copper / conductive / super-conductive cables as `CONNECTOR` nodes with
+  datapack transfer rates (256 / 2048 / max-int), multi-hop loss, and neighbor auto-link
+- **Fluids:** typed pipe edges + heat-exchanger ↔ steam-condenser steam loop
+- **MSS:** shared storage pool, item-filter whitelist, item-pipe reachability to drive bay / terminal
+- **Nuclear heat:** fuel / control-rod / coolant / steam / radiation / spent-rod loop on reactor core
