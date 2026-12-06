@@ -26,7 +26,8 @@ import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class GalactifunContentTest {
-    private static final int EXPECTED_ITEM_COUNT = 80;
+    /** 80 deepen + 10 leftover machines + 10 gases + 2 relics. */
+    private static final int EXPECTED_ITEM_COUNT = 102;
 
     @Test
     void registersMaterialsMachinesAndRecipes() {

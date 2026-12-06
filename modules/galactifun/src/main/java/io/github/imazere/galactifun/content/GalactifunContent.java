@@ -1,8 +1,10 @@
 package io.github.imazere.galactifun.content;
 
 import io.github.imazere.galactifun.guide.GalGuide;
+import io.github.imazere.galactifun.items.Gases;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.Materials;
+import io.github.imazere.galactifun.items.Relics;
 import io.github.imazere.galactifun.items.RocketsAndSuits;
 import io.github.imazere.galactifun.listeners.GalListeners;
 import io.github.imazere.galactifun.machines.MachineBehaviors;
@@ -20,11 +22,15 @@ public final class GalactifunContent {
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
+        Gases.register(api.items(), bridge);
+        Relics.register(api.items(), bridge);
         RocketsAndSuits.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
+        Gases.registerRecipes(api.recipes());
+        Relics.registerRecipes(api.recipes(), api.catalog());
         RocketsAndSuits.registerRecipes(api.recipes(), api.catalog());
-        Machines.registerRecipes(api.recipes());
+        Machines.registerRecipes(api.recipes(), api.catalog());
 
         GalMenus.register(api.menus());
         GalGuide.register(api.guide());

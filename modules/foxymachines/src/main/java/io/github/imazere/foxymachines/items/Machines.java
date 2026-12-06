@@ -4,9 +4,11 @@ import java.util.Collections;
 import java.util.List;
 
 import io.github.imazere.foxymachines.FoxyMachines;
+import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -75,28 +77,136 @@ public final class Machines {
         bridge.registerBoundMachine(items, item(SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE, "Sacrificial Mat"));
     }
 
-    public static void registerRecipes(RecipeRegistry recipes) {
+    public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
+        SlimefunItemId motor = catalogId(catalog, "electric_motor");
+        SlimefunItemId enrichedIce = catalogId(catalog, "enriched_nether_ice");
+        SlimefunItemId reinforcedPlate = catalogId(catalog, "reinforced_plate");
+        SlimefunItemId strangeNetherGoo = catalogId(catalog, "strange_nether_goo");
+        SlimefunItemId magicLump3 = catalogId(catalog, "magic_lump_3");
+
         recipes.register(new SlimefunRecipe(ELECTRIC_FURNACE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.ELECTRIC_MOTOR_FRAME, Materials.HEAT_COIL)));
         recipes.register(new SlimefunRecipe(IMPROVEMENT_CHAMBER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.IMPROVEMENT_CORE, Materials.STABILITY_CRYSTAL)));
-        recipes.register(new SlimefunRecipe(CHUNK_LOADER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.WIRELESS_TRANSMITTER, Materials.STABILITY_CRYSTAL)));
+        // Upstream ChunkLoader
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CHUNK_LOADER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(Materials.REINFORCED_STRING),
+                sf(Materials.STABILIZED_BLISTERING_BLOCK),
+                sf(Materials.REINFORCED_STRING),
+                sf(enrichedIce),
+                sf(Materials.STABILIZED_BLISTERING_BLOCK),
+                sf(Materials.WIRELESS_TRANSMITTER),
+                sf(Materials.REINFORCED_STRING),
+                sf(Materials.STABILIZED_BLISTERING_BLOCK),
+                sf(Materials.REINFORCED_STRING)));
         recipes.register(new SlimefunRecipe(IMPROVEMENT_FORGE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.IMPROVEMENT_CORE, Materials.REINFORCED_STRING)));
         recipes.register(new SlimefunRecipe(POTION_MIXER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.MAGIC_LUMP_4)));
         recipes.register(new SlimefunRecipe(ELECTRIC_GOLD_REFINERY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.STABILIZED_BLISTERING_BLOCK)));
-        recipes.register(new SlimefunRecipe(FORCEFIELD_ENGINE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.EQUANIMOUS_GEM)));
-        recipes.register(new SlimefunRecipe(FORCEFIELD_STABILIZER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FORCEFIELD_ENGINE, Materials.WIRELESS_TRANSMITTER)));
-        recipes.register(new SlimefunRecipe(FORCEFIELD_DOME, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FORCEFIELD_STABILIZER, Materials.STABILITY_CRYSTAL)));
+        // Upstream Setup.FORCEFIELD_ENGINE / STABILIZER + ForcefieldDome
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FORCEFIELD_ENGINE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(Materials.AQUATIC_NETHERITE_INGOT),
+                sf(motor),
+                sf(Materials.AQUATIC_NETHERITE_INGOT),
+                sf(Materials.DEMONIC_PLATE),
+                sf(Materials.STABILIZED_BLISTERING_BLOCK),
+                sf(Materials.DEMONIC_PLATE),
+                sf(Materials.AQUATIC_NETHERITE_INGOT),
+                sf(motor),
+                sf(Materials.AQUATIC_NETHERITE_INGOT)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FORCEFIELD_STABILIZER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(Materials.SWEET_INGOT),
+                sf(Materials.DAMIENIUM),
+                sf(Materials.SWEET_INGOT),
+                sf(Materials.DAMIENIUM),
+                sf(Materials.STABILIZED_BLISTERING_BLOCK),
+                sf(Materials.DAMIENIUM),
+                sf(Materials.STABILIZED_BLISTERING_BLOCK),
+                sf(Materials.STABILIZED_BLISTERING_BLOCK),
+                sf(Materials.STABILIZED_BLISTERING_BLOCK)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FORCEFIELD_DOME,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(Materials.SWEETENED_SWEET_INGOT),
+                sf(FORCEFIELD_STABILIZER),
+                sf(Materials.SWEETENED_SWEET_INGOT),
+                sf(FORCEFIELD_STABILIZER),
+                sf(FORCEFIELD_ENGINE),
+                sf(FORCEFIELD_STABILIZER),
+                sf(Materials.SWEETENED_SWEET_INGOT),
+                sf(FORCEFIELD_STABILIZER),
+                sf(Materials.SWEETENED_SWEET_INGOT)));
         recipes.register(new SlimefunRecipe(BOOSTED_RAIL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.BOOSTED_INGOT)));
         recipes.register(new SlimefunRecipe(BOOSTED_ACTIVATOR_RAIL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(BOOSTED_RAIL)));
         recipes.register(new SlimefunRecipe(BOOSTED_DETECTOR_RAIL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(BOOSTED_RAIL)));
         recipes.register(new SlimefunRecipe(BOOSTED_POWERED_RAIL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(BOOSTED_RAIL)));
-        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)));
-        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)));
-        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_SOUL_TORCH, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:polished_blackstone_bricks"),
+                RecipeIngredient.ofVanilla("minecraft:polished_blackstone_bricks"),
+                RecipeIngredient.ofVanilla("minecraft:polished_blackstone_bricks"),
+                RecipeIngredient.ofVanilla("minecraft:polished_blackstone_bricks"),
+                sf(reinforcedPlate),
+                RecipeIngredient.ofVanilla("minecraft:polished_blackstone_bricks"),
+                RecipeIngredient.ofVanilla("minecraft:polished_blackstone_bricks"),
+                RecipeIngredient.ofVanilla("minecraft:polished_blackstone_bricks"),
+                RecipeIngredient.ofVanilla("minecraft:polished_blackstone_bricks")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS),
+                sf(SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                SACRIFICIAL_ALTAR_SOUL_TORCH,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(Materials.MAGIC_LUMP_4),
+                sf(Materials.MAGIC_LUMP_4),
+                sf(strangeNetherGoo),
+                sf(Materials.MAGIC_LUMP_4),
+                RecipeIngredient.ofVanilla("minecraft:blaze_rod")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:ghast_tear"),
+                sf(magicLump3),
+                RecipeIngredient.ofVanilla("minecraft:ghast_tear"),
+                sf(magicLump3),
+                RecipeIngredient.ofVanilla("minecraft:polished_blackstone_pressure_plate"),
+                sf(magicLump3),
+                RecipeIngredient.ofVanilla("minecraft:ghast_tear"),
+                sf(magicLump3),
+                RecipeIngredient.ofVanilla("minecraft:ghast_tear")));
         recipes.register(new SlimefunRecipe(Materials.DAMIENIUM, ELECTRIC_GOLD_REFINERY_TYPE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(Materials.DEMONIC_INGOT, IMPROVEMENT_FORGE_TYPE, List.of(Materials.DAMIENIUM)));
         recipes.register(new SlimefunRecipe(Materials.PIXIE_DUST, POTION_MIXER_TYPE, Collections.emptyList()));
+    }
+
+    private static RecipeIngredient sf(SlimefunItemId id) {
+        return RecipeIngredient.ofSlimefun(id);
+    }
+
+    private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
+        SlimefunItemId id = SlimefunItemId.parse("slimefun:" + path);
+        return catalog.get(id)
+                .orElseThrow(() -> new IllegalStateException("missing catalog ingredient: " + id))
+                .id();
     }
 
     private static SlimefunItemId id(String path) {

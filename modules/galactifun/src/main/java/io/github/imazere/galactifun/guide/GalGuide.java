@@ -64,7 +64,8 @@ public final class GalGuide {
                                         Machines.ATMOSPHERIC_HARVESTER,
                                         Machines.CHEMICAL_REACTOR,
                                         Machines.ELECTROLYZER,
-                                        Machines.FUSION_REACTOR)
+                                        Machines.FUSION_REACTOR,
+                                        Machines.TECHNOLOGICAL_SALVAGER)
                                 .build());
         guide.itemGroups()
                 .register(
@@ -79,7 +80,19 @@ public final class GalGuide {
                                         Machines.STARGATE_CONTROLLER,
                                         Machines.OBSERVATORY,
                                         Machines.PLANETARY_ANALYZER,
-                                        Machines.OXYGEN_SEALER)
+                                        Machines.OXYGEN_SEALER,
+                                        Machines.COOLING_UNIT_1,
+                                        Machines.COOLING_UNIT_2,
+                                        Machines.COOLING_UNIT_3,
+                                        Machines.SPACE_HEATER_1,
+                                        Machines.SPACE_HEATER_2,
+                                        Machines.SPACE_HEATER_3,
+                                        Machines.ION_DISPERSER_1,
+                                        Machines.ION_DISPERSER_2,
+                                        Machines.LANDING_HATCH,
+                                        Machines.SUPER_FAN,
+                                        Machines.AUTOMATIC_DOOR,
+                                        Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR)
                                 .build());
 
         guide.itemGroups()

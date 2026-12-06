@@ -52,9 +52,10 @@ class SupremeContentTest {
         assertTrue(api.items().contains(Machines.CORE_FORGE));
         assertTrue(api.items().contains(Machines.COAL_QUARRY));
         assertTrue(api.items().contains(Machines.AQUA_GENERATOR));
-        assertEquals(222 + api.catalog().size(), api.items().size());
-        assertEquals(222, bridge.size());
-        assertTrue(api.recipes().size() >= 222);
+        // 222 deepen + 54 resource cores
+        assertEquals(276 + api.catalog().size(), api.items().size());
+        assertEquals(276, bridge.size());
+        assertTrue(api.recipes().size() >= 276);
         assertEquals(14, api.ticker().size());
         assertEquals(19, api.energy().nodeCount());
         assertEquals(8, behaviors.consumerCount());
