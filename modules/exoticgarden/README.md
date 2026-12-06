@@ -28,7 +28,7 @@ Registration goes through core `SlimefunApi` + a module-local `MinecraftItemBrid
 
 - World BlockEntity placement auto-spawning tickers
 - Plant growth / harvest listeners / android compatibility
-- Tree schematic worldgen
+- Sapling-use tree growth (structure NBT packs for worldgen are shipped)
 - Food hunger / potion components (food bridge)
 - Vanilla + Slimefun-core stack matching in recipes (ice, flour, cheese, dusts, …)
 - Kitchen multiblock interaction (furnace/dispenser layout)
