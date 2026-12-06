@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.betternucleargenerator.items.Machines;
+import io.github.imazere.betternucleargenerator.items.UpstreamReactor;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -35,6 +36,10 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.FUEL_ENRICHER, "fuel_enricher", 8000L, 48L, 15);
         pack.addFluidConsumer(api, Machines.COOLANT_INJECTOR, "coolant_injector", 10000L, 64L, 20, 16_000L);
         pack.addGenerator(api, Machines.NUCLEAR_REACTOR, "nuclear_reactor", 4000L, 32L);
+
+
+        pack.addConsumer(api, UpstreamReactor.SUPER_FREEZER, "super_freezer", 12000L, 80L, 15);
+        pack.addGenerator(api, UpstreamReactor.REACTOR_CORE, "reactor_core", 64000L, 512L);
 
         return pack;
     }

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.fnamplifications.items.Machines;
+import io.github.imazere.fnamplifications.items.UpstreamFnMaterials;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -35,6 +36,12 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.SCRAP_RECYCLER, "scrap_recycler", 8000L, 48L, 15);
         pack.addConsumer(api, Machines.AMPLIFIER_STATION, "amplifier_station", 10000L, 64L, 20);
         pack.addGenerator(api, Machines.FAL_GENERATOR, "fal_generator", 4000L, 32L);
+
+
+        pack.addConsumer(api, UpstreamFnMaterials.FN_SCRAP_RECYCLER, "fn_scrap_recycler", 8000L, 48L, 15);
+        pack.addConsumer(api, UpstreamFnMaterials.FN_ASSEMBLY_STATION, "fn_assembly_station", 10000L, 64L, 15);
+        pack.addGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER1, "fn_fal_generator_tier1", 8000L, 64L);
+        pack.addGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER2, "fn_fal_generator_tier2", 16000L, 128L);
 
         return pack;
     }

@@ -34,9 +34,9 @@ class ExtraToolsContentTest {
         assertEquals(17 + api.catalog().size(), api.items().size());
         assertEquals(17, bridge.size());
         assertTrue(api.recipes().size() >= 17);
-        assertEquals(1, api.ticker().size());
-        assertEquals(1, api.energy().nodeCount());
-        assertEquals(1, behaviors.consumerCount());
+        assertEquals(8, api.ticker().size());
+        assertEquals(8, api.energy().nodeCount());
+        assertEquals(8, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
         assertTrue(api.machineDefinitions().isRegistered(Machines.TOOL_FORGE));
         assertTrue(api.menus().hasPreset(Machines.TOOL_FORGE));

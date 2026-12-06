@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.fastmachines.items.Machines;
+import io.github.imazere.fastmachines.items.UpstreamFastMachines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -36,6 +37,17 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.FAST_CRUSHER, "fast_crusher", 10000L, 64L, 20);
         pack.addConsumer(api, Machines.FAST_SMELTERY, "fast_smeltery", 12000L, 80L, 25);
         pack.addConsumer(api, Machines.FAST_PRESS, "fast_press", 14000L, 96L, 30);
+
+
+        pack.addConsumer(api, UpstreamFastMachines.FAST_CRAFTING_TABLE, "fast_crafting_table", 8000L, 48L, 12);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_ENHANCED_CRAFTING_TABLE, "fast_enhanced_crafting_table", 10000L, 64L, 12);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_GRIND_STONE, "fast_grind_stone", 8000L, 48L, 12);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_JUICER, "fast_juicer", 8000L, 48L, 12);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_ORE_CRUSHER, "fast_ore_crusher", 10000L, 64L, 12);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_ORE_WASHER, "fast_ore_washer", 8000L, 48L, 12);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_COMPRESSOR, "fast_compressor", 10000L, 64L, 12);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_PRESSURE_CHAMBER, "fast_pressure_chamber", 12000L, 80L, 12);
+        pack.addConsumer(api, UpstreamFastMachines.FAST_ANCIENT_ALTAR, "fast_ancient_altar", 14000L, 96L, 15);
 
         return pack;
     }

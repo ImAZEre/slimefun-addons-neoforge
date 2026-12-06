@@ -35,9 +35,9 @@ class TranscEndenceContentTest {
         assertEquals(42 + api.catalog().size(), api.items().size());
         assertEquals(42, bridge.size());
         assertTrue(api.recipes().size() >= 42);
-        assertEquals(3, api.ticker().size());
-        assertEquals(3, api.energy().nodeCount());
-        assertEquals(2, behaviors.consumerCount());
+        assertEquals(10, api.ticker().size());
+        assertEquals(10, api.energy().nodeCount());
+        assertEquals(9, behaviors.consumerCount());
         assertEquals(1, behaviors.generatorCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.VOID_COLLECTOR));

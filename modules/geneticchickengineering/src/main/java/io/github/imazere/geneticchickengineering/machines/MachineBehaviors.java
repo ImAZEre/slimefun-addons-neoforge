@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.geneticchickengineering.items.Machines;
+import io.github.imazere.geneticchickengineering.items.UpstreamGce;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -35,6 +36,15 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.GENE_SEQUENCER, "gene_sequencer", 8000L, 48L, 15);
         pack.addConsumer(api, Machines.CHICK_INCUBATOR, "chick_incubator", 10000L, 64L, 20);
         pack.addConsumer(api, Machines.MUTATION_CHAMBER, "mutation_chamber", 12000L, 80L, 25);
+
+
+        pack.addConsumer(api, UpstreamGce.GENETIC_SEQUENCER, "genetic_sequencer", 8000L, 48L, 15);
+        pack.addConsumer(api, UpstreamGce.EXCITATION_CHAMBER, "excitation_chamber", 8000L, 48L, 15);
+        pack.addConsumer(api, UpstreamGce.EXCITATION_CHAMBER_2, "excitation_chamber_2", 10000L, 64L, 12);
+        pack.addConsumer(api, UpstreamGce.EXCITATION_CHAMBER_3, "excitation_chamber_3", 12000L, 80L, 10);
+        pack.addConsumer(api, UpstreamGce.PRIVATE_COOP, "private_coop", 6000L, 32L, 20);
+        pack.addConsumer(api, UpstreamGce.RESTORATION_CHAMBER, "restoration_chamber", 8000L, 48L, 15);
+        pack.addConsumer(api, UpstreamGce.GROWTH_CHAMBER, "growth_chamber", 10000L, 64L, 15);
 
         return pack;
     }

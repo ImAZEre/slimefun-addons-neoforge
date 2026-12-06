@@ -11,6 +11,7 @@ import io.github.imazere.compressioncraft.CompressionCraft;
 import io.github.imazere.compressioncraft.guide.CompressionCraftGuide;
 import io.github.imazere.compressioncraft.items.Machines;
 import io.github.imazere.compressioncraft.items.Materials;
+import io.github.imazere.compressioncraft.items.UpstreamCompressionCraft;
 import io.github.imazere.compressioncraft.machines.ElectricConsumerLogic;
 import io.github.imazere.compressioncraft.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -28,18 +29,23 @@ class CompressionCraftContentTest {
 
         assertTrue(api.items().contains(Materials.COMPRESSED_COBBLESTONE));
         assertTrue(api.items().contains(Machines.COMPACTOR));
-        assertEquals(8 + api.catalog().size(), api.items().size());
-        assertEquals(8, bridge.size());
-        assertTrue(api.recipes().size() >= 8);
-        assertEquals(3, api.ticker().size());
-        assertEquals(3, api.energy().nodeCount());
-        assertEquals(3, behaviors.consumerCount());
+        assertTrue(api.items().contains(UpstreamCompressionCraft.JC_COMPRESSOR_1));
+        assertTrue(api.items().contains(UpstreamCompressionCraft.JC_COBBLESTONE_6));
+        int bound = 8 + UpstreamCompressionCraft.ITEM_COUNT;
+        assertEquals(bound + api.catalog().size(), api.items().size());
+        assertEquals(bound, bridge.size());
+        assertTrue(api.recipes().size() >= bound);
+        int consumers = 3 + UpstreamCompressionCraft.MACHINE_COUNT;
+        assertEquals(consumers, api.ticker().size());
+        assertEquals(consumers, api.energy().nodeCount());
+        assertEquals(consumers, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
         assertTrue(api.machineDefinitions().isRegistered(Machines.COMPACTOR));
+        assertTrue(api.machineDefinitions().isRegistered(UpstreamCompressionCraft.JC_COMPRESSOR_6));
         assertTrue(api.menus().hasPreset(Machines.COMPACTOR));
+        assertTrue(api.menus().hasPreset(UpstreamCompressionCraft.JC_DECOMPRESSOR_1));
         assertTrue(api.guide().itemGroups().get(CompressionCraftGuide.GROUP_ROOT).isPresent());
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
-
     }
 
     @Test

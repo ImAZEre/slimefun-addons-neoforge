@@ -34,10 +34,10 @@ class UltimateGenerators2ContentTest {
         assertEquals(25 + api.catalog().size(), api.items().size());
         assertEquals(25, bridge.size());
         assertTrue(api.recipes().size() >= 25);
-        assertEquals(4, api.ticker().size());
-        assertEquals(4, api.energy().nodeCount());
-        assertEquals(0, behaviors.consumerCount());
-        assertEquals(4, behaviors.generatorCount());
+        assertEquals(13, api.ticker().size());
+        assertEquals(13, api.energy().nodeCount());
+        assertEquals(3, behaviors.consumerCount());
+        assertEquals(10, behaviors.generatorCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.BIO_GENERATOR));
         assertTrue(api.menus().hasPreset(Machines.BIO_GENERATOR));

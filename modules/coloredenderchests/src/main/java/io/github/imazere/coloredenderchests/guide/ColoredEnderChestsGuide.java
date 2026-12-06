@@ -9,13 +9,15 @@ import io.github.imazere.slimefun.api.guide.ItemGroup;
 import io.github.imazere.slimefun.api.guide.Research;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
-/** Guide ItemGroups + starter research for ColoredEnderChests. */
+/** Guide ItemGroups + research for ColoredEnderChests (full 16^3 registered; guide shows samples). */
 public final class ColoredEnderChestsGuide {
     public static final SlimefunItemId GROUP_ROOT = id("guide_root");
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
     public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
+    public static final SlimefunItemId RESEARCH_COLORED = id("research_colored_enderchests");
+    public static final SlimefunItemId RESEARCH_BIG_COLORED = id("research_big_colored_enderchests");
 
     private ColoredEnderChestsGuide() {}
 
@@ -55,7 +57,11 @@ public final class ColoredEnderChestsGuide {
                                 .displayName("Upstream Catalog")
                                 .parent(GROUP_ROOT)
                                 .tier(2)
-                                .items(UpstreamColoredChests.SMALL_0_0_0, UpstreamColoredChests.SMALL_15_15_15)
+                                .items(
+                                        UpstreamColoredChests.SMALL_0_0_0,
+                                        UpstreamColoredChests.SMALL_15_15_15,
+                                        UpstreamColoredChests.BIG_0_0_0,
+                                        UpstreamColoredChests.BIG_15_15_15)
                                 .build());
 
         guide.researches()
@@ -63,9 +69,24 @@ public final class ColoredEnderChestsGuide {
                         Research.builder(RESEARCH_UPSTREAM)
                                 .displayName("Upstream Roster")
                                 .cost(15)
+                                .unlock(UpstreamColoredChests.SMALL_0_0_0, UpstreamColoredChests.BIG_15_15_15)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_COLORED)
+                                .displayName("Colored Ender Chests")
+                                .cost(20)
                                 .unlock(UpstreamColoredChests.SMALL_0_0_0, UpstreamColoredChests.SMALL_15_15_15)
                                 .build());
 
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_BIG_COLORED)
+                                .displayName("Big Colored Ender Chests")
+                                .cost(30)
+                                .unlock(UpstreamColoredChests.BIG_0_0_0, UpstreamColoredChests.BIG_15_15_15)
+                                .build());
     }
 
     private static SlimefunItemId id(String path) {

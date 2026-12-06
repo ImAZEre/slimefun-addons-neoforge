@@ -30,18 +30,27 @@ class ColoredEnderChestsContentTest {
 
         assertTrue(api.items().contains(UpstreamColoredChests.SMALL_15_15_15));
         assertTrue(api.items().contains(UpstreamColoredChests.SMALL_0_0_0));
+        assertTrue(api.items().contains(UpstreamColoredChests.BIG_0_0_0));
+        assertTrue(api.items().contains(UpstreamColoredChests.big(7, 3, 12)));
         assertTrue(api.items().contains(Materials.ENDER_CHEST_FRAME));
         assertTrue(api.items().contains(Machines.WHITE_ENDER_CHEST));
-        assertEquals(24 + api.catalog().size(), api.items().size());
-        assertEquals(24, bridge.size());
-        assertTrue(api.recipes().size() >= 24);
+        int bound = 8 + UpstreamColoredChests.ITEM_COUNT; // 3 mats + 5 machines + 8192
+        assertEquals(bound + api.catalog().size(), api.items().size());
+        assertEquals(bound, bridge.size());
+        assertTrue(api.recipes().size() >= bound);
         assertEquals(5, api.ticker().size());
         assertEquals(5, api.energy().nodeCount());
         assertEquals(5, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
         assertTrue(api.machineDefinitions().isRegistered(Machines.WHITE_ENDER_CHEST));
         assertTrue(api.menus().hasPreset(Machines.WHITE_ENDER_CHEST));
+        assertTrue(api.menus().hasPreset(UpstreamColoredChests.SMALL_0_0_0));
+        assertTrue(api.menus().hasPreset(UpstreamColoredChests.BIG_15_15_15));
+        assertEquals(27, api.menus().getPreset(UpstreamColoredChests.SMALL_0_0_0).orElseThrow().size());
+        assertEquals(54, api.menus().getPreset(UpstreamColoredChests.BIG_0_0_0).orElseThrow().size());
         assertTrue(api.guide().itemGroups().get(ColoredEnderChestsGuide.GROUP_ROOT).isPresent());
+        assertTrue(api.guide().researches().get(ColoredEnderChestsGuide.RESEARCH_COLORED).isPresent());
+        assertTrue(api.guide().researches().get(ColoredEnderChestsGuide.RESEARCH_BIG_COLORED).isPresent());
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
     }
 

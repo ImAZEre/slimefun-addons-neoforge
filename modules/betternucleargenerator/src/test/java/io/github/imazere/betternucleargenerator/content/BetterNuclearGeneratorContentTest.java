@@ -35,10 +35,10 @@ class BetterNuclearGeneratorContentTest {
         assertEquals(21 + api.catalog().size(), api.items().size());
         assertEquals(21, bridge.size());
         assertTrue(api.recipes().size() >= 21);
-        assertEquals(3, api.ticker().size());
-        assertEquals(3, api.energy().nodeCount());
-        assertEquals(2, behaviors.consumerCount());
-        assertEquals(1, behaviors.generatorCount());
+        assertEquals(5, api.ticker().size());
+        assertEquals(5, api.energy().nodeCount());
+        assertEquals(3, behaviors.consumerCount());
+        assertEquals(2, behaviors.generatorCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.NUCLEAR_REACTOR));
         assertTrue(api.menus().hasPreset(Machines.NUCLEAR_REACTOR));
