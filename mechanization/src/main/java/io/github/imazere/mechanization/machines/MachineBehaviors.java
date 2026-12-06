@@ -68,7 +68,7 @@ public final class MachineBehaviors {
         pack.addGenerator(api, Machines.BIO_GENERATOR, "bio_generator", 2_000L, 32L);
         pack.addGenerator(api, Machines.STEAM_GENERATOR, "steam_generator", 4_000L, 64L);
         pack.addGenerator(api, Machines.THERMOELECTRIC_GENERATOR, "thermoelectric_generator", 4_000L, 48L);
-        pack.addGenerator(api, Machines.LIGHTNING_GENERATOR, "lightning_generator", 8_000L, 128L);
+        pack.addLightningGenerator(api, Machines.LIGHTNING_GENERATOR, "lightning_generator", 8_000L, 128L);
         pack.addGenerator(api, Machines.DIMENSIONAL_GENERATOR, "dimensional_generator", 16_000L, 256L);
         pack.addGenerator(api, Nuclear.REACTOR_CORE, "reactor_core", 100_000L, 512L);
 
@@ -86,7 +86,7 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.ELECTRIC_FURNACE, "electric_furnace", 4_000L, 16L, 20);
         pack.addConsumer(api, Machines.ELECTRIC_LAMP, "electric_lamp", 500L, 1L, 10);
         pack.addConsumer(api, Machines.ENCHANTING_STATION, "enchanting_station", 8_000L, 64L, 40);
-        pack.addConsumer(api, Machines.FLUID_ACCUMULATOR, "fluid_accumulator", 2_000L, 8L, 20);
+        pack.addFluidConsumer(api, Machines.FLUID_ACCUMULATOR, "fluid_accumulator", 2_000L, 8L, 20, 8_000L);
         pack.addConsumer(api, Machines.GRINDER, "grinder", 4_000L, 16L, 20);
         pack.addConsumer(api, Machines.GROWTH_ACCELERATOR, "growth_accelerator", 4_000L, 32L, 20);
         pack.addConsumer(api, Machines.ITEM_REFORMER, "item_reformer", 8_000L, 32L, 20);
@@ -100,8 +100,8 @@ public final class MachineBehaviors {
 
         pack.addConsumer(api, Nuclear.ALCHEMY_CHAMBER, "alchemy_chamber", 16_000L, 64L, 40);
         pack.addConsumer(api, Nuclear.CENTRIFUGE, "centrifuge", 16_000L, 64L, 20);
-        pack.addConsumer(api, Nuclear.HEAT_EXCHANGER, "heat_exchanger", 8_000L, 16L, 10);
-        pack.addConsumer(api, Nuclear.STEAM_CONDENSER, "steam_condenser", 8_000L, 16L, 10);
+        pack.addFluidConsumer(api, Nuclear.HEAT_EXCHANGER, "heat_exchanger", 8_000L, 16L, 10, 16_000L);
+        pack.addFluidConsumer(api, Nuclear.STEAM_CONDENSER, "steam_condenser", 8_000L, 16L, 10, 16_000L);
 
         pack.addConsumer(api, Assembly.COMPRESSOR, "compressor", 4_000L, 16L, 20);
         pack.addConsumer(api, Assembly.DECOMPRESSOR, "decompressor", 4_000L, 16L, 20);
@@ -160,6 +160,24 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.GENERATOR, capacity)
                                 .logic(ctx -> placeSolar(ctx, ept))
+                                .build());
+    }
+
+    private void addLightningGenerator(
+            SlimefunApi api, SlimefunItemId id, String key, long capacity, long energyPerTick) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        GeneratorLogic logic = new GeneratorLogic(node, energyPerTick);
+        api.ticker().register(logic);
+        generators.put(key, logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeLightning(ctx, ept))
                                 .build());
     }
 
@@ -229,6 +247,32 @@ public final class MachineBehaviors {
                                 .build());
     }
 
+    private void addFluidConsumer(
+            SlimefunApi api,
+            SlimefunItemId id,
+            String key,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            long fluidCapacityMb) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        ConsumerLogic logic = new ConsumerLogic(node, energyPerTick, ticksPerCycle);
+        api.ticker().register(logic);
+        consumers.put(key, logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .fluidTank(fluidCapacityMb, "minecraft:water")
+                                .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
+                                .build());
+    }
+
     private static TickingMachine placeGenerator(PlacedMachineContext ctx, long energyPerTick) {
         return new GeneratorLogic(requireEnergy(ctx), energyPerTick);
     }
@@ -237,6 +281,18 @@ public final class MachineBehaviors {
         WorldEnvironmentView env = ctx.requireEnvironment();
         MachineLocation loc = ctx.location();
         return new SolarPanelLogic(
+                requireEnergy(ctx),
+                env,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                energyPerTick);
+    }
+
+    private static TickingMachine placeLightning(PlacedMachineContext ctx, long energyPerTick) {
+        WorldEnvironmentView env = ctx.requireEnvironment();
+        MachineLocation loc = ctx.location();
+        return new LightningGeneratorLogic(
                 requireEnergy(ctx),
                 env,
                 loc.x().orElse(0),

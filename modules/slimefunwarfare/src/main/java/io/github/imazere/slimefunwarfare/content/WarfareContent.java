@@ -15,6 +15,7 @@ import io.github.imazere.slimefunwarfare.combat.WarfareCombatWiring;
 import io.github.imazere.slimefunwarfare.listeners.WarfareListeners;
 import io.github.imazere.slimefunwarfare.machines.MachineBehaviors;
 import io.github.imazere.slimefunwarfare.menu.WarfareMenus;
+import io.github.imazere.slimefunwarfare.worldgen.WarfareWorldgenWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -51,6 +52,7 @@ public final class WarfareContent {
         WarfareGuide.register(api.guide());
         WarfareListeners.register(api.listeners(), api.guide());
         WarfareCombatWiring.register(api);
+        WarfareWorldgenWiring.register(api);
 
         return MachineBehaviors.register(api);
     }

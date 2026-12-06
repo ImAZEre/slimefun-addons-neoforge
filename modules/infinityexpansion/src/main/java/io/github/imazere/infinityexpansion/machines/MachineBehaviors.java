@@ -219,11 +219,11 @@ public final class MachineBehaviors {
                         MOB_SIM_ENERGY,
                         MOB_SIM_TICKS);
 
-        pack.addGenerator(api, Generators.HYDRO_GENERATOR, HYDRO_CAPACITY, HYDRO_RATE);
-        pack.addGenerator(
+        pack.addHydroGenerator(api, Generators.HYDRO_GENERATOR, HYDRO_CAPACITY, HYDRO_RATE);
+        pack.addHydroGenerator(
                 api, Generators.REINFORCED_HYDRO_GENERATOR, REINFORCED_HYDRO_CAPACITY, REINFORCED_HYDRO_RATE);
-        pack.addGenerator(api, Generators.GEOTHERMAL_GENERATOR, GEO_CAPACITY, GEO_RATE);
-        pack.addGenerator(
+        pack.addGeothermalGenerator(api, Generators.GEOTHERMAL_GENERATOR, GEO_CAPACITY, GEO_RATE);
+        pack.addGeothermalGenerator(
                 api,
                 Generators.REINFORCED_GEOTHERMAL_GENERATOR,
                 REINFORCED_GEO_CAPACITY,
@@ -232,9 +232,8 @@ public final class MachineBehaviors {
         pack.addSolarGenerator(api, Generators.ADVANCED_PANEL, ADVANCED_PANEL_CAPACITY, ADVANCED_PANEL_RATE);
         pack.addSolarGenerator(
                 api, Generators.CELESTIAL_PANEL, CELESTIAL_PANEL_CAPACITY, CELESTIAL_PANEL_RATE);
-        pack.addSolarGenerator(api, Generators.VOID_PANEL, VOID_PANEL_CAPACITY, VOID_PANEL_RATE);
-        pack.addSolarGenerator(
-                api, Generators.INFINITE_PANEL, INFINITE_PANEL_CAPACITY, INFINITE_PANEL_RATE);
+        pack.addVoidPanel(api, Generators.VOID_PANEL, VOID_PANEL_CAPACITY, VOID_PANEL_RATE);
+        pack.addInfinitePanel(api, Generators.INFINITE_PANEL, INFINITE_PANEL_CAPACITY, INFINITE_PANEL_RATE);
         pack.addGenerator(api, Generators.INFINITY_REACTOR, INFINITY_REACTOR_CAPACITY, INFINITY_REACTOR_RATE);
 
         pack.addCapacitor(api, SlimefunExtension.VOID_CAPACITOR, VOID_CAPACITOR_CAPACITY);
@@ -279,6 +278,40 @@ public final class MachineBehaviors {
                                 .build());
     }
 
+    private void addHydroGenerator(SlimefunApi api, SlimefunItemId id, long capacity, long rate) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        EnergyGeneratorLogic logic = new EnergyGeneratorLogic(node, rate);
+        api.ticker().register(logic);
+        generators.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long energyPerTick = rate;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeHydro(ctx, energyPerTick))
+                                .build());
+    }
+
+    private void addGeothermalGenerator(SlimefunApi api, SlimefunItemId id, long capacity, long rate) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        EnergyGeneratorLogic logic = new EnergyGeneratorLogic(node, rate);
+        api.ticker().register(logic);
+        generators.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long energyPerTick = rate;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeGeothermal(ctx, energyPerTick))
+                                .build());
+    }
+
     private void addSolarGenerator(SlimefunApi api, SlimefunItemId id, long capacity, long rate) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
         api.energy().addNode(node);
@@ -293,6 +326,40 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.GENERATOR, capacity)
                                 .logic(ctx -> placeSolar(ctx, energyPerTick))
+                                .build());
+    }
+
+    private void addVoidPanel(SlimefunApi api, SlimefunItemId id, long capacity, long rate) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        EnergyGeneratorLogic logic = new EnergyGeneratorLogic(node, rate);
+        api.ticker().register(logic);
+        generators.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long energyPerTick = rate;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeVoid(ctx, energyPerTick))
+                                .build());
+    }
+
+    private void addInfinitePanel(SlimefunApi api, SlimefunItemId id, long capacity, long rate) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        EnergyGeneratorLogic logic = new EnergyGeneratorLogic(node, rate);
+        api.ticker().register(logic);
+        generators.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long energyPerTick = rate;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeInfinite(ctx, energyPerTick))
                                 .build());
     }
 
@@ -312,6 +379,30 @@ public final class MachineBehaviors {
         return new EnergyGeneratorLogic(requireEnergy(ctx), energyPerTick);
     }
 
+    private static TickingMachine placeHydro(PlacedMachineContext ctx, long energyPerTick) {
+        WorldEnvironmentView env = ctx.requireEnvironment();
+        MachineLocation loc = ctx.location();
+        return new HydroGeneratorLogic(
+                requireEnergy(ctx),
+                env,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                energyPerTick);
+    }
+
+    private static TickingMachine placeGeothermal(PlacedMachineContext ctx, long energyPerTick) {
+        WorldEnvironmentView env = ctx.requireEnvironment();
+        MachineLocation loc = ctx.location();
+        return new GeothermalGeneratorLogic(
+                requireEnergy(ctx),
+                env,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                energyPerTick);
+    }
+
     private static TickingMachine placeSolar(PlacedMachineContext ctx, long energyPerTick) {
         WorldEnvironmentView env = ctx.requireEnvironment();
         MachineLocation loc = ctx.location();
@@ -322,6 +413,22 @@ public final class MachineBehaviors {
                 loc.y().orElse(64),
                 loc.z().orElse(0),
                 energyPerTick);
+    }
+
+    private static TickingMachine placeVoid(PlacedMachineContext ctx, long energyPerTick) {
+        WorldEnvironmentView env = ctx.requireEnvironment();
+        MachineLocation loc = ctx.location();
+        return new VoidPanelLogic(
+                requireEnergy(ctx),
+                env,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                energyPerTick);
+    }
+
+    private static TickingMachine placeInfinite(PlacedMachineContext ctx, long energyPerTick) {
+        return new InfinitePanelLogic(requireEnergy(ctx), ctx.requireEnvironment(), energyPerTick);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

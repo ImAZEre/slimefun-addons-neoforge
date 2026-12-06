@@ -79,6 +79,7 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(Machines.OXYGEN_COLLECTOR)
                                 .energy(EnergyNodeType.CONSUMER, OXYGEN_COLLECTOR_CAPACITY)
+                                .fluidTank(8_000L, "galactifun:oxygen")
                                 .logic(ctx -> new OxygenCollectorLogic(requireEnergy(ctx)))
                                 .build());
 

@@ -69,6 +69,7 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(Machines.FERMENTER)
                                 .energy(EnergyNodeType.CONSUMER, FERMENTER_CAPACITY)
+                                .fluidTank(4_000L, "minecraft:water")
                                 .logic(ctx -> new FermenterLogic(requireEnergy(ctx)))
                                 .build());
 

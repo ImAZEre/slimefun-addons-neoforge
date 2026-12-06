@@ -13,6 +13,7 @@ import io.github.imazere.coloredenderchests.items.Machines;
 import io.github.imazere.coloredenderchests.items.Materials;
 import io.github.imazere.coloredenderchests.machines.ElectricConsumerLogic;
 import io.github.imazere.coloredenderchests.machines.MachineBehaviors;
+import io.github.imazere.coloredenderchests.persistence.ColoredEnderNamedStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -39,7 +40,23 @@ class ColoredEnderChestsContentTest {
         assertTrue(api.menus().hasPreset(Machines.WHITE_ENDER_CHEST));
         assertTrue(api.guide().itemGroups().get(ColoredEnderChestsGuide.GROUP_ROOT).isPresent());
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+    }
 
+    @Test
+    void namedStoragePersistsColorInventories() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        ColoredEnderChestsContent.register(
+                api,
+                new MinecraftItemBridge(
+                        ColoredEnderChests.MOD_ID,
+                        DeferredRegister.createItems(ColoredEnderChests.MOD_ID),
+                        DeferredRegister.createBlocks(ColoredEnderChests.MOD_ID)));
+
+        ColoredEnderNamedStorageWiring wiring = ColoredEnderNamedStorageWiring.register(api);
+        wiring.saveColorInventory(Machines.WHITE_ENDER_CHEST, "{\"slots\":[]}");
+        assertTrue(wiring.loadColorInventory(Machines.WHITE_ENDER_CHEST).isPresent());
+        assertEquals("white", wiring.colorOf(Machines.WHITE_ENDER_CHEST).orElseThrow());
+        assertTrue(wiring.colorOf(Machines.RED_ENDER_CHEST).isPresent());
     }
 
     @Test

@@ -12,8 +12,10 @@ import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
  * Wires UltimateGenerators2 machine logics into the core ticker + energy network,
@@ -33,7 +35,8 @@ public final class MachineBehaviors {
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
         pack.addGenerator(api, Machines.BIO_GENERATOR, "bio_generator", 4000L, 32L);
-        pack.addGenerator(api, Machines.ADVANCED_SOLAR_GENERATOR, "advanced_solar_generator", 8000L, 64L);
+        pack.addSolarGenerator(
+                api, Machines.ADVANCED_SOLAR_GENERATOR, "advanced_solar_generator", 8000L, 64L);
         pack.addGenerator(api, Machines.ENDER_GENERATOR, "ender_generator", 16000L, 128L);
         pack.addGenerator(api, Machines.MAGMA_GENERATOR, "magma_generator", 32000L, 256L);
 
@@ -79,6 +82,36 @@ public final class MachineBehaviors {
                                 .energy(EnergyNodeType.GENERATOR, capacity)
                                 .logic(ctx -> new GeneratorLogic(key, requireEnergy(ctx), ept))
                                 .build());
+    }
+
+    private void addSolarGenerator(
+            SlimefunApi api, SlimefunItemId id, String key, long capacity, long perTick) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        GeneratorLogic logic = new GeneratorLogic(key, node, perTick);
+        api.ticker().register(logic);
+        generators.put(key, logic);
+        behaviors.add(logic);
+
+        final long ept = perTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> placeSolar(ctx, ept))
+                                .build());
+    }
+
+    private static TickingMachine placeSolar(PlacedMachineContext ctx, long energyPerTick) {
+        WorldEnvironmentView env = ctx.requireEnvironment();
+        MachineLocation loc = ctx.location();
+        return new SolarPanelLogic(
+                requireEnergy(ctx),
+                env,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                energyPerTick);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

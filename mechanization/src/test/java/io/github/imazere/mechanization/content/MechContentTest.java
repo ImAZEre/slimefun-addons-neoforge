@@ -59,7 +59,13 @@ class MechContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Nuclear.REACTOR_CORE));
         assertTrue(api.machineDefinitions().isRegistered(Machines.WOODEN_FLUID_TANK));
         assertTrue(api.machineDefinitions().isRegistered(Machines.FLUID_PIPE));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.FLUID_ACCUMULATOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.LIGHTNING_GENERATOR));
         assertTrue(api.machineDefinitions().get(Machines.WOODEN_FLUID_TANK).orElseThrow().hasFluidTank());
+        assertTrue(api.machineDefinitions().get(Machines.FLUID_ACCUMULATOR).orElseThrow().hasFluidTank());
+        assertTrue(api.machineDefinitions().get(Nuclear.HEAT_EXCHANGER).orElseThrow().hasFluidTank());
+        assertTrue(api.machineDefinitions().get(Nuclear.STEAM_CONDENSER).orElseThrow().hasFluidTank());
+        assertTrue(api.machineDefinitions().get(Machines.LIGHTNING_GENERATOR).orElseThrow().hasLogic());
         assertTrue(api.machineDefinitions().get(Assembly.MSS_TERMINAL).orElseThrow().hasStorage());
         assertTrue(api.machineDefinitions().get(Assembly.MSS_DRIVE_BAY).orElseThrow().hasStorage());
         assertTrue(api.menus().hasPreset(Machines.ELECTRIC_FURNACE));

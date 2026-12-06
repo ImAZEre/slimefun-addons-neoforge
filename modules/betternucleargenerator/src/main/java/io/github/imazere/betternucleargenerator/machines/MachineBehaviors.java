@@ -33,7 +33,7 @@ public final class MachineBehaviors {
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
         pack.addConsumer(api, Machines.FUEL_ENRICHER, "fuel_enricher", 8000L, 48L, 15);
-        pack.addConsumer(api, Machines.COOLANT_INJECTOR, "coolant_injector", 10000L, 64L, 20);
+        pack.addFluidConsumer(api, Machines.COOLANT_INJECTOR, "coolant_injector", 10000L, 64L, 20, 16_000L);
         pack.addGenerator(api, Machines.NUCLEAR_REACTOR, "nuclear_reactor", 4000L, 32L);
 
         return pack;
@@ -59,6 +59,32 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> new ElectricConsumerLogic(key, requireEnergy(ctx), ept, tpc))
+                                .build());
+    }
+
+    private void addFluidConsumer(
+            SlimefunApi api,
+            SlimefunItemId id,
+            String key,
+            long capacity,
+            long perTick,
+            int ticksPerCycle,
+            long fluidCapacityMb) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        ElectricConsumerLogic logic = new ElectricConsumerLogic(key, node, perTick, ticksPerCycle);
+        api.ticker().register(logic);
+        consumers.put(key, logic);
+        behaviors.add(logic);
+
+        final long ept = perTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .fluidTank(fluidCapacityMb, "minecraft:water")
                                 .logic(ctx -> new ElectricConsumerLogic(key, requireEnergy(ctx), ept, tpc))
                                 .build());
     }
