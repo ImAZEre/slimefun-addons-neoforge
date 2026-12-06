@@ -44,5 +44,20 @@ public final class FoxyMenus {
                         .inputSlots(10, 11, 12, 19, 20, 21)
                         .outputSlots(15, 16, 24, 25)
                         .build());
+
+        // Sacrificial altar: mat = catalyst + result; ring bricks = 1-slot pedestals.
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE)
+                        .title("Sacrificial Altar")
+                        .rows(3)
+                        .inputSlots(11)
+                        .outputSlots(15)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS)
+                        .title("Sacrificial Pedestal")
+                        .rows(1)
+                        .inputSlots(4)
+                        .build());
     }
 }

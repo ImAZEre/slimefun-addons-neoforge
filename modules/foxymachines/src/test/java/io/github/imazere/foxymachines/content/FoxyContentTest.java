@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -21,12 +22,18 @@ import io.github.imazere.foxymachines.machines.ImprovementChamberLogic;
 import io.github.imazere.foxymachines.machines.ImprovementForgeLogic;
 import io.github.imazere.foxymachines.machines.MachineBehaviors;
 import io.github.imazere.foxymachines.machines.PotionMixerLogic;
+import io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.combat.DamageContext;
 import io.github.imazere.slimefun.api.combat.DamageType;
 import io.github.imazere.slimefun.api.event.BlockBreakContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
+import io.github.imazere.slimefun.api.multiblock.MatchedMultiblock;
+import io.github.imazere.slimefun.api.multiblock.StructureFacing;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
+import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /** Deepen catalog registration against an in-memory {@link SlimefunApi}. */
@@ -64,6 +71,8 @@ class FoxyContentTest {
         assertTrue(api.wireless().channelCount() >= 1);
         assertTrue(api.menus().hasPreset(Machines.ELECTRIC_FURNACE));
         assertTrue(api.menus().hasPreset(Machines.IMPROVEMENT_FORGE));
+        assertTrue(api.menus().hasPreset(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE));
+        assertTrue(api.menus().hasPreset(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS));
         assertTrue(
                 api.multiblocks()
                         .isRegistered(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE));
@@ -166,6 +175,116 @@ class FoxyContentTest {
             assertTrue(api.ticker().runTick() >= 1);
         }
         assertEquals(1, logic.mixCycles());
+    }
+
+    @Test
+    void sacrificialAltarCraftsFromMatAndPedestalMenus() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        FoxyContent.register(api, bridge());
+
+        int ox = 8;
+        int oy = 64;
+        int oz = 8;
+        var mat = api.menus()
+                .create(
+                        MachineLocation.of("overworld", ox, oy, oz),
+                        Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE);
+        mat.set(
+                io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.MAT_CATALYST_SLOT,
+                LogicalItemStack.ofSlimefun(Materials.BLOOD, 1));
+
+        int[][] offsets = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (int[] offset : offsets) {
+            api.menus()
+                    .create(
+                            MachineLocation.of(
+                                    "overworld", ox + offset[0], oy + offset[1], oz + offset[2]),
+                            Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS);
+        }
+
+        var matched = new MatchedMultiblock(
+                api.multiblocks()
+                        .get(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE)
+                        .orElseThrow(),
+                ox,
+                oy,
+                oz,
+                StructureFacing.NORTH);
+        assertTrue(
+                io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.tryCraft(
+                                api.menus(), api.recipes(), matched)
+                        .isPresent());
+        assertTrue(
+                mat.get(io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.MAT_CATALYST_SLOT)
+                        .isEmpty());
+        assertEquals(
+                Materials.CURSED_SHARD,
+                mat.get(io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.MAT_OUTPUT_SLOT)
+                        .slimefunId()
+                        .orElseThrow());
+    }
+
+    @Test
+    void sacrificialAltarConsumesPedestalOfferings() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        FoxyContent.register(api, bridge());
+
+        // Extra ritual: BLOOD catalyst + MAGIC_LUMP_5 pedestal → EQUANIMOUS_GEM
+        api.recipes()
+                .register(
+                        new SlimefunRecipe(
+                                Materials.EQUANIMOUS_GEM,
+                                RecipeType.ANCIENT_ALTAR,
+                                List.of(Materials.BLOOD, Materials.MAGIC_LUMP_5)));
+
+        int ox = 16;
+        int oy = 70;
+        int oz = 16;
+        var mat = api.menus()
+                .create(
+                        MachineLocation.of("minecraft:overworld", ox, oy, oz),
+                        Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE);
+        mat.set(
+                io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.MAT_CATALYST_SLOT,
+                LogicalItemStack.ofSlimefun(Materials.BLOOD, 1));
+
+        var north = api.menus()
+                .create(
+                        MachineLocation.of("minecraft:overworld", ox, oy, oz - 1),
+                        Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS);
+        north.set(
+                io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.PEDESTAL_SLOT,
+                LogicalItemStack.ofSlimefun(Materials.MAGIC_LUMP_5, 1));
+        for (int[] offset : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}}) {
+            api.menus()
+                    .create(
+                            MachineLocation.of(
+                                    "minecraft:overworld",
+                                    ox + offset[0],
+                                    oy + offset[1],
+                                    oz + offset[2]),
+                            Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS);
+        }
+
+        var matched = new MatchedMultiblock(
+                api.multiblocks()
+                        .get(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE)
+                        .orElseThrow(),
+                ox,
+                oy,
+                oz,
+                StructureFacing.NORTH);
+        assertTrue(
+                io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.tryCraft(
+                                api.menus(), api.recipes(), matched)
+                        .isPresent());
+        assertTrue(north.get(io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.PEDESTAL_SLOT)
+                .isEmpty());
+        assertEquals(
+                Materials.EQUANIMOUS_GEM,
+                mat.get(io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.MAT_OUTPUT_SLOT)
+                        .slimefunId()
+                        .orElseThrow());
     }
 
     private static UUID playerUuid() {

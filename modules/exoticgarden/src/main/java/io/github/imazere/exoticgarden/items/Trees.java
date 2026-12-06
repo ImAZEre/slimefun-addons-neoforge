@@ -12,7 +12,9 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 /**
  * Full ExoticGarden fruit-tree catalog (upstream registerTree).
  *
- * <p>Schematic worldgen / tree growth remain TODO pending core worldgen APIs.
+ * <p>Structure NBT packs live under {@code data/exoticgarden/structure/trees/} (wired via
+ * {@code schematicId}); sapling {@code placeBlock} remains the marker fallback. Sapling-use tree
+ * growth is still open.
  */
 public final class Trees {
     public static final SlimefunItemId OAK_APPLE = EgIds.id("oak_apple");
