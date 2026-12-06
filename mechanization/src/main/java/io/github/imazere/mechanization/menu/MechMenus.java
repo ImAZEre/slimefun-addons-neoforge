@@ -27,8 +27,22 @@ public final class MechMenus {
                         .outputSlots(14, 15, 16)
                         .build());
         menus.registerPreset(
+                BlockMenuPreset.builder(Machines.ARC_FURNACE)
+                        .title("Arc Furnace")
+                        .rows(3)
+                        .inputSlots(10, 11, 12)
+                        .outputSlots(14, 15, 16)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.GRINDER)
                         .title("Grinder")
+                        .rows(3)
+                        .inputSlots(11)
+                        .outputSlots(15)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.CASTING_BASIN)
+                        .title("Casting Basin")
                         .rows(3)
                         .inputSlots(11)
                         .outputSlots(15)

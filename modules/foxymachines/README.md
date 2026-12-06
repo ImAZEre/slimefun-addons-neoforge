@@ -27,11 +27,14 @@ Registers **84** Slimefun item IDs (upstream `Items.java` stacks plus first-slic
 
 ### Explicitly skipped
 
-Dynamic `GHOST_BLOCK_*` variants and `_UI_*` placeholders (one `ghost_block_remover` registered).
+Dynamic `GHOST_BLOCK_*` Material family and `_UI_*` menu panes (cosmetic / ARR). One
+`ghost_block_remover` is registered; forcefield engines seed gameplay ghosts into
+`GhostBlockStore` for remover UX.
 
 ### Remaining (needs core API)
 
-Chunk keep-alive, forcefield world barrier, sacrificial altar rituals, tool/weapon listeners, textures (`slimefun-resourcepack`).
+Chunk keep-alive, forcefield world barrier / FallingBlock entities, full altar depth beyond
+catalyst deposit, tool/weapon world FX, textures (`slimefun-resourcepack`).
 
 ## Build
 

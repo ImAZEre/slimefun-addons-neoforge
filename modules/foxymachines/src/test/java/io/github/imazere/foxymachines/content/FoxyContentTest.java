@@ -17,6 +17,8 @@ import io.github.imazere.foxymachines.guide.FoxyGuide;
 import io.github.imazere.foxymachines.items.Gear;
 import io.github.imazere.foxymachines.items.Machines;
 import io.github.imazere.foxymachines.items.Materials;
+import io.github.imazere.foxymachines.items.Tools;
+import io.github.imazere.foxymachines.listeners.FoxyListeners;
 import io.github.imazere.foxymachines.machines.ElectricFurnaceLogic;
 import io.github.imazere.foxymachines.machines.ElectricGoldRefineryLogic;
 import io.github.imazere.foxymachines.machines.ImprovementChamberLogic;
@@ -461,6 +463,27 @@ class FoxyContentTest {
         assertEquals(
                 Materials.CURSED_SHARD,
                 mat.get(SacrificialAltarRitual.MAT_OUTPUT_SLOT).slimefunId().orElseThrow());
+    }
+
+    @Test
+    void forcefieldGhostsAreRemovable() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        FoxyContent.register(api, bridge());
+        FoxyListeners.GHOSTS.clear();
+
+        UUID player = playerUuid();
+        assertTrue(
+                api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.FORCEFIELD_ENGINE, player, "tester", 5, 70, 5, true, null)));
+        assertTrue(FoxyListeners.GHOSTS.contains(MachineLocation.of("overworld", 5, 71, 5)));
+
+        ItemUseContext remover =
+                new ItemUseContext(
+                        Tools.GHOST_BLOCK_REMOVER, player, "tester", true, 5, 71, 5, "forcefield_shell");
+        assertTrue(api.listeners().dispatchItemUse(remover));
+        assertFalse(FoxyListeners.GHOSTS.contains(MachineLocation.of("overworld", 5, 71, 5)));
     }
 
     private static UUID playerUuid() {

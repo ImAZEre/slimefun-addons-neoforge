@@ -1,12 +1,15 @@
 package io.github.imazere.foxymachines.listeners;
 
+import io.github.imazere.foxymachines.ghost.GhostBlockStore;
 import io.github.imazere.foxymachines.items.Gear;
 import io.github.imazere.foxymachines.items.Machines;
 import io.github.imazere.foxymachines.items.Tools;
 import io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
+import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 
 /**
  * Registers item-use / block-interact listeners for FoxyMachines gear, tools, and machines.
@@ -15,9 +18,14 @@ import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
  * {@code FoxyWirelessWiring}; listeners claim use/interact events for research gates + wiring tests.
  * Block interacts on menu machines return {@code false} (or cancel only when research is denied) so
  * NeoForge does not skip {@code MachineBlock.openMenu}. Sacrificial mat deposits catalysts then
- * returns {@code false} for the same reason.
+ * returns {@code false} for the same reason. Forcefield engines seed gameplay ghosts into {@link
+ * GhostBlockStore}; {@code ghost_block_remover} clears targeted ghosts (dynamic {@code
+ * GHOST_BLOCK_*} / {@code _UI_*} catalog markers stay intentional skips).
  */
 public final class FoxyListeners {
+    /** Shared gameplay ghost registry (forcefield shells, etc.). */
+    public static final GhostBlockStore GHOSTS = new GhostBlockStore();
+
     private FoxyListeners() {}
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide, BlockMenuRegistry menus) {
@@ -40,7 +48,7 @@ public final class FoxyListeners {
         listeners.onItemUse(Tools.REMOTE_CONTROLLER, ctx -> true);
         listeners.onItemUse(Tools.FILL_WAND, ctx -> true);
         listeners.onItemUse(Tools.SPONGE_WAND, ctx -> true);
-        listeners.onItemUse(Tools.GHOST_BLOCK_REMOVER, ctx -> true);
+        listeners.onItemUse(Tools.GHOST_BLOCK_REMOVER, FoxyListeners::removeGhost);
 
         listeners.onToolBreak(
                 Gear.CURSED_SWORD,
@@ -67,7 +75,16 @@ public final class FoxyListeners {
                         !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.IMPROVEMENT_FORGE));
-        listeners.onBlockInteract(Machines.FORCEFIELD_ENGINE, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.FORCEFIELD_ENGINE,
+                ctx -> {
+                    // Seed a gameplay ghost shell above the engine for remover tests / UX.
+                    GHOSTS.place(
+                            MachineLocation.of("overworld", ctx.x(), ctx.y() + 1, ctx.z()),
+                            Machines.FORCEFIELD_ENGINE,
+                            "forcefield_shell");
+                    return true;
+                });
         listeners.onBlockInteract(
                 Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE,
                 ctx -> {
@@ -87,5 +104,19 @@ public final class FoxyListeners {
                     // false → do not cancel useBlock so BoundMachine menus still open.
                     return false;
                 });
+    }
+
+    static boolean removeGhost(ItemUseContext ctx) {
+        if (!ctx.hasTargetBlock()) {
+            return true;
+        }
+        MachineLocation target =
+                MachineLocation.of(
+                        "overworld",
+                        ctx.targetX().orElseThrow(),
+                        ctx.targetY().orElseThrow(),
+                        ctx.targetZ().orElseThrow());
+        GHOSTS.remove(target);
+        return true;
     }
 }

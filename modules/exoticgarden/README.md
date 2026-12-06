@@ -29,12 +29,14 @@ Registration goes through core `SlimefunApi` + a module-local `MinecraftItemBrid
 - `SaplingGrowthLogic` ×11 saplings + `MachineDefinition` place→BE factories
 - Item-use / block-interact / break listeners for all saplings
 - Structure NBT packs under `data/exoticgarden/structure/trees/` converted from upstream GPL `*_TREE.schematic` (paste via schematicId)
+- Tree fruits register as **BoundBlock** and are embedded in tree NBT palettes (`exoticgarden:<fruit>`); ARR player-head skins remain pack residual
 
 ### Explicit TODOs (need new core / world APIs)
 
 - In-world StructureTemplate paste on grow (logical tick + NBT shipped; live paste residual)
 - Harvest listeners / android compatibility beyond claim stubs
 - Food hunger / potion components (food bridge)
+- Invent soft-ids (`*_BERRY` / vegetable `*_PLANT`) — never upstream-registered; skip
 - Vanilla + Slimefun-core stack matching in recipes (ice, flour, cheese, dusts, …)
 - Kitchen multiblock interaction (furnace/dispenser layout)
 - Textures / player-head models ([slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack))

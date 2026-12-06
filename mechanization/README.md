@@ -36,6 +36,13 @@ BlockMenu presets, guide groups, reactor multiblock, listeners).
 
 - **Energy:** copper / conductive / super-conductive cables as `CONNECTOR` nodes with
   datapack transfer rates (256 / 2048 / max-int), multi-hop loss, and neighbor auto-link
-- **Fluids:** typed pipe edges + heat-exchanger ↔ steam-condenser steam loop
+  (addon BFS; core `EnergyNetwork` stays direct-neighbor stub)
+- **Fluids:** typed pipe edges + heat-exchanger ↔ steam-condenser steam loop; molten vial
+  `PortableFluidContents` caps at 1000 mB (Fluid.ITEM bridge residual)
 - **MSS:** shared storage pool, item-filter whitelist, item-pipe reachability to drive bay / terminal
-- **Nuclear heat:** fuel / control-rod / coolant / steam / radiation / spent-rod loop on reactor core
+- **Nuclear:** fuel / control-rod / coolant / steam / radiation / spent-rod + radial heat rings /
+  neutron flux / meltdown grief config on reactor core
+- **Recipes:** alloy / arc / grinder / casting / centrifuge books + `ProcessingConsumerLogic` place→BE
+- **Gadgets:** jetpack thrust, drill break-speed, EPAC shot drain via core `ItemCharge`
+- **Worldgen:** tin / titanium / uranium ore defs (Y aligned to datapack) + logical chunk-scan helper
+- **GUI:** arc / casting presets + logical `MechMenuSync` slot push/pull helpers

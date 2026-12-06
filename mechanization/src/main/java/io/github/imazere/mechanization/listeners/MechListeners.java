@@ -61,6 +61,8 @@ public final class MechListeners {
             MechStorageWiring storage) {
         Objects.requireNonNull(named, "named");
         Objects.requireNonNull(api, "api");
+        // Gadgets claim use; runtime charge drain lives in MechJetpackLogic / MechDrillLogic /
+        // MechEpacLogic (core ItemCharge) — listeners stay true so NeoForge events fire.
         listeners.onItemUse(Gadgets.DRILL, ctx -> true);
         listeners.onItemUse(Gadgets.EPAC, ctx -> true);
         listeners.onItemUse(Gadgets.JETPACK, ctx -> true);
@@ -69,11 +71,23 @@ public final class MechListeners {
         listeners.onItemUse(Materials.WRENCH, ctx -> true);
         listeners.onItemUse(Materials.MULTIMETER, ctx -> true);
         listeners.onItemUse(Materials.PIPE_WRENCH, ctx -> linkWithPipeWrench(api, energy, storage, ctx));
+        // Molten / utility vials: claim use so Fluid.ITEM drain/fill bridges can attach.
+        listeners.onItemUse(Materials.VIAL, ctx -> true);
+        listeners.onItemUse(Materials.VIAL_OF_WATER, ctx -> true);
+        listeners.onItemUse(Materials.VIAL_OF_LAVA, ctx -> true);
+        listeners.onItemUse(Materials.VIAL_OF_MOLTEN_IRON, ctx -> true);
+        listeners.onItemUse(Materials.VIAL_OF_MOLTEN_STEEL, ctx -> true);
+        listeners.onItemUse(Materials.VIAL_OF_STEAM, ctx -> true);
 
         listeners.onToolBreak(Gadgets.DRILL, ctx -> true);
 
         listeners.onBlockInteract(Machines.TELEPORTER, ctx -> useTeleporter(named, ctx));
         listeners.onBlockInteract(Machines.QUARRY, ctx -> false);
+        listeners.onBlockInteract(Machines.ALLOY_FURNACE, ctx -> false);
+        listeners.onBlockInteract(Machines.ARC_FURNACE, ctx -> false);
+        listeners.onBlockInteract(Machines.GRINDER, ctx -> false);
+        listeners.onBlockInteract(Machines.CASTING_BASIN, ctx -> false);
+        listeners.onBlockInteract(Nuclear.CENTRIFUGE, ctx -> false);
         listeners.onBlockInteract(Gadgets.TINKER_TABLE, ctx -> false);
         listeners.onBlockInteract(Gadgets.CHARGING_STATION, ctx -> false);
         listeners.onBlockInteract(
