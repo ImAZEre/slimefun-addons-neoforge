@@ -1,8 +1,10 @@
 package io.github.imazere.supreme.guide;
 
 import io.github.imazere.supreme.Supreme;
+import io.github.imazere.supreme.items.Cards;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
+import io.github.imazere.supreme.items.ThorniumGear;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
 import io.github.imazere.slimefun.api.guide.Research;
@@ -15,10 +17,13 @@ public final class SupremeGuide {
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId GROUP_ENERGY = id("guide_energy");
     public static final SlimefunItemId GROUP_GEAR = id("guide_gear");
+    public static final SlimefunItemId GROUP_CARDS = id("guide_cards");
 
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId RESEARCH_FORGE = id("research_forge");
     public static final SlimefunItemId RESEARCH_POWER = id("research_power");
+    public static final SlimefunItemId RESEARCH_GEAR = id("research_gear");
+    public static final SlimefunItemId RESEARCH_CARDS = id("research_cards");
 
     private SupremeGuide() {}
 
@@ -85,7 +90,24 @@ public final class SupremeGuide {
                                         Materials.ADAMANTIUM_PICKAXE,
                                         Materials.TITANIUM_SWORD,
                                         Materials.AURUM_SWORD,
+                                        ThorniumGear.THORNIUM_SWORD,
+                                        ThorniumGear.THORNIUM_HELMET,
                                         Materials.MOB_COLLECTOR_TOOL_I)
+                                .build());
+        guide.itemGroups()
+                .register(
+                        ItemGroup.builder(GROUP_CARDS)
+                                .displayName("Production Cards")
+                                .parent(GROUP_ROOT)
+                                .tier(2)
+                                .items(
+                                        Materials.CENTER_CARD_SIMPLE,
+                                        Materials.CENTER_CARD_ADVANCED,
+                                        Materials.CENTER_CARD_ULTIMATE,
+                                        Cards.CARD_IRON,
+                                        Cards.CARD_STEEL,
+                                        Cards.CARD_ELECTRIC_MOTOR,
+                                        Cards.CARD_DIAMOND)
                                 .build());
 
         guide.researches()
@@ -108,6 +130,20 @@ public final class SupremeGuide {
                                 .displayName("Supreme Power")
                                 .cost(50)
                                 .unlock(Machines.AQUA_GENERATOR, Machines.SUPREME_GENERATOR)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_GEAR)
+                                .displayName("Thornium Gear")
+                                .cost(45)
+                                .unlock(ThorniumGear.THORNIUM_SWORD, ThorniumGear.THORNIUM_CHESTPLATE)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_CARDS)
+                                .displayName("Machine Cards")
+                                .cost(30)
+                                .unlock(Cards.CARD_IRON, Cards.CARD_STEEL)
                                 .build());
     }
 

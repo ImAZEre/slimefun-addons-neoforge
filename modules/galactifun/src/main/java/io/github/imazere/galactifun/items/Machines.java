@@ -53,6 +53,7 @@ public final class Machines {
     public static final SlimefunItemId STARGATE_CONTROLLER = id("stargate_controller");
     public static final SlimefunItemId OBSERVATORY = id("observatory");
     public static final SlimefunItemId PLANETARY_ANALYZER = id("planetary_analyzer");
+    public static final SlimefunItemId SPACE_SUIT_UPGRADER = id("space_suit_upgrader");
 
     private Machines() {}
 
@@ -90,6 +91,7 @@ public final class Machines {
         registerBlock(bridge, items, STARGATE_CONTROLLER, "Stargate Controller");
         registerBlock(bridge, items, OBSERVATORY, "Observatory");
         registerBlock(bridge, items, PLANETARY_ANALYZER, "Planetary Analyzer");
+        registerBlock(bridge, items, SPACE_SUIT_UPGRADER, "Space Suit Upgrader");
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
@@ -131,6 +133,9 @@ public final class Machines {
                 List.of(Materials.LUNAR_GLASS, Materials.LAPIS_CIRCUIT)));
         recipes.register(new SlimefunRecipe(PLANETARY_ANALYZER, RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.ADVANCED_PROCESSING_UNIT, Materials.GLOWSTONE_CIRCUIT)));
+        recipes.register(new SlimefunRecipe(SPACE_SUIT_UPGRADER, RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(Materials.ADVANCED_PROCESSING_UNIT, Materials.LIFE_SUPPORT_MODULE,
+                        Materials.HEAVY_DUTY_SHEET)));
     }
 
     private static void registerBlock(

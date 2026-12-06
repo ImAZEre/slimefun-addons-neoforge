@@ -57,6 +57,9 @@ class WarfareContentTest {
         assertTrue(api.menus().hasPreset(Machines.ARMORY_BENCH));
         assertTrue(api.guide().itemGroups().get(WarfareGuide.GROUP_ROOT).isPresent());
         assertTrue(api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).isPresent());
+        assertTrue(api.guide().researches().get(WarfareGuide.RESEARCH_HEAVY_WEAPONS).isPresent());
+        assertTrue(api.guide().researches().get(WarfareGuide.RESEARCH_EXPLOSIVES).isPresent());
+        assertEquals(5, api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).orElseThrow().unlockedItems().size());
         assertTrue(api.listeners().itemUseListenerCount() >= 1);
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
         assertEquals(1, api.worldgen().oreCount());

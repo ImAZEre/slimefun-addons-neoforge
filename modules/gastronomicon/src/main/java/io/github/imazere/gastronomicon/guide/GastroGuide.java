@@ -22,6 +22,7 @@ public final class GastroGuide {
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId RESEARCH_KITCHEN = id("research_kitchen");
     public static final SlimefunItemId RESEARCH_HARVEST = id("research_harvest");
+    public static final SlimefunItemId RESEARCH_DISHES = id("research_dishes");
 
     private GastroGuide() {}
 
@@ -77,7 +78,15 @@ public final class GastroGuide {
                                 .displayName("Dishes")
                                 .parent(GROUP_ROOT)
                                 .tier(1)
-                                .items(Foods.GREEK_SALAD)
+                                .items(
+                                        Foods.GREEK_SALAD,
+                                        Foods.PBJ_SANDWICH,
+                                        Foods.AVOCADO_TOAST,
+                                        Foods.PAN_SEARED_SALMON,
+                                        Foods.CHICKEN_PESTO_PASTA,
+                                        Foods.CHICKEN_NOODLE_SOUP,
+                                        Foods.CREAM_OF_MUSHROOM_SOUP,
+                                        Foods.TEMPURA_SHRIMP)
                                 .build());
 
         guide.researches()
@@ -100,6 +109,13 @@ public final class GastroGuide {
                                 .displayName("Harvest Tools")
                                 .cost(20)
                                 .unlock(Tools.WOODEN_SICKLE, Tools.STEEL_SICKLE)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_DISHES)
+                                .displayName("Signature Dishes")
+                                .cost(30)
+                                .unlock(Foods.GREEK_SALAD, Foods.CHICKEN_PESTO_PASTA)
                                 .build());
     }
 

@@ -3,6 +3,7 @@ package io.github.imazere.galactifun.guide;
 import io.github.imazere.galactifun.Galactifun;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.Materials;
+import io.github.imazere.galactifun.items.RocketsAndSuits;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
 import io.github.imazere.slimefun.api.guide.Research;
@@ -14,10 +15,14 @@ public final class GalGuide {
     public static final SlimefunItemId GROUP_MATERIALS = id("guide_materials");
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId GROUP_SPACE = id("guide_space");
+    public static final SlimefunItemId GROUP_ROCKETS = id("guide_rockets");
+    public static final SlimefunItemId GROUP_SUITS = id("guide_suits");
 
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId RESEARCH_WORKSHOP = id("research_workshop");
     public static final SlimefunItemId RESEARCH_FUSION = id("research_fusion");
+    public static final SlimefunItemId RESEARCH_ROCKETS = id("research_rockets");
+    public static final SlimefunItemId RESEARCH_SUITS = id("research_suits");
 
     private GalGuide() {}
 
@@ -77,6 +82,33 @@ public final class GalGuide {
                                         Machines.OXYGEN_SEALER)
                                 .build());
 
+        guide.itemGroups()
+                .register(
+                        ItemGroup.builder(GROUP_ROCKETS)
+                                .displayName("Rockets")
+                                .parent(GROUP_ROOT)
+                                .tier(2)
+                                .items(
+                                        RocketsAndSuits.ROCKET_TIER_ONE,
+                                        RocketsAndSuits.ROCKET_TIER_TWO,
+                                        RocketsAndSuits.ROCKET_TIER_THREE,
+                                        RocketsAndSuits.ION_ROCKET)
+                                .build());
+        guide.itemGroups()
+                .register(
+                        ItemGroup.builder(GROUP_SUITS)
+                                .displayName("Space Suits")
+                                .parent(GROUP_ROOT)
+                                .tier(2)
+                                .items(
+                                        RocketsAndSuits.SPACE_SUIT_HELMET,
+                                        RocketsAndSuits.SPACE_SUIT_CHEST,
+                                        RocketsAndSuits.SPACE_SUIT_PANTS,
+                                        RocketsAndSuits.SPACE_SUIT_BOOTS,
+                                        Machines.SPACE_SUIT_UPGRADER,
+                                        RocketsAndSuits.HEAT_RESISTANCE_UPGRADE)
+                                .build());
+
         guide.researches()
                 .register(
                         Research.builder(RESEARCH_BASICS)
@@ -97,6 +129,20 @@ public final class GalGuide {
                                 .displayName("Fusion Power")
                                 .cost(50)
                                 .unlock(Machines.FUSION_REACTOR, Materials.FUSION_PELLET)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_ROCKETS)
+                                .displayName("Chemical Rockets")
+                                .cost(40)
+                                .unlock(RocketsAndSuits.ROCKET_TIER_ONE, RocketsAndSuits.ROCKET_TIER_TWO)
+                                .build());
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_SUITS)
+                                .displayName("Space Suit Systems")
+                                .cost(35)
+                                .unlock(RocketsAndSuits.SPACE_SUIT_CHEST, Machines.SPACE_SUIT_UPGRADER)
                                 .build());
     }
 
