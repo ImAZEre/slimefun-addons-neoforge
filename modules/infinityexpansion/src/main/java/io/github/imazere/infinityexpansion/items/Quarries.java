@@ -13,16 +13,26 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Full InfinityExpansion quarry tiers + oscillators.
+ *
+ * <p>Upstream {@code Oscillator.create} builds ids as {@code QUARRY_OSCILLATOR_} + {@code
+ * Material.name()} (e.g. {@code QUARRY_OSCILLATOR_DIAMOND}). The five concrete oscillators below
+ * match those ids. Inventory feature {@code QUARRY_OSCILLATOR_} (string-concat prefix only) is an
+ * extractor artifact — intentional skip, not a missing catalog item.
  */
 public final class Quarries {
     public static final SlimefunItemId BASIC_QUARRY = id("basic_quarry");
     public static final SlimefunItemId ADVANCED_QUARRY = id("advanced_quarry");
     public static final SlimefunItemId VOID_QUARRY = id("void_quarry");
     public static final SlimefunItemId INFINITY_QUARRY = id("infinity_quarry");
+    /** Upstream {@code QUARRY_OSCILLATOR_DIAMOND}. */
     public static final SlimefunItemId DIAMOND_OSCILLATOR = id("quarry_oscillator_diamond");
+    /** Upstream {@code QUARRY_OSCILLATOR_REDSTONE}. */
     public static final SlimefunItemId REDSTONE_OSCILLATOR = id("quarry_oscillator_redstone");
+    /** Upstream {@code QUARRY_OSCILLATOR_LAPIS}. */
     public static final SlimefunItemId LAPIS_OSCILLATOR = id("quarry_oscillator_lapis");
+    /** Upstream {@code QUARRY_OSCILLATOR_QUARTZ}. */
     public static final SlimefunItemId QUARTZ_OSCILLATOR = id("quarry_oscillator_quartz");
+    /** Upstream {@code QUARRY_OSCILLATOR_EMERALD}. */
     public static final SlimefunItemId EMERALD_OSCILLATOR = id("quarry_oscillator_emerald");
 
     private Quarries() {}

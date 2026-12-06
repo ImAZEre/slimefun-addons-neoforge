@@ -15,8 +15,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 /**
  * Full DynaTech generators and machines catalog (placeable blocks).
  *
- * <p>Deepen IDs kept for {@code hydro_turbine}, {@code culinary_generator},
- * {@code growth_chamber_mk2}. Wireless / waterlogging / bee-hive world APIs are TODO.
+ * <p>Deepen IDs kept for {@code hydro_turbine}, {@code growth_chamber_mk2}. Wireless / waterlogging / bee-hive world APIs are TODO.
  */
 public final class Machines {
     public static final SlimefunItemId WATER_MILL = id("water_mill");
@@ -26,7 +25,7 @@ public final class Machines {
     public static final SlimefunItemId EGG_MILL = id("egg_mill");
     public static final SlimefunItemId EGG_MILL_2 = id("egg_mill_2");
     public static final SlimefunItemId CHIPPING_GENERATOR = id("durability_generator");
-    public static final SlimefunItemId CULINARY_GENERATOR = id("culinary_generator");
+    public static final SlimefunItemId CULINARY_GENERATOR = id("food_generator");
     public static final SlimefunItemId STARDUST_REACTOR = id("stardust_generator");
     public static final SlimefunItemId GROWTH_CHAMBER = id("growth_chamber");
     public static final SlimefunItemId GROWTH_CHAMBER_OCEAN = id("ocean_growth_chamber");
@@ -102,26 +101,57 @@ public final class Machines {
                 WATER_MILL,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.IRON_MACHINE_CORE, Materials.STAINLESS_STEEL_ROTOR)));
+        // Upstream WATER_MILL_REPAIR / WATER_MILL_2_REPAIR (degraded → restored mill).
+        recipes.register(new SlimefunRecipe(
+                WATER_MILL,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(
+                        Materials.STAINLESS_STEEL_INGOT,
+                        Materials.DEGRADED_WATER_MILL,
+                        Materials.STAINLESS_STEEL_ROTOR)));
         recipes.register(new SlimefunRecipe(
                 WIND_MILL,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.IRON_MACHINE_CORE, Materials.STAINLESS_STEEL_ROTOR)));
         recipes.register(new SlimefunRecipe(
+                WIND_MILL,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(Materials.DEGRADED_WIND_MILL, Materials.STAINLESS_STEEL_INGOT)));
+        recipes.register(new SlimefunRecipe(
                 HYDRO_TURBINE,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.DIAMOND_MACHINE_CORE, Materials.STAINLESS_STEEL_ROTOR, Materials.ENERGY_REGULATORY_CIRCUIT)));
+        recipes.register(new SlimefunRecipe(
+                HYDRO_TURBINE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(
+                        Materials.STAINLESS_STEEL_INGOT,
+                        Materials.DEGRADED_WATER_MILL_2,
+                        Materials.STAINLESS_STEEL_ROTOR)));
         recipes.register(new SlimefunRecipe(
                 WIND_MILL_2,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.DIAMOND_MACHINE_CORE, Materials.STAINLESS_STEEL_ROTOR, WIND_MILL)));
         recipes.register(new SlimefunRecipe(
+                WIND_MILL_2,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(Materials.DEGRADED_WIND_MILL_2, Materials.STAINLESS_STEEL_INGOT)));
+        recipes.register(new SlimefunRecipe(
                 EGG_MILL,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.IRON_MACHINE_CORE, Materials.ENERGY_REGULATORY_CIRCUIT)));
         recipes.register(new SlimefunRecipe(
+                EGG_MILL,
+                RecipeType.MAGIC_WORKBENCH,
+                List.of(Materials.DEGRADED_EGG_MILL)));
+        recipes.register(new SlimefunRecipe(
                 EGG_MILL_2,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.DIAMOND_MACHINE_CORE, EGG_MILL)));
+        recipes.register(new SlimefunRecipe(
+                EGG_MILL_2,
+                RecipeType.MAGIC_WORKBENCH,
+                List.of(Materials.DEGRADED_EGG_MILL_2)));
         recipes.register(new SlimefunRecipe(
                 CHIPPING_GENERATOR,
                 RecipeType.ENHANCED_CRAFTING_TABLE,

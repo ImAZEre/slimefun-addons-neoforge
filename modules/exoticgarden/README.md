@@ -24,15 +24,19 @@ Registers essentially the entire upstream ExoticGarden item roster (plants, frui
 
 Registration goes through core `SlimefunApi` + a module-local `MinecraftItemBridge`. Growth / Kitchen logics use `MachineTickScheduler` / `TickingMachine`.
 
+### Sapling → tree growth (this fidelity slice)
+
+- `SaplingGrowthLogic` ×11 saplings + `MachineDefinition` place→BE factories
+- Item-use / block-interact / break listeners for all saplings
+- Structure NBT packs under `data/exoticgarden/structure/trees/` (paste via schematicId)
+
 ### Explicit TODOs (need new core / world APIs)
 
-- World BlockEntity placement auto-spawning tickers
-- Plant growth / harvest listeners / android compatibility
-- Sapling-use tree growth (structure NBT packs for worldgen are shipped)
+- In-world StructureTemplate paste on grow (logical tick + NBT shipped; live paste residual)
+- Harvest listeners / android compatibility beyond claim stubs
 - Food hunger / potion components (food bridge)
 - Vanilla + Slimefun-core stack matching in recipes (ice, flour, cheese, dusts, …)
 - Kitchen multiblock interaction (furnace/dispenser layout)
-- Item groups / researches / guide UI
 - Textures / player-head models ([slimefun-resourcepack](https://github.com/ImAZEre/slimefun-resourcepack))
 
 ## Build

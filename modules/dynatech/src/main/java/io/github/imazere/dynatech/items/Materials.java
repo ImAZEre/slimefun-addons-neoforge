@@ -45,6 +45,8 @@ public final class Materials {
     public static final SlimefunItemId STAINLESS_STEEL_INGOT = id("stainless_steel_ingot");
     public static final SlimefunItemId STAINLESS_STEEL_ROTOR = id("stainless_steel_rotor");
     public static final SlimefunItemId COAL_COKE = id("coal_coke");
+    /** Upstream GEO resource ({@code STARDUST_METEOR}); smelts to {@link #STAR_DUST}. */
+    public static final SlimefunItemId STARDUST_METEOR = id("stardust_meteor");
     public static final SlimefunItemId STAR_DUST = id("star_dust");
     public static final SlimefunItemId GHOSTLY_ESSENCE = id("ghostly_essence");
     public static final SlimefunItemId TESSERACTING_OBJ = id("tesseracting_object");
@@ -91,6 +93,7 @@ public final class Materials {
         bridge.registerBoundItem(items, item(STAINLESS_STEEL_INGOT, "Stainless Steel Ingot"));
         bridge.registerBoundItem(items, item(STAINLESS_STEEL_ROTOR, "Stainless Steel Rotor"));
         bridge.registerBoundItem(items, item(COAL_COKE, "Coal Coke"));
+        bridge.registerBoundItem(items, item(STARDUST_METEOR, "Stardust Meteor"));
         bridge.registerBoundItem(items, item(STAR_DUST, "Star Dust"));
         bridge.registerBoundItem(items, item(GHOSTLY_ESSENCE, "Ghostly Essence"));
         bridge.registerBoundItem(items, item(TESSERACTING_OBJ, "Tesseracting Object"));
@@ -167,8 +170,11 @@ public final class Materials {
                 List.of(STAINLESS_STEEL_INGOT, STAINLESS_STEEL_INGOT, STAINLESS_STEEL_INGOT)));
         recipes.register(new SlimefunRecipe(
                 COAL_COKE, RecipeType.SMELTERY, Collections.emptyList()));
+        // Upstream StarDustMeteor: GEO_MINER → STARDUST_METEOR; STAR_DUST recipe consumes meteor.
         recipes.register(new SlimefunRecipe(
-                STAR_DUST, RecipeType.NULL, Collections.emptyList()));
+                STARDUST_METEOR, new RecipeType("slimefun", "geo_miner"), Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(
+                STAR_DUST, RecipeType.SMELTERY, List.of(STARDUST_METEOR)));
         recipes.register(new SlimefunRecipe(
                 GHOSTLY_ESSENCE, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(
@@ -209,7 +215,7 @@ public final class Materials {
     }
 
     public static int catalogSize() {
-        return 35;
+        return 36;
     }
 
     private static SlimefunItemId id(String path) {

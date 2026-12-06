@@ -46,7 +46,9 @@ class DynaContentTest {
         assertTrue(api.items().contains(Materials.ANCIENT_MACHINE_CORE));
         assertTrue(api.items().contains(Materials.ENERGY_STORAGE_COMPONENT));
         assertTrue(api.items().contains(Materials.ROBOTIC_BEE));
+        assertTrue(api.items().contains(Materials.STARDUST_METEOR));
         assertTrue(api.items().contains(Materials.STAR_DUST));
+        assertTrue(api.items().contains(Machines.CULINARY_GENERATOR));
         assertTrue(api.items().contains(Machines.WATER_MILL));
         assertTrue(api.items().contains(Machines.HYDRO_TURBINE));
         assertTrue(api.items().contains(Machines.WIND_MILL_2));
@@ -114,7 +116,7 @@ class DynaContentTest {
         WaterMillLogic water = behaviors.waterMill();
         WindMillLogic wind = behaviors.windMill();
         HydroTurbineLogic hydro = behaviors.hydroTurbine();
-        GeneratorLogic culinary = behaviors.generator("culinary_generator");
+        GeneratorLogic culinary = behaviors.generator("food_generator");
         GeneratorLogic stardust = behaviors.generator("stardust_generator");
         assertNotNull(culinary);
         assertNotNull(stardust);

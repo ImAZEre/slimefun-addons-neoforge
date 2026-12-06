@@ -33,10 +33,10 @@ public final class ExoticWorldgenWiring {
             count++;
         }
 
-        for (SlimefunItemId sapling : saplings()) {
+        for (SlimefunItemId sapling : Trees.ALL_SAPLINGS) {
             worldgen.registerStructure(
                     StructureFeatureDefinition.builder(sapling)
-                            .schematicId(sapling.namespace() + ":trees/" + sapling.path())
+                            .schematicId(Trees.schematicId(sapling))
                             .placeBlock(sapling.toString())
                             .rarityWeight(8)
                             .yRange(60, 120)
@@ -86,21 +86,5 @@ public final class ExoticWorldgenWiring {
         count++;
 
         return count;
-    }
-
-    private static SlimefunItemId[] saplings() {
-        return new SlimefunItemId[] {
-            Trees.OAK_APPLE_SAPLING,
-            Trees.COCONUT_SAPLING,
-            Trees.CHERRY_SAPLING,
-            Trees.POMEGRANATE_SAPLING,
-            Trees.LEMON_SAPLING,
-            Trees.PLUM_SAPLING,
-            Trees.LIME_SAPLING,
-            Trees.ORANGE_SAPLING,
-            Trees.PEACH_SAPLING,
-            Trees.PEAR_SAPLING,
-            Trees.DRAGON_FRUIT_SAPLING
-        };
     }
 }

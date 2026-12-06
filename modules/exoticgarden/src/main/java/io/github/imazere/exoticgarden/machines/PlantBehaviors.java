@@ -8,17 +8,20 @@ import java.util.Map;
 
 import io.github.imazere.exoticgarden.items.Plants;
 import io.github.imazere.exoticgarden.items.Tools;
+import io.github.imazere.exoticgarden.items.Trees;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 
 /**
- * Wires ExoticGarden bush growth and Kitchen into the core ticker, and registers
- * {@link MachineDefinition}s so place→BE can spawn per-world instances.
+ * Wires ExoticGarden bush growth, sapling→tree growth, and Kitchen into the core ticker, and
+ * registers {@link MachineDefinition}s so place→BE can spawn per-world instances.
  */
 public final class PlantBehaviors {
     private final Map<SlimefunItemId, BushGrowthLogic> bushesById = new LinkedHashMap<>();
     private final List<BushGrowthLogic> bushes = new ArrayList<>();
+    private final Map<SlimefunItemId, SaplingGrowthLogic> saplingsById = new LinkedHashMap<>();
+    private final List<SaplingGrowthLogic> saplings = new ArrayList<>();
     private KitchenLogic kitchen;
 
     public BushGrowthLogic bush(SlimefunItemId bushId) {
@@ -31,6 +34,14 @@ public final class PlantBehaviors {
 
     public List<BushGrowthLogic> bushes() {
         return Collections.unmodifiableList(bushes);
+    }
+
+    public SaplingGrowthLogic sapling(SlimefunItemId saplingId) {
+        return saplingsById.get(saplingId);
+    }
+
+    public List<SaplingGrowthLogic> saplings() {
+        return Collections.unmodifiableList(saplings);
     }
 
     public KitchenLogic kitchen() {
@@ -51,6 +62,22 @@ public final class PlantBehaviors {
                     .register(
                             MachineDefinition.builder(id)
                                     .logic(ctx -> new BushGrowthLogic(id))
+                                    .build());
+        }
+
+        for (SlimefunItemId saplingId : Trees.ALL_SAPLINGS) {
+            String schematicId = Trees.schematicId(saplingId);
+            SaplingGrowthLogic logic = new SaplingGrowthLogic(saplingId, schematicId);
+            api.ticker().register(logic);
+            pack.saplings.add(logic);
+            pack.saplingsById.put(saplingId, logic);
+
+            final SlimefunItemId id = saplingId;
+            final String schematic = schematicId;
+            api.machineDefinitions()
+                    .register(
+                            MachineDefinition.builder(id)
+                                    .logic(ctx -> new SaplingGrowthLogic(id, schematic))
                                     .build());
         }
 

@@ -6,7 +6,7 @@ Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (
 
 ## Full catalog (this PR)
 
-Ports essentially the entire upstream DynaTech item catalog into the NeoForge module with **logical** tick/energy behaviours via core `MachineTickScheduler` + `EnergyNetwork`. Deepen IDs retained for `hydro_turbine`, `culinary_generator`, `growth_chamber_mk2`, and `energy_regulatory_circuit`.
+Ports essentially the entire upstream DynaTech item catalog into the NeoForge module with **logical** tick/energy behaviours via core `MachineTickScheduler` + `EnergyNetwork`. Deepen IDs retained for `hydro_turbine`, `growth_chamber_mk2`, and `energy_regulatory_circuit`. `food_generator` aligned to upstream (was deepen `culinary_generator`).
 
 ### Ported (registered + Minecraft-bound)
 

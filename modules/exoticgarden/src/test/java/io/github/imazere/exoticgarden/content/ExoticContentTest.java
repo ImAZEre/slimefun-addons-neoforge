@@ -20,6 +20,7 @@ import io.github.imazere.exoticgarden.items.Trees;
 import io.github.imazere.exoticgarden.machines.BushGrowthLogic;
 import io.github.imazere.exoticgarden.machines.KitchenLogic;
 import io.github.imazere.exoticgarden.machines.PlantBehaviors;
+import io.github.imazere.exoticgarden.machines.SaplingGrowthLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -67,19 +68,22 @@ class ExoticContentTest {
         assertTrue(api.recipes().getType(Foods.KITCHEN.id()).isPresent());
         assertTrue(api.recipes().size() >= 200);
 
-        // 22 bushes + kitchen
-        assertEquals(Plants.ALL_BUSHES.size() + 1, api.ticker().size());
+        // 22 bushes + 11 saplings + kitchen
+        assertEquals(Plants.ALL_BUSHES.size() + Trees.ALL_SAPLINGS.size() + 1, api.ticker().size());
         assertEquals(Plants.ALL_BUSHES.size(), behaviors.bushes().size());
+        assertEquals(Trees.ALL_SAPLINGS.size(), behaviors.saplings().size());
         assertNotNull(behaviors.kitchen());
         assertEquals(Tools.KITCHEN, behaviors.kitchen().machineId());
 
         assertTrue(api.machineDefinitions().isRegistered(Tools.KITCHEN));
         assertTrue(api.machineDefinitions().isRegistered(Plants.GRAPE_BUSH));
         assertTrue(api.machineDefinitions().isRegistered(Plants.COWBERRY_BUSH));
+        assertTrue(api.machineDefinitions().isRegistered(Trees.LEMON_SAPLING));
+        assertTrue(api.machineDefinitions().isRegistered(Trees.DRAGON_FRUIT_SAPLING));
         assertTrue(api.menus().hasPreset(Tools.KITCHEN));
         assertTrue(api.guide().itemGroups().get(ExoticGuide.GROUP_ROOT).isPresent());
         assertTrue(api.guide().researches().get(ExoticGuide.RESEARCH_KITCHEN).isPresent());
-        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+        assertTrue(api.listeners().itemUseListenerCount() >= 1 + Trees.ALL_SAPLINGS.size());
     }
 
     @Test
@@ -93,21 +97,34 @@ class ExoticContentTest {
         BushGrowthLogic grape = behaviors.grapeBush();
         BushGrowthLogic cowberry = behaviors.bush(Plants.COWBERRY_BUSH);
         KitchenLogic kitchen = behaviors.kitchen();
+        SaplingGrowthLogic lemon = behaviors.sapling(Trees.LEMON_SAPLING);
 
         assertEquals(0, grape.harvestReady());
         assertEquals(0, cowberry.harvestReady());
         assertEquals(0, kitchen.craftsCompleted());
+        assertEquals(0, lemon.treesGrown());
+        assertEquals(Trees.schematicId(Trees.LEMON_SAPLING), lemon.schematicId());
 
-        int ticks = Math.max(BushGrowthLogic.TICKS_PER_HARVEST, KitchenLogic.TICKS_PER_CRAFT);
+        int ticks = Math.max(
+                Math.max(BushGrowthLogic.TICKS_PER_HARVEST, KitchenLogic.TICKS_PER_CRAFT),
+                SaplingGrowthLogic.TICKS_PER_TREE);
         for (int i = 0; i < ticks; i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
 
-        assertEquals(1, grape.harvestReady());
-        assertEquals(1, cowberry.harvestReady());
-        assertEquals(1, behaviors.bush(Plants.TOMATO_BUSH).harvestReady());
+        assertEquals(ticks / BushGrowthLogic.TICKS_PER_HARVEST, grape.harvestReady());
+        assertEquals(ticks / BushGrowthLogic.TICKS_PER_HARVEST, cowberry.harvestReady());
+        assertEquals(
+                ticks / BushGrowthLogic.TICKS_PER_HARVEST,
+                behaviors.bush(Plants.TOMATO_BUSH).harvestReady());
         assertEquals(ticks / KitchenLogic.TICKS_PER_CRAFT, kitchen.craftsCompleted());
+        assertEquals(ticks / SaplingGrowthLogic.TICKS_PER_TREE, lemon.treesGrown());
+        assertTrue(lemon.isTreeReady());
+        assertEquals(
+                ticks / SaplingGrowthLogic.TICKS_PER_TREE,
+                behaviors.sapling(Trees.DRAGON_FRUIT_SAPLING).treesGrown());
         assertEquals(0, grape.progress());
+        assertEquals(0, lemon.progress());
     }
 
     @Test
