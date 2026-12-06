@@ -38,7 +38,7 @@ public final class MechContent {
         MechGuide.register(api.guide());
         ReactorMultiblock.register(api.multiblocks(), api.guide());
         MechNamedStorageWiring named = MechNamedStorageWiring.register(api);
-        MechListeners.register(api.listeners(), api.guide(), named);
+        MechListeners.register(api.listeners(), api.guide(), named, api);
         MechFluidWiring.register(api);
         MechStorageWiring.register(api);
         MechWorldgenWiring.register(api);

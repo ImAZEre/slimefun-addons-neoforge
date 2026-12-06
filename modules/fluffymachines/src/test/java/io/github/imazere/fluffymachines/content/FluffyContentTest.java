@@ -14,6 +14,7 @@ import io.github.imazere.fluffymachines.FluffyMachines;
 import io.github.imazere.fluffymachines.guide.FluffyGuide;
 import io.github.imazere.fluffymachines.items.Machines;
 import io.github.imazere.fluffymachines.items.ToolsAndMisc;
+import io.github.imazere.fluffymachines.machines.AutoRecipePullLogic;
 import io.github.imazere.fluffymachines.machines.ChargingBenchLogic;
 import io.github.imazere.fluffymachines.machines.DustFabricatorLogic;
 import io.github.imazere.fluffymachines.machines.ElectricConsumerLogic;
@@ -22,8 +23,10 @@ import io.github.imazere.fluffymachines.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.BlockInteractContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
@@ -34,7 +37,7 @@ class FluffyContentTest {
     private static final int TOOL_COUNT = ToolsAndMisc.ALL.length;
     private static final int MACHINE_COUNT = Machines.ALL.length;
     private static final int CATALOG_SIZE = TOOL_COUNT + MACHINE_COUNT;
-    /** 4 deepen logics + 11 ElectricConsumerLogic instances. */
+    /** 4 deepen logics + 8 ElectricConsumerLogic + 3 AutoRecipePullLogic. */
     private static final int TICKER_COUNT = 15;
 
     @Test
@@ -62,9 +65,13 @@ class FluffyContentTest {
         assertEquals(TICKER_COUNT, api.ticker().size());
         assertEquals(TICKER_COUNT, api.energy().nodeCount());
         assertEquals(TICKER_COUNT, behaviors.behaviors().size());
-        assertEquals(11, behaviors.consumers().size());
+        assertEquals(8, behaviors.consumers().size());
+        assertEquals(3, behaviors.recipePullers().size());
         assertNotNull(behaviors.consumer("smart_factory"));
         assertNotNull(behaviors.consumer("dust_recycler"));
+        assertNotNull(behaviors.recipePuller("auto_ancient_altar"));
+        assertNotNull(behaviors.recipePuller("auto_magic_workbench"));
+        assertNotNull(behaviors.recipePuller("auto_armor_forge"));
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.DUST_FABRICATOR));
         assertTrue(api.machineDefinitions().isRegistered(Machines.CHARGING_BENCH));
@@ -83,8 +90,19 @@ class FluffyContentTest {
                         .stream()
                         .anyMatch(r -> r.result().equals(ToolsAndMisc.ANCIENT_BOOK)));
         assertTrue(
+                api.recipes().byType(io.github.imazere.slimefun.api.recipe.RecipeType.MAGIC_WORKBENCH)
+                        .stream()
+                        .anyMatch(r -> r.result().equals(ToolsAndMisc.FIREPROOF_RUNE)));
+        assertTrue(
+                api.recipes().byType(io.github.imazere.slimefun.api.recipe.RecipeType.ARMOR_FORGE)
+                        .stream()
+                        .anyMatch(r -> r.result().equals(ToolsAndMisc.HELICOPTER_HAT)));
+        assertTrue(
                 io.github.imazere.fluffymachines.altar.FluffyAltarWiring.matchAncientBook(api)
                         .isPresent());
+        assertTrue(api.menus().hasPreset(Machines.AUTO_ANCIENT_ALTAR));
+        assertTrue(api.menus().hasPreset(Machines.AUTO_MAGIC_WORKBENCH));
+        assertTrue(api.menus().hasPreset(Machines.AUTO_ARMOR_FORGE));
         // RoleAware Item.BLOCK automation uses INPUT/OUTPUT slots from BlockMenuPreset.
         var dustPreset = api.menus().getPreset(Machines.DUST_FABRICATOR).orElseThrow();
         assertTrue(
@@ -130,6 +148,32 @@ class FluffyContentTest {
         assertEquals(0, bench.energy().stored());
         assertEquals(0, autoCrafter.energy().stored());
         assertEquals(1 + DustFabricatorLogic.TICKS_PER_FABRICATION, generator.ticksGenerated());
+    }
+
+    @Test
+    void autoAltarPullsAncientAltarRecipeIntoMenu() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MachineBehaviors behaviors = FluffyContent.register(api, bridge());
+
+        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
+        var menu = api.menus().create(loc, Machines.AUTO_ANCIENT_ALTAR);
+        SlimefunItemId steel = SlimefunItemId.parse("slimefun:steel_ingot");
+        SlimefunItemId motor = SlimefunItemId.parse("slimefun:electric_motor");
+        menu.set(10, LogicalItemStack.ofSlimefun(steel, 1));
+        menu.set(11, LogicalItemStack.ofSlimefun(motor, 1));
+        menu.set(12, LogicalItemStack.ofVanilla("minecraft:book", 1));
+
+        AutoRecipePullLogic altar = behaviors.recipePuller("auto_ancient_altar");
+        assertEquals(RecipeType.ANCIENT_ALTAR, altar.recipeType());
+        altar.energy().insert(altar.energyPerTick());
+        assertTrue(api.ticker().runTick() >= 1);
+        assertEquals(1, altar.cycles());
+        assertEquals(1, altar.catalogPulls());
+        assertEquals(1, altar.crafts());
+        assertEquals(ToolsAndMisc.ANCIENT_BOOK, menu.get(24).slimefunId().orElseThrow());
+        assertTrue(menu.get(10).isEmpty());
+        assertTrue(menu.get(11).isEmpty());
+        assertTrue(menu.get(12).isEmpty());
     }
 
     @Test

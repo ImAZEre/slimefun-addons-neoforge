@@ -31,42 +31,7 @@ public final class GastroWorldgenWiring {
     }
 
     private static SlimefunItemId[] crops() {
-        return new SlimefunItemId[] {
-            Crops.QUINOA,
-            Crops.OATS,
-            Crops.SOYBEANS,
-            Crops.BARLEY,
-            Crops.RYE,
-            Crops.SORGHUM,
-            Crops.TURNIP,
-            Crops.SQUASH,
-            Crops.CELERY,
-            Crops.BOK_CHOY,
-            Crops.BROCCOLI,
-            Crops.CUCUMBER,
-            Crops.BASIL,
-            Crops.SPINACH,
-            Crops.MINT,
-            Crops.CHILI_PEPPER,
-            Crops.PARSLEY,
-            Crops.LENTILS,
-            Crops.PEANUTS,
-            Crops.BEANS,
-            Crops.PEAS,
-            Crops.ASPARAGUS,
-            Crops.GREEN_ONION,
-            Crops.CAULIFLOWER,
-            Crops.AVOCADO,
-            Crops.TURMERIC,
-            Crops.BRUSSLES_SPROUTS,
-            Crops.CASSAVA,
-            Crops.RED_BEANS,
-            Crops.CANTALOUPE,
-            Crops.HONEYDEW_MELON,
-            Crops.VANILLA_BEANS,
-            Crops.VANILLA_PLANT,
-            Crops.LYCHEE,
-            Crops.BANANA
-        };
+        return Crops.WORLDGEN_PLANT_BLOCKS.toArray(SlimefunItemId[]::new);
     }
 }
+
