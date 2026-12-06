@@ -3,21 +3,25 @@ package io.github.imazere.foxymachines.listeners;
 import io.github.imazere.foxymachines.items.Gear;
 import io.github.imazere.foxymachines.items.Machines;
 import io.github.imazere.foxymachines.items.Tools;
+import io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
+import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
 
 /**
  * Registers item-use / block-interact listeners for FoxyMachines gear, tools, and machines.
  *
  * <p>Combat damage modifiers and forcefield wireless MDs are wired via {@code FoxyCombatWiring} /
  * {@code FoxyWirelessWiring}; listeners claim use/interact events for research gates + wiring tests.
- * Sacrificial mat/brick pedestals do not register interact handlers so {@code MachineBlock} menus open.
+ * Sacrificial mat registers a deposit-only interact handler that always returns {@code false} so
+ * {@code MachineBlock} menus still open.
  */
 public final class FoxyListeners {
     private FoxyListeners() {}
 
-    public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
+    public static void register(AddonListenerRegistry listeners, GuideIndex guide, BlockMenuRegistry menus) {
         java.util.Objects.requireNonNull(guide, "guide");
+        java.util.Objects.requireNonNull(menus, "menus");
         listeners.onItemUse(
                 Gear.CURSED_SWORD,
                 ctx -> guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), Gear.CURSED_SWORD));
@@ -66,8 +70,19 @@ public final class FoxyListeners {
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.IMPROVEMENT_FORGE));
         listeners.onBlockInteract(Machines.FORCEFIELD_ENGINE, ctx -> true);
-        // Sacrificial mat / ring-brick pedestals intentionally omit onBlockInteract handlers:
-        // returning true cancels NeoForge useBlock and skips MachineBlock.openMenu. Ritual craft
-        // stays on the multiblock handler; menus open via MachineBlock place→BE.
+        listeners.onBlockInteract(
+                Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE,
+                ctx -> {
+                    ctx.heldItemId()
+                            .ifPresent(
+                                    held ->
+                                            SacrificialAltarRitual.tryDepositHeldCatalyst(
+                                                    menus,
+                                                    ctx.x(),
+                                                    ctx.y(),
+                                                    ctx.z(),
+                                                    held));
+                    return false;
+                });
     }
 }

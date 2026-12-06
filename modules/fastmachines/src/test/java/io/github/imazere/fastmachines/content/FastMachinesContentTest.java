@@ -31,12 +31,12 @@ class FastMachinesContentTest {
         assertTrue(api.items().contains(UpstreamFastMachines.FAST_CORE));
         assertTrue(api.items().contains(Materials.SPEED_CIRCUIT));
         assertTrue(api.items().contains(Machines.FAST_FURNACE));
-        assertEquals(20 + api.catalog().size(), api.items().size());
-        assertEquals(20, bridge.size());
-        assertTrue(api.recipes().size() >= 20);
-        assertEquals(13, api.ticker().size());
-        assertEquals(13, api.energy().nodeCount());
-        assertEquals(13, behaviors.consumerCount());
+        assertEquals(30 + api.catalog().size(), api.items().size());
+        assertEquals(30, bridge.size());
+        assertTrue(api.recipes().size() >= 30);
+        assertEquals(23, api.ticker().size());
+        assertEquals(23, api.energy().nodeCount());
+        assertEquals(23, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
         assertTrue(api.machineDefinitions().isRegistered(Machines.FAST_FURNACE));
         assertTrue(api.menus().hasPreset(Machines.FAST_FURNACE));

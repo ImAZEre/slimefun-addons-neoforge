@@ -6,6 +6,7 @@ import io.github.imazere.mechanization.Mechanization;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -55,9 +56,44 @@ public final class Assembly {
         recipes.register(new SlimefunRecipe(ITEM_INJECTOR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.TIER2_MACHINE_FRAME)));
         recipes.register(new SlimefunRecipe(ITEM_PIPE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.TIER2_MACHINE_FRAME)));
         recipes.register(new SlimefunRecipe(ITEM_PIPE_X2, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.TIER2_MACHINE_FRAME)));
-        recipes.register(new SlimefunRecipe(MSS_DRIVE_BAY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.TIER2_MACHINE_FRAME)));
-        recipes.register(new SlimefunRecipe(MSS_STORAGE_DRIVE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.TIER2_MACHINE_FRAME)));
-        recipes.register(new SlimefunRecipe(MSS_TERMINAL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.TIER2_MACHINE_FRAME)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                MSS_DRIVE_BAY,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:iron_bars"),
+                RecipeIngredient.ofSlimefun(Materials.CRYSTAL_COMPOSITE),
+                RecipeIngredient.ofVanilla("minecraft:iron_bars"),
+                RecipeIngredient.ofSlimefun(Materials.CONDUCTIVE_GEAR),
+                RecipeIngredient.ofSlimefun(Materials.TIER2_MACHINE_FRAME),
+                RecipeIngredient.ofSlimefun(Materials.CONDUCTIVE_GEAR),
+                RecipeIngredient.ofVanilla("minecraft:iron_bars"),
+                RecipeIngredient.ofVanilla("minecraft:barrel"),
+                RecipeIngredient.ofVanilla("minecraft:iron_bars")));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                MSS_TERMINAL,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:netherite_ingot"),
+                RecipeIngredient.ofSlimefun(Materials.SUPER_CONDUCTIVE_GEAR),
+                RecipeIngredient.ofVanilla("minecraft:netherite_ingot"),
+                RecipeIngredient.ofSlimefun(Materials.ENDER_ALLOY_PLATE),
+                RecipeIngredient.ofSlimefun(Materials.TIER3_MACHINE_FRAME),
+                RecipeIngredient.ofSlimefun(Materials.NETHER_ALLOY_PLATE),
+                RecipeIngredient.ofVanilla("minecraft:netherite_ingot"),
+                RecipeIngredient.ofSlimefun(Materials.CRYSTAL_COMPOSITE),
+                RecipeIngredient.ofVanilla("minecraft:netherite_ingot")));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                MSS_STORAGE_DRIVE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(Materials.TITANIUM_STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.ENDER_ALLOY_ROD),
+                RecipeIngredient.ofSlimefun(Materials.TITANIUM_STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.SUPER_CONDUCTIVE_GEAR),
+                RecipeIngredient.ofSlimefun(UNLIMITED_STORAGE_UNIT),
+                RecipeIngredient.ofSlimefun(Materials.SUPER_CONDUCTIVE_GEAR),
+                RecipeIngredient.ofSlimefun(Materials.TITANIUM_STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.NETHER_ALLOY_ROD),
+                RecipeIngredient.ofSlimefun(Materials.TITANIUM_STEEL_INGOT)));
         recipes.register(new SlimefunRecipe(UNLIMITED_STORAGE_UNIT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.TIER2_MACHINE_FRAME)));
     }
 

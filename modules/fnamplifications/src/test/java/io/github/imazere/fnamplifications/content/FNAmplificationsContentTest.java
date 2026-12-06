@@ -32,13 +32,13 @@ class FNAmplificationsContentTest {
         assertTrue(api.items().contains(UpstreamFnMaterials.FN_METAL_SCRAPS));
         assertTrue(api.items().contains(Materials.SCRAP));
         assertTrue(api.items().contains(Machines.SCRAP_RECYCLER));
-        assertEquals(24 + api.catalog().size(), api.items().size());
-        assertEquals(24, bridge.size());
-        assertTrue(api.recipes().size() >= 24);
-        assertEquals(7, api.ticker().size());
-        assertEquals(7, api.energy().nodeCount());
-        assertEquals(4, behaviors.consumerCount());
-        assertEquals(3, behaviors.generatorCount());
+        assertEquals(106 + api.catalog().size(), api.items().size());
+        assertEquals(106, bridge.size());
+        assertTrue(api.recipes().size() >= 106);
+        assertEquals(31, api.ticker().size());
+        assertEquals(31, api.energy().nodeCount());
+        assertEquals(22, behaviors.consumerCount());
+        assertEquals(9, behaviors.generatorCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.SCRAP_RECYCLER));
         assertTrue(api.menus().hasPreset(Machines.SCRAP_RECYCLER));

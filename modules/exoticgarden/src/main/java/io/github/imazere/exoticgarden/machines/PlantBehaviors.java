@@ -77,7 +77,7 @@ public final class PlantBehaviors {
             api.machineDefinitions()
                     .register(
                             MachineDefinition.builder(id)
-                                    .logic(ctx -> new SaplingGrowthLogic(id, schematic))
+                                    .logic(ctx -> new SaplingGrowthLogic(id, schematic, ctx.location()))
                                     .build());
         }
 

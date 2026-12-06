@@ -1,6 +1,7 @@
 package io.github.imazere.foxymachines.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -24,6 +25,7 @@ import io.github.imazere.foxymachines.machines.MachineBehaviors;
 import io.github.imazere.foxymachines.machines.PotionMixerLogic;
 import io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.event.BlockInteractContext;
 import io.github.imazere.slimefun.api.combat.DamageContext;
 import io.github.imazere.slimefun.api.combat.DamageType;
 import io.github.imazere.slimefun.api.event.BlockBreakContext;
@@ -217,6 +219,36 @@ class FoxyContentTest {
             assertTrue(api.ticker().runTick() >= 1);
         }
         assertEquals(1, logic.mixCycles());
+    }
+
+    @Test
+    void sacrificialAltarDepositsHeldBloodWithoutCancellingInteract() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        FoxyContent.register(api, bridge());
+
+        int ox = 5;
+        int oy = 65;
+        int oz = 5;
+        api.menus()
+                .create(
+                        MachineLocation.of("overworld", ox, oy, oz),
+                        Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE);
+
+        BlockInteractContext context = new BlockInteractContext(
+                Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE,
+                playerUuid(),
+                "tester",
+                ox,
+                oy,
+                oz,
+                true,
+                Materials.BLOOD);
+        assertFalse(api.listeners().dispatchBlockInteract(context));
+
+        var mat = api.menus().get(MachineLocation.of("overworld", ox, oy, oz)).orElseThrow();
+        assertEquals(
+                Materials.BLOOD,
+                mat.get(SacrificialAltarRitual.MAT_CATALYST_SLOT).slimefunId().orElseThrow());
     }
 
     @Test

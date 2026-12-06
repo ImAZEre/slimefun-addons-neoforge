@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import io.github.imazere.slimefun.api.altar.AncientAltarRitual;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -22,9 +23,8 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
  * Dimension candidates cover unit-test keys ({@code overworld}) and live BE keys
  * ({@code minecraft:overworld}).
  *
- * <p>Held-item catalyst / player-give remain blocked: {@code MultiblockInteraction} has no item
- * context and SlimefunApi has no player-inventory consume/give bridge. Menu GUI + ItemHandler
- * automation remain the supported inventory path.
+ * <p>Held-item catalyst deposit uses {@link #tryDepositHeldCatalyst} from block interact; automatic
+ * player-give (no held context) remains unsupported for {@code MultiblockInteraction}.
  */
 public final class SacrificialAltarRitual {
     /** Catalyst INPUT slot on the sacrificial mat menu. */
@@ -117,6 +117,26 @@ public final class SacrificialAltarRitual {
                                         1),
                                 List.of())
                         .isPresent();
+    }
+
+    /**
+     * Deposits one held Slimefun item into the mat {@link #MAT_CATALYST_SLOT} when empty.
+     *
+     * @return true when an item was deposited
+     */
+    public static boolean tryDepositHeldCatalyst(
+            BlockMenuRegistry menus, int originX, int originY, int originZ, SlimefunItemId heldItemId) {
+        Objects.requireNonNull(menus, "menus");
+        Objects.requireNonNull(heldItemId, "heldItemId");
+        Optional<BlockMenu> matMenu = findMenu(menus, originX, originY, originZ);
+        if (matMenu.isEmpty()) {
+            return false;
+        }
+        if (!matMenu.get().get(MAT_CATALYST_SLOT).isEmpty()) {
+            return false;
+        }
+        matMenu.get().set(MAT_CATALYST_SLOT, LogicalItemStack.ofSlimefun(heldItemId, 1));
+        return true;
     }
 
     static Optional<BlockMenu> findMenu(BlockMenuRegistry menus, int x, int y, int z) {

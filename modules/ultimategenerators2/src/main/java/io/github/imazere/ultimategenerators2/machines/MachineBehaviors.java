@@ -51,6 +51,8 @@ public final class MachineBehaviors {
         pack.addGenerator(api, UpstreamUg2.DRAGON_BREATH_GENERATOR, "dragon_breath_generator", 32000L, 256L);
         pack.addGenerator(api, UpstreamUg2.REACTION_GENERATOR, "reaction_generator", 32000L, 256L);
         pack.addGenerator(api, UpstreamUg2.ENDER_CRYSTAL_GENERATOR, "ender_crystal_generator", 48000L, 384L);
+        pack.addConsumer(api, UpstreamUg2.HEAVY_WATER_REFINING_MACHINE, "heavy_water_refining_machine", 12000L, 72L, 15);
+        pack.addSolarGenerator(api, UpstreamUg2.QUANTUM_SOLAR_GENERATOR, "quantum_solar_generator", 64000L, 512L);
 
         return pack;
     }

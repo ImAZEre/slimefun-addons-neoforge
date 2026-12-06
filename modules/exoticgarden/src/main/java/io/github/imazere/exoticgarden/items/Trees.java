@@ -17,7 +17,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  * palette; fruit BlockStorage heads stay vanilla until fruit BoundBlocks exist). Sapling
  * {@code placeBlock} remains the marker fallback. Saplings register as BoundMachine so place→BE
  * attaches {@code SaplingGrowthLogic} MachineDefinitions. Live StructureTemplate paste on grow
- * still needs a world paste bridge.
+ * is wired via {@code SaplingStructurePasteEvents} (logical tick marks {@code pendingPaste}).
  */
 public final class Trees {
     public static final SlimefunItemId OAK_APPLE = EgIds.id("oak_apple");
