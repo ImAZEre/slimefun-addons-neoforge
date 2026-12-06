@@ -35,6 +35,22 @@ public final class FluffyAltarWiring {
                                 RecipeIngredient.ofSlimefun(steel),
                                 RecipeIngredient.ofSlimefun(motor),
                                 RecipeIngredient.ofVanilla("minecraft:book")));
+        // Sample RecipeType pulls for AUTO_MAGIC_WORKBENCH / AUTO_ARMOR_FORGE.
+        api.recipes()
+                .register(
+                        SlimefunRecipe.ofIngredients(
+                                ToolsAndMisc.FIREPROOF_RUNE,
+                                RecipeType.MAGIC_WORKBENCH,
+                                RecipeIngredient.ofSlimefun(steel),
+                                RecipeIngredient.ofVanilla("minecraft:blaze_powder")));
+        api.recipes()
+                .register(
+                        SlimefunRecipe.ofIngredients(
+                                ToolsAndMisc.HELICOPTER_HAT,
+                                RecipeType.ARMOR_FORGE,
+                                RecipeIngredient.ofSlimefun(steel),
+                                RecipeIngredient.ofSlimefun(motor),
+                                RecipeIngredient.ofVanilla("minecraft:leather_helmet")));
     }
 
     /** Demo ritual match used by unit tests / multiblock callers. */

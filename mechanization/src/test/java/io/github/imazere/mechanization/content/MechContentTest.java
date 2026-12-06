@@ -159,6 +159,61 @@ class MechContentTest {
     }
 
     @Test
+    void adjacentFluidMachinesAutoLinkWithTypedEdges() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.register(api, bridge());
+
+        var woodenDef = api.machineDefinitions().get(Machines.WOODEN_FLUID_TANK).orElseThrow();
+        var pipeDef = api.machineDefinitions().get(Machines.FLUID_PIPE).orElseThrow();
+        var pressDef = api.machineDefinitions().get(Machines.PRESSURIZED_FLUID_TANK).orElseThrow();
+
+        MachineLocation woodenLoc = MachineLocation.of("overworld", 0, 64, 0);
+        MachineLocation pipeLoc = MachineLocation.of("overworld", 1, 64, 0);
+        MachineLocation pressLoc = MachineLocation.of("overworld", 2, 64, 0);
+
+        var wooden = api.worldMachines().place(woodenDef, woodenLoc);
+        var pipe = api.worldMachines().place(pipeDef, pipeLoc);
+        var press = api.worldMachines().place(pressDef, pressLoc);
+
+        int linked = io.github.imazere.mechanization.fluid.MechPipeAutoLink.linkAll(api.worldMachines());
+        assertTrue(linked >= 2);
+        assertTrue(
+                api.fluids()
+                        .areReachable(
+                                wooden.fluidTankId().orElseThrow(), press.fluidTankId().orElseThrow()));
+        assertEquals(
+                io.github.imazere.slimefun.api.fluid.FluidPipeProperties.PIPE,
+                api.fluids()
+                        .edgeProperties(
+                                wooden.fluidTankId().orElseThrow(), pipe.fluidTankId().orElseThrow())
+                        .orElseThrow());
+        assertEquals(
+                io.github.imazere.slimefun.api.fluid.FluidPipeProperties.PRESSURIZED,
+                api.fluids()
+                        .edgeProperties(
+                                pipe.fluidTankId().orElseThrow(), press.fluidTankId().orElseThrow())
+                        .orElseThrow());
+
+        wooden.fluidTank().orElseThrow().insert(io.github.imazere.slimefun.api.fluid.FluidStack.water(800));
+        var transfer =
+                api.fluids()
+                        .transferAlongPath(
+                                wooden.fluidTankId().orElseThrow(),
+                                press.fluidTankId().orElseThrow(),
+                                500);
+        assertTrue(transfer.deliveredMb() > 0);
+        assertTrue(press.fluidTank().orElseThrow().storedMb() > 0);
+
+        // Interact path also triggers auto-link (idempotent).
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        assertTrue(
+                !api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.FLUID_PIPE, player, "tester", 1, 64, 0, true, null)));
+    }
+
+    @Test
     void teleporterInteractPersistsWarps() {
         SlimefunApi api = SlimefunApi.createDefault();
         MechContent.register(api, bridge());

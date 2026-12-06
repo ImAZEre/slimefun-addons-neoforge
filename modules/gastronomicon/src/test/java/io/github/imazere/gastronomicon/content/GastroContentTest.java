@@ -81,6 +81,24 @@ class GastroContentTest {
     }
 
     @Test
+    void worldgenPlantBlocksAreBoundBlocks() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        DeferredRegister.Items items = DeferredRegister.createItems(Gastronomicon.MOD_ID);
+        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(Gastronomicon.MOD_ID);
+        MinecraftItemBridge bridge = new MinecraftItemBridge(Gastronomicon.MOD_ID, items, blocks);
+        GastroContent.register(api, bridge);
+
+        assertEquals(Crops.WORLDGEN_PLANT_BLOCKS.size(), api.worldgen().plantCount());
+        for (var crop : Crops.WORLDGEN_PLANT_BLOCKS) {
+            assertTrue(bridge.get(crop).orElseThrow().hasBlock(), "plantBlock must be BoundBlock: " + crop);
+            assertEquals(crop, api.worldgen().getPlant(crop).orElseThrow().plantBlockId());
+        }
+        // Seeds stay BoundItem-only (not plant-placed).
+        assertTrue(bridge.isBound(Crops.BARLEY_SEEDS));
+        assertTrue(!bridge.get(Crops.BARLEY_SEEDS).orElseThrow().hasBlock());
+    }
+
+    @Test
     void grainMillAndElectricKitchenConsumers() {
         SlimefunApi api = SlimefunApi.createDefault();
         MachineBehaviors behaviors = GastroContent.register(api, bridge());

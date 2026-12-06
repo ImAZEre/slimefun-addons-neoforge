@@ -12,7 +12,9 @@ import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
 
 /**
  * Wires FluffyMachines electric logics into the core ticker + energy network, and registers
@@ -37,6 +39,7 @@ public final class MachineBehaviors {
 
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
+    private final Map<String, AutoRecipePullLogic> recipePullers = new LinkedHashMap<>();
     private DustFabricatorLogic dustFabricator;
     private ChargingBenchLogic chargingBench;
     private GeneratorCoreLogic generatorCore;
@@ -62,8 +65,16 @@ public final class MachineBehaviors {
         return consumers.get(name);
     }
 
+    public AutoRecipePullLogic recipePuller(String name) {
+        return recipePullers.get(name);
+    }
+
     public Map<String, ElectricConsumerLogic> consumers() {
         return Collections.unmodifiableMap(consumers);
+    }
+
+    public Map<String, AutoRecipePullLogic> recipePullers() {
+        return Collections.unmodifiableMap(recipePullers);
     }
 
     public List<Object> behaviors() {
@@ -125,12 +136,27 @@ public final class MachineBehaviors {
                 api, Machines.AUTO_CRAFTING_TABLE, AUTO_CRAFTER_CAPACITY, AUTO_CRAFTER_ENERGY, 1);
         pack.registerConsumer(
                 api, Machines.AUTO_ENHANCED_CRAFTING_TABLE, AUTO_CRAFTER_CAPACITY, AUTO_CRAFTER_ENERGY, 1);
-        pack.registerConsumer(
-                api, Machines.AUTO_MAGIC_WORKBENCH, AUTO_CRAFTER_CAPACITY, AUTO_CRAFTER_ENERGY, 1);
-        pack.registerConsumer(
-                api, Machines.AUTO_ARMOR_FORGE, AUTO_CRAFTER_CAPACITY, AUTO_CRAFTER_ENERGY, 1);
-        pack.registerConsumer(
-                api, Machines.AUTO_ANCIENT_ALTAR, AUTO_CRAFTER_CAPACITY, AUTO_CRAFTER_ENERGY, 1);
+        pack.registerRecipePull(
+                api,
+                Machines.AUTO_MAGIC_WORKBENCH,
+                RecipeType.MAGIC_WORKBENCH,
+                AUTO_CRAFTER_CAPACITY,
+                AUTO_CRAFTER_ENERGY,
+                1);
+        pack.registerRecipePull(
+                api,
+                Machines.AUTO_ARMOR_FORGE,
+                RecipeType.ARMOR_FORGE,
+                AUTO_CRAFTER_CAPACITY,
+                AUTO_CRAFTER_ENERGY,
+                1);
+        pack.registerRecipePull(
+                api,
+                Machines.AUTO_ANCIENT_ALTAR,
+                RecipeType.ANCIENT_ALTAR,
+                AUTO_CRAFTER_CAPACITY,
+                AUTO_CRAFTER_ENERGY,
+                1);
         pack.registerConsumer(api, Machines.TABLE_SAW, AUTO_CRAFTER_CAPACITY, AUTO_CRAFTER_ENERGY, 1);
         pack.registerConsumer(api, Machines.BACKPACK_LOADER, BACKPACK_CAPACITY, BACKPACK_ENERGY, 1);
         pack.registerConsumer(api, Machines.BACKPACK_UNLOADER, BACKPACK_CAPACITY, BACKPACK_ENERGY, 1);
@@ -161,6 +187,51 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
                                 .logic(ctx -> new ElectricConsumerLogic(name, requireEnergy(ctx), ept, tpc))
+                                .build());
+    }
+
+    private void registerRecipePull(
+            SlimefunApi api,
+            SlimefunItemId id,
+            RecipeType recipeType,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle) {
+        String name = id.path();
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        // Offline/demo instance keyed at origin until a real placement spawns its own logic.
+        MachineLocation offline = MachineLocation.of("overworld", 0, 64, 0);
+        AutoRecipePullLogic logic =
+                new AutoRecipePullLogic(
+                        name,
+                        node,
+                        energyPerTick,
+                        ticksPerCycle,
+                        recipeType,
+                        api.recipes(),
+                        api.menus(),
+                        offline);
+        api.ticker().register(logic);
+        recipePullers.put(name, logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final RecipeType type = recipeType;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> new AutoRecipePullLogic(
+                                        name,
+                                        requireEnergy(ctx),
+                                        ept,
+                                        tpc,
+                                        type,
+                                        api.recipes(),
+                                        api.menus(),
+                                        ctx.location()))
                                 .build());
     }
 

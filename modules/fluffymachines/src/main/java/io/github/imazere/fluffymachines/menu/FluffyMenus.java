@@ -30,6 +30,27 @@ public final class FluffyMenus {
                         .outputSlots(24)
                         .build());
         menus.registerPreset(
+                BlockMenuPreset.builder(Machines.AUTO_MAGIC_WORKBENCH)
+                        .title("Auto Magic Workbench")
+                        .rows(4)
+                        .inputSlots(10, 11, 12, 19, 20, 21, 28, 29, 30)
+                        .outputSlots(24)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.AUTO_ARMOR_FORGE)
+                        .title("Auto Armor Forge")
+                        .rows(4)
+                        .inputSlots(10, 11, 12, 19, 20, 21, 28, 29, 30)
+                        .outputSlots(24)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.AUTO_ANCIENT_ALTAR)
+                        .title("Auto Ancient Altar")
+                        .rows(4)
+                        .inputSlots(10, 11, 12, 19, 20, 21, 28, 29, 30)
+                        .outputSlots(24)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.SMART_FACTORY)
                         .title("Smart Factory")
                         .rows(4)

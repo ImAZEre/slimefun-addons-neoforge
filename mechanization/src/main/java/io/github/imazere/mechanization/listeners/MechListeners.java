@@ -3,28 +3,36 @@ package io.github.imazere.mechanization.listeners;
 import java.util.Objects;
 import java.util.UUID;
 
+import io.github.imazere.mechanization.fluid.MechPipeAutoLink;
 import io.github.imazere.mechanization.items.Gadgets;
 import io.github.imazere.mechanization.items.Machines;
 import io.github.imazere.mechanization.items.Materials;
 import io.github.imazere.mechanization.items.Nuclear;
 import io.github.imazere.mechanization.persistence.MechNamedStorageWiring;
+import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.event.BlockInteractContext;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 
 /**
  * Registers useful item-use / block-interact / tool-break listeners for Mechanization gadgets.
  *
  * <p>Researched items are gated through {@code guide().progress()}. Teleporter warps persist via
- * {@link MechNamedStorageWiring}.
+ * {@link MechNamedStorageWiring}. Fluid tanks/pipes auto-link adjacent typed pipe edges on
+ * interact / pipe wrench use.
  */
 public final class MechListeners {
     private MechListeners() {}
 
     public static void register(
-            AddonListenerRegistry listeners, GuideIndex guide, MechNamedStorageWiring named) {
+            AddonListenerRegistry listeners,
+            GuideIndex guide,
+            MechNamedStorageWiring named,
+            SlimefunApi api) {
         Objects.requireNonNull(named, "named");
+        Objects.requireNonNull(api, "api");
         listeners.onItemUse(Gadgets.DRILL, ctx -> true);
         listeners.onItemUse(Gadgets.EPAC, ctx -> true);
         listeners.onItemUse(Gadgets.JETPACK, ctx -> true);
@@ -32,7 +40,7 @@ public final class MechListeners {
         listeners.onItemUse(Gadgets.PORTABLE_BATTERY, ctx -> true);
         listeners.onItemUse(Materials.WRENCH, ctx -> true);
         listeners.onItemUse(Materials.MULTIMETER, ctx -> true);
-        listeners.onItemUse(Materials.PIPE_WRENCH, ctx -> true);
+        listeners.onItemUse(Materials.PIPE_WRENCH, ctx -> linkWithPipeWrench(api, ctx));
 
         listeners.onToolBreak(Gadgets.DRILL, ctx -> true);
 
@@ -47,10 +55,40 @@ public final class MechListeners {
         listeners.onBlockInteract(
                 Nuclear.REACTOR_CORE, ctx -> canUse(guide, ctx.playerId(), Nuclear.REACTOR_CORE));
 
+        registerFluidAutoLink(listeners, api, Machines.WOODEN_FLUID_TANK);
+        registerFluidAutoLink(listeners, api, Machines.HARDENED_FLUID_TANK);
+        registerFluidAutoLink(listeners, api, Machines.PRESSURIZED_FLUID_TANK);
+        registerFluidAutoLink(listeners, api, Machines.FLUID_PIPE);
+        registerFluidAutoLink(listeners, api, Machines.FLUID_PIPE_X2);
+
         listeners.onSlimefunBlockBreak(
                 Machines.TIER1_BATTERY, ctx -> canUse(guide, ctx.playerId(), Machines.TIER1_BATTERY));
         listeners.onSlimefunBlockBreak(Machines.TIER2_BATTERY, ctx -> true);
         listeners.onSlimefunBlockBreak(Machines.TIER3_BATTERY, ctx -> true);
+    }
+
+    private static void registerFluidAutoLink(
+            AddonListenerRegistry listeners, SlimefunApi api, SlimefunItemId id) {
+        listeners.onBlockInteract(id, ctx -> {
+            MechPipeAutoLink.linkNeighbors(
+                    api.worldMachines(), MachineLocation.of("overworld", ctx.x(), ctx.y(), ctx.z()));
+            return false;
+        });
+    }
+
+    private static boolean linkWithPipeWrench(
+            SlimefunApi api, io.github.imazere.slimefun.api.event.ItemUseContext ctx) {
+        if (!ctx.hasTargetBlock()) {
+            return true;
+        }
+        MachineLocation loc =
+                MachineLocation.of(
+                        "overworld",
+                        ctx.targetX().orElseThrow(),
+                        ctx.targetY().orElseThrow(),
+                        ctx.targetZ().orElseThrow());
+        MechPipeAutoLink.linkNeighbors(api.worldMachines(), loc);
+        return true;
     }
 
     private static boolean useTeleporter(MechNamedStorageWiring named, BlockInteractContext ctx) {

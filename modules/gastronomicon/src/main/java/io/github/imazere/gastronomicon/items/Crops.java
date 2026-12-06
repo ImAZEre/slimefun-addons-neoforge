@@ -1,6 +1,7 @@
 package io.github.imazere.gastronomicon.items;
 
 import java.util.Collections;
+import java.util.Set;
 
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -100,97 +101,145 @@ public final class Crops {
     public static final SlimefunItemId RAW_TURKEY = GastroIds.id("raw_turkey");
     public static final SlimefunItemId COOKED_TURKEY = GastroIds.id("cooked_turkey");
 
+    /** Crops used as {@code plantBlock} in worldgen — must be BoundBlocks. */
+    public static final Set<SlimefunItemId> WORLDGEN_PLANT_BLOCKS = Set.of(
+            QUINOA,
+            OATS,
+            SOYBEANS,
+            BARLEY,
+            RYE,
+            SORGHUM,
+            TURNIP,
+            SQUASH,
+            CELERY,
+            BOK_CHOY,
+            BROCCOLI,
+            CUCUMBER,
+            BASIL,
+            SPINACH,
+            MINT,
+            CHILI_PEPPER,
+            PARSLEY,
+            LENTILS,
+            PEANUTS,
+            BEANS,
+            PEAS,
+            ASPARAGUS,
+            GREEN_ONION,
+            CAULIFLOWER,
+            AVOCADO,
+            TURMERIC,
+            BRUSSLES_SPROUTS,
+            CASSAVA,
+            RED_BEANS,
+            CANTALOUPE,
+            HONEYDEW_MELON,
+            VANILLA_BEANS,
+            VANILLA_PLANT,
+            LYCHEE,
+            BANANA);
+
     private Crops() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundItem(items, GastroIds.item(QUINOA, "Quinoa"));
-        bridge.registerBoundItem(items, GastroIds.item(OATS, "Oats"));
-        bridge.registerBoundItem(items, GastroIds.item(SOYBEANS, "Soybeans"));
-        bridge.registerBoundItem(items, GastroIds.item(BARLEY, "Barley"));
-        bridge.registerBoundItem(items, GastroIds.item(BARLEY_SEEDS, "Barley Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(RYE, "Rye"));
-        bridge.registerBoundItem(items, GastroIds.item(RYE_SEEDS, "Rye Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(SORGHUM, "Sorghum"));
-        bridge.registerBoundItem(items, GastroIds.item(SORGHUM_SEEDS, "Sorghum Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(TURNIP, "Turnip"));
-        bridge.registerBoundItem(items, GastroIds.item(TURNIP_SEEDS, "Turnip Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(SQUASH, "Squash"));
-        bridge.registerBoundItem(items, GastroIds.item(SQUASH_SEEDS, "Squash Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(CELERY, "Celery"));
-        bridge.registerBoundItem(items, GastroIds.item(BOK_CHOY, "Bok Choy"));
-        bridge.registerBoundItem(items, GastroIds.item(BOK_CHOY_SEEDS, "Bok Choy Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(BROCCOLI, "Broccoli"));
-        bridge.registerBoundItem(items, GastroIds.item(BROCCOLI_SEEDS, "Broccoli Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(CUCUMBER, "Cucumber"));
-        bridge.registerBoundItem(items, GastroIds.item(CUCUMBER_SEEDS, "Cucumber Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(BASIL, "Basil"));
-        bridge.registerBoundItem(items, GastroIds.item(BASIL_SEEDS, "Basil Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(SPINACH, "Spinach"));
-        bridge.registerBoundItem(items, GastroIds.item(SPINACH_SEEDS, "Spinach Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(BRUSSLES_SPROUTS, "Brussles Sprouts"));
-        bridge.registerBoundItem(items, GastroIds.item(MINT, "Mint"));
-        bridge.registerBoundItem(items, GastroIds.item(MINT_SEEDS, "Mint Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(CHILI_PEPPER, "Chili Pepper"));
-        bridge.registerBoundItem(items, GastroIds.item(CHILI_PEPPER_SEEDS, "Chili Pepper Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(PARSLEY, "Parsley"));
-        bridge.registerBoundItem(items, GastroIds.item(PARSLEY_SEEDS, "Parsley Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(CASSAVA, "Cassava"));
-        bridge.registerBoundItem(items, GastroIds.item(LENTILS, "Lentils"));
-        bridge.registerBoundItem(items, GastroIds.item(PEANUTS, "Peanuts"));
-        bridge.registerBoundItem(items, GastroIds.item(BEANS, "Beans"));
-        bridge.registerBoundItem(items, GastroIds.item(PEAS, "Peas"));
-        bridge.registerBoundItem(items, GastroIds.item(ASPARAGUS, "Asparagus"));
-        bridge.registerBoundItem(items, GastroIds.item(ASPARAGUS_SEEDS, "Asparagus Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(GREEN_ONION, "Green Onion"));
-        bridge.registerBoundItem(items, GastroIds.item(GREEN_ONION_SEEDS, "Green Onion Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(CAULIFLOWER, "Cauliflower"));
-        bridge.registerBoundItem(items, GastroIds.item(CAULIFLOWER_SEEDS, "Cauliflower Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(AVOCADO, "Avocado"));
-        bridge.registerBoundItem(items, GastroIds.item(AVOCADO_PIT, "Avocado Pit"));
-        bridge.registerBoundItem(items, GastroIds.item(TURMERIC, "Turmeric"));
-        bridge.registerBoundItem(items, GastroIds.item(CUMIN_SEEDS, "Cumin Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(RED_BEANS, "Red Beans"));
-        bridge.registerBoundItem(items, GastroIds.item(CANTALOUPE, "Cantaloupe"));
-        bridge.registerBoundItem(items, GastroIds.item(CANTALOUPE_SEEDS, "Cantaloupe Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(HONEYDEW_MELON, "Honeydew Melon"));
-        bridge.registerBoundItem(items, GastroIds.item(HONEYDEW_MELON_SEEDS, "Honeydew Melon Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(SESAME_SEEDS, "Sesame Seeds"));
-        bridge.registerBoundItem(items, GastroIds.item(VANILLA_BEANS, "Vanilla Beans"));
-        bridge.registerBoundItem(items, GastroIds.item(VANILLA_PLANT, "Vanilla Plant"));
-        bridge.registerBoundItem(items, GastroIds.item(LYCHEE, "Lychee"));
-        bridge.registerBoundItem(items, GastroIds.item(LYCHEE_SAPLING, "Lychee Sapling"));
-        bridge.registerBoundItem(items, GastroIds.item(BANANA, "Banana"));
-        bridge.registerBoundItem(items, GastroIds.item(BANANA_SAPLING, "Banana Sapling"));
-        bridge.registerBoundItem(items, GastroIds.item(FIDDLEHEADS, "Fiddleheads"));
-        bridge.registerBoundItem(items, GastroIds.item(TRUFFLE, "Truffle"));
-        bridge.registerBoundItem(items, GastroIds.item(ENOKI_MUSHROOMS, "Enoki Mushrooms"));
-        bridge.registerBoundItem(items, GastroIds.item(KING_OYSTER_MUSHROOM, "King Oyster Mushroom"));
-        bridge.registerBoundItem(items, GastroIds.item(BUTTON_MUSHROOM, "Button Mushroom"));
-        bridge.registerBoundItem(items, GastroIds.item(CLAM, "Clam"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_CHEVON, "Raw Chevon"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_CHEVON, "Cooked Chevon"));
-        bridge.registerBoundItem(items, GastroIds.item(SALMON_ROE, "Salmon Roe"));
-        bridge.registerBoundItem(items, GastroIds.item(GUARDIAN_FIN, "Guardian Fin"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_SQUID, "Raw Squid"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_SQUID, "Cooked Squid"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_MACKEREL, "Raw Mackerel"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_MACKEREL, "Cooked Mackerel"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_EEL, "Raw Eel"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_EEL, "Cooked Eel"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_TROUT, "Raw Trout"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_TROUT, "Cooked Trout"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_BASS, "Raw Bass"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_BASS, "Cooked Bass"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_CARP, "Raw Carp"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_CARP, "Cooked Carp"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_PIKE, "Raw Pike"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_PIKE, "Cooked Pike"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_TUNA, "Raw Tuna"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_TUNA, "Cooked Tuna"));
-        bridge.registerBoundItem(items, GastroIds.item(SHRIMP, "Shrimp"));
-        bridge.registerBoundItem(items, GastroIds.item(CRAB, "Crab"));
-        bridge.registerBoundItem(items, GastroIds.item(RAW_TURKEY, "Raw Turkey"));
-        bridge.registerBoundItem(items, GastroIds.item(COOKED_TURKEY, "Cooked Turkey"));
+        registerCrop(items, bridge, QUINOA, "Quinoa");
+        registerCrop(items, bridge, OATS, "Oats");
+        registerCrop(items, bridge, SOYBEANS, "Soybeans");
+        registerCrop(items, bridge, BARLEY, "Barley");
+        registerCrop(items, bridge, BARLEY_SEEDS, "Barley Seeds");
+        registerCrop(items, bridge, RYE, "Rye");
+        registerCrop(items, bridge, RYE_SEEDS, "Rye Seeds");
+        registerCrop(items, bridge, SORGHUM, "Sorghum");
+        registerCrop(items, bridge, SORGHUM_SEEDS, "Sorghum Seeds");
+        registerCrop(items, bridge, TURNIP, "Turnip");
+        registerCrop(items, bridge, TURNIP_SEEDS, "Turnip Seeds");
+        registerCrop(items, bridge, SQUASH, "Squash");
+        registerCrop(items, bridge, SQUASH_SEEDS, "Squash Seeds");
+        registerCrop(items, bridge, CELERY, "Celery");
+        registerCrop(items, bridge, BOK_CHOY, "Bok Choy");
+        registerCrop(items, bridge, BOK_CHOY_SEEDS, "Bok Choy Seeds");
+        registerCrop(items, bridge, BROCCOLI, "Broccoli");
+        registerCrop(items, bridge, BROCCOLI_SEEDS, "Broccoli Seeds");
+        registerCrop(items, bridge, CUCUMBER, "Cucumber");
+        registerCrop(items, bridge, CUCUMBER_SEEDS, "Cucumber Seeds");
+        registerCrop(items, bridge, BASIL, "Basil");
+        registerCrop(items, bridge, BASIL_SEEDS, "Basil Seeds");
+        registerCrop(items, bridge, SPINACH, "Spinach");
+        registerCrop(items, bridge, SPINACH_SEEDS, "Spinach Seeds");
+        registerCrop(items, bridge, BRUSSLES_SPROUTS, "Brussles Sprouts");
+        registerCrop(items, bridge, MINT, "Mint");
+        registerCrop(items, bridge, MINT_SEEDS, "Mint Seeds");
+        registerCrop(items, bridge, CHILI_PEPPER, "Chili Pepper");
+        registerCrop(items, bridge, CHILI_PEPPER_SEEDS, "Chili Pepper Seeds");
+        registerCrop(items, bridge, PARSLEY, "Parsley");
+        registerCrop(items, bridge, PARSLEY_SEEDS, "Parsley Seeds");
+        registerCrop(items, bridge, CASSAVA, "Cassava");
+        registerCrop(items, bridge, LENTILS, "Lentils");
+        registerCrop(items, bridge, PEANUTS, "Peanuts");
+        registerCrop(items, bridge, BEANS, "Beans");
+        registerCrop(items, bridge, PEAS, "Peas");
+        registerCrop(items, bridge, ASPARAGUS, "Asparagus");
+        registerCrop(items, bridge, ASPARAGUS_SEEDS, "Asparagus Seeds");
+        registerCrop(items, bridge, GREEN_ONION, "Green Onion");
+        registerCrop(items, bridge, GREEN_ONION_SEEDS, "Green Onion Seeds");
+        registerCrop(items, bridge, CAULIFLOWER, "Cauliflower");
+        registerCrop(items, bridge, CAULIFLOWER_SEEDS, "Cauliflower Seeds");
+        registerCrop(items, bridge, AVOCADO, "Avocado");
+        registerCrop(items, bridge, AVOCADO_PIT, "Avocado Pit");
+        registerCrop(items, bridge, TURMERIC, "Turmeric");
+        registerCrop(items, bridge, CUMIN_SEEDS, "Cumin Seeds");
+        registerCrop(items, bridge, RED_BEANS, "Red Beans");
+        registerCrop(items, bridge, CANTALOUPE, "Cantaloupe");
+        registerCrop(items, bridge, CANTALOUPE_SEEDS, "Cantaloupe Seeds");
+        registerCrop(items, bridge, HONEYDEW_MELON, "Honeydew Melon");
+        registerCrop(items, bridge, HONEYDEW_MELON_SEEDS, "Honeydew Melon Seeds");
+        registerCrop(items, bridge, SESAME_SEEDS, "Sesame Seeds");
+        registerCrop(items, bridge, VANILLA_BEANS, "Vanilla Beans");
+        registerCrop(items, bridge, VANILLA_PLANT, "Vanilla Plant");
+        registerCrop(items, bridge, LYCHEE, "Lychee");
+        registerCrop(items, bridge, LYCHEE_SAPLING, "Lychee Sapling");
+        registerCrop(items, bridge, BANANA, "Banana");
+        registerCrop(items, bridge, BANANA_SAPLING, "Banana Sapling");
+        registerCrop(items, bridge, FIDDLEHEADS, "Fiddleheads");
+        registerCrop(items, bridge, TRUFFLE, "Truffle");
+        registerCrop(items, bridge, ENOKI_MUSHROOMS, "Enoki Mushrooms");
+        registerCrop(items, bridge, KING_OYSTER_MUSHROOM, "King Oyster Mushroom");
+        registerCrop(items, bridge, BUTTON_MUSHROOM, "Button Mushroom");
+        registerCrop(items, bridge, CLAM, "Clam");
+        registerCrop(items, bridge, RAW_CHEVON, "Raw Chevon");
+        registerCrop(items, bridge, COOKED_CHEVON, "Cooked Chevon");
+        registerCrop(items, bridge, SALMON_ROE, "Salmon Roe");
+        registerCrop(items, bridge, GUARDIAN_FIN, "Guardian Fin");
+        registerCrop(items, bridge, RAW_SQUID, "Raw Squid");
+        registerCrop(items, bridge, COOKED_SQUID, "Cooked Squid");
+        registerCrop(items, bridge, RAW_MACKEREL, "Raw Mackerel");
+        registerCrop(items, bridge, COOKED_MACKEREL, "Cooked Mackerel");
+        registerCrop(items, bridge, RAW_EEL, "Raw Eel");
+        registerCrop(items, bridge, COOKED_EEL, "Cooked Eel");
+        registerCrop(items, bridge, RAW_TROUT, "Raw Trout");
+        registerCrop(items, bridge, COOKED_TROUT, "Cooked Trout");
+        registerCrop(items, bridge, RAW_BASS, "Raw Bass");
+        registerCrop(items, bridge, COOKED_BASS, "Cooked Bass");
+        registerCrop(items, bridge, RAW_CARP, "Raw Carp");
+        registerCrop(items, bridge, COOKED_CARP, "Cooked Carp");
+        registerCrop(items, bridge, RAW_PIKE, "Raw Pike");
+        registerCrop(items, bridge, COOKED_PIKE, "Cooked Pike");
+        registerCrop(items, bridge, RAW_TUNA, "Raw Tuna");
+        registerCrop(items, bridge, COOKED_TUNA, "Cooked Tuna");
+        registerCrop(items, bridge, SHRIMP, "Shrimp");
+        registerCrop(items, bridge, CRAB, "Crab");
+        registerCrop(items, bridge, RAW_TURKEY, "Raw Turkey");
+        registerCrop(items, bridge, COOKED_TURKEY, "Cooked Turkey");
+    }
+
+    private static void registerCrop(
+            ItemRegistry items, MinecraftItemBridge bridge, SlimefunItemId id, String name) {
+        var item = GastroIds.item(id, name);
+        if (WORLDGEN_PLANT_BLOCKS.contains(id)) {
+            bridge.registerBoundBlock(items, item);
+        } else {
+            bridge.registerBoundItem(items, item);
+        }
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
