@@ -2,6 +2,7 @@ package io.github.imazere.advancedtech.guide;
 
 import io.github.imazere.advancedtech.AdvancedTech;
 import io.github.imazere.advancedtech.items.Materials;
+import io.github.imazere.advancedtech.items.UpstreamBaseItems;
 import io.github.imazere.advancedtech.items.Machines;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
@@ -13,6 +14,8 @@ public final class AdvancedTechGuide {
     public static final SlimefunItemId GROUP_ROOT = id("guide_root");
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
+    public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
+    public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
 
     private AdvancedTechGuide() {}
 
@@ -41,8 +44,26 @@ public final class AdvancedTechGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("AdvancedTech Basics")
                                 .cost(10)
-                                .unlock(Machines.ADVANCED_ASSEMBLER, Machines.MATTER_FABRICATOR)
+                                .unlock(Machines.ADVANCED_ASSEMBLER, Machines.MATTER_FABRICATOR, UpstreamBaseItems.COMMAND_HUB, UpstreamBaseItems.ADVANCED_SOLAR_GEN)
                                 .build());
+
+        guide.itemGroups()
+                .register(
+                        ItemGroup.builder(GROUP_UPSTREAM)
+                                .displayName("Upstream Catalog")
+                                .parent(GROUP_ROOT)
+                                .tier(2)
+                                .items(UpstreamBaseItems.COMMAND_HUB, UpstreamBaseItems.ADVANCED_SOLAR_GEN)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_UPSTREAM)
+                                .displayName("Upstream Roster")
+                                .cost(15)
+                                .unlock(UpstreamBaseItems.COMMAND_HUB, UpstreamBaseItems.ADVANCED_SOLAR_GEN)
+                                .build());
+
     }
 
     private static SlimefunItemId id(String path) {

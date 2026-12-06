@@ -3,6 +3,7 @@ package io.github.imazere.fnamplifications.content;
 import io.github.imazere.fnamplifications.guide.FNAmplificationsGuide;
 import io.github.imazere.fnamplifications.items.Machines;
 import io.github.imazere.fnamplifications.items.Materials;
+import io.github.imazere.fnamplifications.items.UpstreamFnMaterials;
 import io.github.imazere.fnamplifications.listeners.FNAmplificationsListeners;
 import io.github.imazere.fnamplifications.machines.MachineBehaviors;
 import io.github.imazere.fnamplifications.menu.FNAmplificationsMenus;
@@ -19,8 +20,10 @@ public final class FNAmplificationsContent {
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
+        UpstreamFnMaterials.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
+        UpstreamFnMaterials.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
 
         FNAmplificationsMenus.register(api.menus());

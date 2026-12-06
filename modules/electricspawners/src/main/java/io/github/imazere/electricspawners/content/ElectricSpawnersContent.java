@@ -3,6 +3,7 @@ package io.github.imazere.electricspawners.content;
 import io.github.imazere.electricspawners.guide.ElectricSpawnersGuide;
 import io.github.imazere.electricspawners.items.Machines;
 import io.github.imazere.electricspawners.items.Materials;
+import io.github.imazere.electricspawners.items.UpstreamSpawners;
 import io.github.imazere.electricspawners.listeners.ElectricSpawnersListeners;
 import io.github.imazere.electricspawners.machines.MachineBehaviors;
 import io.github.imazere.electricspawners.menu.ElectricSpawnersMenus;
@@ -19,8 +20,10 @@ public final class ElectricSpawnersContent {
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
+        UpstreamSpawners.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
+        UpstreamSpawners.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
 
         ElectricSpawnersMenus.register(api.menus());

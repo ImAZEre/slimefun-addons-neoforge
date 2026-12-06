@@ -15,6 +15,7 @@ import io.github.imazere.slimefunorechunks.machines.ElectricConsumerLogic;
 import io.github.imazere.slimefunorechunks.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.slimefunorechunks.items.UpstreamOreChunks;
 
 class SlimefunOreChunksContentTest {
     @Test
@@ -26,11 +27,13 @@ class SlimefunOreChunksContentTest {
 
         MachineBehaviors behaviors = SlimefunOreChunksContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamOreChunks.MAGNESIUM_ORE_CHUNK));
+        assertTrue(api.items().contains(UpstreamOreChunks.ZINC_ORE_CHUNK));
         assertTrue(api.items().contains(Materials.IRON_ORE_CHUNK));
         assertTrue(api.items().contains(Machines.CHUNK_GRINDER));
-        assertEquals(11 + api.catalog().size(), api.items().size());
-        assertEquals(11, bridge.size());
-        assertTrue(api.recipes().size() >= 11);
+        assertEquals(15 + api.catalog().size(), api.items().size());
+        assertEquals(15, bridge.size());
+        assertTrue(api.recipes().size() >= 15);
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());
         assertEquals(3, behaviors.consumerCount());

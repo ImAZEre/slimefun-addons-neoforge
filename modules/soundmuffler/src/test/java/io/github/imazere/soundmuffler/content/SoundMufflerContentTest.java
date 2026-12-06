@@ -11,6 +11,7 @@ import io.github.imazere.soundmuffler.SoundMuffler;
 import io.github.imazere.soundmuffler.guide.SoundMufflerGuide;
 import io.github.imazere.soundmuffler.items.Machines;
 import io.github.imazere.soundmuffler.items.Materials;
+import io.github.imazere.soundmuffler.items.UpstreamSoundMuffler;
 import io.github.imazere.soundmuffler.machines.ElectricConsumerLogic;
 import io.github.imazere.soundmuffler.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -26,11 +27,12 @@ class SoundMufflerContentTest {
 
         MachineBehaviors behaviors = SoundMufflerContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamSoundMuffler.SOUND_MUFFLER));
         assertTrue(api.items().contains(Materials.ACOUSTIC_FOAM));
         assertTrue(api.items().contains(Machines.SOUND_MUFFLER));
-        assertEquals(6 + api.catalog().size(), api.items().size());
-        assertEquals(6, bridge.size());
-        assertTrue(api.recipes().size() >= 6);
+        assertEquals(7 + api.catalog().size(), api.items().size());
+        assertEquals(7, bridge.size());
+        assertTrue(api.recipes().size() >= 7);
         assertEquals(2, api.ticker().size());
         assertEquals(2, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());

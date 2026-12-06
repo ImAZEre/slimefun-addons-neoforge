@@ -16,6 +16,7 @@ import io.github.imazere.transcendence.machines.GeneratorLogic;
 import io.github.imazere.transcendence.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.transcendence.items.UpstreamEndence;
 
 class TranscEndenceContentTest {
     @Test
@@ -27,11 +28,13 @@ class TranscEndenceContentTest {
 
         MachineBehaviors behaviors = TranscEndenceContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamEndence.STABLEINGOT));
+        assertTrue(api.items().contains(UpstreamEndence.QUIRP_UP));
         assertTrue(api.items().contains(Materials.END_FRAGMENT));
         assertTrue(api.items().contains(Machines.VOID_COLLECTOR));
-        assertEquals(8 + api.catalog().size(), api.items().size());
-        assertEquals(8, bridge.size());
-        assertTrue(api.recipes().size() >= 8);
+        assertEquals(42 + api.catalog().size(), api.items().size());
+        assertEquals(42, bridge.size());
+        assertTrue(api.recipes().size() >= 42);
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());

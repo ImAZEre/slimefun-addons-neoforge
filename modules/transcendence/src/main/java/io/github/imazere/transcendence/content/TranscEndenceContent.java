@@ -3,6 +3,7 @@ package io.github.imazere.transcendence.content;
 import io.github.imazere.transcendence.guide.TranscEndenceGuide;
 import io.github.imazere.transcendence.items.Machines;
 import io.github.imazere.transcendence.items.Materials;
+import io.github.imazere.transcendence.items.UpstreamEndence;
 import io.github.imazere.transcendence.listeners.TranscEndenceListeners;
 import io.github.imazere.transcendence.machines.MachineBehaviors;
 import io.github.imazere.transcendence.menu.TranscEndenceMenus;
@@ -19,8 +20,10 @@ public final class TranscEndenceContent {
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
+        UpstreamEndence.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
+        UpstreamEndence.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
 
         TranscEndenceMenus.register(api.menus());

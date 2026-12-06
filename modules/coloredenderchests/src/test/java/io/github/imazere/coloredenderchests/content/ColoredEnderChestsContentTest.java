@@ -16,6 +16,7 @@ import io.github.imazere.coloredenderchests.machines.MachineBehaviors;
 import io.github.imazere.coloredenderchests.persistence.ColoredEnderNamedStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.coloredenderchests.items.UpstreamColoredChests;
 
 class ColoredEnderChestsContentTest {
     @Test
@@ -27,11 +28,13 @@ class ColoredEnderChestsContentTest {
 
         MachineBehaviors behaviors = ColoredEnderChestsContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamColoredChests.SMALL_15_15_15));
+        assertTrue(api.items().contains(UpstreamColoredChests.SMALL_0_0_0));
         assertTrue(api.items().contains(Materials.ENDER_CHEST_FRAME));
         assertTrue(api.items().contains(Machines.WHITE_ENDER_CHEST));
-        assertEquals(8 + api.catalog().size(), api.items().size());
-        assertEquals(8, bridge.size());
-        assertTrue(api.recipes().size() >= 8);
+        assertEquals(24 + api.catalog().size(), api.items().size());
+        assertEquals(24, bridge.size());
+        assertTrue(api.recipes().size() >= 24);
         assertEquals(5, api.ticker().size());
         assertEquals(5, api.energy().nodeCount());
         assertEquals(5, behaviors.consumerCount());

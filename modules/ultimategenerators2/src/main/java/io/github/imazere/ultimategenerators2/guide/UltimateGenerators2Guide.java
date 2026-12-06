@@ -2,6 +2,7 @@ package io.github.imazere.ultimategenerators2.guide;
 
 import io.github.imazere.ultimategenerators2.UltimateGenerators2;
 import io.github.imazere.ultimategenerators2.items.Materials;
+import io.github.imazere.ultimategenerators2.items.UpstreamUg2;
 import io.github.imazere.ultimategenerators2.items.Machines;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
@@ -13,6 +14,8 @@ public final class UltimateGenerators2Guide {
     public static final SlimefunItemId GROUP_ROOT = id("guide_root");
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
+    public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
+    public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
 
     private UltimateGenerators2Guide() {}
 
@@ -42,8 +45,26 @@ public final class UltimateGenerators2Guide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("UltimateGenerators2 Basics")
                                 .cost(10)
-                                .unlock(Machines.BIO_GENERATOR, Machines.ADVANCED_SOLAR_GENERATOR)
+                                .unlock(Machines.BIO_GENERATOR, Machines.ADVANCED_SOLAR_GENERATOR, UpstreamUg2.DIESEL_GENERATOR, UpstreamUg2.ENDLESS_GENERATOR)
                                 .build());
+
+        guide.itemGroups()
+                .register(
+                        ItemGroup.builder(GROUP_UPSTREAM)
+                                .displayName("Upstream Catalog")
+                                .parent(GROUP_ROOT)
+                                .tier(2)
+                                .items(UpstreamUg2.DIESEL_GENERATOR, UpstreamUg2.ENDLESS_GENERATOR)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_UPSTREAM)
+                                .displayName("Upstream Roster")
+                                .cost(15)
+                                .unlock(UpstreamUg2.DIESEL_GENERATOR, UpstreamUg2.ENDLESS_GENERATOR)
+                                .build());
+
     }
 
     private static SlimefunItemId id(String path) {

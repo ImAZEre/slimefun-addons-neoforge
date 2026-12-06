@@ -15,6 +15,7 @@ import io.github.imazere.extratools.machines.ElectricConsumerLogic;
 import io.github.imazere.extratools.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.extratools.items.UpstreamMachines;
 
 class ExtraToolsContentTest {
     @Test
@@ -26,11 +27,13 @@ class ExtraToolsContentTest {
 
         MachineBehaviors behaviors = ExtraToolsContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamMachines.PULVERIZER));
+        assertTrue(api.items().contains(UpstreamMachines.GOLD_TRANSMUTER));
         assertTrue(api.items().contains(Materials.REINFORCED_HANDLE));
         assertTrue(api.items().contains(Machines.TOOL_FORGE));
-        assertEquals(10 + api.catalog().size(), api.items().size());
-        assertEquals(10, bridge.size());
-        assertTrue(api.recipes().size() >= 10);
+        assertEquals(17 + api.catalog().size(), api.items().size());
+        assertEquals(17, bridge.size());
+        assertTrue(api.recipes().size() >= 17);
         assertEquals(1, api.ticker().size());
         assertEquals(1, api.energy().nodeCount());
         assertEquals(1, behaviors.consumerCount());

@@ -15,6 +15,7 @@ import io.github.imazere.geneticchickengineering.machines.ElectricConsumerLogic;
 import io.github.imazere.geneticchickengineering.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.geneticchickengineering.items.UpstreamGce;
 
 class GeneticChickengineeringContentTest {
     @Test
@@ -26,11 +27,13 @@ class GeneticChickengineeringContentTest {
 
         MachineBehaviors behaviors = GeneticChickengineeringContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamGce.GROWTH_CHAMBER));
+        assertTrue(api.items().contains(UpstreamGce.CHICKEN_NET));
         assertTrue(api.items().contains(Materials.CHICKEN_GENE));
         assertTrue(api.items().contains(Machines.GENE_SEQUENCER));
-        assertEquals(8 + api.catalog().size(), api.items().size());
-        assertEquals(8, bridge.size());
-        assertTrue(api.recipes().size() >= 8);
+        assertEquals(19 + api.catalog().size(), api.items().size());
+        assertEquals(19, bridge.size());
+        assertTrue(api.recipes().size() >= 19);
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());
         assertEquals(3, behaviors.consumerCount());

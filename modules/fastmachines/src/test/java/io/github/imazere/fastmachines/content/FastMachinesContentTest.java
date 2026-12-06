@@ -15,6 +15,7 @@ import io.github.imazere.fastmachines.machines.ElectricConsumerLogic;
 import io.github.imazere.fastmachines.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.fastmachines.items.UpstreamFastMachines;
 
 class FastMachinesContentTest {
     @Test
@@ -26,11 +27,13 @@ class FastMachinesContentTest {
 
         MachineBehaviors behaviors = FastMachinesContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamFastMachines.FAST_ANCIENT_ALTAR));
+        assertTrue(api.items().contains(UpstreamFastMachines.FAST_CORE));
         assertTrue(api.items().contains(Materials.SPEED_CIRCUIT));
         assertTrue(api.items().contains(Machines.FAST_FURNACE));
-        assertEquals(8 + api.catalog().size(), api.items().size());
-        assertEquals(8, bridge.size());
-        assertTrue(api.recipes().size() >= 8);
+        assertEquals(20 + api.catalog().size(), api.items().size());
+        assertEquals(20, bridge.size());
+        assertTrue(api.recipes().size() >= 20);
         assertEquals(4, api.ticker().size());
         assertEquals(4, api.energy().nodeCount());
         assertEquals(4, behaviors.consumerCount());

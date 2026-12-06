@@ -15,6 +15,7 @@ import io.github.imazere.simpleutils.machines.ElectricConsumerLogic;
 import io.github.imazere.simpleutils.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.simpleutils.items.UpstreamUtils;
 
 class SimpleUtilsContentTest {
     @Test
@@ -26,11 +27,13 @@ class SimpleUtilsContentTest {
 
         MachineBehaviors behaviors = SimpleUtilsContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamUtils.SIMPLE_WORKBENCH));
+        assertTrue(api.items().contains(UpstreamUtils.SIMPLE_WRENCH));
         assertTrue(api.items().contains(Materials.UTILITY_CORE));
         assertTrue(api.items().contains(Machines.AUTO_CRAFTER));
-        assertEquals(9 + api.catalog().size(), api.items().size());
-        assertEquals(9, bridge.size());
-        assertTrue(api.recipes().size() >= 9);
+        assertEquals(13 + api.catalog().size(), api.items().size());
+        assertEquals(13, bridge.size());
+        assertTrue(api.recipes().size() >= 13);
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());
         assertEquals(3, behaviors.consumerCount());
