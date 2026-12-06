@@ -33,9 +33,9 @@ class SoundMufflerContentTest {
         assertEquals(7 + api.catalog().size(), api.items().size());
         assertEquals(7, bridge.size());
         assertTrue(api.recipes().size() >= 7);
-        assertEquals(2, api.ticker().size());
-        assertEquals(2, api.energy().nodeCount());
-        assertEquals(2, behaviors.consumerCount());
+        assertEquals(3, api.ticker().size());
+        assertEquals(3, api.energy().nodeCount());
+        assertEquals(3, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
         assertTrue(api.machineDefinitions().isRegistered(Machines.SOUND_MUFFLER));
         assertTrue(api.menus().hasPreset(Machines.SOUND_MUFFLER));

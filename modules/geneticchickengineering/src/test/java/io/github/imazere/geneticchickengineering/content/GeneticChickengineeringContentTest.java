@@ -34,9 +34,9 @@ class GeneticChickengineeringContentTest {
         assertEquals(19 + api.catalog().size(), api.items().size());
         assertEquals(19, bridge.size());
         assertTrue(api.recipes().size() >= 19);
-        assertEquals(3, api.ticker().size());
-        assertEquals(3, api.energy().nodeCount());
-        assertEquals(3, behaviors.consumerCount());
+        assertEquals(10, api.ticker().size());
+        assertEquals(10, api.energy().nodeCount());
+        assertEquals(10, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
         assertTrue(api.machineDefinitions().isRegistered(Machines.GENE_SEQUENCER));
         assertTrue(api.menus().hasPreset(Machines.GENE_SEQUENCER));

@@ -1,31 +1,28 @@
 package io.github.imazere.compressioncraft.menu;
 
 import io.github.imazere.compressioncraft.items.Machines;
+import io.github.imazere.compressioncraft.items.UpstreamCompressionCraft;
 import io.github.imazere.slimefun.api.inventory.BlockMenuPreset;
 import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
-/** BlockMenu presets for CompressionCraft machines. */
+/** BlockMenu presets for CompressionCraft machines (first-slice + upstream compressors). */
 public final class CompressionCraftMenus {
     private CompressionCraftMenus() {}
 
     public static void register(BlockMenuRegistry menus) {
+        registerConsumer(menus, Machines.COMPACTOR, "Compactor");
+        registerConsumer(menus, Machines.DECOMPRESSOR, "Decompressor");
+        registerConsumer(menus, Machines.AUTO_COMPRESSOR, "Auto Compressor");
+        for (SlimefunItemId id : UpstreamCompressionCraft.machineIds()) {
+            registerConsumer(menus, id, id.path());
+        }
+    }
+
+    private static void registerConsumer(BlockMenuRegistry menus, SlimefunItemId id, String title) {
         menus.registerPreset(
-                BlockMenuPreset.builder(Machines.COMPACTOR)
-                        .title("Compactor")
-                        .rows(3)
-                        .inputSlots(10, 11, 12)
-                        .outputSlots(14, 15, 16)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(Machines.DECOMPRESSOR)
-                        .title("Decompressor")
-                        .rows(3)
-                        .inputSlots(10, 11, 12)
-                        .outputSlots(14, 15, 16)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(Machines.AUTO_COMPRESSOR)
-                        .title("Auto Compressor")
+                BlockMenuPreset.builder(id)
+                        .title(title)
                         .rows(3)
                         .inputSlots(10, 11, 12)
                         .outputSlots(14, 15, 16)

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.ultimategenerators2.items.Machines;
+import io.github.imazere.ultimategenerators2.items.UpstreamUg2;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -39,6 +40,17 @@ public final class MachineBehaviors {
                 api, Machines.ADVANCED_SOLAR_GENERATOR, "advanced_solar_generator", 8000L, 64L);
         pack.addGenerator(api, Machines.ENDER_GENERATOR, "ender_generator", 16000L, 128L);
         pack.addGenerator(api, Machines.MAGMA_GENERATOR, "magma_generator", 32000L, 256L);
+
+
+        pack.addConsumer(api, UpstreamUg2.DIESEL_REFINERY, "diesel_refinery", 10000L, 64L, 15);
+        pack.addConsumer(api, UpstreamUg2.BIOMASS_EXTRACTION_MACHINE, "biomass_extraction_machine", 10000L, 64L, 15);
+        pack.addConsumer(api, UpstreamUg2.BIOFUEL_REFINERY, "biofuel_refinery", 12000L, 80L, 15);
+        pack.addGenerator(api, UpstreamUg2.ENDLESS_GENERATOR, "endless_generator", 64000L, 512L);
+        pack.addGenerator(api, UpstreamUg2.DIESEL_GENERATOR, "diesel_generator", 16000L, 128L);
+        pack.addGenerator(api, UpstreamUg2.BIOFUEL_GENERATOR, "biofuel_generator", 16000L, 128L);
+        pack.addGenerator(api, UpstreamUg2.DRAGON_BREATH_GENERATOR, "dragon_breath_generator", 32000L, 256L);
+        pack.addGenerator(api, UpstreamUg2.REACTION_GENERATOR, "reaction_generator", 32000L, 256L);
+        pack.addGenerator(api, UpstreamUg2.ENDER_CRYSTAL_GENERATOR, "ender_crystal_generator", 48000L, 384L);
 
         return pack;
     }

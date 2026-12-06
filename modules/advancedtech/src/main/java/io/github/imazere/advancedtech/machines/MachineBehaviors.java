@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.advancedtech.items.Machines;
+import io.github.imazere.advancedtech.items.UpstreamBaseItems;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -35,6 +36,10 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.ADVANCED_ASSEMBLER, "advanced_assembler", 8000L, 48L, 15);
         pack.addConsumer(api, Machines.MATTER_FABRICATOR, "matter_fabricator", 10000L, 64L, 20);
         pack.addGenerator(api, Machines.QUANTUM_GENERATOR, "quantum_generator", 4000L, 32L);
+
+
+        pack.addConsumer(api, UpstreamBaseItems.COMMAND_HUB, "command_hub", 12000L, 80L, 20);
+        pack.addGenerator(api, UpstreamBaseItems.ADVANCED_SOLAR_GEN, "advanced_solar_gen", 16000L, 128L);
 
         return pack;
     }

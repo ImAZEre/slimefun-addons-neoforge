@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.soundmuffler.items.Machines;
+import io.github.imazere.soundmuffler.items.UpstreamSoundMuffler;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -34,6 +35,9 @@ public final class MachineBehaviors {
         MachineBehaviors pack = new MachineBehaviors();
         pack.addConsumer(api, Machines.SOUND_MUFFLER, "sound_muffler", 8000L, 48L, 15);
         pack.addConsumer(api, Machines.AREA_MUFFLER, "area_muffler", 10000L, 64L, 20);
+
+
+        pack.addConsumer(api, UpstreamSoundMuffler.SOUND_MUFFLER, "sound_muffler_machine", 4000L, 16L, 20);
 
         return pack;
     }

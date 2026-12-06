@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.extratools.items.Machines;
+import io.github.imazere.extratools.items.UpstreamMachines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -33,6 +34,15 @@ public final class MachineBehaviors {
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
         pack.addConsumer(api, Machines.TOOL_FORGE, "tool_forge", 8000L, 48L, 15);
+
+
+        pack.addConsumer(api, UpstreamMachines.GOLD_TRANSMUTER, "gold_transmuter", 8000L, 48L, 15);
+        pack.addConsumer(api, UpstreamMachines.ELECTRIC_COMPOSTER, "electric_composter", 8000L, 48L, 15);
+        pack.addConsumer(api, UpstreamMachines.ELECTRIC_COMPOSTER_2, "electric_composter_2", 10000L, 64L, 12);
+        pack.addConsumer(api, UpstreamMachines.COBBLESTONE_GENERATOR, "cobblestone_generator", 8000L, 48L, 20);
+        pack.addConsumer(api, UpstreamMachines.VAPORIZER, "vaporizer", 10000L, 64L, 15);
+        pack.addConsumer(api, UpstreamMachines.CONCRETE_FACTORY, "concrete_factory", 10000L, 64L, 15);
+        pack.addConsumer(api, UpstreamMachines.PULVERIZER, "pulverizer", 12000L, 80L, 15);
 
         return pack;
     }

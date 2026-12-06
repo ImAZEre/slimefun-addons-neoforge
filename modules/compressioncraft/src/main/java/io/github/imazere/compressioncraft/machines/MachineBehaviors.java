@@ -7,13 +7,13 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.compressioncraft.items.Machines;
+import io.github.imazere.compressioncraft.items.UpstreamCompressionCraft;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
-import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /**
  * Wires CompressionCraft machine logics into the core ticker + energy network,
@@ -35,6 +35,17 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.COMPACTOR, "compactor", 8000L, 48L, 15);
         pack.addConsumer(api, Machines.DECOMPRESSOR, "decompressor", 10000L, 64L, 20);
         pack.addConsumer(api, Machines.AUTO_COMPRESSOR, "auto_compressor", 12000L, 80L, 25);
+
+        // Upstream JC_COMPRESSOR_1..6 / JC_DECOMPRESSOR_1..6 — tiered buffers from CompressionCraftItems lore.
+        long[] caps = {250L, 500L, 750L, 1000L, 1250L, 1500L};
+        long[] rates = {25L, 50L, 75L, 100L, 125L, 150L}; // powerPerSecond/2 ≈ per tick stand-in
+        int tier = 0;
+        for (SlimefunItemId id : UpstreamCompressionCraft.machineIds()) {
+            long capacity = caps[Math.min(tier % 6, caps.length - 1)] * 8L;
+            long perTick = rates[Math.min(tier % 6, rates.length - 1)];
+            pack.addConsumer(api, id, id.path(), capacity, perTick, 10 + tier);
+            tier++;
+        }
 
         return pack;
     }

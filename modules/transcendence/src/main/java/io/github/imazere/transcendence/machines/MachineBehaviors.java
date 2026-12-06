@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.transcendence.items.Machines;
+import io.github.imazere.transcendence.items.UpstreamEndence;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -35,6 +36,15 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.VOID_COLLECTOR, "void_collector", 8000L, 48L, 15);
         pack.addConsumer(api, Machines.TRANSCENDENT_ALTAR, "transcendent_altar", 10000L, 64L, 20);
         pack.addGenerator(api, Machines.HORIZON_GENERATOR, "horizon_generator", 4000L, 32L);
+
+
+        pack.addConsumer(api, UpstreamEndence.NANOBOT_CRAFTER, "nanobot_crafter", 8000L, 48L, 15);
+        pack.addConsumer(api, UpstreamEndence.QUIRP_OSCILLATOR, "quirp_oscillator", 10000L, 64L, 15);
+        pack.addConsumer(api, UpstreamEndence.QUIRP_ANNIHILATOR, "quirp_annihilator", 12000L, 80L, 12);
+        pack.addConsumer(api, UpstreamEndence.QUIRP_CYCLER, "quirp_cycler", 12000L, 80L, 12);
+        pack.addConsumer(api, UpstreamEndence.STABILIZER, "stabilizer", 14000L, 96L, 15);
+        pack.addConsumer(api, UpstreamEndence.QUIRP_SCATTERER, "quirp_scatterer", 16000L, 112L, 15);
+        pack.addConsumer(api, UpstreamEndence.ZOT_OVERLOADER, "zot_overloader", 20000L, 128L, 10);
 
         return pack;
     }

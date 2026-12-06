@@ -1,6 +1,7 @@
 package io.github.imazere.betternucleargenerator.menu;
 
 import io.github.imazere.betternucleargenerator.items.Machines;
+import io.github.imazere.betternucleargenerator.items.UpstreamReactor;
 import io.github.imazere.slimefun.api.inventory.BlockMenuPreset;
 import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
 
@@ -30,5 +31,19 @@ public final class BetterNuclearGeneratorMenus {
                         .inputSlots(10, 11, 12)
                         .outputSlots(14, 15, 16)
                         .build());
-    }
+            menus.registerPreset(
+                BlockMenuPreset.builder(UpstreamReactor.SUPER_FREEZER)
+                        .title("Super Freezer")
+                        .rows(3)
+                        .inputSlots(10, 11, 12)
+                        .outputSlots(14, 15, 16)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(UpstreamReactor.REACTOR_CORE)
+                        .title("Reactor Core")
+                        .rows(3)
+                        .inputSlots(10, 11, 12)
+                        .outputSlots(14, 15, 16)
+                        .build());
+}
 }

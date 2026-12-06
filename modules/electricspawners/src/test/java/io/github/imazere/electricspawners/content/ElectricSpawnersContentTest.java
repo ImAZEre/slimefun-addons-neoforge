@@ -34,9 +34,9 @@ class ElectricSpawnersContentTest {
         assertEquals(33 + api.catalog().size(), api.items().size());
         assertEquals(33, bridge.size());
         assertTrue(api.recipes().size() >= 33);
-        assertEquals(4, api.ticker().size());
-        assertEquals(4, api.energy().nodeCount());
-        assertEquals(4, behaviors.consumerCount());
+        assertEquals(28, api.ticker().size());
+        assertEquals(28, api.energy().nodeCount());
+        assertEquals(28, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
         assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_SPAWNER_ZOMBIE));
         assertTrue(api.menus().hasPreset(Machines.ELECTRIC_SPAWNER_ZOMBIE));
