@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +37,10 @@ class ExoticContentTest {
         SlimefunApi api = SlimefunApi.createDefault();
         DeferredRegister.Items items = DeferredRegister.createItems(ExoticGarden.MOD_ID);
         DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(ExoticGarden.MOD_ID);
-        MinecraftItemBridge bridge = new MinecraftItemBridge(ExoticGarden.MOD_ID, items, blocks);
+        AtomicInteger machineBlocks = new AtomicInteger();
+        MinecraftItemBridge bridge =
+                new MinecraftItemBridge(
+                        ExoticGarden.MOD_ID, items, blocks, deferred -> machineBlocks.incrementAndGet());
 
         PlantBehaviors behaviors = ExoticContent.register(api, bridge);
 
@@ -80,6 +84,13 @@ class ExoticContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Plants.COWBERRY_BUSH));
         assertTrue(api.machineDefinitions().isRegistered(Trees.LEMON_SAPLING));
         assertTrue(api.machineDefinitions().isRegistered(Trees.DRAGON_FRUIT_SAPLING));
+        // Saplings + bushes + kitchen must be BoundMachine (MachineBlock collector), not plain BoundBlock.
+        assertEquals(
+                Plants.ALL_BUSHES.size() + Trees.ALL_SAPLINGS.size() + 1,
+                machineBlocks.get(),
+                "growth hosts + kitchen must register MachineBlocks for place→BE");
+        assertTrue(bridge.get(Trees.LEMON_SAPLING).orElseThrow().hasBlock());
+        assertTrue(bridge.get(Plants.GRAPE_BUSH).orElseThrow().hasBlock());
         assertTrue(api.menus().hasPreset(Tools.KITCHEN));
         assertTrue(api.guide().itemGroups().get(ExoticGuide.GROUP_ROOT).isPresent());
         assertTrue(api.guide().researches().get(ExoticGuide.RESEARCH_KITCHEN).isPresent());

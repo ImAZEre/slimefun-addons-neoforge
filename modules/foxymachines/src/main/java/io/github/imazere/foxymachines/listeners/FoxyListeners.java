@@ -11,6 +11,7 @@ import io.github.imazere.slimefun.api.guide.GuideIndex;
  *
  * <p>Combat damage modifiers and forcefield wireless MDs are wired via {@code FoxyCombatWiring} /
  * {@code FoxyWirelessWiring}; listeners claim use/interact events for research gates + wiring tests.
+ * Sacrificial mat/brick pedestals do not register interact handlers so {@code MachineBlock} menus open.
  */
 public final class FoxyListeners {
     private FoxyListeners() {}
@@ -65,8 +66,8 @@ public final class FoxyListeners {
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.IMPROVEMENT_FORGE));
         listeners.onBlockInteract(Machines.FORCEFIELD_ENGINE, ctx -> true);
-        listeners.onBlockInteract(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE, ctx -> true);
-        // Ring-brick pedestals: claim interact so GUI/ItemHandler inventory path is gated like the mat.
-        listeners.onBlockInteract(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS, ctx -> true);
+        // Sacrificial mat / ring-brick pedestals intentionally omit onBlockInteract handlers:
+        // returning true cancels NeoForge useBlock and skips MachineBlock.openMenu. Ritual craft
+        // stays on the multiblock handler; menus open via MachineBlock place→BE.
     }
 }
