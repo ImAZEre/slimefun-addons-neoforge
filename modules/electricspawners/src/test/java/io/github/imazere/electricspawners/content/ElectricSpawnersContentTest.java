@@ -15,6 +15,7 @@ import io.github.imazere.electricspawners.machines.ElectricConsumerLogic;
 import io.github.imazere.electricspawners.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.electricspawners.items.UpstreamSpawners;
 
 class ElectricSpawnersContentTest {
     @Test
@@ -26,11 +27,13 @@ class ElectricSpawnersContentTest {
 
         MachineBehaviors behaviors = ElectricSpawnersContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER));
+        assertTrue(api.items().contains(UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE));
         assertTrue(api.items().contains(Materials.SPAWNER_CORE));
         assertTrue(api.items().contains(Machines.ELECTRIC_SPAWNER_ZOMBIE));
-        assertEquals(9 + api.catalog().size(), api.items().size());
-        assertEquals(9, bridge.size());
-        assertTrue(api.recipes().size() >= 9);
+        assertEquals(33 + api.catalog().size(), api.items().size());
+        assertEquals(33, bridge.size());
+        assertTrue(api.recipes().size() >= 33);
         assertEquals(4, api.ticker().size());
         assertEquals(4, api.energy().nodeCount());
         assertEquals(4, behaviors.consumerCount());

@@ -2,6 +2,7 @@ package io.github.imazere.betternucleargenerator.guide;
 
 import io.github.imazere.betternucleargenerator.BetterNuclearGenerator;
 import io.github.imazere.betternucleargenerator.items.Materials;
+import io.github.imazere.betternucleargenerator.items.UpstreamReactor;
 import io.github.imazere.betternucleargenerator.items.Machines;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
@@ -13,6 +14,8 @@ public final class BetterNuclearGeneratorGuide {
     public static final SlimefunItemId GROUP_ROOT = id("guide_root");
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
+    public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
+    public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
 
     private BetterNuclearGeneratorGuide() {}
 
@@ -41,8 +44,26 @@ public final class BetterNuclearGeneratorGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("BetterNuclearGenerator Basics")
                                 .cost(10)
-                                .unlock(Machines.NUCLEAR_REACTOR, Machines.FUEL_ENRICHER)
+                                .unlock(Machines.NUCLEAR_REACTOR, Machines.FUEL_ENRICHER, UpstreamReactor.BORIUM, UpstreamReactor.REACTOR_CORE)
                                 .build());
+
+        guide.itemGroups()
+                .register(
+                        ItemGroup.builder(GROUP_UPSTREAM)
+                                .displayName("Upstream Catalog")
+                                .parent(GROUP_ROOT)
+                                .tier(2)
+                                .items(UpstreamReactor.BORIUM, UpstreamReactor.REACTOR_CORE)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_UPSTREAM)
+                                .displayName("Upstream Roster")
+                                .cost(15)
+                                .unlock(UpstreamReactor.BORIUM, UpstreamReactor.REACTOR_CORE)
+                                .build());
+
     }
 
     private static SlimefunItemId id(String path) {

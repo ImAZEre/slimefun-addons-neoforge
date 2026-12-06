@@ -16,6 +16,7 @@ import io.github.imazere.betternucleargenerator.machines.GeneratorLogic;
 import io.github.imazere.betternucleargenerator.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.betternucleargenerator.items.UpstreamReactor;
 
 class BetterNuclearGeneratorContentTest {
     @Test
@@ -27,11 +28,13 @@ class BetterNuclearGeneratorContentTest {
 
         MachineBehaviors behaviors = BetterNuclearGeneratorContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamReactor.REACTOR_CORE));
+        assertTrue(api.items().contains(UpstreamReactor.BORIUM));
         assertTrue(api.items().contains(Materials.URANIUM_PELLET));
         assertTrue(api.items().contains(Machines.NUCLEAR_REACTOR));
-        assertEquals(8 + api.catalog().size(), api.items().size());
-        assertEquals(8, bridge.size());
-        assertTrue(api.recipes().size() >= 8);
+        assertEquals(21 + api.catalog().size(), api.items().size());
+        assertEquals(21, bridge.size());
+        assertTrue(api.recipes().size() >= 21);
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());

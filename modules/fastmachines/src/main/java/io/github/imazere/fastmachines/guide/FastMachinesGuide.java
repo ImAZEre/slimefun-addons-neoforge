@@ -2,6 +2,7 @@ package io.github.imazere.fastmachines.guide;
 
 import io.github.imazere.fastmachines.FastMachines;
 import io.github.imazere.fastmachines.items.Materials;
+import io.github.imazere.fastmachines.items.UpstreamFastMachines;
 import io.github.imazere.fastmachines.items.Machines;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
@@ -13,6 +14,8 @@ public final class FastMachinesGuide {
     public static final SlimefunItemId GROUP_ROOT = id("guide_root");
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
+    public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
+    public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
 
     private FastMachinesGuide() {}
 
@@ -42,8 +45,26 @@ public final class FastMachinesGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("FastMachines Basics")
                                 .cost(10)
-                                .unlock(Machines.FAST_FURNACE, Machines.FAST_CRUSHER)
+                                .unlock(Machines.FAST_FURNACE, Machines.FAST_CRUSHER, UpstreamFastMachines.FAST_CORE, UpstreamFastMachines.FAST_ANCIENT_ALTAR)
                                 .build());
+
+        guide.itemGroups()
+                .register(
+                        ItemGroup.builder(GROUP_UPSTREAM)
+                                .displayName("Upstream Catalog")
+                                .parent(GROUP_ROOT)
+                                .tier(2)
+                                .items(UpstreamFastMachines.FAST_CORE, UpstreamFastMachines.FAST_ANCIENT_ALTAR)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_UPSTREAM)
+                                .displayName("Upstream Roster")
+                                .cost(15)
+                                .unlock(UpstreamFastMachines.FAST_CORE, UpstreamFastMachines.FAST_ANCIENT_ALTAR)
+                                .build());
+
     }
 
     private static SlimefunItemId id(String path) {

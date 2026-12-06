@@ -3,6 +3,7 @@ package io.github.imazere.extratools.content;
 import io.github.imazere.extratools.guide.ExtraToolsGuide;
 import io.github.imazere.extratools.items.Machines;
 import io.github.imazere.extratools.items.Materials;
+import io.github.imazere.extratools.items.UpstreamMachines;
 import io.github.imazere.extratools.listeners.ExtraToolsListeners;
 import io.github.imazere.extratools.machines.MachineBehaviors;
 import io.github.imazere.extratools.menu.ExtraToolsMenus;
@@ -19,8 +20,10 @@ public final class ExtraToolsContent {
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
+        UpstreamMachines.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
+        UpstreamMachines.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
 
         ExtraToolsMenus.register(api.menus());

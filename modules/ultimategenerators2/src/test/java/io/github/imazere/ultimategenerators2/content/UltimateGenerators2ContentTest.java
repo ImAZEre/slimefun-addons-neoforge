@@ -15,6 +15,7 @@ import io.github.imazere.ultimategenerators2.machines.GeneratorLogic;
 import io.github.imazere.ultimategenerators2.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.ultimategenerators2.items.UpstreamUg2;
 
 class UltimateGenerators2ContentTest {
     @Test
@@ -26,11 +27,13 @@ class UltimateGenerators2ContentTest {
 
         MachineBehaviors behaviors = UltimateGenerators2Content.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamUg2.ENDLESS_GENERATOR));
+        assertTrue(api.items().contains(UpstreamUg2.DIESEL_GENERATOR));
         assertTrue(api.items().contains(Materials.GENERATOR_CORE));
         assertTrue(api.items().contains(Machines.BIO_GENERATOR));
-        assertEquals(9 + api.catalog().size(), api.items().size());
-        assertEquals(9, bridge.size());
-        assertTrue(api.recipes().size() >= 9);
+        assertEquals(25 + api.catalog().size(), api.items().size());
+        assertEquals(25, bridge.size());
+        assertTrue(api.recipes().size() >= 25);
         assertEquals(4, api.ticker().size());
         assertEquals(4, api.energy().nodeCount());
         assertEquals(0, behaviors.consumerCount());

@@ -2,6 +2,7 @@ package io.github.imazere.geneticchickengineering.guide;
 
 import io.github.imazere.geneticchickengineering.GeneticChickengineering;
 import io.github.imazere.geneticchickengineering.items.Materials;
+import io.github.imazere.geneticchickengineering.items.UpstreamGce;
 import io.github.imazere.geneticchickengineering.items.Machines;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
@@ -13,6 +14,8 @@ public final class GeneticChickengineeringGuide {
     public static final SlimefunItemId GROUP_ROOT = id("guide_root");
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
+    public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
+    public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
 
     private GeneticChickengineeringGuide() {}
 
@@ -41,8 +44,26 @@ public final class GeneticChickengineeringGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("GeneticChickengineering Basics")
                                 .cost(10)
-                                .unlock(Machines.GENE_SEQUENCER, Machines.CHICK_INCUBATOR)
+                                .unlock(Machines.GENE_SEQUENCER, Machines.CHICK_INCUBATOR, UpstreamGce.CHICKEN_NET, UpstreamGce.GROWTH_CHAMBER)
                                 .build());
+
+        guide.itemGroups()
+                .register(
+                        ItemGroup.builder(GROUP_UPSTREAM)
+                                .displayName("Upstream Catalog")
+                                .parent(GROUP_ROOT)
+                                .tier(2)
+                                .items(UpstreamGce.CHICKEN_NET, UpstreamGce.GROWTH_CHAMBER)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_UPSTREAM)
+                                .displayName("Upstream Roster")
+                                .cost(15)
+                                .unlock(UpstreamGce.CHICKEN_NET, UpstreamGce.GROWTH_CHAMBER)
+                                .build());
+
     }
 
     private static SlimefunItemId id(String path) {

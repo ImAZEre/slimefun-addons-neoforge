@@ -16,6 +16,7 @@ import io.github.imazere.fnamplifications.machines.GeneratorLogic;
 import io.github.imazere.fnamplifications.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.fnamplifications.items.UpstreamFnMaterials;
 
 class FNAmplificationsContentTest {
     @Test
@@ -27,11 +28,13 @@ class FNAmplificationsContentTest {
 
         MachineBehaviors behaviors = FNAmplificationsContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamFnMaterials.FN_ASSEMBLY_STATION));
+        assertTrue(api.items().contains(UpstreamFnMaterials.FN_METAL_SCRAPS));
         assertTrue(api.items().contains(Materials.SCRAP));
         assertTrue(api.items().contains(Machines.SCRAP_RECYCLER));
-        assertEquals(8 + api.catalog().size(), api.items().size());
-        assertEquals(8, bridge.size());
-        assertTrue(api.recipes().size() >= 8);
+        assertEquals(24 + api.catalog().size(), api.items().size());
+        assertEquals(24, bridge.size());
+        assertTrue(api.recipes().size() >= 24);
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());

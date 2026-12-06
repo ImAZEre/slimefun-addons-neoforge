@@ -11,6 +11,7 @@ import io.github.imazere.worldeditslimefun.WorldEditSlimefun;
 import io.github.imazere.worldeditslimefun.guide.WorldEditSlimefunGuide;
 import io.github.imazere.worldeditslimefun.items.Machines;
 import io.github.imazere.worldeditslimefun.items.Materials;
+import io.github.imazere.worldeditslimefun.items.UpstreamWand;
 import io.github.imazere.worldeditslimefun.machines.ElectricConsumerLogic;
 import io.github.imazere.worldeditslimefun.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -26,11 +27,12 @@ class WorldEditSlimefunContentTest {
 
         MachineBehaviors behaviors = WorldEditSlimefunContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamWand.WESF_WAND));
         assertTrue(api.items().contains(Materials.SCHEMATIC_TOKEN));
         assertTrue(api.items().contains(Machines.SCHEMATIC_BINDER));
-        assertEquals(6 + api.catalog().size(), api.items().size());
-        assertEquals(6, bridge.size());
-        assertTrue(api.recipes().size() >= 6);
+        assertEquals(7 + api.catalog().size(), api.items().size());
+        assertEquals(7, bridge.size());
+        assertTrue(api.recipes().size() >= 7);
         assertEquals(2, api.ticker().size());
         assertEquals(2, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());

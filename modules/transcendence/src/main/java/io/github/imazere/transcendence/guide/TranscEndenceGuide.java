@@ -2,6 +2,7 @@ package io.github.imazere.transcendence.guide;
 
 import io.github.imazere.transcendence.TranscEndence;
 import io.github.imazere.transcendence.items.Materials;
+import io.github.imazere.transcendence.items.UpstreamEndence;
 import io.github.imazere.transcendence.items.Machines;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
@@ -13,6 +14,8 @@ public final class TranscEndenceGuide {
     public static final SlimefunItemId GROUP_ROOT = id("guide_root");
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
+    public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
+    public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
 
     private TranscEndenceGuide() {}
 
@@ -41,8 +44,26 @@ public final class TranscEndenceGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("TranscEndence Basics")
                                 .cost(10)
-                                .unlock(Machines.VOID_COLLECTOR, Machines.TRANSCENDENT_ALTAR)
+                                .unlock(Machines.VOID_COLLECTOR, Machines.TRANSCENDENT_ALTAR, UpstreamEndence.QUIRP_UP, UpstreamEndence.STABLEINGOT)
                                 .build());
+
+        guide.itemGroups()
+                .register(
+                        ItemGroup.builder(GROUP_UPSTREAM)
+                                .displayName("Upstream Catalog")
+                                .parent(GROUP_ROOT)
+                                .tier(2)
+                                .items(UpstreamEndence.QUIRP_UP, UpstreamEndence.STABLEINGOT)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_UPSTREAM)
+                                .displayName("Upstream Roster")
+                                .cost(15)
+                                .unlock(UpstreamEndence.QUIRP_UP, UpstreamEndence.STABLEINGOT)
+                                .build());
+
     }
 
     private static SlimefunItemId id(String path) {

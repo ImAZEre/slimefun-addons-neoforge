@@ -16,6 +16,7 @@ import io.github.imazere.advancedtech.machines.GeneratorLogic;
 import io.github.imazere.advancedtech.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import io.github.imazere.advancedtech.items.UpstreamBaseItems;
 
 class AdvancedTechContentTest {
     @Test
@@ -27,11 +28,13 @@ class AdvancedTechContentTest {
 
         MachineBehaviors behaviors = AdvancedTechContent.register(api, bridge);
 
+        assertTrue(api.items().contains(UpstreamBaseItems.ADVANCED_SOLAR_GEN));
+        assertTrue(api.items().contains(UpstreamBaseItems.COMMAND_HUB));
         assertTrue(api.items().contains(Materials.ADVANCED_CIRCUIT));
         assertTrue(api.items().contains(Machines.ADVANCED_ASSEMBLER));
-        assertEquals(7 + api.catalog().size(), api.items().size());
-        assertEquals(7, bridge.size());
-        assertTrue(api.recipes().size() >= 7);
+        assertEquals(16 + api.catalog().size(), api.items().size());
+        assertEquals(16, bridge.size());
+        assertTrue(api.recipes().size() >= 16);
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());
         assertEquals(2, behaviors.consumerCount());

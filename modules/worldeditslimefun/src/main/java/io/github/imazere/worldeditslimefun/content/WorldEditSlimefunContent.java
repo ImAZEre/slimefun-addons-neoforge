@@ -3,6 +3,7 @@ package io.github.imazere.worldeditslimefun.content;
 import io.github.imazere.worldeditslimefun.guide.WorldEditSlimefunGuide;
 import io.github.imazere.worldeditslimefun.items.Machines;
 import io.github.imazere.worldeditslimefun.items.Materials;
+import io.github.imazere.worldeditslimefun.items.UpstreamWand;
 import io.github.imazere.worldeditslimefun.listeners.WorldEditSlimefunListeners;
 import io.github.imazere.worldeditslimefun.machines.MachineBehaviors;
 import io.github.imazere.worldeditslimefun.menu.WorldEditSlimefunMenus;
@@ -19,8 +20,10 @@ public final class WorldEditSlimefunContent {
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
+        UpstreamWand.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
+        UpstreamWand.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
 
         WorldEditSlimefunMenus.register(api.menus());

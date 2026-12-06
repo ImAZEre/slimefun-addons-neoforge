@@ -3,6 +3,7 @@ package io.github.imazere.simpleutils.content;
 import io.github.imazere.simpleutils.guide.SimpleUtilsGuide;
 import io.github.imazere.simpleutils.items.Machines;
 import io.github.imazere.simpleutils.items.Materials;
+import io.github.imazere.simpleutils.items.UpstreamUtils;
 import io.github.imazere.simpleutils.listeners.SimpleUtilsListeners;
 import io.github.imazere.simpleutils.machines.MachineBehaviors;
 import io.github.imazere.simpleutils.menu.SimpleUtilsMenus;
@@ -19,8 +20,10 @@ public final class SimpleUtilsContent {
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
+        UpstreamUtils.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
+        UpstreamUtils.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
 
         SimpleUtilsMenus.register(api.menus());
