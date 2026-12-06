@@ -37,8 +37,8 @@ public final class Materials {
     public static final SlimefunItemId MYTHRIL = id("mythril");
     public static final SlimefunItemId ADAMANTITE = id("adamantite");
     public static final SlimefunItemId MAGNONIUM = id("magnonium");
-    public static final SlimefunItemId ENDER_ESSENCE = id("ender_essence");
-    public static final SlimefunItemId INFINITY_INGOT = id("infinity_ingot");
+    public static final SlimefunItemId ENDER_ESSENCE = id("end_essence");
+    public static final SlimefunItemId INFINITY_INGOT = id("infinite_ingot");
     public static final SlimefunItemId INFINITY_CIRCUIT = id("infinity_circuit");
     public static final SlimefunItemId INFINITY_CORE = id("infinity_core");
     public static final SlimefunItemId FORTUNE_SINGULARITY = id("fortune_singularity");

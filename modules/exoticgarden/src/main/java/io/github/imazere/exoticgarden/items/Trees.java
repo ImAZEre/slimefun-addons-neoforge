@@ -13,8 +13,8 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  * Full ExoticGarden fruit-tree catalog (upstream registerTree).
  *
  * <p>Structure NBT packs live under {@code data/exoticgarden/structure/trees/} (wired via
- * {@code schematicId}); sapling {@code placeBlock} remains the marker fallback. Sapling-use tree
- * growth is still open.
+ * {@code schematicId}); sapling {@code placeBlock} remains the marker fallback. Sapling growth
+ * ticks + MachineDefinitions paste-ready cycles live in {@code SaplingGrowthLogic}.
  */
 public final class Trees {
     public static final SlimefunItemId OAK_APPLE = EgIds.id("oak_apple");
@@ -60,6 +60,25 @@ public final class Trees {
     public static final SlimefunItemId DRAGON_FRUIT_SAPLING = EgIds.id("dragon_fruit_sapling");
     public static final SlimefunItemId DRAGON_FRUIT_JUICE = EgIds.id("dragon_fruit_juice");
     public static final SlimefunItemId DRAGON_FRUIT_PIE = EgIds.id("dragon_fruit_pie");
+
+    /** All fruit-tree saplings (upstream registerTree sapling stacks). */
+    public static final List<SlimefunItemId> ALL_SAPLINGS = List.of(
+            OAK_APPLE_SAPLING,
+            COCONUT_SAPLING,
+            CHERRY_SAPLING,
+            POMEGRANATE_SAPLING,
+            LEMON_SAPLING,
+            PLUM_SAPLING,
+            LIME_SAPLING,
+            ORANGE_SAPLING,
+            PEACH_SAPLING,
+            PEAR_SAPLING,
+            DRAGON_FRUIT_SAPLING);
+
+    /** Datapack structure id for a sapling ({@code exoticgarden:trees/<path>}). */
+    public static String schematicId(SlimefunItemId saplingId) {
+        return saplingId.namespace() + ":trees/" + saplingId.path();
+    }
 
     private Trees() {}
 

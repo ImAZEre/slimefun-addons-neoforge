@@ -5,13 +5,14 @@ import java.util.UUID;
 import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Plants;
 import io.github.imazere.exoticgarden.items.Tools;
+import io.github.imazere.exoticgarden.items.Trees;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 /**
- * Registers item-use / tool-break / block-interact listeners for ExoticGarden tools and bushes.
- * Kitchen / magical unlocks are gated through {@code guide().progress()}.
+ * Registers item-use / tool-break / block-interact listeners for ExoticGarden tools, bushes, and
+ * fruit-tree saplings. Kitchen / magical unlocks are gated through {@code guide().progress()}.
  */
 public final class ExoticListeners {
     private ExoticListeners() {}
@@ -34,6 +35,13 @@ public final class ExoticListeners {
         listeners.onBlockInteract(
                 MagicalPlants.NETHERITE_PLANT,
                 ctx -> canUse(guide, ctx.playerId(), MagicalPlants.NETHERITE_PLANT));
+
+        // Sapling place / bonemeal-style interact — mirrors upstream PlantsListener grow path.
+        for (SlimefunItemId sapling : Trees.ALL_SAPLINGS) {
+            listeners.onItemUse(sapling, ctx -> true);
+            listeners.onBlockInteract(sapling, ctx -> true);
+            listeners.onSlimefunBlockBreak(sapling, ctx -> true);
+        }
 
         listeners.onSlimefunBlockBreak(Plants.GRAPE_BUSH, ctx -> true);
         listeners.onSlimefunBlockBreak(Plants.BLUEBERRY_BUSH, ctx -> true);
