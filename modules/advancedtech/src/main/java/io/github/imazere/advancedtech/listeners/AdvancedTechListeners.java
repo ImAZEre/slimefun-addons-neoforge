@@ -13,10 +13,10 @@ public final class AdvancedTechListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.ADVANCED_ASSEMBLER, ctx -> canUse(guide, ctx.playerId(), Machines.ADVANCED_ASSEMBLER));
+                Machines.ADVANCED_ASSEMBLER, ctx -> !canUse(guide, ctx.playerId(), Machines.ADVANCED_ASSEMBLER));
         listeners.onBlockInteract(
-                Machines.MATTER_FABRICATOR, ctx -> canUse(guide, ctx.playerId(), Machines.MATTER_FABRICATOR));
-        listeners.onBlockInteract(Machines.QUANTUM_GENERATOR, ctx -> true);
+                Machines.MATTER_FABRICATOR, ctx -> !canUse(guide, ctx.playerId(), Machines.MATTER_FABRICATOR));
+        listeners.onBlockInteract(Machines.QUANTUM_GENERATOR, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

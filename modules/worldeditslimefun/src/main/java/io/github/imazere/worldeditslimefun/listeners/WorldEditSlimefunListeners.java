@@ -13,9 +13,9 @@ public final class WorldEditSlimefunListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.SCHEMATIC_BINDER, ctx -> canUse(guide, ctx.playerId(), Machines.SCHEMATIC_BINDER));
+                Machines.SCHEMATIC_BINDER, ctx -> !canUse(guide, ctx.playerId(), Machines.SCHEMATIC_BINDER));
         listeners.onBlockInteract(
-                Machines.REGION_SCANNER, ctx -> canUse(guide, ctx.playerId(), Machines.REGION_SCANNER));
+                Machines.REGION_SCANNER, ctx -> !canUse(guide, ctx.playerId(), Machines.REGION_SCANNER));
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

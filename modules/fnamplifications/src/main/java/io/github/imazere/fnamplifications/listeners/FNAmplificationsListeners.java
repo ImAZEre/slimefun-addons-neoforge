@@ -13,10 +13,10 @@ public final class FNAmplificationsListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.SCRAP_RECYCLER, ctx -> canUse(guide, ctx.playerId(), Machines.SCRAP_RECYCLER));
+                Machines.SCRAP_RECYCLER, ctx -> !canUse(guide, ctx.playerId(), Machines.SCRAP_RECYCLER));
         listeners.onBlockInteract(
-                Machines.AMPLIFIER_STATION, ctx -> canUse(guide, ctx.playerId(), Machines.AMPLIFIER_STATION));
-        listeners.onBlockInteract(Machines.FAL_GENERATOR, ctx -> true);
+                Machines.AMPLIFIER_STATION, ctx -> !canUse(guide, ctx.playerId(), Machines.AMPLIFIER_STATION));
+        listeners.onBlockInteract(Machines.FAL_GENERATOR, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

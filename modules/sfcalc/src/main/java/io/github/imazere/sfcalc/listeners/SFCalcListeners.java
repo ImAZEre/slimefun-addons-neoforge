@@ -13,9 +13,9 @@ public final class SFCalcListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.RECIPE_ANALYZER, ctx -> canUse(guide, ctx.playerId(), Machines.RECIPE_ANALYZER));
+                Machines.RECIPE_ANALYZER, ctx -> !canUse(guide, ctx.playerId(), Machines.RECIPE_ANALYZER));
         listeners.onBlockInteract(
-                Machines.COST_PROJECTOR, ctx -> canUse(guide, ctx.playerId(), Machines.COST_PROJECTOR));
+                Machines.COST_PROJECTOR, ctx -> !canUse(guide, ctx.playerId(), Machines.COST_PROJECTOR));
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

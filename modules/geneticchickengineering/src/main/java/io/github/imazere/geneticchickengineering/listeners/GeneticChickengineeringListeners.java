@@ -13,10 +13,10 @@ public final class GeneticChickengineeringListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.GENE_SEQUENCER, ctx -> canUse(guide, ctx.playerId(), Machines.GENE_SEQUENCER));
+                Machines.GENE_SEQUENCER, ctx -> !canUse(guide, ctx.playerId(), Machines.GENE_SEQUENCER));
         listeners.onBlockInteract(
-                Machines.CHICK_INCUBATOR, ctx -> canUse(guide, ctx.playerId(), Machines.CHICK_INCUBATOR));
-        listeners.onBlockInteract(Machines.MUTATION_CHAMBER, ctx -> true);
+                Machines.CHICK_INCUBATOR, ctx -> !canUse(guide, ctx.playerId(), Machines.CHICK_INCUBATOR));
+        listeners.onBlockInteract(Machines.MUTATION_CHAMBER, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

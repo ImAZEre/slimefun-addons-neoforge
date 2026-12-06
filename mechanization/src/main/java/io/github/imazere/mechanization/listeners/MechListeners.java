@@ -58,15 +58,15 @@ public final class MechListeners {
         listeners.onToolBreak(Gadgets.DRILL, ctx -> true);
 
         listeners.onBlockInteract(Machines.TELEPORTER, ctx -> useTeleporter(named, ctx));
-        listeners.onBlockInteract(Machines.QUARRY, ctx -> true);
-        listeners.onBlockInteract(Gadgets.TINKER_TABLE, ctx -> true);
-        listeners.onBlockInteract(Gadgets.CHARGING_STATION, ctx -> true);
+        listeners.onBlockInteract(Machines.QUARRY, ctx -> false);
+        listeners.onBlockInteract(Gadgets.TINKER_TABLE, ctx -> false);
+        listeners.onBlockInteract(Gadgets.CHARGING_STATION, ctx -> false);
         listeners.onBlockInteract(
                 Machines.SOLAR_PANEL, ctx -> canUse(guide, ctx.playerId(), Machines.SOLAR_PANEL));
         listeners.onBlockInteract(
                 Machines.TIER1_BATTERY, ctx -> canUse(guide, ctx.playerId(), Machines.TIER1_BATTERY));
         listeners.onBlockInteract(
-                Nuclear.REACTOR_CORE, ctx -> canUse(guide, ctx.playerId(), Nuclear.REACTOR_CORE));
+                Nuclear.REACTOR_CORE, ctx -> !canUse(guide, ctx.playerId(), Nuclear.REACTOR_CORE));
 
         registerFluidAutoLink(listeners, api, Machines.WOODEN_FLUID_TANK);
         registerFluidAutoLink(listeners, api, Machines.HARDENED_FLUID_TANK);

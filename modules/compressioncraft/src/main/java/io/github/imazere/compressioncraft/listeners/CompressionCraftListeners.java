@@ -12,11 +12,12 @@ public final class CompressionCraftListeners {
     private CompressionCraftListeners() {}
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
+        // Cancel only when research is denied so MachineBlock menus still open when unlocked.
         listeners.onBlockInteract(
-                Machines.COMPACTOR, ctx -> canUse(guide, ctx.playerId(), Machines.COMPACTOR));
+                Machines.COMPACTOR, ctx -> !canUse(guide, ctx.playerId(), Machines.COMPACTOR));
         listeners.onBlockInteract(
-                Machines.DECOMPRESSOR, ctx -> canUse(guide, ctx.playerId(), Machines.DECOMPRESSOR));
-        listeners.onBlockInteract(Machines.AUTO_COMPRESSOR, ctx -> true);
+                Machines.DECOMPRESSOR, ctx -> !canUse(guide, ctx.playerId(), Machines.DECOMPRESSOR));
+        listeners.onBlockInteract(Machines.AUTO_COMPRESSOR, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

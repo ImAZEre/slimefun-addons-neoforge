@@ -13,9 +13,9 @@ public final class SoundMufflerListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.SOUND_MUFFLER, ctx -> canUse(guide, ctx.playerId(), Machines.SOUND_MUFFLER));
+                Machines.SOUND_MUFFLER, ctx -> !canUse(guide, ctx.playerId(), Machines.SOUND_MUFFLER));
         listeners.onBlockInteract(
-                Machines.AREA_MUFFLER, ctx -> canUse(guide, ctx.playerId(), Machines.AREA_MUFFLER));
+                Machines.AREA_MUFFLER, ctx -> !canUse(guide, ctx.playerId(), Machines.AREA_MUFFLER));
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

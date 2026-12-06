@@ -30,21 +30,21 @@ public final class DynaListeners {
 
         listeners.onBlockInteract(
                 Machines.GROWTH_CHAMBER,
-                ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Machines.GROWTH_CHAMBER));
+                ctx -> !DynaResearchGating.canUse(guide, ctx.playerId(), Machines.GROWTH_CHAMBER));
         listeners.onBlockInteract(
                 Machines.GROWTH_CHAMBER_MK2,
-                ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Machines.GROWTH_CHAMBER_MK2));
-        listeners.onBlockInteract(Machines.MATERIAL_HIVE, ctx -> true);
-        listeners.onBlockInteract(Machines.ORECHID, ctx -> true);
+                ctx -> !DynaResearchGating.canUse(guide, ctx.playerId(), Machines.GROWTH_CHAMBER_MK2));
+        listeners.onBlockInteract(Machines.MATERIAL_HIVE, ctx -> false);
+        listeners.onBlockInteract(Machines.ORECHID, ctx -> false);
         listeners.onBlockInteract(
                 Machines.TESSERACT,
                 ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Machines.TESSERACT));
-        listeners.onBlockInteract(Machines.WIRELESS_CHARGER, ctx -> true);
+        listeners.onBlockInteract(Machines.WIRELESS_CHARGER, ctx -> false);
         listeners.onBlockInteract(
                 Machines.HYDRO_TURBINE,
-                ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Machines.HYDRO_TURBINE));
+                ctx -> !DynaResearchGating.canUse(guide, ctx.playerId(), Machines.HYDRO_TURBINE));
         listeners.onBlockInteract(
                 Machines.WATER_MILL,
-                ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Machines.WATER_MILL));
+                ctx -> !DynaResearchGating.canUse(guide, ctx.playerId(), Machines.WATER_MILL));
     }
 }

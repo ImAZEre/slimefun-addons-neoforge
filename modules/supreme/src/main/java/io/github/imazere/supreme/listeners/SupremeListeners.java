@@ -37,34 +37,31 @@ public final class SupremeListeners {
         listeners.onToolBreak(Materials.ADAMANTIUM_PICKAXE, ctx -> true);
         listeners.onToolBreak(Materials.TITANIUM_PICKAXE, ctx -> true);
 
-        listeners.onBlockInteract(
-                Machines.CORE_FORGE,
+        listeners.onBlockInteract(Machines.CORE_FORGE,
                 ctx ->
-                        guide.progress()
+                        !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.CORE_FORGE));
-        listeners.onBlockInteract(
-                Machines.SUPREME_SMELTERY,
+        listeners.onBlockInteract(Machines.SUPREME_SMELTERY,
                 ctx ->
-                        guide.progress()
+                        !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.SUPREME_SMELTERY));
-        listeners.onBlockInteract(Machines.FORGE_INGOT_I, ctx -> true);
-        listeners.onBlockInteract(Machines.FOUNDRY_I, ctx -> true);
-        listeners.onBlockInteract(Machines.MAGIC_ALTAR_I, ctx -> true);
-        listeners.onBlockInteract(Machines.ELECTRIC_CRAFTER_I, ctx -> true);
-        listeners.onBlockInteract(Machines.COAL_QUARRY, ctx -> true);
-        listeners.onBlockInteract(Machines.MOB_COLLECTOR_MACHINE_I, ctx -> true);
+        listeners.onBlockInteract(Machines.FORGE_INGOT_I, ctx -> false);
+        listeners.onBlockInteract(Machines.FOUNDRY_I, ctx -> false);
+        listeners.onBlockInteract(Machines.MAGIC_ALTAR_I, ctx -> false);
+        listeners.onBlockInteract(Machines.ELECTRIC_CRAFTER_I, ctx -> false);
+        listeners.onBlockInteract(Machines.COAL_QUARRY, ctx -> false);
+        listeners.onBlockInteract(Machines.MOB_COLLECTOR_MACHINE_I, ctx -> false);
         listeners.onBlockInteract(
                 Machines.AQUA_GENERATOR,
                 ctx ->
                         guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.AQUA_GENERATOR));
-        listeners.onBlockInteract(
-                Machines.SUPREME_GENERATOR,
+        listeners.onBlockInteract(Machines.SUPREME_GENERATOR,
                 ctx ->
-                        guide.progress()
+                        !guide.progress()
                                 .of(ctx.playerId())
                                 .canAccessItem(guide.researches(), Machines.SUPREME_GENERATOR));
         listeners.onBlockInteract(Machines.GEAR_FABRICATOR, ctx -> true);

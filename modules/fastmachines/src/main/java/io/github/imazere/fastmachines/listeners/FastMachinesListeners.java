@@ -13,11 +13,11 @@ public final class FastMachinesListeners {
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onBlockInteract(
-                Machines.FAST_FURNACE, ctx -> canUse(guide, ctx.playerId(), Machines.FAST_FURNACE));
+                Machines.FAST_FURNACE, ctx -> !canUse(guide, ctx.playerId(), Machines.FAST_FURNACE));
         listeners.onBlockInteract(
-                Machines.FAST_CRUSHER, ctx -> canUse(guide, ctx.playerId(), Machines.FAST_CRUSHER));
-        listeners.onBlockInteract(Machines.FAST_SMELTERY, ctx -> true);
-        listeners.onBlockInteract(Machines.FAST_PRESS, ctx -> true);
+                Machines.FAST_CRUSHER, ctx -> !canUse(guide, ctx.playerId(), Machines.FAST_CRUSHER));
+        listeners.onBlockInteract(Machines.FAST_SMELTERY, ctx -> false);
+        listeners.onBlockInteract(Machines.FAST_PRESS, ctx -> false);
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {
