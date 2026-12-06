@@ -30,8 +30,8 @@ public final class DynaContent {
 
         DynaMenus.register(api.menus());
         DynaGuide.register(api.guide());
-        DynaFluidWiring fluid = DynaFluidWiring.register(api);
-        DynaListeners.register(api.listeners(), api.guide(), fluid);
+        DynaFluidWiring.register(api);
+        DynaListeners.register(api.listeners(), api.guide());
         DynaEnvironmentWiring.register(api);
         DynaWirelessWiring.register(api);
 

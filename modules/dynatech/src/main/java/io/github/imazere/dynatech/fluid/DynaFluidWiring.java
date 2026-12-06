@@ -47,12 +47,12 @@ public final class DynaFluidWiring {
         return new DynaFluidWiring(fluids, fluid, liquid, worldBuffer);
     }
 
-    /** Seeds the portable fluid tank with water (item-use / API gameplay path). */
+    /** Seeds the portable fluid tank with water (API / unit-test helper). */
     public long fillFluidTank(long amountMb) {
         return fluidTank.insert(FluidStack.water(amountMb));
     }
 
-    /** Seeds the portable liquid tank with lava (item-use / API gameplay path). */
+    /** Seeds the portable liquid tank with lava (API / unit-test helper). */
     public long fillLiquidTank(long amountMb) {
         return liquidTank.insert(FluidStack.lava(amountMb));
     }

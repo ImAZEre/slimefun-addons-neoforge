@@ -67,6 +67,29 @@ class WarfareContentTest {
                         .orElseThrow()
                         .biomes()
                         .contains("#minecraft:is_overworld"));
+        // placeBlock markers must resolve to BoundBlocks (BuiltInRegistries.BLOCK).
+        assertTrue(
+                bridge.get(io.github.imazere.slimefunwarfare.items.RareEarths.MONAZITE)
+                        .orElseThrow()
+                        .hasBlock());
+        assertTrue(
+                bridge.get(io.github.imazere.slimefunwarfare.items.RareEarths.NDFEB_ALLOY_BLOCK)
+                        .orElseThrow()
+                        .hasBlock());
+        assertEquals(
+                io.github.imazere.slimefunwarfare.items.RareEarths.MONAZITE.toString(),
+                api.worldgen()
+                        .getStructure(io.github.imazere.slimefunwarfare.items.RareEarths.TERFENOL_D_BLOCK)
+                        .orElseThrow()
+                        .placeBlockId()
+                        .orElseThrow());
+        assertEquals(
+                io.github.imazere.slimefunwarfare.items.RareEarths.NDFEB_ALLOY_BLOCK.toString(),
+                api.worldgen()
+                        .getStructure(io.github.imazere.slimefunwarfare.items.RareEarths.NDFEB_ALLOY_BLOCK)
+                        .orElseThrow()
+                        .placeBlockId()
+                        .orElseThrow());
     }
 
     @Test

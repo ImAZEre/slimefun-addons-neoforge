@@ -1,6 +1,7 @@
 package io.github.imazere.dynatech.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -258,23 +259,26 @@ class DynaContentTest {
     }
 
     @Test
-    void portableTanksFillViaItemUse() {
+    void portableTanksUseCapItemPathNotFakeListeners() {
         SlimefunApi api = createApi();
-        DynaContent.register(
-                api,
-                new MinecraftItemBridge(
-                        DynaTech.MOD_ID,
-                        DeferredRegister.createItems(DynaTech.MOD_ID),
-                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+        MinecraftItemBridge bridge = new MinecraftItemBridge(
+                DynaTech.MOD_ID,
+                DeferredRegister.createItems(DynaTech.MOD_ID),
+                DeferredRegister.createBlocks(DynaTech.MOD_ID));
+        DynaContent.register(api, bridge);
 
         UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
         assertEquals(1, api.fluids().tankCount());
-        assertTrue(
+        // No AddonListener item-use handlers for portable tanks — returning true would cancel
+        // PlayerInteractEvent and block DynaPortableFluidEvents Cap.ITEM ↔ Fluid.BLOCK transfer.
+        assertFalse(
                 api.listeners()
                         .dispatchItemUse(ItemUseContext.inAir(Tools.FLUID_TANK, player, "tester", true)));
-        assertTrue(
+        assertFalse(
                 api.listeners()
                         .dispatchItemUse(ItemUseContext.inAir(Tools.LIQUID_TANK, player, "tester", true)));
+        assertTrue(bridge.isBound(Tools.FLUID_TANK));
+        assertTrue(bridge.isBound(Tools.LIQUID_TANK));
 
         var wiring = io.github.imazere.dynatech.fluid.DynaFluidWiring.register(SlimefunApi.createDefault());
         assertTrue(wiring.fillFluidTank(500) > 0);
