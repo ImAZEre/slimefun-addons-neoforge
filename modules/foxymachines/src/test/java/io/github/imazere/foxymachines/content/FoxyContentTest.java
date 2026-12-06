@@ -34,6 +34,7 @@ import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.multiblock.MatchedMultiblock;
+import io.github.imazere.slimefun.api.multiblock.MultiblockInteraction;
 import io.github.imazere.slimefun.api.multiblock.StructureFacing;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -421,6 +422,45 @@ class FoxyContentTest {
                 mat.get(io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual.MAT_OUTPUT_SLOT)
                         .slimefunId()
                         .orElseThrow());
+    }
+
+    @Test
+    void sacrificialAltarMultiblockInteractDepositsHeldCatalystThenCrafts() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        FoxyContent.register(api, bridge());
+
+        int ox = 24;
+        int oy = 70;
+        int oz = 24;
+        var mat = api.menus()
+                .create(
+                        MachineLocation.of("overworld", ox, oy, oz),
+                        Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE);
+        for (int[] offset : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}}) {
+            api.menus()
+                    .create(
+                            MachineLocation.of(
+                                    "overworld", ox + offset[0], oy + offset[1], oz + offset[2]),
+                            Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS);
+        }
+
+        var matched = new MatchedMultiblock(
+                api.multiblocks()
+                        .get(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE)
+                        .orElseThrow(),
+                ox,
+                oy,
+                oz,
+                StructureFacing.NORTH);
+        MultiblockInteraction interaction = new MultiblockInteraction(
+                matched, playerUuid(), "tester", true, Materials.BLOOD);
+        assertTrue(
+                SacrificialAltarRitual.tryInteract(api.menus(), api.recipes(), interaction).isPresent());
+        assertTrue(mat.get(SacrificialAltarRitual.MAT_CATALYST_SLOT).isEmpty());
+        // No live ServerPlayer → result stays on mat OUTPUT (player-give falls back).
+        assertEquals(
+                Materials.CURSED_SHARD,
+                mat.get(SacrificialAltarRitual.MAT_OUTPUT_SLOT).slimefunId().orElseThrow());
     }
 
     private static UUID playerUuid() {

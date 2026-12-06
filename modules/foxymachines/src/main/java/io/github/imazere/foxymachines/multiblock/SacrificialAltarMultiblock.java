@@ -62,11 +62,7 @@ public final class SacrificialAltarMultiblock {
                         .displayName("Sacrificial Altar")
                         .pattern(pattern)
                         .handler(interaction -> {
-                            if (SacrificialAltarRitual.tryCraft(
-                                            menus,
-                                            recipes,
-                                            interaction.matched(),
-                                            interaction.playerId())
+                            if (SacrificialAltarRitual.tryInteract(menus, recipes, interaction)
                                     .isPresent()) {
                                 return true;
                             }
