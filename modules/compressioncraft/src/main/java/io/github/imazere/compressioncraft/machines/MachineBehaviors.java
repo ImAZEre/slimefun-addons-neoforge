@@ -22,31 +22,78 @@ import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
  */
 public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
-    private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
+    private final Map<String, ItemCompressorLogic> compressors = new LinkedHashMap<>();
+    private final Map<String, ItemDecompressorLogic> decompressors = new LinkedHashMap<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
     private CompactorLogic compactor;
+    private MachineLocation compactorLocation;
+    private final Map<String, MachineLocation> prototypeLocations = new LinkedHashMap<>();
+    private int nextPrototypeX;
 
-    public ElectricConsumerLogic consumer(String name) { return consumers.get(name); }
-    public GeneratorLogic generator(String name) { return generators.get(name); }
-    public CompactorLogic compactor() { return compactor; }
-    public List<Object> behaviors() { return Collections.unmodifiableList(behaviors); }
-    public int consumerCount() { return consumers.size(); }
-    public int generatorCount() { return generators.size(); }
+    public ItemCompressorLogic compressor(String name) {
+        return compressors.get(name);
+    }
+
+    public ItemDecompressorLogic decompressor(String name) {
+        return decompressors.get(name);
+    }
+
+    public MachineLocation prototypeLocation(String key) {
+        if ("compactor".equals(key)) {
+            return compactorLocation;
+        }
+        return prototypeLocations.get(key);
+    }
+
+    public GeneratorLogic generator(String name) {
+        return generators.get(name);
+    }
+
+    public CompactorLogic compactor() {
+        return compactor;
+    }
+
+    public List<Object> behaviors() {
+        return Collections.unmodifiableList(behaviors);
+    }
+
+    public int compressorCount() {
+        return compressors.size();
+    }
+
+    public int decompressorCount() {
+        return decompressors.size();
+    }
+
+    public int generatorCount() {
+        return generators.size();
+    }
+
+    /** Legacy alias used by older tests — compressors + decompressors. */
+    public int consumerCount() {
+        return compressors.size() + decompressors.size();
+    }
 
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
+        // Port-only demo: dense-matter CompactorLogic + real 8× compress/decompress.
         pack.addCompactor(api, Machines.COMPACTOR, "compactor", 8000L, 48L, 15);
-        pack.addConsumer(api, Machines.DECOMPRESSOR, "decompressor", 10000L, 64L, 20);
-        pack.addConsumer(api, Machines.AUTO_COMPRESSOR, "auto_compressor", 12000L, 80L, 25);
+        pack.addDecompressor(api, Machines.DECOMPRESSOR, "decompressor", 10000L, 64L, 20);
+        pack.addCompressor(api, Machines.AUTO_COMPRESSOR, "auto_compressor", 12000L, 80L, 25);
 
-        // Upstream JC_COMPRESSOR/DECOMPRESSOR_1..6 — exact lore buffers + powerPerSecond/2.
+        // Upstream JC_COMPRESSOR/DECOMPRESSOR_1..6 — exact lore buffers + energy consumption.
         long[] caps = {250L, 500L, 750L, 1000L, 1250L, 1500L};
         long[] rates = {25L, 50L, 75L, 100L, 125L, 150L};
         int[] cycleTicks = {8, 16, 24, 32, 40, 48};
         int tier = 0;
         for (SlimefunItemId id : UpstreamCompressionCraft.machineIds()) {
             int idx = tier % 6;
-            pack.addConsumer(api, id, id.path(), caps[idx], rates[idx], cycleTicks[idx]);
+            String path = id.path();
+            if (path.startsWith("jc_decompressor_")) {
+                pack.addDecompressor(api, id, path, caps[idx], rates[idx], cycleTicks[idx]);
+            } else {
+                pack.addCompressor(api, id, path, caps[idx], rates[idx], cycleTicks[idx]);
+            }
             tier++;
         }
 
@@ -62,11 +109,12 @@ public final class MachineBehaviors {
             int ticksPerCycle) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        MachineLocation demo = MachineLocation.of("compressioncraft", 0, 64, 0);
+        MachineLocation demo = nextPrototype();
         CompactorLogic logic =
                 new CompactorLogic(node, perTick, ticksPerCycle, () -> api.menus().get(demo));
         api.ticker().register(logic);
         compactor = logic;
+        compactorLocation = demo;
         behaviors.add(logic);
 
         final long ept = perTick;
@@ -85,7 +133,7 @@ public final class MachineBehaviors {
                                 .build());
     }
 
-    private void addConsumer(
+    private void addCompressor(
             SlimefunApi api,
             SlimefunItemId id,
             String key,
@@ -94,9 +142,13 @@ public final class MachineBehaviors {
             int ticksPerCycle) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        ElectricConsumerLogic logic = new ElectricConsumerLogic(key, node, perTick, ticksPerCycle);
+        MachineLocation demo = nextPrototype();
+        ItemCompressorLogic logic =
+                new ItemCompressorLogic(
+                        key, node, perTick, ticksPerCycle, () -> api.menus().get(demo));
         api.ticker().register(logic);
-        consumers.put(key, logic);
+        compressors.put(key, logic);
+        prototypeLocations.put(key, demo);
         behaviors.add(logic);
 
         final long ept = perTick;
@@ -105,25 +157,56 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
-                                .logic(ctx -> new ElectricConsumerLogic(key, requireEnergy(ctx), ept, tpc))
+                                .logic(
+                                        ctx ->
+                                                new ItemCompressorLogic(
+                                                        key,
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        tpc,
+                                                        () -> api.menus().get(ctx.location())))
                                 .build());
     }
 
-    private void addGenerator(SlimefunApi api, SlimefunItemId id, String key, long capacity, long perTick) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+    private void addDecompressor(
+            SlimefunApi api,
+            SlimefunItemId id,
+            String key,
+            long capacity,
+            long perTick,
+            int ticksPerCycle) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        GeneratorLogic logic = new GeneratorLogic(key, node, perTick);
+        MachineLocation demo = nextPrototype();
+        ItemDecompressorLogic logic =
+                new ItemDecompressorLogic(
+                        key, node, perTick, ticksPerCycle, () -> api.menus().get(demo));
         api.ticker().register(logic);
-        generators.put(key, logic);
+        decompressors.put(key, logic);
+        prototypeLocations.put(key, demo);
         behaviors.add(logic);
 
         final long ept = perTick;
+        final int tpc = ticksPerCycle;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.GENERATOR, capacity)
-                                .logic(ctx -> new GeneratorLogic(key, requireEnergy(ctx), ept))
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new ItemDecompressorLogic(
+                                                        key,
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        tpc,
+                                                        () -> api.menus().get(ctx.location())))
                                 .build());
+    }
+
+    private MachineLocation nextPrototype() {
+        MachineLocation loc = MachineLocation.of("compressioncraft", nextPrototypeX, 64, 0);
+        nextPrototypeX += 2;
+        return loc;
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
