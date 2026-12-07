@@ -12,8 +12,8 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers the first-playable ColoredEnderChests content pack into the core API + Minecraft bridge,
- * and wires logical tick/energy behaviours plus named color-keyed inventories.
+ * Registers ColoredEnderChests content into the core API + Minecraft bridge, and wires shared
+ * color-channel chest mechanics for the full upstream 16³ matrix.
  */
 public final class ColoredEnderChestsContent {
     private ColoredEnderChestsContent() {}
@@ -24,14 +24,14 @@ public final class ColoredEnderChestsContent {
         UpstreamColoredChests.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
-        UpstreamColoredChests.registerRecipes(api.recipes());
+        UpstreamColoredChests.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
 
         ColoredEnderChestsMenus.register(api.menus());
         ColoredEnderChestsGuide.register(api.guide());
         ColoredEnderChestsListeners.register(api.listeners(), api.guide());
-        ColoredEnderNamedStorageWiring.register(api);
+        ColoredEnderNamedStorageWiring wiring = ColoredEnderNamedStorageWiring.register(api);
 
-        return MachineBehaviors.register(api);
+        return MachineBehaviors.register(api, wiring);
     }
 }

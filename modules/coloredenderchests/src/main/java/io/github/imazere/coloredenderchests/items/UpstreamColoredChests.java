@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.imazere.coloredenderchests.ColoredEnderChests;
+import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -42,6 +43,29 @@ public final class UpstreamColoredChests {
         "Black"
     };
 
+    /** Dye-index → vanilla wool id (matches upstream {@code ColoredMaterial.WOOL}). */
+    public static final String[] WOOL_IDS = {
+        "minecraft:white_wool",
+        "minecraft:orange_wool",
+        "minecraft:magenta_wool",
+        "minecraft:light_blue_wool",
+        "minecraft:yellow_wool",
+        "minecraft:lime_wool",
+        "minecraft:pink_wool",
+        "minecraft:gray_wool",
+        "minecraft:light_gray_wool",
+        "minecraft:cyan_wool",
+        "minecraft:purple_wool",
+        "minecraft:blue_wool",
+        "minecraft:brown_wool",
+        "minecraft:green_wool",
+        "minecraft:red_wool",
+        "minecraft:black_wool"
+    };
+
+    public static final int SMALL_SIZE = 27;
+    public static final int BIG_SIZE = 54;
+
     public static final SlimefunItemId SMALL_0_0_0 = small(0, 0, 0);
     public static final SlimefunItemId SMALL_1_1_1 = small(1, 1, 1);
     public static final SlimefunItemId SMALL_2_2_2 = small(2, 2, 2);
@@ -71,6 +95,49 @@ public final class UpstreamColoredChests {
         return id("colored_ender_chest_big_" + c1 + "_" + c2 + "_" + c3);
     }
 
+    public static String channelKey(boolean big, int c1, int c2, int c3) {
+        return (big ? "big" : "small") + ":" + c1 + "_" + c2 + "_" + c3;
+    }
+
+    public static String channelKey(SlimefunItemId chestId) {
+        String path = chestId.path();
+        if (path.startsWith("colored_ender_chest_small_")) {
+            return "small:" + path.substring("colored_ender_chest_small_".length());
+        }
+        if (path.startsWith("colored_ender_chest_big_")) {
+            return "big:" + path.substring("colored_ender_chest_big_".length());
+        }
+        throw new IllegalArgumentException("Not an upstream colored ender chest: " + chestId);
+    }
+
+    public static int sizeOf(SlimefunItemId chestId) {
+        return chestId.path().contains("_big_") ? BIG_SIZE : SMALL_SIZE;
+    }
+
+    public static List<SlimefunItemId> allSmall() {
+        List<SlimefunItemId> ids = new ArrayList<>(COMBOS);
+        for (int c1 = 0; c1 < COLOR_COUNT; c1++) {
+            for (int c2 = 0; c2 < COLOR_COUNT; c2++) {
+                for (int c3 = 0; c3 < COLOR_COUNT; c3++) {
+                    ids.add(small(c1, c2, c3));
+                }
+            }
+        }
+        return ids;
+    }
+
+    public static List<SlimefunItemId> allBig() {
+        List<SlimefunItemId> ids = new ArrayList<>(COMBOS);
+        for (int c1 = 0; c1 < COLOR_COUNT; c1++) {
+            for (int c2 = 0; c2 < COLOR_COUNT; c2++) {
+                for (int c3 = 0; c3 < COLOR_COUNT; c3++) {
+                    ids.add(big(c1, c2, c3));
+                }
+            }
+        }
+        return ids;
+    }
+
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
         for (int c1 = 0; c1 < COLOR_COUNT; c1++) {
             for (int c2 = 0; c2 < COLOR_COUNT; c2++) {
@@ -88,21 +155,53 @@ public final class UpstreamColoredChests {
         }
     }
 
-    public static void registerRecipes(RecipeRegistry recipes) {
+    /**
+     * Upstream Ancient Altar graphs: wool RGB + obsidian/chest/ender rune (small) or
+     * wither-proof / small chest / ender rune / gold 24k (big).
+     */
+    public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
+        SlimefunItemId enderRune = catalogId(catalog, "ancient_rune_ender");
+        SlimefunItemId witherProof = catalogId(catalog, "wither_proof_obsidian");
+        SlimefunItemId gold24k = catalogId(catalog, "gold_24k");
+
         for (int c1 = 0; c1 < COLOR_COUNT; c1++) {
             for (int c2 = 0; c2 < COLOR_COUNT; c2++) {
                 for (int c3 = 0; c3 < COLOR_COUNT; c3++) {
                     recipes.register(SlimefunRecipe.ofIngredients(
                             small(c1, c2, c3),
                             RecipeType.ANCIENT_ALTAR,
-                            List.of(RecipeIngredient.ofVanilla("minecraft:ender_chest"))));
+                            RecipeIngredient.ofVanilla(WOOL_IDS[c1]),
+                            RecipeIngredient.ofVanilla(WOOL_IDS[c2]),
+                            RecipeIngredient.ofVanilla(WOOL_IDS[c3]),
+                            RecipeIngredient.ofVanilla("minecraft:obsidian"),
+                            RecipeIngredient.ofVanilla("minecraft:chest"),
+                            RecipeIngredient.ofVanilla("minecraft:obsidian"),
+                            RecipeIngredient.ofSlimefun(enderRune),
+                            RecipeIngredient.ofVanilla("minecraft:obsidian"),
+                            RecipeIngredient.ofSlimefun(enderRune)));
+
                     recipes.register(SlimefunRecipe.ofIngredients(
                             big(c1, c2, c3),
                             RecipeType.ANCIENT_ALTAR,
-                            List.of(RecipeIngredient.ofSlimefun(small(c1, c2, c3)))));
+                            RecipeIngredient.ofVanilla(WOOL_IDS[c1]),
+                            RecipeIngredient.ofVanilla(WOOL_IDS[c2]),
+                            RecipeIngredient.ofVanilla(WOOL_IDS[c3]),
+                            RecipeIngredient.ofSlimefun(witherProof),
+                            RecipeIngredient.ofSlimefun(small(c1, c2, c3)),
+                            RecipeIngredient.ofSlimefun(witherProof),
+                            RecipeIngredient.ofSlimefun(enderRune),
+                            RecipeIngredient.ofSlimefun(gold24k),
+                            RecipeIngredient.ofSlimefun(enderRune)));
                 }
             }
         }
+    }
+
+    private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
+        SlimefunItemId id = SlimefunItemId.parse("slimefun:" + path);
+        return catalog.get(id)
+                .orElseThrow(() -> new IllegalStateException("Missing catalog ingredient: " + path))
+                .id();
     }
 
     private static SlimefunItemId id(String path) {

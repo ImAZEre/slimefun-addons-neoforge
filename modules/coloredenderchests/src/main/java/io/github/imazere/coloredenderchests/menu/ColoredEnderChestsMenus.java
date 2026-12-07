@@ -22,14 +22,15 @@ public final class ColoredEnderChestsMenus {
                 for (int c3 = 0; c3 < UpstreamColoredChests.COLOR_COUNT; c3++) {
                     SlimefunItemId small = UpstreamColoredChests.small(c1, c2, c3);
                     SlimefunItemId big = UpstreamColoredChests.big(c1, c2, c3);
+                    // Upstream title "&eEnder Chest"; all slots BOTH (default) for cargo transport.
                     menus.registerPreset(
                             BlockMenuPreset.builder(small)
-                                    .title("Colored Ender Chest (Small)")
+                                    .title("Ender Chest")
                                     .rows(3)
                                     .build());
                     menus.registerPreset(
                             BlockMenuPreset.builder(big)
-                                    .title("Colored Ender Chest (Big)")
+                                    .title("Ender Chest")
                                     .rows(6)
                                     .build());
                 }
@@ -42,8 +43,6 @@ public final class ColoredEnderChestsMenus {
                 BlockMenuPreset.builder(id)
                         .title(title)
                         .rows(3)
-                        .inputSlots(10, 11, 12)
-                        .outputSlots(14, 15, 16)
                         .build());
     }
 }
