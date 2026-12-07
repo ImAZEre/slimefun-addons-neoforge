@@ -2,8 +2,10 @@ package io.github.imazere.compressioncraft.items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import io.github.imazere.compressioncraft.CompressionCraft;
+import io.github.imazere.compressioncraft.machines.CompressionChains;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
@@ -36,6 +38,7 @@ public final class UpstreamCompressionCraft {
     public static final SlimefunItemId JC_DECOMPRESSOR_5 = id("jc_decompressor_5");
     public static final SlimefunItemId JC_DECOMPRESSOR_6 = id("jc_decompressor_6");
     public static final SlimefunItemId JC_COBBLESTONE_1 = id("jc_cobblestone_1");
+    public static final SlimefunItemId JC_COBBLESTONE_2 = id("jc_cobblestone_2");
     public static final SlimefunItemId JC_COBBLESTONE_6 = id("jc_cobblestone_6");
     public static final SlimefunItemId JC_STONE_1 = id("jc_stone_1");
     public static final SlimefunItemId JC_DIRT_1 = id("jc_dirt_1");
@@ -265,7 +268,7 @@ public final class UpstreamCompressionCraft {
         bridge.registerBoundItem(items, new SlimefunItem(id("jc_snow_ball_6"), "Sextuple Compressed Snow Ball"));
         bridge.registerBoundItem(items, new SlimefunItem(id("jc_snow_block_6"), "Sextuple Compressed Snow Block"));
         bridge.registerBoundItem(items, new SlimefunItem(id("jc_obsidian_6"), "Sextuple Compressed Obsidian"));
-        bridge.registerBoundItem(items, new SlimefunItem(id("jc_crying_obsidian"), "Sextuple Compressed Crying Obsidian"));
+        bridge.registerBoundItem(items, new SlimefunItem(id("jc_crying_obsidian_6"), "Sextuple Compressed Crying Obsidian"));
         bridge.registerBoundItem(items, new SlimefunItem(id("jc_charcoal_6"), "Sextuple Compressed Charcoal"));
         bridge.registerBoundItem(items, new SlimefunItem(id("jc_coal_6"), "Sextuple Compressed Coal"));
         bridge.registerBoundItem(items, new SlimefunItem(id("jc_coal_block_6"), "Sextuple Compressed Coal Block"));
@@ -447,6 +450,10 @@ public final class UpstreamCompressionCraft {
         compressChain(recipes, "spruce_log", "minecraft:spruce_log");
         compressChain(recipes, "spruce_planks", "minecraft:spruce_planks");
         compressChain(recipes, "stone", "minecraft:stone");
+
+        // Reverse decompress recipes (SF→SF). Tier-1 → vanilla is runtime-only
+        // (SlimefunRecipe results are Slimefun ids); see CompressionChains + ItemDecompressorLogic.
+        decompressChains(recipes);
     }
 
     private static void craftTieredMachine(
@@ -480,6 +487,19 @@ public final class UpstreamCompressionCraft {
             SlimefunItemId cur = id("jc_" + base + "_" + tier);
             recipes.register(SlimefunRecipe.ofIngredients(
                     cur, Machines.COMPACTOR_TYPE, RecipeIngredient.ofSlimefun(prev, 8)));
+        }
+    }
+
+    private static void decompressChains(RecipeRegistry recipes) {
+        for (CompressionChains.DecompressStep step : CompressionChains.decompressSteps().values()) {
+            Optional<SlimefunItemId> slimefunOut = step.output().slimefunId();
+            if (slimefunOut.isEmpty()) {
+                continue; // vanilla tier-0 residual — runtime ItemDecompressorLogic only
+            }
+            recipes.register(SlimefunRecipe.ofIngredients(
+                    slimefunOut.get(),
+                    Machines.DECOMPRESSOR_TYPE,
+                    RecipeIngredient.ofSlimefun(step.input(), 1)));
         }
     }
 
