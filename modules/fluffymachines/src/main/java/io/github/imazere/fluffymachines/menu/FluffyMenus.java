@@ -20,7 +20,8 @@ public final class FluffyMenus {
                 BlockMenuPreset.builder(Machines.CHARGING_BENCH)
                         .title("Charging Bench")
                         .rows(3)
-                        .inputSlots(13)
+                        .inputSlots(11)
+                        .outputSlots(15)
                         .build());
         menus.registerPreset(
                 BlockMenuPreset.builder(Machines.AUTO_CRAFTING_TABLE)

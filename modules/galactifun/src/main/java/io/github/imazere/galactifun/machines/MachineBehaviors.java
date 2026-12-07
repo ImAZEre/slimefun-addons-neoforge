@@ -10,6 +10,7 @@ import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
+import io.github.imazere.slimefun.api.fluid.FluidTank;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
@@ -72,15 +73,26 @@ public final class MachineBehaviors {
 
         EnergyNode oxygen = EnergyNode.create(EnergyNodeType.CONSUMER, OXYGEN_COLLECTOR_CAPACITY);
         api.energy().addNode(oxygen);
-        pack.oxygenCollector = new OxygenCollectorLogic(oxygen);
+        FluidTank oxygenTank =
+                api.fluids()
+                        .addTank(
+                                FluidTank.create(
+                                        OxygenCollectorLogic.TANK_CAPACITY_MB,
+                                        OxygenCollectorLogic.OXYGEN_FLUID_ID));
+        pack.oxygenCollector = new OxygenCollectorLogic(oxygen, oxygenTank);
         api.ticker().register(pack.oxygenCollector);
         pack.behaviors.add(pack.oxygenCollector);
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(Machines.OXYGEN_COLLECTOR)
                                 .energy(EnergyNodeType.CONSUMER, OXYGEN_COLLECTOR_CAPACITY)
-                                .fluidTank(8_000L, "galactifun:oxygen")
-                                .logic(ctx -> new OxygenCollectorLogic(requireEnergy(ctx)))
+                                .fluidTank(
+                                        OxygenCollectorLogic.TANK_CAPACITY_MB,
+                                        OxygenCollectorLogic.OXYGEN_FLUID_ID)
+                                .logic(
+                                        ctx ->
+                                                new OxygenCollectorLogic(
+                                                        requireEnergy(ctx), ctx.requireFluidTank()))
                                 .build());
 
         pack.addConsumer(api, Machines.DIAMOND_ANVIL, "diamond_anvil", DIAMOND_ANVIL_CAPACITY, 512L, 40);

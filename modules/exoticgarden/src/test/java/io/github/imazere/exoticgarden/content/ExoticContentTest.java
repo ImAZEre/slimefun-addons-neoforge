@@ -23,6 +23,7 @@ import io.github.imazere.exoticgarden.machines.BushGrowthLogic;
 import io.github.imazere.exoticgarden.machines.KitchenLogic;
 import io.github.imazere.exoticgarden.machines.PlantBehaviors;
 import io.github.imazere.exoticgarden.machines.SaplingGrowthLogic;
+import io.github.imazere.exoticgarden.worldgen.ExoticChunkPlantScan;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -200,6 +201,10 @@ class ExoticContentTest {
         assertTrue(api.foods().size() >= 50);
         assertTrue(api.worldgen().plantCount() >= Plants.ALL_BUSHES.size() + 4);
         assertTrue(api.worldgen().structureCount() >= 9);
+        var plantScan = new ExoticChunkPlantScan(api.worldgen());
+        int placed = plantScan.scanChunkDeterministic(1, 2);
+        assertTrue(placed >= Plants.ALL_BUSHES.size());
+        assertEquals(placed, plantScan.placementCount());
         assertTrue(
                 api.worldgen()
                         .getPlant(MagicalPlants.NETHERITE_PLANT)

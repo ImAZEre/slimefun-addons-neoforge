@@ -86,7 +86,8 @@ public final class MechMenus {
                 BlockMenuPreset.builder(Gadgets.CHARGING_STATION)
                         .title("Charging Station")
                         .rows(3)
-                        .inputSlots(13)
+                        .inputSlots(11)
+                        .outputSlots(15)
                         .build());
         menus.registerPreset(
                 BlockMenuPreset.builder(Gadgets.TINKER_TABLE)

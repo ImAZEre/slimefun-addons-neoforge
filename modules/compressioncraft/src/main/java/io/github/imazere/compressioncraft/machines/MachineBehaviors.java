@@ -13,6 +13,7 @@ import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 
 /**
@@ -23,16 +24,18 @@ public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    private CompactorLogic compactor;
 
     public ElectricConsumerLogic consumer(String name) { return consumers.get(name); }
     public GeneratorLogic generator(String name) { return generators.get(name); }
+    public CompactorLogic compactor() { return compactor; }
     public List<Object> behaviors() { return Collections.unmodifiableList(behaviors); }
     public int consumerCount() { return consumers.size(); }
     public int generatorCount() { return generators.size(); }
 
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
-        pack.addConsumer(api, Machines.COMPACTOR, "compactor", 8000L, 48L, 15);
+        pack.addCompactor(api, Machines.COMPACTOR, "compactor", 8000L, 48L, 15);
         pack.addConsumer(api, Machines.DECOMPRESSOR, "decompressor", 10000L, 64L, 20);
         pack.addConsumer(api, Machines.AUTO_COMPRESSOR, "auto_compressor", 12000L, 80L, 25);
 
@@ -48,6 +51,38 @@ public final class MachineBehaviors {
         }
 
         return pack;
+    }
+
+    private void addCompactor(
+            SlimefunApi api,
+            SlimefunItemId id,
+            String key,
+            long capacity,
+            long perTick,
+            int ticksPerCycle) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = MachineLocation.of("compressioncraft", 0, 64, 0);
+        CompactorLogic logic =
+                new CompactorLogic(node, perTick, ticksPerCycle, () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        compactor = logic;
+        behaviors.add(logic);
+
+        final long ept = perTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new CompactorLogic(
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        tpc,
+                                                        () -> api.menus().get(ctx.location())))
+                                .build());
     }
 
     private void addConsumer(

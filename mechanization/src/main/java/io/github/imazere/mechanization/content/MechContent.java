@@ -59,7 +59,7 @@ public final class MechContent {
         MechChunkOreScan oreScan = new MechChunkOreScan(api.worldgen());
 
         MechListeners.register(api.listeners(), api.guide(), named, api, energy, storage);
-        MachineBehaviors behaviors = MachineBehaviors.register(api, recipeBooks);
+        MachineBehaviors behaviors = MachineBehaviors.register(api, recipeBooks, energy);
         return new MechRuntime(behaviors, energy, fluids, storage, vials, recipeBooks, oreScan);
     }
 
