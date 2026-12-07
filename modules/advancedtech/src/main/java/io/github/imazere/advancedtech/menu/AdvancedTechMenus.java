@@ -31,19 +31,18 @@ public final class AdvancedTechMenus {
                         .inputSlots(10, 11, 12)
                         .outputSlots(14, 15, 16)
                         .build());
-            menus.registerPreset(
+
+        // Upstream command_hub openGUI — 9-slot "Active Devices" status panel.
+        menus.registerPreset(
                 BlockMenuPreset.builder(UpstreamBaseItems.COMMAND_HUB)
-                        .title("Command Hub")
-                        .rows(3)
-                        .inputSlots(10, 11, 12)
-                        .outputSlots(14, 15, 16)
+                        .title("Active Devices")
+                        .rows(1)
                         .build());
+
         menus.registerPreset(
                 BlockMenuPreset.builder(UpstreamBaseItems.ADVANCED_SOLAR_GEN)
                         .title("Advanced Solar Generator")
                         .rows(3)
-                        .inputSlots(10, 11, 12)
-                        .outputSlots(14, 15, 16)
                         .build());
-}
+    }
 }
