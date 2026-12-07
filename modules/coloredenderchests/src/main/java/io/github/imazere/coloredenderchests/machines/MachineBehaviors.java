@@ -5,85 +5,124 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import io.github.imazere.coloredenderchests.items.Machines;
+import io.github.imazere.coloredenderchests.items.UpstreamColoredChests;
+import io.github.imazere.coloredenderchests.persistence.ColoredEnderNamedStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
-import io.github.imazere.slimefun.api.energy.EnergyNode;
-import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
-import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
-import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 
 /**
- * Wires ColoredEnderChests machine logics into the core ticker + energy network,
- * and registers {@link MachineDefinition}s so place→BE can spawn per-world instances.
+ * Wires ColoredEnderChests machine logics into the core ticker + MachineDefinitions so place→BE
+ * spawns shared color-channel chests (not fake electric consumers).
  */
 public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
-    private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
-    private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    private final Map<String, ColoredEnderChestLogic> chests = new LinkedHashMap<>();
+    private final ColoredEnderNamedStorageWiring wiring;
 
-    public ElectricConsumerLogic consumer(String name) { return consumers.get(name); }
-    public GeneratorLogic generator(String name) { return generators.get(name); }
-    public List<Object> behaviors() { return Collections.unmodifiableList(behaviors); }
-    public int consumerCount() { return consumers.size(); }
-    public int generatorCount() { return generators.size(); }
+    private MachineBehaviors(ColoredEnderNamedStorageWiring wiring) {
+        this.wiring = Objects.requireNonNull(wiring, "wiring");
+    }
 
-    public static MachineBehaviors register(SlimefunApi api) {
-        MachineBehaviors pack = new MachineBehaviors();
-        pack.addConsumer(api, Machines.WHITE_ENDER_CHEST, "white_ender_chest", 8000L, 48L, 15);
-        pack.addConsumer(api, Machines.RED_ENDER_CHEST, "red_ender_chest", 10000L, 64L, 20);
-        pack.addConsumer(api, Machines.BLUE_ENDER_CHEST, "blue_ender_chest", 12000L, 80L, 25);
-        pack.addConsumer(api, Machines.GREEN_ENDER_CHEST, "green_ender_chest", 14000L, 96L, 30);
-        pack.addConsumer(api, Machines.ENDER_CHEST_LINKER, "ender_chest_linker", 16000L, 112L, 35);
+    public ColoredEnderChestLogic chest(String name) {
+        return chests.get(name);
+    }
+
+    public ColoredEnderNamedStorageWiring wiring() {
+        return wiring;
+    }
+
+    public List<Object> behaviors() {
+        return Collections.unmodifiableList(behaviors);
+    }
+
+    public int chestLogicCount() {
+        return chests.size();
+    }
+
+    public int definitionCount(SlimefunApi api) {
+        return api.machineDefinitions().size();
+    }
+
+    public static MachineBehaviors register(SlimefunApi api, ColoredEnderNamedStorageWiring wiring) {
+        MachineBehaviors pack = new MachineBehaviors(wiring);
+
+        // PORT_ONLY first-slice color chests → shared channel (no FE).
+        pack.addDemoChest(api, Machines.WHITE_ENDER_CHEST, "white_ender_chest");
+        pack.addDemoChest(api, Machines.RED_ENDER_CHEST, "red_ender_chest");
+        pack.addDemoChest(api, Machines.BLUE_ENDER_CHEST, "blue_ender_chest");
+        pack.addDemoChest(api, Machines.GREEN_ENDER_CHEST, "green_ender_chest");
+        pack.addIdle(api, Machines.ENDER_CHEST_LINKER);
+
+        // Upstream 16³ SMALL + BIG — MachineDefinition per id; sample prototypes for unit tests.
+        for (int c1 = 0; c1 < UpstreamColoredChests.COLOR_COUNT; c1++) {
+            for (int c2 = 0; c2 < UpstreamColoredChests.COLOR_COUNT; c2++) {
+                for (int c3 = 0; c3 < UpstreamColoredChests.COLOR_COUNT; c3++) {
+                    pack.addUpstreamChest(api, UpstreamColoredChests.small(c1, c2, c3));
+                    pack.addUpstreamChest(api, UpstreamColoredChests.big(c1, c2, c3));
+                }
+            }
+        }
+
+        // Prototype tickers for representative channels (tests exercise shared sync without place).
+        pack.addPrototype(api, UpstreamColoredChests.SMALL_0_0_0, 0, 64, 0);
+        pack.addPrototype(api, UpstreamColoredChests.BIG_15_15_15, 1, 64, 0);
+        pack.addPrototype(api, UpstreamColoredChests.small(7, 3, 12), 2, 64, 0);
 
         return pack;
     }
 
-    private void addConsumer(
-            SlimefunApi api,
-            SlimefunItemId id,
-            String key,
-            long capacity,
-            long perTick,
-            int ticksPerCycle) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
-        api.energy().addNode(node);
-        ElectricConsumerLogic logic = new ElectricConsumerLogic(key, node, perTick, ticksPerCycle);
-        api.ticker().register(logic);
-        consumers.put(key, logic);
-        behaviors.add(logic);
-
-        final long ept = perTick;
-        final int tpc = ticksPerCycle;
+    private void addDemoChest(SlimefunApi api, SlimefunItemId id, String key) {
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.CONSUMER, capacity)
-                                .logic(ctx -> new ElectricConsumerLogic(key, requireEnergy(ctx), ept, tpc))
+                                .logic(
+                                        ctx ->
+                                                new ColoredEnderChestLogic(
+                                                        id, wiring, () -> api.menus().get(ctx.location())))
                                 .build());
     }
 
-    private void addGenerator(SlimefunApi api, SlimefunItemId id, String key, long capacity, long perTick) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
-        api.energy().addNode(node);
-        GeneratorLogic logic = new GeneratorLogic(key, node, perTick);
-        api.ticker().register(logic);
-        generators.put(key, logic);
-        behaviors.add(logic);
-
-        final long ept = perTick;
+    private void addUpstreamChest(SlimefunApi api, SlimefunItemId id) {
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.GENERATOR, capacity)
-                                .logic(ctx -> new GeneratorLogic(key, requireEnergy(ctx), ept))
+                                .logic(
+                                        ctx ->
+                                                new ColoredEnderChestLogic(
+                                                        id, wiring, () -> api.menus().get(ctx.location())))
                                 .build());
     }
 
-    private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
-        return ctx.energy()
-                .orElseThrow(() -> new IllegalStateException("Machine placement missing energy node"));
+    private void addIdle(SlimefunApi api, SlimefunItemId id) {
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .logic(ctx -> new IdleMarkerLogic(id.path()))
+                                .build());
+    }
+
+    private void addPrototype(SlimefunApi api, SlimefunItemId id, int x, int y, int z) {
+        MachineLocation loc = MachineLocation.of(ColoredEnderChestsModDim.DIM, x, y, z);
+        ColoredEnderChestLogic logic =
+                new ColoredEnderChestLogic(id, wiring, () -> api.menus().get(loc));
+        // Ensure a live menu exists for the prototype location.
+        if (api.menus().hasPreset(id)) {
+            api.menus().create(loc, id);
+        }
+        api.ticker().register(logic);
+        chests.put(id.path(), logic);
+        behaviors.add(logic);
+    }
+
+    /** Avoid hard dependency on Minecraft dims in logical tests. */
+    private static final class ColoredEnderChestsModDim {
+        static final String DIM = "coloredenderchests";
+
+        private ColoredEnderChestsModDim() {}
     }
 }
