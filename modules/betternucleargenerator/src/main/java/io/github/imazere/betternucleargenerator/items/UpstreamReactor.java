@@ -4,9 +4,12 @@ import java.util.List;
 
 import io.github.imazere.betternucleargenerator.BetterNuclearGenerator;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
+import io.github.imazere.slimefun.api.geo.GeoResource;
+import io.github.imazere.slimefun.api.geo.GeoResourceRegistry;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -14,10 +17,16 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
  * Upstream Better-Nuclear-Generator catalog from
- * https://github.com/CAPS123987/Better-Nuclear-Generator Items.java.
+ * https://github.com/CAPS123987/Better-Nuclear-Generator Items.java / BetterNuclearReactor.java.
  */
 public final class UpstreamReactor {
     public static final int ITEM_COUNT = 13;
+
+    /** Upstream {@code RecipeType BETTER_REACTOR} (heated-coolant byproduct description). */
+    public static final RecipeType BETTER_REACTOR =
+            new RecipeType(BetterNuclearGenerator.MOD_ID, "better_reactor");
+
+    public static final RecipeType GEO_MINER = new RecipeType("slimefun", "geo_miner");
 
     public static final SlimefunItemId REACTOR_CORE = id("reactor_core");
     public static final SlimefunItemId HEAT_SENSOR = id("heat_sensor");
@@ -31,57 +40,219 @@ public final class UpstreamReactor {
     public static final SlimefunItemId GRAPHITE = id("graphite");
     public static final SlimefunItemId REACTOR_INPUT = id("reactor_input");
     public static final SlimefunItemId REACTOR_OUTPUT = id("reactor_output");
-    // REACTOR_HATCH also upstream; keep as +1 if room — included below as BoundBlock
     public static final SlimefunItemId REACTOR_HATCH = id("reactor_hatch");
+
+    /** Upstream default {@code uranMax} from config.yml. */
+    public static final int URAN_MAX = 12;
+
+    public static final List<SlimefunItemId> ALL =
+            List.of(
+                    BORIUM,
+                    GRAPHITE,
+                    HEATED_COOLANT,
+                    BORIUM_ROD,
+                    LEAD_BLOCK,
+                    LEAD_GLASS,
+                    HEAT_SENSOR,
+                    REACTOR_STOP,
+                    REACTOR_INPUT,
+                    REACTOR_OUTPUT,
+                    REACTOR_HATCH,
+                    SUPER_FREEZER,
+                    REACTOR_CORE);
 
     private UpstreamReactor() {}
 
+    public static void registerTypes(RecipeRegistry recipes) {
+        // GEO_MINER is seeded by slimefun4-neoforge core — only register addon-local types.
+        recipes.registerType(BETTER_REACTOR);
+    }
+
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        registerItem(bridge, items, BORIUM, "Borium");
-        registerItem(bridge, items, GRAPHITE, "Graphite");
-        registerItem(bridge, items, HEATED_COOLANT, "Heated Coolant");
-        registerItem(bridge, items, BORIUM_ROD, "Borium Rod");
-        registerBlock(bridge, items, LEAD_BLOCK, "Lead Block");
-        registerBlock(bridge, items, LEAD_GLASS, "Lead Glass");
-        registerBlock(bridge, items, HEAT_SENSOR, "Heat Sensor");
-        registerBlock(bridge, items, REACTOR_STOP, "Reactor Stop");
-        registerBlock(bridge, items, REACTOR_INPUT, "Reactor Input");
-        registerBlock(bridge, items, REACTOR_OUTPUT, "Reactor Output");
-        registerBlock(bridge, items, REACTOR_HATCH, "Reactor Hatch");
-        registerMachine(bridge, items, SUPER_FREEZER, "Super Freezer");
-        registerMachine(bridge, items, REACTOR_CORE, "Reactor Core");
+        bridge.registerBoundItem(items, new SlimefunItem(BORIUM, "Borium"));
+        bridge.registerBoundItem(items, new SlimefunItem(GRAPHITE, "Graphite"));
+        bridge.registerBoundItem(items, new SlimefunItem(HEATED_COOLANT, "Heated Coolant"));
+        bridge.registerBoundBlock(items, new SlimefunItem(BORIUM_ROD, "Borium Rod"));
+        bridge.registerBoundBlock(items, new SlimefunItem(LEAD_BLOCK, "Lead Block"));
+        bridge.registerBoundBlock(items, new SlimefunItem(LEAD_GLASS, "Lead Glass"));
+        bridge.registerBoundBlock(items, new SlimefunItem(HEAT_SENSOR, "Heat Sensor"));
+        bridge.registerBoundMachine(items, new SlimefunItem(REACTOR_STOP, "Reactor Stop"));
+        bridge.registerBoundMachine(items, new SlimefunItem(REACTOR_INPUT, "Reactor Input"));
+        bridge.registerBoundMachine(items, new SlimefunItem(REACTOR_OUTPUT, "Reactor Output"));
+        bridge.registerBoundBlock(items, new SlimefunItem(REACTOR_HATCH, "Reactor Hatch"));
+        bridge.registerBoundMachine(items, new SlimefunItem(SUPER_FREEZER, "Super Freezer"));
+        bridge.registerBoundMachine(items, new SlimefunItem(REACTOR_CORE, "Reactor Core"));
+    }
+
+    /** Registers GEO miner supplies matching upstream Borium / Graphite {@code GEOResource}. */
+    public static void registerGeo(GeoResourceRegistry geo) {
+        geo.register(new GeoResource(
+                "borium",
+                "Borium",
+                BORIUM,
+                3,
+                true,
+                18,
+                18,
+                18));
+        geo.register(new GeoResource(
+                "graphite",
+                "Graphite",
+                GRAPHITE,
+                2,
+                true,
+                15,
+                15,
+                15));
     }
 
     public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
         SlimefunItemId lead = catalogId(catalog, "lead_ingot");
         SlimefunItemId motor = catalogId(catalog, "electric_motor");
-        SlimefunItemId magnet = catalogId(catalog, "electromagnet");
+        SlimefunItemId electroMagnet = catalogId(catalog, "electro_magnet");
+        SlimefunItemId freezer2 = catalogId(catalog, "freezer_2");
+        SlimefunItemId cargoMotor = catalogId(catalog, "cargo_motor");
+        SlimefunItemId coolant = catalogId(catalog, "reactor_collant_cell");
+        SlimefunItemId nuclearReactor = catalogId(catalog, "nuclear_reactor");
+        SlimefunItemId gps = catalogId(catalog, "gps_control_panel");
+        SlimefunItemId accessPort = catalogId(catalog, "reactor_access_port");
+        SlimefunItemId cargoIn = catalogId(catalog, "cargo_node_input");
+        SlimefunItemId cargoOutAdv = catalogId(catalog, "cargo_node_output_advanced");
 
-        recipes.register(new SlimefunRecipe(BORIUM, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(GRAPHITE)));
-        recipes.register(new SlimefunRecipe(GRAPHITE, RecipeType.SMELTERY, List.of(lead)));
-        recipes.register(new SlimefunRecipe(LEAD_BLOCK, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(lead, lead, lead)));
-        recipes.register(new SlimefunRecipe(LEAD_GLASS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(LEAD_BLOCK)));
-        recipes.register(new SlimefunRecipe(BORIUM_ROD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(BORIUM, lead)));
-        recipes.register(new SlimefunRecipe(HEAT_SENSOR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(LEAD_GLASS)));
-        recipes.register(new SlimefunRecipe(REACTOR_STOP, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(LEAD_BLOCK, GRAPHITE)));
-        recipes.register(new SlimefunRecipe(SUPER_FREEZER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, magnet)));
-        recipes.register(new SlimefunRecipe(REACTOR_HATCH, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(lead, motor, magnet)));
-        recipes.register(new SlimefunRecipe(REACTOR_CORE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(LEAD_BLOCK, magnet)));
-        recipes.register(new SlimefunRecipe(REACTOR_INPUT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(LEAD_BLOCK, motor)));
-        recipes.register(new SlimefunRecipe(REACTOR_OUTPUT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(LEAD_BLOCK, motor)));
-        recipes.register(new SlimefunRecipe(HEATED_COOLANT, RecipeType.NULL, java.util.Collections.emptyList()));
-    }
+        recipes.register(new SlimefunRecipe(BORIUM, GEO_MINER, List.of()));
+        recipes.register(new SlimefunRecipe(GRAPHITE, GEO_MINER, List.of()));
+        recipes.register(new SlimefunRecipe(HEATED_COOLANT, RecipeType.NULL, List.of()));
 
-    private static void registerItem(MinecraftItemBridge bridge, ItemRegistry items, SlimefunItemId itemId, String name) {
-        bridge.registerBoundItem(items, new SlimefunItem(itemId, name));
-    }
+        recipes.register(SlimefunRecipe.ofIngredients(
+                LEAD_BLOCK,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead)));
 
-    private static void registerBlock(MinecraftItemBridge bridge, ItemRegistry items, SlimefunItemId itemId, String name) {
-        bridge.registerBoundBlock(items, new SlimefunItem(itemId, name));
-    }
+        // Upstream crafts 8 lead glass; recipe API has no result-count → residual.
+        recipes.register(SlimefunRecipe.ofIngredients(
+                LEAD_GLASS,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofVanilla("minecraft:glass"),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK)));
 
-    private static void registerMachine(MinecraftItemBridge bridge, ItemRegistry items, SlimefunItemId itemId, String name) {
-        bridge.registerBoundMachine(items, new SlimefunItem(itemId, name));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                BORIUM_ROD,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(BORIUM),
+                RecipeIngredient.ofSlimefun(BORIUM),
+                RecipeIngredient.ofSlimefun(BORIUM),
+                RecipeIngredient.ofSlimefun(BORIUM),
+                RecipeIngredient.ofVanilla("minecraft:iron_block"),
+                RecipeIngredient.ofSlimefun(BORIUM),
+                RecipeIngredient.ofSlimefun(BORIUM),
+                RecipeIngredient.ofSlimefun(BORIUM),
+                RecipeIngredient.ofSlimefun(BORIUM)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                HEAT_SENSOR,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(LEAD_GLASS),
+                RecipeIngredient.ofSlimefun(LEAD_GLASS),
+                RecipeIngredient.ofSlimefun(LEAD_GLASS),
+                RecipeIngredient.ofSlimefun(LEAD_GLASS),
+                RecipeIngredient.ofVanilla("minecraft:observer"),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_GLASS),
+                RecipeIngredient.ofSlimefun(LEAD_GLASS),
+                RecipeIngredient.ofSlimefun(LEAD_GLASS)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                REACTOR_STOP,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofVanilla("minecraft:observer"),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                SUPER_FREEZER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(freezer2),
+                RecipeIngredient.ofSlimefun(electroMagnet),
+                RecipeIngredient.ofSlimefun(cargoMotor),
+                RecipeIngredient.ofSlimefun(coolant),
+                RecipeIngredient.ofVanilla("minecraft:ice"),
+                RecipeIngredient.ofSlimefun(coolant),
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(electroMagnet),
+                RecipeIngredient.ofSlimefun(freezer2)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                REACTOR_HATCH,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(nuclearReactor),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(electroMagnet),
+                RecipeIngredient.ofSlimefun(lead)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                REACTOR_CORE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(gps),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofVanilla("minecraft:chest"),
+                RecipeIngredient.ofSlimefun(accessPort),
+                RecipeIngredient.ofVanilla("minecraft:chest"),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(electroMagnet),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                REACTOR_INPUT,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofVanilla("minecraft:chest"),
+                RecipeIngredient.ofSlimefun(cargoIn),
+                RecipeIngredient.ofVanilla("minecraft:chest"),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(electroMagnet),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                REACTOR_OUTPUT,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofVanilla("minecraft:chest"),
+                RecipeIngredient.ofSlimefun(cargoOutAdv),
+                RecipeIngredient.ofVanilla("minecraft:chest"),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK),
+                RecipeIngredient.ofSlimefun(electroMagnet),
+                RecipeIngredient.ofSlimefun(LEAD_BLOCK)));
     }
 
     private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {

@@ -12,20 +12,25 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers the first-playable BetterNuclearGenerator content pack into the core API + Minecraft bridge,
- * and wires logical tick/energy behaviours.
+ * Registers BetterNuclearGenerator content into the core API + Minecraft bridge, and wires logical
+ * tick/energy behaviours for upstream parity.
  */
 public final class BetterNuclearGeneratorContent {
     private BetterNuclearGeneratorContent() {}
 
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
+        UpstreamReactor.registerTypes(api.recipes());
+
         Materials.register(api.items(), bridge);
         UpstreamReactor.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
+
         Materials.registerRecipes(api.recipes());
         UpstreamReactor.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
+
+        UpstreamReactor.registerGeo(api.geo());
 
         BetterNuclearGeneratorMenus.register(api.menus());
         BetterNuclearGeneratorGuide.register(api.guide());
