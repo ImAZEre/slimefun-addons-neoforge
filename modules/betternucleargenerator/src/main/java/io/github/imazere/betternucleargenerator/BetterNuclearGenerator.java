@@ -16,7 +16,7 @@ import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * NeoForge entry for BetterNuclearGenerator (first playable slice).
+ * NeoForge entry for BetterNuclearGenerator (upstream Better Reactor parity + demo slice).
  *
  * <p>Depends on {@code slimefun} core. Registers materials/machines into {@link Slimefun#api()}
  * and binds them via {@link MinecraftItemBridge}. Logical tick behaviours are registered via
@@ -42,7 +42,7 @@ public class BetterNuclearGenerator {
         this.machineBehaviors = BetterNuclearGeneratorContent.register(Slimefun.api(), itemBridge);
 
         LOGGER.info(
-                "BetterNuclearGenerator first slice loaded (slimefun items={}, bindings={}, tickers={})",
+                "BetterNuclearGenerator loaded (slimefun items={}, bindings={}, tickers={})",
                 Slimefun.api().items().size(),
                 itemBridge.size(),
                 machineBehaviors.behaviors().size());
