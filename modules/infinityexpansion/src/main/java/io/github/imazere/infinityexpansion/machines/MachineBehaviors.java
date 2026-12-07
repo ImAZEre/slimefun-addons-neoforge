@@ -160,14 +160,19 @@ public final class MachineBehaviors {
 
         EnergyNode cp = EnergyNode.create(EnergyNodeType.CONSUMER, COBBLE_PRESS_CAPACITY);
         api.energy().addNode(cp);
-        pack.cobblePress = new CobblePressLogic(cp);
+        MachineLocation cobbleDemo = MachineLocation.of("infinityexpansion", 0, 64, 0);
+        pack.cobblePress = new CobblePressLogic(cp, () -> api.menus().get(cobbleDemo));
         api.ticker().register(pack.cobblePress);
         pack.behaviors.add(pack.cobblePress);
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(Machines.COBBLE_PRESS)
                                 .energy(EnergyNodeType.CONSUMER, COBBLE_PRESS_CAPACITY)
-                                .logic(ctx -> new CobblePressLogic(requireEnergy(ctx)))
+                                .logic(
+                                        ctx ->
+                                                new CobblePressLogic(
+                                                        requireEnergy(ctx),
+                                                        () -> api.menus().get(ctx.location())))
                                 .build());
 
         EnergyNode q = EnergyNode.create(EnergyNodeType.CONSUMER, QUARRY_CAPACITY);

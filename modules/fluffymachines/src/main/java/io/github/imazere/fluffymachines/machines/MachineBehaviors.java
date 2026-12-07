@@ -98,14 +98,19 @@ public final class MachineBehaviors {
 
         EnergyNode bench = EnergyNode.create(EnergyNodeType.CONSUMER, CHARGING_BENCH_CAPACITY);
         api.energy().addNode(bench);
-        pack.chargingBench = new ChargingBenchLogic(bench);
+        MachineLocation benchDemo = MachineLocation.of("fluffymachines", 0, 64, 0);
+        pack.chargingBench = new ChargingBenchLogic(bench, () -> api.menus().get(benchDemo));
         api.ticker().register(pack.chargingBench);
         pack.behaviors.add(pack.chargingBench);
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(Machines.CHARGING_BENCH)
                                 .energy(EnergyNodeType.CONSUMER, CHARGING_BENCH_CAPACITY)
-                                .logic(ctx -> new ChargingBenchLogic(requireEnergy(ctx)))
+                                .logic(
+                                        ctx ->
+                                                new ChargingBenchLogic(
+                                                        requireEnergy(ctx),
+                                                        () -> api.menus().get(ctx.location())))
                                 .build());
 
         EnergyNode generator = EnergyNode.create(EnergyNodeType.GENERATOR, GENERATOR_CORE_CAPACITY);

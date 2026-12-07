@@ -117,6 +117,8 @@ class GalactifunContentTest {
         }
 
         assertEquals(1, collector.canistersFilled());
+        assertEquals(OxygenCollectorLogic.OXYGEN_PER_CANISTER_MB, collector.oxygenProducedMb());
+        assertEquals(OxygenCollectorLogic.OXYGEN_PER_CANISTER_MB, collector.oxygenTank().storedMb());
     }
 
     @Test

@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import io.github.imazere.mechanization.energy.MechEnergyDistributor;
+import io.github.imazere.mechanization.energy.MechEnergyWiring;
 import io.github.imazere.mechanization.fluid.MechFluidWiring;
 import io.github.imazere.mechanization.items.Assembly;
 import io.github.imazere.mechanization.items.Gadgets;
@@ -38,13 +40,21 @@ public final class MachineBehaviors {
 
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    private final Map<String, SteamGeneratorLogic> steamGenerators = new LinkedHashMap<>();
     private final Map<String, ConsumerLogic> consumers = new LinkedHashMap<>();
     private final Map<String, RecipeProcessingLogic> processors = new LinkedHashMap<>();
     private final Map<String, BatteryLogic> batteries = new LinkedHashMap<>();
     private final Map<String, ReactorHeatLogic> reactors = new LinkedHashMap<>();
+    private EnergyRelayLogic energyRelay;
+    private MechChargingStationLogic chargingStation;
+    private MechEnergyDistributor energyDistributor;
 
     public Map<String, GeneratorLogic> generators() {
         return Collections.unmodifiableMap(generators);
+    }
+
+    public Map<String, SteamGeneratorLogic> steamGenerators() {
+        return Collections.unmodifiableMap(steamGenerators);
     }
 
     public Map<String, ConsumerLogic> consumers() {
@@ -67,6 +77,10 @@ public final class MachineBehaviors {
         return generators.get(key);
     }
 
+    public SteamGeneratorLogic steamGenerator(String key) {
+        return steamGenerators.get(key);
+    }
+
     public ConsumerLogic consumer(String key) {
         return consumers.get(key);
     }
@@ -83,20 +97,37 @@ public final class MachineBehaviors {
         return reactors.get(key);
     }
 
+    public EnergyRelayLogic energyRelay() {
+        return energyRelay;
+    }
+
+    public MechChargingStationLogic chargingStation() {
+        return chargingStation;
+    }
+
+    public MechEnergyDistributor energyDistributor() {
+        return energyDistributor;
+    }
+
     public List<Object> behaviors() {
         return Collections.unmodifiableList(behaviors);
     }
 
     public static MachineBehaviors register(SlimefunApi api) {
-        return register(api, MechRecipeBooks.create());
+        return register(api, MechRecipeBooks.create(), null);
     }
 
     public static MachineBehaviors register(SlimefunApi api, MechRecipeBooks recipeBooks) {
+        return register(api, recipeBooks, null);
+    }
+
+    public static MachineBehaviors register(
+            SlimefunApi api, MechRecipeBooks recipeBooks, MechEnergyWiring energyWiring) {
         MachineBehaviors pack = new MachineBehaviors();
 
         pack.addSolarGenerator(api, Machines.SOLAR_PANEL, "solar_panel", 1_000L, 16L);
         pack.addGenerator(api, Machines.BIO_GENERATOR, "bio_generator", 2_000L, 32L);
-        pack.addGenerator(api, Machines.STEAM_GENERATOR, "steam_generator", 4_000L, 64L);
+        pack.addSteamGenerator(api, Machines.STEAM_GENERATOR, "steam_generator", 4_000L, 64L);
         pack.addGenerator(api, Machines.THERMOELECTRIC_GENERATOR, "thermoelectric_generator", 4_000L, 48L);
         pack.addLightningGenerator(api, Machines.LIGHTNING_GENERATOR, "lightning_generator", 8_000L, 128L);
         pack.addGenerator(api, Machines.DIMENSIONAL_GENERATOR, "dimensional_generator", 16_000L, 256L);
@@ -138,7 +169,11 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.SPAWNER_CONTROLLER, "spawner_controller", 16_000L, 64L, 20);
         pack.addConsumer(api, Machines.TELEPORTER, "teleporter", 16_000L, 256L, 40);
         pack.addConsumer(api, Machines.TREE_FELLER, "tree_feller", 8_000L, 32L, 20);
-        pack.addConsumer(api, Machines.ENERGY_RELAY, "energy_relay", 8_000L, 8L, 20);
+        if (energyWiring != null) {
+            pack.addEnergyRelay(api, energyWiring, Machines.ENERGY_RELAY, "energy_relay", 8_000L, 64L);
+        } else {
+            pack.addConsumer(api, Machines.ENERGY_RELAY, "energy_relay", 8_000L, 8L, 20);
+        }
 
         pack.addConsumer(api, Nuclear.ALCHEMY_CHAMBER, "alchemy_chamber", 16_000L, 64L, 40);
         pack.addRecipeProcessor(
@@ -172,10 +207,36 @@ public final class MachineBehaviors {
                 20,
                 MechStorageWiring.MSS_CAPACITY);
 
-        pack.addConsumer(api, Gadgets.CHARGING_STATION, "charging_station", 8_000L, 32L, 10);
+        pack.addChargingStation(api, Gadgets.CHARGING_STATION, "charging_station", 8_000L, 32L);
         pack.addConsumer(api, Gadgets.TINKER_TABLE, "tinker_table", 4_000L, 16L, 20);
 
+        if (energyWiring != null) {
+            pack.wireEnergyDistributor(api, energyWiring);
+        }
+
         return pack;
+    }
+
+    private void wireEnergyDistributor(SlimefunApi api, MechEnergyWiring energyWiring) {
+        MechEnergyDistributor distributor = new MechEnergyDistributor(energyWiring);
+        for (GeneratorLogic generator : generators.values()) {
+            distributor.linkGenerator(generator.energy());
+        }
+        for (SteamGeneratorLogic steam : steamGenerators.values()) {
+            distributor.linkGenerator(steam.energy());
+        }
+        for (ReactorHeatLogic reactor : reactors.values()) {
+            distributor.linkGenerator(reactor.energy());
+        }
+        for (BatteryLogic battery : batteries.values()) {
+            distributor.addSink(battery.energy());
+        }
+        if (chargingStation != null) {
+            distributor.addSink(chargingStation.energy());
+        }
+        api.ticker().register(distributor);
+        energyDistributor = distributor;
+        behaviors.add(distributor);
     }
 
     private void addGenerator(
@@ -192,6 +253,83 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.GENERATOR, capacity)
                                 .logic(ctx -> placeGenerator(ctx, energyPerTick))
+                                .build());
+    }
+
+    private void addSteamGenerator(
+            SlimefunApi api, SlimefunItemId id, String key, long capacity, long energyPerTick) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        FluidTank steam =
+                api.fluids()
+                        .addTank(
+                                FluidTank.create(
+                                        MechFluidWiring.STEAM_CONDENSER_CAPACITY_MB,
+                                        ReactorHeatLogic.STEAM_FLUID_ID));
+        SteamGeneratorLogic logic = new SteamGeneratorLogic(node, steam, energyPerTick);
+        api.ticker().register(logic);
+        steamGenerators.put(key, logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .fluidTank(
+                                        MechFluidWiring.STEAM_CONDENSER_CAPACITY_MB,
+                                        ReactorHeatLogic.STEAM_FLUID_ID)
+                                .logic(ctx -> placeSteamGenerator(ctx, ept))
+                                .build());
+    }
+
+    private void addEnergyRelay(
+            SlimefunApi api,
+            MechEnergyWiring energyWiring,
+            SlimefunItemId id,
+            String key,
+            long capacity,
+            long energyPerTick) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CAPACITOR, capacity);
+        api.energy().addNode(node);
+        EnergyRelayLogic logic = new EnergyRelayLogic(node, energyWiring, energyPerTick);
+        api.ticker().register(logic);
+        energyRelay = logic;
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CAPACITOR, capacity)
+                                .logic(ctx -> new EnergyRelayLogic(requireEnergy(ctx), energyWiring, ept))
+                                .build());
+    }
+
+    private void addChargingStation(
+            SlimefunApi api, SlimefunItemId id, String key, long capacity, long energyPerTick) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        // Pack-level demo uses a fixed location; place→BE uses the live menu at ctx.location().
+        MachineLocation demoLoc = MachineLocation.of("mechanization", 0, 64, 0);
+        MechChargingStationLogic packLogic =
+                new MechChargingStationLogic(key, node, energyPerTick, () -> api.menus().get(demoLoc));
+        api.ticker().register(packLogic);
+        chargingStation = packLogic;
+        behaviors.add(packLogic);
+
+        final long ept = energyPerTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new MechChargingStationLogic(
+                                                        key,
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        () -> api.menus().get(ctx.location())))
                                 .build());
     }
 
@@ -394,6 +532,14 @@ public final class MachineBehaviors {
 
     private static TickingMachine placeGenerator(PlacedMachineContext ctx, long energyPerTick) {
         return new GeneratorLogic(requireEnergy(ctx), energyPerTick);
+    }
+
+    private static TickingMachine placeSteamGenerator(PlacedMachineContext ctx, long energyPerTick) {
+        FluidTank steam =
+                ctx.fluidTank()
+                        .orElseThrow(
+                                () -> new IllegalStateException("Steam generator placement missing tank"));
+        return new SteamGeneratorLogic(requireEnergy(ctx), steam, energyPerTick);
     }
 
     private static TickingMachine placeReactor(SlimefunApi api, PlacedMachineContext ctx, long energyPerTick) {

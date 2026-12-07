@@ -26,6 +26,7 @@ import io.github.imazere.infinityexpansion.machines.MachineBehaviors;
 import io.github.imazere.infinityexpansion.machines.VoidHarvesterLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -123,6 +124,25 @@ class InfinityContentTest {
         assertEquals(1, harvester.bitsProduced());
         assertEquals(1, press.compressions());
         assertEquals(0, harvester.energy().stored());
+    }
+
+    @Test
+    void cobblePressCompressesMenuChain() {
+        SlimefunApi api = createApi();
+        MachineBehaviors behaviors = InfinityContent.register(api, createBridge());
+        CobblePressLogic press = behaviors.cobblePress();
+        var menu =
+                api.menus()
+                        .create(
+                                MachineLocation.of("infinityexpansion", 0, 64, 0),
+                                Machines.COBBLE_PRESS);
+        menu.set(11, LogicalItemStack.ofSlimefun(Materials.COBBLE_1, 2));
+        press.energy().insert(CobblePressLogic.ENERGY_PER_TICK * CobblePressLogic.TICKS_PER_COMPRESS);
+        for (int i = 0; i < CobblePressLogic.TICKS_PER_COMPRESS; i++) {
+            api.ticker().runTick();
+        }
+        assertEquals(1, press.compressions());
+        assertEquals(Materials.COBBLE_2, press.lastOutput().orElseThrow());
     }
 
     @Test

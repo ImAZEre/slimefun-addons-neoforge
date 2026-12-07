@@ -29,6 +29,7 @@ import io.github.imazere.mechanization.items.Nuclear;
 import io.github.imazere.mechanization.machines.ConsumerLogic;
 import io.github.imazere.mechanization.machines.GeneratorLogic;
 import io.github.imazere.mechanization.machines.MachineBehaviors;
+import io.github.imazere.mechanization.machines.SteamGeneratorLogic;
 import io.github.imazere.mechanization.menu.MechMenuSync;
 import io.github.imazere.mechanization.nuclear.ReactorExplosionConfig;
 import io.github.imazere.mechanization.nuclear.ReactorHeatLogic;
@@ -68,17 +69,21 @@ class MechContentTest {
         assertEquals(expected, bridge.size());
         assertTrue(api.recipes().size() >= expected);
 
-        assertEquals(6, behaviors.generators().size());
+        assertEquals(5, behaviors.generators().size());
+        assertEquals(1, behaviors.steamGenerators().size());
         assertEquals(1, behaviors.reactors().size());
         assertEquals(4, behaviors.batteries().size());
-        assertTrue(behaviors.consumers().size() >= 25);
+        assertNotNull(behaviors.chargingStation());
+        assertNotNull(behaviors.energyRelay());
+        assertNotNull(behaviors.energyDistributor());
+        assertTrue(behaviors.consumers().size() >= 23);
         assertEquals(5, behaviors.processors().size());
         assertEquals(behaviors.behaviors().size(), api.ticker().size());
         assertTrue(api.menus().hasPreset(Machines.ARC_FURNACE));
         assertTrue(api.menus().hasPreset(Machines.CASTING_BASIN));
-        // Demo cable graph nodes (6) sit beside per-machine behavior nodes.
+        // Demo cable graph nodes (6) sit beside per-machine behavior nodes; distributor has no node.
         assertEquals(
-                behaviors.behaviors().size() + 6, api.energy().nodeCount());
+                behaviors.behaviors().size() + 5, api.energy().nodeCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.SOLAR_PANEL));
         assertTrue(api.machineDefinitions().isRegistered(Machines.QUARRY));
@@ -124,8 +129,9 @@ class MechContentTest {
             assertTrue(api.ticker().runTick() >= 1);
         }
 
-        assertEquals(solar.energyPerTick() * ticks, solar.energy().stored());
-        assertEquals(reactor.energyPerTick() * ticks, reactor.energy().stored());
+        // Distributor drains generators into the cable graph each tick — assert generated totals.
+        assertEquals(solar.energyPerTick() * ticks, solar.generated());
+        assertTrue(behaviors.energyDistributor().deliveredTotal() > 0);
         assertTrue(reactor.heat() >= 0);
         assertTrue(reactor.steamProducedMb() > 0 || reactor.coolant().storedMb() < 2_000);
     }
@@ -163,8 +169,8 @@ class MechContentTest {
                 true);
         assertTrue(api.listeners().dispatchItemUse(use));
 
-        // 5 tank/pipe demo + heat exchanger + steam condenser + reactor coolant/steam
-        assertEquals(9, api.fluids().tankCount());
+        // 5 tank/pipe demo + heat exchanger + steam condenser + reactor coolant/steam + steam generator
+        assertEquals(10, api.fluids().tankCount());
         assertEquals(1, api.storage().size());
         assertEquals(6, api.worldgen().oreCount());
     }
@@ -511,8 +517,51 @@ class MechContentTest {
         assertTrue(MechJetpackLogic.tryThrust(MechJetpackLogic.fullCharge()).isPresent());
         assertEquals(0f, MechDrillLogic.tryBreak(new ItemCharge(MechDrillLogic.CAPACITY, 0.1f)));
         assertTrue(MechDrillLogic.tryBreak(MechDrillLogic.fullCharge()) > 0f);
+        assertEquals(4, MechDrillLogic.tryAreaMine(MechDrillLogic.fullCharge()));
         assertTrue(MechEpacLogic.tryShoot(MechEpacLogic.fullCharge()).isPresent());
         assertTrue(MechEpacLogic.tryShoot(new ItemCharge(MechEpacLogic.CAPACITY, 1f)).isEmpty());
+    }
+
+    @Test
+    void energyDistributorSteamChargingAndRelayTicks() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MechContent.MechRuntime runtime = MechContent.registerAll(api, bridge());
+        MachineBehaviors behaviors = runtime.behaviors();
+
+        var steam = behaviors.steamGenerator("steam_generator");
+        assertNotNull(steam);
+        assertEquals(0, steam.tick());
+        steam.seedSteam(SteamGeneratorLogic.STEAM_PER_TICK_MB * 3);
+        assertEquals(1, steam.tick());
+        assertEquals(64L, steam.generated());
+        assertEquals(SteamGeneratorLogic.STEAM_PER_TICK_MB, steam.steamConsumedMb());
+
+        var distributor = behaviors.energyDistributor();
+        assertNotNull(distributor);
+        long before = runtime.energy().consumer().stored();
+        // Bio generator already linked; force stored energy then distribute.
+        behaviors.generator("bio_generator").energy().insert(128L);
+        assertEquals(1, distributor.tick());
+        assertTrue(distributor.deliveredTotal() > 0);
+        assertTrue(runtime.energy().battery().stored() + runtime.energy().consumer().stored() > before);
+
+        var relay = behaviors.energyRelay();
+        assertNotNull(relay);
+        relay.linkUpstream(behaviors.generator("bio_generator").energy().id());
+        relay.linkDownstream(runtime.energy().consumer().id());
+        behaviors.generator("bio_generator").energy().insert(200L);
+        assertEquals(1, relay.tick());
+        assertTrue(relay.relayed() > 0);
+
+        MachineLocation chargeLoc = MachineLocation.of("mechanization", 0, 64, 0);
+        var menu = api.menus().create(chargeLoc, Gadgets.CHARGING_STATION);
+        menu.set(11, LogicalItemStack.ofSlimefun(Gadgets.JETPACK, 1).withCharge(0f));
+        var station = behaviors.chargingStation();
+        assertNotNull(station);
+        station.energy().insert(station.energy().capacity());
+        assertEquals(1, station.tick());
+        assertEquals(1, station.chargedTicks());
+        assertTrue(menu.get(11).itemCharge().orElse(0d) > 0d);
     }
 
     @Test
