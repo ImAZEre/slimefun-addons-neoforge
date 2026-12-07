@@ -11,8 +11,8 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * Registers the first-playable AdvancedTech content pack into the core API + Minecraft bridge,
- * and wires logical tick/energy behaviours.
+ * Registers AdvancedTech content into the core API + Minecraft bridge, and wires logical
+ * tick/energy behaviours for upstream + demo machines.
  */
 public final class AdvancedTechContent {
     private AdvancedTechContent() {}
@@ -28,7 +28,7 @@ public final class AdvancedTechContent {
 
         AdvancedTechMenus.register(api.menus());
         AdvancedTechGuide.register(api.guide());
-        AdvancedTechListeners.register(api.listeners(), api.guide());
+        AdvancedTechListeners.register(api.listeners(), api.guide(), api);
 
         return MachineBehaviors.register(api);
     }

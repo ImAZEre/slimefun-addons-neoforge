@@ -16,7 +16,7 @@ import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * NeoForge entry for AdvancedTech (first playable slice).
+ * NeoForge entry for AdvancedTech (upstream roster + demo slice).
  *
  * <p>Depends on {@code slimefun} core. Registers materials/machines into {@link Slimefun#api()}
  * and binds them via {@link MinecraftItemBridge}. Logical tick behaviours are registered via
@@ -42,7 +42,7 @@ public class AdvancedTech {
         this.machineBehaviors = AdvancedTechContent.register(Slimefun.api(), itemBridge);
 
         LOGGER.info(
-                "AdvancedTech first slice loaded (slimefun items={}, bindings={}, tickers={})",
+                "AdvancedTech loaded (slimefun items={}, bindings={}, tickers={})",
                 Slimefun.api().items().size(),
                 itemBridge.size(),
                 machineBehaviors.behaviors().size());
