@@ -3,6 +3,7 @@ package io.github.imazere.advancedtech.bridge;
 import java.util.Optional;
 import java.util.Set;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -56,6 +57,8 @@ public final class AdvancedTechPlayerEvents {
             return;
         }
         Player player = event.getEntity();
+        // Upstream FireCake.onBlockRightClick message + 5s fire.
+        player.sendSystemMessage(Component.literal("Uh Oh! You Right Clicked the FIRE CAKE!"));
         player.setRemainingFireTicks(FIRE_TICKS);
         AdvancedTechListeners.FIRE_CAKE_USES.incrementAndGet();
         event.setCanceled(true);

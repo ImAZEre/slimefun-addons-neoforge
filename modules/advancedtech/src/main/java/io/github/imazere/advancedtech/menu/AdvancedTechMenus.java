@@ -4,6 +4,7 @@ import io.github.imazere.advancedtech.items.Machines;
 import io.github.imazere.advancedtech.items.UpstreamBaseItems;
 import io.github.imazere.slimefun.api.inventory.BlockMenuPreset;
 import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
+import io.github.imazere.slimefun.api.inventory.MenuSlotRole;
 
 /** BlockMenu presets for AdvancedTech machines. */
 public final class AdvancedTechMenus {
@@ -33,11 +34,14 @@ public final class AdvancedTechMenus {
                         .build());
 
         // Upstream command_hub openGUI — 9-slot "Active Devices" status panel.
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamBaseItems.COMMAND_HUB)
-                        .title("Active Devices")
-                        .rows(1)
-                        .build());
+        // OUTPUT so CommandHubLogic can write status stacks (DECORATION forbids BlockMenu#set).
+        BlockMenuPreset.Builder hub = BlockMenuPreset.builder(UpstreamBaseItems.COMMAND_HUB)
+                .title("Active Devices")
+                .rows(1);
+        for (int i = 0; i < 9; i++) {
+            hub.slot(i, MenuSlotRole.OUTPUT);
+        }
+        menus.registerPreset(hub.build());
 
         menus.registerPreset(
                 BlockMenuPreset.builder(UpstreamBaseItems.ADVANCED_SOLAR_GEN)

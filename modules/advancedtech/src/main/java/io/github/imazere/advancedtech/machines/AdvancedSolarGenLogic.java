@@ -16,7 +16,11 @@ import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 /**
  * Advanced Solar Generator: day/night rates only while a Command Hub is horizontally adjacent.
  *
- * <p>Upstream day=2056, night=1080, capacity 0 buffer (generation only when hub-linked).
+ * <p>Upstream day=2056, night=1080, capacity 0 buffer (generation only when hub-linked). Non-overworld
+ * dimensions produce 0 unless the view id contains {@code overworld} (upstream NORMAL-only default).
+ *
+ * <p>Day/night uses the NeoForge core solar light proxy ({@code light >= 12}) plus weather → night,
+ * matching {@code SolarGeneratorLogic} until {@link WorldEnvironmentView} exposes world time.
  */
 public final class AdvancedSolarGenLogic implements TickingMachine {
     public static final long DAY_ENERGY = 2056L;
@@ -74,11 +78,18 @@ public final class AdvancedSolarGenLogic implements TickingMachine {
         if (!hubConnected) {
             return 0;
         }
+        if (!isOverworld(world.dimension())) {
+            return 0;
+        }
         if (!world.canSeeSky(x, y, z)) {
             return 0;
         }
         int light = world.lightLevel(x, y, z).orElse(15);
-        long rate = light >= 12 ? DAY_ENERGY : NIGHT_ENERGY;
+        // Upstream requires sky light 15; NeoForge light proxy also uses a brightness floor for day.
+        if (light < 15) {
+            return 0;
+        }
+        long rate = isDaytimeProxy() ? DAY_ENERGY : NIGHT_ENERGY;
         if (rate <= 0) {
             return 0;
         }
@@ -88,6 +99,21 @@ public final class AdvancedSolarGenLogic implements TickingMachine {
         }
         generated += inserted;
         return 1;
+    }
+
+    /** Upstream {@code isDaytime}: storm/thunder forces night; clear weather uses day until time API. */
+    private boolean isDaytimeProxy() {
+        return !world.isRaining() && !world.isThundering();
+    }
+
+    static boolean isOverworld(String dimension) {
+        if (dimension == null || dimension.isBlank()) {
+            return false;
+        }
+        String id = dimension.toLowerCase();
+        return id.equals("overworld")
+                || id.equals("minecraft:overworld")
+                || id.endsWith(":overworld");
     }
 
     private void refreshHub() {

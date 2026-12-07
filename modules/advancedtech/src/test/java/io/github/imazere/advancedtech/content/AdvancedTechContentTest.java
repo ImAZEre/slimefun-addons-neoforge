@@ -141,6 +141,7 @@ class AdvancedTechContentTest {
                 .place(
                         api.machineDefinitions().get(UpstreamBaseItems.COMMAND_HUB).orElseThrow(),
                         hubLoc);
+        api.menus().create(hubLoc, UpstreamBaseItems.COMMAND_HUB);
         api.worldMachines()
                 .place(
                         api.machineDefinitions().get(UpstreamBaseItems.ADVANCED_SOLAR_GEN).orElseThrow(),
@@ -156,12 +157,18 @@ class AdvancedTechContentTest {
         assertTrue(hub.solarConnected());
         assertEquals(CommandHubLogic.HOLOGRAM_READY, hub.hologramText());
 
+        var menu = api.menus().get(hubLoc).orElseThrow();
+        assertEquals(UpstreamBaseItems.COMMAND_HUB_ENGINE, menu.get(0).slimefunId().orElseThrow());
+        assertEquals(UpstreamBaseItems.ADVANCED_SOLAR_GEN, menu.get(1).slimefunId().orElseThrow());
+        assertEquals("minecraft:black_stained_glass_pane", menu.get(8).vanillaItemId().orElseThrow());
+
         AdvancedSolarGenLogic solar =
                 (AdvancedSolarGenLogic)
                         api.worldMachines().get(solarLoc).orElseThrow().logic().orElseThrow();
         solar.tick();
         assertTrue(solar.hubConnected());
         assertTrue(solar.generated() > 0 || solar.energy().stored() > 0);
+        assertEquals(AdvancedSolarGenLogic.DAY_ENERGY, solar.energy().stored());
 
         UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
         assertFalse(
@@ -206,6 +213,76 @@ class AdvancedTechContentTest {
         assertEquals(0, solar.tick());
         assertFalse(solar.hubConnected());
         assertEquals(before, solar.energy().stored());
+    }
+
+    @Test
+    void solarInNetherProducesNothingEvenWithHub() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        AdvancedTechContent.register(api, bridge());
+
+        MachineLocation hubLoc = MachineLocation.of("minecraft:the_nether", 0, 64, 0);
+        MachineLocation solarLoc = MachineLocation.of("minecraft:the_nether", 1, 64, 0);
+        StaticWorldEnvironmentView env =
+                new StaticWorldEnvironmentView("minecraft:the_nether")
+                        .setCell(
+                                1,
+                                64,
+                                0,
+                                StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true).withLight(15));
+
+        api.worldMachines()
+                .place(
+                        api.machineDefinitions().get(UpstreamBaseItems.COMMAND_HUB).orElseThrow(),
+                        hubLoc);
+        api.worldMachines()
+                .place(
+                        api.machineDefinitions().get(UpstreamBaseItems.ADVANCED_SOLAR_GEN).orElseThrow(),
+                        solarLoc,
+                        null,
+                        0L,
+                        env);
+
+        AdvancedSolarGenLogic solar =
+                (AdvancedSolarGenLogic)
+                        api.worldMachines().get(solarLoc).orElseThrow().logic().orElseThrow();
+        assertEquals(0, solar.tick());
+        assertTrue(solar.hubConnected());
+        assertEquals(0, solar.energy().stored());
+    }
+
+    @Test
+    void solarUsesNightRateWhileRaining() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        AdvancedTechContent.register(api, bridge());
+
+        MachineLocation hubLoc = MachineLocation.of("overworld", 10, 64, 10);
+        MachineLocation solarLoc = MachineLocation.of("overworld", 11, 64, 10);
+        StaticWorldEnvironmentView env =
+                new StaticWorldEnvironmentView("overworld")
+                        .raining(true)
+                        .setCell(
+                                11,
+                                64,
+                                10,
+                                StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true).withLight(15));
+
+        api.worldMachines()
+                .place(
+                        api.machineDefinitions().get(UpstreamBaseItems.COMMAND_HUB).orElseThrow(),
+                        hubLoc);
+        api.worldMachines()
+                .place(
+                        api.machineDefinitions().get(UpstreamBaseItems.ADVANCED_SOLAR_GEN).orElseThrow(),
+                        solarLoc,
+                        null,
+                        0L,
+                        env);
+
+        AdvancedSolarGenLogic solar =
+                (AdvancedSolarGenLogic)
+                        api.worldMachines().get(solarLoc).orElseThrow().logic().orElseThrow();
+        assertEquals(1, solar.tick());
+        assertEquals(AdvancedSolarGenLogic.NIGHT_ENERGY, solar.energy().stored());
     }
 
     @Test

@@ -97,7 +97,8 @@ public final class MachineBehaviors {
                         "command_hub",
                         () -> prototypeLoc,
                         api.worldMachines(),
-                        api.namedStorage());
+                        api.namedStorage(),
+                        () -> api.menus().get(prototypeLoc));
         api.ticker().register(prototype);
         hubs.put("command_hub", prototype);
         behaviors.add(prototype);
@@ -109,7 +110,8 @@ public final class MachineBehaviors {
                                         "command_hub",
                                         ctx::location,
                                         api.worldMachines(),
-                                        api.namedStorage()))
+                                        api.namedStorage(),
+                                        () -> api.menus().get(ctx.location())))
                                 .build());
     }
 

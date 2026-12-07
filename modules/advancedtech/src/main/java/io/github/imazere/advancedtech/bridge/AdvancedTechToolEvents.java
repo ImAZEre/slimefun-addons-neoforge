@@ -52,6 +52,12 @@ public final class AdvancedTechToolEvents {
                     continue;
                 }
                 serverLevel.destroyBlock(at, true, player);
+                // Upstream ExplosiveTool* damages the tool once per broken block when enabled.
+                if (!stack.isEmpty()) {
+                    stack.hurtAndBreak(1, serverLevel, player instanceof net.minecraft.server.level.ServerPlayer sp
+                            ? sp
+                            : null, broken -> {});
+                }
             }
         } finally {
             BREAKING.set(Boolean.FALSE);
