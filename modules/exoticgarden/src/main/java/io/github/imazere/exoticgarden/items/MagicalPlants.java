@@ -14,7 +14,8 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  * Magical ore-plant catalog (upstream registerMagicalPlant).
  *
  * <p>Crafting inputs that need Slimefun core materials / vanilla stacks are stubs until stack
- * matching exists. Essence harvest from the plant block is logical-only (world TODO).
+ * matching exists. Essence drops on in-world harvest via
+ * {@link io.github.imazere.exoticgarden.bridge.ExoticGardenToolGameEvents}.
  */
 public final class MagicalPlants {
     public static final SlimefunItemId DIRT_PLANT = EgIds.id("dirt_plant");
