@@ -4,6 +4,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import java.util.Set;
+
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
@@ -17,6 +19,7 @@ import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 /** Electric kitchen that follows a programmed chef android's gastro recipe. */
 public final class ElectricKitchenChefLogic implements TickingMachine {
     private static final int ANDROID_SLOT = 17;
+    public static final Set<Integer> RECIPE_INPUT_SLOTS = Set.of(10, 11, 12, 19, 20, 21);
 
     private final EnergyNode energy;
     private final long energyPerTick;
@@ -77,7 +80,8 @@ public final class ElectricKitchenChefLogic implements TickingMachine {
         if (recipe.isEmpty()) {
             return 1;
         }
-        Optional<SlimefunRecipe> matched = MenuProcessing.findRecipe(recipes, recipeType, blockMenu);
+        Optional<SlimefunRecipe> matched =
+                GastroFilteredMenuProcessing.findRecipe(recipes, recipeType, blockMenu, RECIPE_INPUT_SLOTS);
         if (matched.isEmpty() || !matched.get().result().equals(foodId.get())) {
             return 1;
         }

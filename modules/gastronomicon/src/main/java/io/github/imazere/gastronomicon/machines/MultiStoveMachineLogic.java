@@ -4,6 +4,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import java.util.Set;
+
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
@@ -15,6 +17,8 @@ import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /** Multi-stove consumer that only completes crafts when heat matches the recipe. */
 public final class MultiStoveMachineLogic implements TickingMachine {
+    public static final Set<Integer> RECIPE_INPUT_SLOTS = Set.of(11, 12);
+
     private final String name;
     private final EnergyNode energy;
     private final long energyPerTick;
@@ -85,7 +89,8 @@ public final class MultiStoveMachineLogic implements TickingMachine {
 
     static Optional<SlimefunRecipe> findStoveRecipe(
             RecipeRegistry recipes, RecipeType type, BlockMenu menu, MultiStoveTemperature heat) {
-        Optional<SlimefunRecipe> match = MenuProcessing.findRecipe(recipes, type, menu);
+        Optional<SlimefunRecipe> match =
+                GastroFilteredMenuProcessing.findRecipe(recipes, type, menu, RECIPE_INPUT_SLOTS);
         if (match.isEmpty()) {
             return Optional.empty();
         }
