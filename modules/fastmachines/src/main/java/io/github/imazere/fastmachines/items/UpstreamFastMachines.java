@@ -1,6 +1,7 @@
 package io.github.imazere.fastmachines.items;
 
 import io.github.imazere.fastmachines.FastMachines;
+import io.github.imazere.fastmachines.catalog.FastMachinesCatalogSeeds;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
@@ -239,10 +240,18 @@ public final class UpstreamFastMachines {
                 RecipeIngredient.ofSlimefun(largeCap),
                 RecipeIngredient.ofSlimefun(FAST_CORE)));
 
+        SlimefunItemId mobDataInfuser = mobDataInfuserStandIn(catalog);
         recipes.register(SlimefunRecipe.ofIngredients(
-                FAST_MOB_DATA_INFUSER, RecipeType.ENHANCED_CRAFTING_TABLE,
+                FAST_MOB_DATA_INFUSER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
                 RecipeIngredient.ofSlimefun(outputChest),
-                RecipeIngredient.ofSlimefun(largeCap),
+                RecipeIngredient.ofSlimefun(mobDataInfuser),
                 RecipeIngredient.ofSlimefun(FAST_CORE)));
 
         recipes.register(SlimefunRecipe.ofIngredients(
@@ -261,10 +270,24 @@ public final class UpstreamFastMachines {
                 RecipeIngredient.ofSlimefun(FAST_CORE)));
 
         recipes.register(SlimefunRecipe.ofIngredients(
-                FAST_MOB_DATA_INFUSER_2, RecipeType.ENHANCED_CRAFTING_TABLE,
+                FAST_MOB_DATA_INFUSER_2,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
                 RecipeIngredient.ofSlimefun(outputChest),
                 RecipeIngredient.ofSlimefun(FAST_MOB_DATA_INFUSER),
                 RecipeIngredient.ofSlimefun(FAST_CORE)));
+    }
+
+    private static SlimefunItemId mobDataInfuserStandIn(IngredientCatalog catalog) {
+        return catalog.get(FastMachinesCatalogSeeds.INFINITY_EXPANSION_DATA_INFUSER)
+                .orElseThrow(() ->
+                        new IllegalStateException("missing catalog stand-in: " + FastMachinesCatalogSeeds.INFINITY_EXPANSION_DATA_INFUSER))
+                .id();
     }
 
     private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
