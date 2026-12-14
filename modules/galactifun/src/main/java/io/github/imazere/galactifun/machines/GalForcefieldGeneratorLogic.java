@@ -62,7 +62,8 @@ public final class GalForcefieldGeneratorLogic implements TickingMachine {
         BlockPos cursor = origin.relative(facing);
         List<BlockPos> placed = new ArrayList<>();
         for (int step = 0; step < MAX_STEPS; step++) {
-            if (!level.getBlockState(cursor).isAir()) {
+            BlockState existing = level.getBlockState(cursor);
+            if (existing.canOcclude() && !existing.isAir()) {
                 break;
             }
             BlockState light =
