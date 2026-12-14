@@ -113,5 +113,18 @@ public final class FluffyMenus {
                         .rows(3)
                         .inputSlots(13)
                         .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.SUPERHEATED_FURNACE)
+                        .title("Superheated Furnace")
+                        .rows(3)
+                        .inputSlots(10)
+                        .outputSlots(16)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.ALTERNATE_ELEVATOR_PLATE)
+                        .title("Alternate Elevator")
+                        .rows(1)
+                        .inputSlots(4)
+                        .build());
     }
 }

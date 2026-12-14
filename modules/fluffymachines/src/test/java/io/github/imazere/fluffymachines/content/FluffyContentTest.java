@@ -40,8 +40,8 @@ class FluffyContentTest {
     private static final int TOOL_COUNT = ToolsAndMisc.ALL.length;
     private static final int MACHINE_COUNT = Machines.ALL.length;
     private static final int CATALOG_SIZE = TOOL_COUNT + MACHINE_COUNT;
-    /** 3 core logics + 6 menu machines + 3 processors + 3 ritual pullers. */
-    private static final int TICKER_COUNT = 15;
+    /** 3 core logics + 7 menu machines + 3 processors + 3 ritual pullers. */
+    private static final int TICKER_COUNT = 16;
 
     @Test
     void registersFullCatalogToolsMachinesAndRecipes() {
@@ -69,7 +69,7 @@ class FluffyContentTest {
         assertEquals(TICKER_COUNT, api.ticker().size());
         assertEquals(TICKER_COUNT, api.energy().nodeCount());
         assertEquals(TICKER_COUNT, behaviors.behaviors().size());
-        assertEquals(6, behaviors.menuMachines().size());
+        assertEquals(7, behaviors.menuMachines().size());
         assertEquals(3, behaviors.processors().size());
         assertEquals(3, behaviors.recipePullers().size());
         assertNotNull(behaviors.menuMachine("dust_fabricator"));
@@ -84,6 +84,11 @@ class FluffyContentTest {
         assertTrue(api.menus().hasPreset(Machines.CHARGING_BENCH));
         assertTrue(api.menus().hasPreset(Machines.ADVANCED_AUTO_DISENCHANTER));
         assertTrue(api.multiblocks().isRegistered(Machines.CRANK_GENERATOR));
+        assertTrue(api.multiblocks().isRegistered(Machines.FOUNDRY));
+        assertTrue(api.multiblocks().isRegistered(Machines.EXP_DISPENSER));
+        assertNotNull(behaviors.menuMachine("superheated_furnace"));
+        assertTrue(api.menus().hasPreset(Machines.SUPERHEATED_FURNACE));
+        assertTrue(api.menus().hasPreset(Machines.ALTERNATE_ELEVATOR_PLATE));
         assertTrue(api.guide().itemGroups().get(FluffyGuide.GROUP_ROOT).isPresent());
         assertTrue(api.guide().researches().get(FluffyGuide.RESEARCH_AUTOCRAFT).isPresent());
         assertTrue(api.listeners().itemUseListenerCount() >= 1);

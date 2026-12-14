@@ -1,5 +1,7 @@
 package io.github.imazere.fluffymachines.multiblock;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import io.github.imazere.fluffymachines.items.Machines;
 import io.github.imazere.slimefun.api.multiblock.MultiblockDefinition;
 import io.github.imazere.slimefun.api.multiblock.MultiblockPattern;
@@ -10,6 +12,8 @@ import io.github.imazere.slimefun.api.multiblock.StructureBlockMatcher;
  * Simple crank generator multiblock: crank block at origin with an iron block below.
  */
 public final class CrankGeneratorMultiblock {
+    public static final AtomicInteger CRANK_USES = new AtomicInteger();
+
     private CrankGeneratorMultiblock() {}
 
     public static void register(MultiblockRegistry multiblocks) {
@@ -24,7 +28,10 @@ public final class CrankGeneratorMultiblock {
                 MultiblockDefinition.builder(Machines.CRANK_GENERATOR)
                         .displayName("Crank Generator")
                         .pattern(pattern)
-                        .handler(interaction -> true)
+                        .handler(interaction -> {
+                            CRANK_USES.incrementAndGet();
+                            return true;
+                        })
                         .build());
     }
 }

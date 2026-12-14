@@ -31,6 +31,7 @@ public final class FluffyToolBehaviors {
     public static final AtomicInteger RUNE_USES = new AtomicInteger();
     public static final AtomicInteger ACB_CARD_USES = new AtomicInteger();
     public static final AtomicInteger ENDER_NODE_USES = new AtomicInteger();
+    public static final AtomicInteger ELEVATOR_USES = new AtomicInteger();
 
     private static final List<String> SCYTHE_CROPS =
             List.of("minecraft:wheat", "minecraft:carrots", "minecraft:potatoes", "minecraft:beetroots");
@@ -87,11 +88,18 @@ public final class FluffyToolBehaviors {
 
         listeners.onBlockInteract(Machines.ENDER_CHEST_INSERTION_NODE, ctx -> registerNode(ctx));
         listeners.onBlockInteract(Machines.ENDER_CHEST_EXTRACTION_NODE, ctx -> registerNode(ctx));
-        listeners.onBlockInteract(Machines.ALTERNATE_ELEVATOR_PLATE, ctx -> true);
-        listeners.onBlockInteract(Machines.FOUNDRY, ctx -> true);
-        listeners.onBlockInteract(Machines.EXP_DISPENSER, ctx -> true);
-        listeners.onBlockInteract(Machines.SUPERHEATED_FURNACE, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.ALTERNATE_ELEVATOR_PLATE, ctx -> useElevator(named, ctx));
         listeners.onBlockInteract(Machines.CRANK_GENERATOR, ctx -> true);
+    }
+
+    private static boolean useElevator(FluffyNamedStorageWiring named, BlockInteractContext ctx) {
+        String column = "elevator:" + ctx.x() + "," + ctx.z();
+        String dest = column + "@" + ctx.y();
+        named.saveWarp(column, dest);
+        named.loadWarp(column);
+        ELEVATOR_USES.incrementAndGet();
+        return true;
     }
 
     private static boolean configureWarp(FluffyNamedStorageWiring named, ItemUseContext ctx) {
