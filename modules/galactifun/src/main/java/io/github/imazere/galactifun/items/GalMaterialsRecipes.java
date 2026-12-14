@@ -71,14 +71,7 @@ public final class GalMaterialsRecipes {
         recipes.register(SlimefunRecipe.ofIngredients(
                 Materials.ALUMINUM_COMPOSITE_SHEET,
                 COMPRESSOR,
-                sf(Materials.ALUMINUM_COMPOSITE),
-                sf(Materials.ALUMINUM_COMPOSITE),
-                sf(Materials.ALUMINUM_COMPOSITE),
-                sf(Materials.ALUMINUM_COMPOSITE),
-                sf(Materials.ALUMINUM_COMPOSITE),
-                sf(Materials.ALUMINUM_COMPOSITE),
-                sf(Materials.ALUMINUM_COMPOSITE),
-                sf(Materials.ALUMINUM_COMPOSITE)));
+                nine(Materials.ALUMINUM_COMPOSITE)));
 
         recipes.register(SlimefunRecipe.ofIngredients(
                 Materials.HEAVY_DUTY_SHEET,

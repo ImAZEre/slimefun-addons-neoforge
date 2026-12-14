@@ -33,10 +33,13 @@ public final class GalAlienSpawnGameEvents {
                 continue;
             }
             String dimension = level.dimension().identifier().toString();
+            if (io.github.imazere.galactifun.world.GalAlienNaturalSpawns.usesNaturalChunkSpawns(dimension)) {
+                continue;
+            }
             if (level.getRandom().nextFloat() > 0.35f) {
                 continue;
             }
-            io.github.imazere.galactifun.world.GalAlienCatalog.pickForDimension(dimension)
+            io.github.imazere.galactifun.world.GalAlienCatalog.pickForDimension(dimension, level.getRandom())
                     .ifPresent(
                             alien -> {
                                 if (alien.mob() == null) {

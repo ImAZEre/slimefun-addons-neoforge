@@ -39,6 +39,28 @@ class GalRootRecipesTest {
     }
 
     @Test
+    void aluminumCompositeSheetCompressorMatchesNineComposites() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        GalactifunContent.register(api, bridge());
+        RecipeType compressor = new RecipeType("slimefun", "compressor");
+        List<LogicalItemStack> offered = new java.util.ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            offered.add(LogicalItemStack.ofSlimefun(Materials.ALUMINUM_COMPOSITE, 1));
+        }
+
+        long sheetRecipes =
+                api.recipes().recipes().stream()
+                        .filter(r -> "galactifun:aluminum_composite_sheet".equals(r.result().toString()))
+                        .count();
+        org.junit.jupiter.api.Assertions.assertTrue(
+                sheetRecipes >= 1, "expected sheet recipe, count=" + sheetRecipes);
+        assertTrue(
+                RecipeMatcher.findShapeless(api.recipes().recipes(), compressor, offered)
+                        .filter(r -> r.result().equals(Materials.ALUMINUM_COMPOSITE_SHEET))
+                        .isPresent());
+    }
+
+    @Test
     void goldFoilCompressorMatchesFourGoldBlocks() {
         SlimefunApi api = SlimefunApi.createDefault();
         GalactifunContent.register(api, bridge());
