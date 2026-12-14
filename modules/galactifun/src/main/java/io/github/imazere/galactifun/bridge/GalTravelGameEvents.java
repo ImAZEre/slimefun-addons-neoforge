@@ -21,6 +21,8 @@ import io.github.imazere.galactifun.travel.GalLaunchPadFuelTank;
 import io.github.imazere.galactifun.travel.GalRocketFuelCatalog;
 import io.github.imazere.galactifun.travel.GalRocketLaunch;
 import io.github.imazere.galactifun.travel.GalRocketLaunchService;
+import io.github.imazere.galactifun.travel.GalLandingPositions;
+import io.github.imazere.galactifun.travel.GalRocketCargo;
 import io.github.imazere.galactifun.travel.GalRocketProfile;
 import io.github.imazere.galactifun.universe.GalPlanet;
 import io.github.imazere.slimefun.Slimefun;
@@ -53,9 +55,19 @@ public final class GalTravelGameEvents {
             return;
         }
         String id = blockId.get();
-        if (Machines.PLANETARY_ANALYZER.path().equals(id) || Machines.OBSERVATORY.path().equals(id)) {
-            runtime.travel().cycleDestination(player.getUUID());
-            runtime.stargates().cycleAddress(player.getUUID());
+        if (Machines.PLANETARY_ANALYZER.path().equals(id)) {
+            io.github.imazere.galactifun.universe.GalKnowledgeService.beginPlanetAnalysis(runtime, player);
+            event.setCanceled(true);
+            return;
+        }
+        if (Machines.OBSERVATORY.path().equals(id)) {
+            var here =
+                    io.github.imazere.galactifun.universe.GalUniverse.byDimension(
+                            player.level().dimension());
+            if (here.isPresent()) {
+                io.github.imazere.galactifun.universe.GalKnowledgeService.beginObservatorySelection(
+                        runtime, player, here.get());
+            }
             event.setCanceled(true);
             return;
         }
@@ -149,15 +161,34 @@ public final class GalTravelGameEvents {
         if (targetLevel == null) {
             return;
         }
+        int cargoSlots =
+                GalRocketProfile.forRocket(rocketId.get())
+                        .map(GalRocketProfile::storageCapacity)
+                        .orElse(0);
+        if (cargoSlots > 0) {
+            runtime.rocketCargo()
+                    .stash(player.getUUID(), GalRocketCargo.collect(player, cargoSlots, rocketId.get()));
+        }
+        net.minecraft.core.BlockPos landing =
+                GalLandingPositions.resolve(
+                        targetLevel, launch.destination().dimension().identifier().toString());
         player.teleportTo(
                 targetLevel,
-                0.5,
-                Math.max(targetLevel.getMinY() + 80, 100),
-                0.5,
+                landing.getX() + 0.5,
+                landing.getY(),
+                landing.getZ() + 0.5,
                 java.util.Set.of(),
                 player.getYRot(),
                 player.getXRot(),
                 false);
+        for (var cargo : runtime.rocketCargo().take(player.getUUID())) {
+            ItemStack stack = LogicalItemStackBridge.toItemStack(cargo);
+            if (!stack.isEmpty() && !player.getInventory().add(stack)) {
+                targetLevel.addFreshEntity(
+                        new net.minecraft.world.entity.item.ItemEntity(
+                                targetLevel, player.getX(), player.getY(), player.getZ(), stack));
+            }
+        }
         if (!held.isEmpty()) {
             held.shrink(1);
         }
@@ -170,17 +201,18 @@ public final class GalTravelGameEvents {
                             targetLevel, player.getX(), player.getY(), player.getZ(), landed);
             targetLevel.addFreshEntity(drop);
         }
-        BlockPos hatchPos = player.blockPosition();
-        io.github.imazere.slimefun.api.machine.MachineLocation hatchLoc =
-                io.github.imazere.slimefun.api.machine.MachineLocation.of(
-                        targetLevel.dimension().identifier().toString(),
-                        hatchPos.getX(),
-                        hatchPos.getY() - 1,
-                        hatchPos.getZ());
-        io.github.imazere.slimefun.bridge.machine.WorldMachineActionHooks.placeBlock(
-                hatchLoc,
-                io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofSlimefun(
-                        Machines.LANDING_HATCH, 1));
+        if (!GalLandingPositions.isSolidSurface(targetLevel, player.blockPosition())) {
+            io.github.imazere.slimefun.api.machine.MachineLocation hatchLoc =
+                    io.github.imazere.slimefun.api.machine.MachineLocation.of(
+                            targetLevel.dimension().identifier().toString(),
+                            player.blockPosition().getX(),
+                            player.blockPosition().getY() - 1,
+                            player.blockPosition().getZ());
+            io.github.imazere.slimefun.bridge.machine.WorldMachineActionHooks.placeBlock(
+                    hatchLoc,
+                    io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofSlimefun(
+                            Machines.LANDING_HATCH, 1));
+        }
         event.setCanceled(true);
     }
 }

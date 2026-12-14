@@ -13,7 +13,18 @@ public final class GalTravelState {
     }
 
     public void cycleDestination(UUID playerId) {
-        var planets = GalUniverse.travelDestinations();
+        cycleKnownDestination(playerId, null);
+    }
+
+    public void cycleKnownDestination(UUID playerId, GalKnowledgeState knowledge) {
+        var planets =
+                GalUniverse.travelDestinations().stream()
+                        .filter(
+                                p ->
+                                        knowledge == null
+                                                || knowledge.canTravelTo(playerId, p)
+                                                || p.id().equals(GalUniverse.EARTH.id()))
+                        .toList();
         if (planets.isEmpty()) {
             return;
         }
@@ -36,5 +47,18 @@ public final class GalTravelState {
             return Optional.of(GalUniverse.byId("moon").orElseThrow());
         }
         return GalUniverse.byId(id);
+    }
+
+    private GalKnowledgeState knowledge;
+
+    public void bindKnowledge(GalKnowledgeState knowledge) {
+        this.knowledge = knowledge;
+    }
+
+    public boolean canLaunchTo(UUID playerId, GalPlanet destination) {
+        if (knowledge == null) {
+            return true;
+        }
+        return knowledge.canTravelTo(playerId, destination);
     }
 }

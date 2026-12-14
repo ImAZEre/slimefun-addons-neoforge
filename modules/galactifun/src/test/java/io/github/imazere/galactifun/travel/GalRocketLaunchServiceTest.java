@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import io.github.imazere.galactifun.GalactifunRuntime;
 import io.github.imazere.galactifun.items.Gases;
 import io.github.imazere.galactifun.items.RocketsAndSuits;
+import io.github.imazere.galactifun.universe.GalKnowledgeLevel;
 import io.github.imazere.galactifun.universe.GalPlanet;
 import io.github.imazere.galactifun.universe.GalUniverse;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -24,6 +25,7 @@ class GalRocketLaunchServiceTest {
         GalactifunRuntime.bind(runtime);
         UUID player = UUID.randomUUID();
         GalPlanet moon = GalUniverse.byId("moon").orElseThrow();
+        runtime.knowledge().grant(player, moon.id(), GalKnowledgeLevel.BASIC);
         runtime.travel().selectPlanet(player, moon);
 
         runtime.launchPadFuel().tank(PAD).tryAdd(
@@ -47,6 +49,7 @@ class GalRocketLaunchServiceTest {
     void tierOneCannotReachMarsWithoutEnoughFuel() {
         GalactifunRuntime runtime = new GalactifunRuntime();
         UUID player = UUID.randomUUID();
+        runtime.knowledge().grant(player, "mars", GalKnowledgeLevel.BASIC);
         runtime.travel().selectPlanet(player, GalUniverse.byId("mars").orElseThrow());
         runtime.launchPadFuel().tank(PAD).tryAdd(
                 SlimefunItemId.parse("slimefun:fuel_bucket"), 10, 10);
@@ -67,6 +70,7 @@ class GalRocketLaunchServiceTest {
     void ionRocketRejectsChemicalFuel() {
         GalactifunRuntime runtime = new GalactifunRuntime();
         UUID player = UUID.randomUUID();
+        runtime.knowledge().grant(player, "moon", GalKnowledgeLevel.BASIC);
         runtime.travel().selectPlanet(player, GalUniverse.byId("moon").orElseThrow());
         runtime.launchPadFuel().tank(PAD).tryAdd(Gases.ARGON, 500, 500);
 

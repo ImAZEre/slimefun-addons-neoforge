@@ -40,6 +40,9 @@ public final class GalRocketLaunchService {
         if (destination == null) {
             return GalRocketLaunch.failed("no_destination");
         }
+        if (!travel.canLaunchTo(playerId, destination)) {
+            return GalRocketLaunch.failed("no_knowledge");
+        }
         if (destination.id().equals(origin.id())) {
             return GalRocketLaunch.failed("same_planet");
         }

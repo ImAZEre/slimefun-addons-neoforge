@@ -19,6 +19,12 @@ public final class GalProtectionManager {
         oxygenBlocks.clear();
     }
 
+    public void markOxygen(String dimensionId, Iterable<BlockPos> positions) {
+        for (BlockPos pos : positions) {
+            oxygenBlocks.put(new ProtectedPos(dimensionId, pos), true);
+        }
+    }
+
     public void apply(
             String dimensionId,
             BlockPos center,

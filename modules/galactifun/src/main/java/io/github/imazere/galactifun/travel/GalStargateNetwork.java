@@ -35,6 +35,11 @@ public final class GalStargateNetwork {
         return playerAddress.getOrDefault(playerId, "1");
     }
 
+    public String addressForGate(String dimensionId, BlockPos controllerPos) {
+        String raw = dimensionId + "-" + controllerPos.getX() + "-" + controllerPos.getY() + "-" + controllerPos.getZ();
+        return Integer.toHexString(raw.hashCode());
+    }
+
     public void register(String address, String dimensionId, BlockPos controllerPos, boolean active) {
         List<Endpoint> list = endpoints.computeIfAbsent(address, ignored -> new ArrayList<>());
         list.removeIf(

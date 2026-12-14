@@ -1,23 +1,25 @@
 package io.github.imazere.galactifun.machines;
 
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.BlockPos;
 
-/** Tracks door segments opened by automatic door machines. */
+/** Tracks automatic door segments per machine origin. */
 public final class GalAutomaticDoorState {
-    private final Set<BlockPos> opened = ConcurrentHashMap.newKeySet();
+    private final Map<BlockPos, List<BlockPos>> retractedByOrigin = new ConcurrentHashMap<>();
 
-    public void markOpened(BlockPos pos) {
-        opened.add(pos.immutable());
+    public void rememberRetracted(BlockPos origin, List<BlockPos> placed) {
+        retractedByOrigin.put(origin.immutable(), List.copyOf(placed));
     }
 
-    public boolean isManaged(BlockPos pos) {
-        return opened.contains(pos);
+    public List<BlockPos> retracted(BlockPos origin) {
+        return retractedByOrigin.getOrDefault(origin, List.of());
     }
 
-    public void clearAt(BlockPos pos) {
-        opened.remove(pos);
+    public void clearRetracted(BlockPos origin) {
+        retractedByOrigin.remove(origin);
     }
 }

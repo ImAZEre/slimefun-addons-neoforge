@@ -36,6 +36,7 @@ public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
     private GalAtmosphericHarvesterLogic atmosphericHarvester;
     private GalOxygenFillerLogic oxygenFiller;
+    private GalSpaceSuitUpgraderLogic suitUpgrader;
     private final Map<String, GalRecipeMachineLogic> recipeMachines = new LinkedHashMap<>();
     private final Map<String, GalMenuMachineLogic> menuMachines = new LinkedHashMap<>();
     private final Map<String, GalAreaProtectionLogic> areaMachines = new LinkedHashMap<>();
@@ -75,6 +76,10 @@ public final class MachineBehaviors {
 
     public GalOxygenFillerLogic oxygenFiller() {
         return oxygenFiller;
+    }
+
+    public GalSpaceSuitUpgraderLogic suitUpgrader() {
+        return suitUpgrader;
     }
 
     public List<Object> behaviors() {
@@ -148,7 +153,8 @@ public final class MachineBehaviors {
         pack.addAreaMachine(api, Machines.SUPER_FAN, "super_fan", 16L, 20);
         pack.addAreaMachine(
                 api, Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR, "environmental_forcefield_generator", 64L, 25);
-        pack.addAreaMachine(api, Machines.SPACE_SUIT_UPGRADER, "space_suit_upgrader", 128L, 20);
+        pack.addSuitUpgrader(api);
+        pack.addAutomaticDoor(api);
 
         pack.addFusionReactor(api);
 
@@ -329,6 +335,41 @@ public final class MachineBehaviors {
                                                         ept,
                                                         tpc,
                                                         recipesCopy,
+                                                        () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addSuitUpgrader(SlimefunApi api) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, AREA_MACHINE_CAPACITY);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        suitUpgrader = new GalSpaceSuitUpgraderLogic(node, () -> api.menus().get(demo));
+        api.ticker().register(suitUpgrader);
+        behaviors.add(suitUpgrader);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.SPACE_SUIT_UPGRADER)
+                                .energy(EnergyNodeType.CONSUMER, AREA_MACHINE_CAPACITY)
+                                .logic(
+                                        ctx ->
+                                                new GalSpaceSuitUpgraderLogic(
+                                                        requireEnergy(ctx),
+                                                        () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addAutomaticDoor(SlimefunApi api) {
+        MachineLocation demo = nextPrototype();
+        GalAutomaticDoorLogic logic = new GalAutomaticDoorLogic(demo, () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        behaviors.add(logic);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.AUTOMATIC_DOOR)
+                                .logic(
+                                        ctx ->
+                                                new GalAutomaticDoorLogic(
+                                                        ctx.location(),
                                                         () -> api.menus().get(ctx.location())))
                                 .build());
     }
