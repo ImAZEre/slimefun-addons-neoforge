@@ -13,6 +13,7 @@ import io.github.imazere.slimefun.api.recipe.RecipeMatcher;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
+import io.github.imazere.gastronomicon.world.GastroObtainability;
 
 /**
  * Survival reachability over shapeless recipes using core {@link RecipeMatcher} ingredient rules.
@@ -85,6 +86,8 @@ public final class GastroRecipeReachability {
     public static ReachabilityResult analyze(
             SlimefunApi api, Set<SlimefunItemId> gastroRegistered, Set<SlimefunItemId> worldSources) {
         Set<SlimefunItemId> reachable = new HashSet<>(worldSources);
+        reachable.addAll(GastroObtainability.workstationSlimefunLoot());
+        reachable.addAll(GastroObtainability.expandPlantHarvest(reachable));
         boolean changed = true;
         while (changed) {
             changed = false;
@@ -99,6 +102,10 @@ public final class GastroRecipeReachability {
                 if (api.items().contains(result) && reachable.add(result)) {
                     changed = true;
                 }
+            }
+            Set<SlimefunItemId> harvested = GastroObtainability.expandPlantHarvest(reachable);
+            if (reachable.addAll(harvested)) {
+                changed = true;
             }
         }
 
@@ -132,7 +139,7 @@ public final class GastroRecipeReachability {
             return LogicalItemStack.ofSlimefun(slimefun.get(), ingredient.count());
         }
         var vanilla = ingredient.vanillaItemId();
-        if (vanilla.isPresent() && VANILLA_STARTERS.contains(vanilla.get())) {
+        if (vanilla.isPresent()) {
             return LogicalItemStack.ofVanilla(vanilla.get(), ingredient.count());
         }
         return null;
