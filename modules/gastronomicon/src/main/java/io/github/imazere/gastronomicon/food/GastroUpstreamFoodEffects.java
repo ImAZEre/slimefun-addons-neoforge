@@ -89,7 +89,6 @@ public final class GastroUpstreamFoodEffects {
             }
             case "enchanted_golden_carrot" -> {
                 builder.effect(FoodEffect.of("minecraft:night_vision", 18000, 0));
-                builder.effect(FoodEffect.of("minecraft:night_vision", 18000, 0));
             }
             case "enchanted_glistering_melon_slice" -> {
                 builder.effect(FoodEffect.of("minecraft:regeneration", 2400, 0));
@@ -98,30 +97,37 @@ public final class GastroUpstreamFoodEffects {
                 builder.effect(FoodEffect.of("minecraft:regeneration", 400, 0));
             }
             case "red_wine" -> {
+                builder.effect(FoodEffect.of("minecraft:nausea", 1200, 2));
                 builder.effect(FoodEffect.of("minecraft:strength", 900, 0));
                 builder.effect(FoodEffect.of("minecraft:resistance", 900, 0));
             }
             case "beer" -> {
+                builder.effect(FoodEffect.of("minecraft:nausea", 1200, 2));
                 builder.effect(FoodEffect.of("minecraft:strength", 900, 0));
                 builder.effect(FoodEffect.of("minecraft:resistance", 900, 0));
             }
             case "apple_cider" -> {
+                builder.effect(FoodEffect.of("minecraft:nausea", 1200, 2));
                 builder.effect(FoodEffect.of("minecraft:strength", 900, 0));
                 builder.effect(FoodEffect.of("minecraft:resistance", 900, 0));
             }
             case "rice_wine" -> {
+                builder.effect(FoodEffect.of("minecraft:nausea", 1200, 2));
                 builder.effect(FoodEffect.of("minecraft:strength", 900, 0));
                 builder.effect(FoodEffect.of("minecraft:resistance", 900, 0));
             }
             case "vodka" -> {
+                builder.effect(FoodEffect.of("minecraft:nausea", 2400, 4));
                 builder.effect(FoodEffect.of("minecraft:strength", 900, 0));
                 builder.effect(FoodEffect.of("minecraft:resistance", 900, 0));
             }
             case "rum" -> {
+                builder.effect(FoodEffect.of("minecraft:nausea", 2400, 4));
                 builder.effect(FoodEffect.of("minecraft:strength", 900, 0));
                 builder.effect(FoodEffect.of("minecraft:resistance", 900, 0));
             }
             case "whiskey" -> {
+                builder.effect(FoodEffect.of("minecraft:nausea", 2400, 4));
                 builder.effect(FoodEffect.of("minecraft:strength", 900, 0));
                 builder.effect(FoodEffect.of("minecraft:resistance", 900, 0));
             }
