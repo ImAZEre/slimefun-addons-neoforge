@@ -18,10 +18,10 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  */
 class GastroFillableParityTest {
     /**
-     * Ratchet after P0 (#103–#107) on main: lower toward 0 as P1/P2 close upstream gaps. When this hits 0,
+     * Ratchet (was 163 after P0; 114 after cook/loot/plant harvest obtainability): lower toward 0 as P1/P2 land.
      * replace {@link #fillableGapsDoNotExceedRatchet()} with a hard {@code assertEquals(0, gaps)} gate.
      */
-    private static final int MAX_FILLABLE_GAPS = 163;
+    private static final int MAX_FILLABLE_GAPS = 114;
 
     @Test
     void fillableGapsDoNotExceedRatchet() {

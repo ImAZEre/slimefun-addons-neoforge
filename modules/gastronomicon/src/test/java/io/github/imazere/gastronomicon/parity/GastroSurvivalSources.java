@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import io.github.imazere.gastronomicon.items.GastroCrossAddonIds;
+import io.github.imazere.gastronomicon.world.GastroObtainability;
 import io.github.imazere.gastronomicon.world.GastroWildHarvestCatalog;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
@@ -15,6 +16,7 @@ public final class GastroSurvivalSources {
 
     public static Set<SlimefunItemId> forReachability() {
         Set<SlimefunItemId> sources = new HashSet<>(GastroWildHarvestCatalog.allWorldDropIds());
+        sources.addAll(GastroObtainability.workstationSlimefunLoot());
         for (Field field : GastroCrossAddonIds.class.getFields()) {
             if (!Modifier.isStatic(field.getModifiers()) || field.getType() != SlimefunItemId.class) {
                 continue;

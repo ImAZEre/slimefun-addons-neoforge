@@ -25,6 +25,10 @@ public final class GastroCropHarvestDrops {
 
     private GastroCropHarvestDrops() {}
 
+    public static Set<SlimefunItemId> simplePlants() {
+        return SIMPLE_PLANTS;
+    }
+
     public static List<Drop> harvestDrops(SlimefunItemId plant, int cropAmount) {
         List<Drop> drops = new ArrayList<>();
         if (SIMPLE_PLANTS.contains(plant)) {
