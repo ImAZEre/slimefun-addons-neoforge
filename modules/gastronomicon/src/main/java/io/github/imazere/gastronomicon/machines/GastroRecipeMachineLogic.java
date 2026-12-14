@@ -2,18 +2,18 @@ package io.github.imazere.gastronomicon.machines;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
-import io.github.imazere.slimefun.api.catalog.gameplay.ProcessingConsumerLogic;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 
-/** Menu-backed workstation using core {@link ProcessingConsumerLogic}. */
+/** Menu-backed workstation with upstream container catalyst slots. */
 public final class GastroRecipeMachineLogic implements TickingMachine {
-    private final ProcessingConsumerLogic delegate;
+    private final GastroStationConsumerLogic delegate;
 
     public GastroRecipeMachineLogic(
             String key,
@@ -22,16 +22,18 @@ public final class GastroRecipeMachineLogic implements TickingMachine {
             int ticksPerCycle,
             RecipeRegistry recipes,
             RecipeType recipeType,
+            Set<Integer> containerSlots,
             Supplier<Optional<BlockMenu>> menu) {
         Objects.requireNonNull(key, "key");
         this.delegate =
-                new ProcessingConsumerLogic(
+                new GastroStationConsumerLogic(
                         key,
                         Objects.requireNonNull(energy, "energy"),
                         energyPerTick,
                         ticksPerCycle,
                         Objects.requireNonNull(recipes, "recipes"),
                         Objects.requireNonNull(recipeType, "recipeType"),
+                        containerSlots,
                         Objects.requireNonNull(menu, "menu"));
     }
 
