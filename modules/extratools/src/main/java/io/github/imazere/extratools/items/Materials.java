@@ -1,12 +1,12 @@
 package io.github.imazere.extratools.items;
 
-import java.util.Collections;
 import java.util.List;
 
 import io.github.imazere.extratools.ExtraTools;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -39,7 +39,23 @@ public final class Materials {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(REINFORCED_HANDLE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                REINFORCED_HANDLE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:iron_ingot"),
+                RecipeIngredient.ofVanilla("minecraft:stick")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                HAMMER,
+                RecipeType.MAGIC_WORKBENCH,
+                RecipeIngredient.ofVanilla("minecraft:iron_ingot"),
+                RecipeIngredient.ofVanilla("minecraft:iron_ingot"),
+                RecipeIngredient.ofVanilla("minecraft:iron_ingot"),
+                RecipeIngredient.ofVanilla("minecraft:iron_ingot"),
+                RecipeIngredient.ofVanilla("minecraft:stick"),
+                RecipeIngredient.ofVanilla("minecraft:iron_ingot"),
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofVanilla("minecraft:stick"),
+                RecipeIngredient.EMPTY_SLOT));
         recipes.register(new SlimefunRecipe(TOOL_ALLOY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(REINFORCED_HANDLE)));
         recipes.register(new SlimefunRecipe(EXCAVATOR_HEAD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(TOOL_ALLOY)));
         recipes.register(new SlimefunRecipe(LUMBER_AXE_BLADE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(EXCAVATOR_HEAD)));
