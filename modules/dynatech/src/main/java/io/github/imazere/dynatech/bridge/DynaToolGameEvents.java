@@ -5,8 +5,9 @@ import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.core.BlockPos;
@@ -44,7 +45,7 @@ public final class DynaToolGameEvents {
                     case "angel_gem" -> toggleAngelGem(player);
                     case "electrical_stimulator" -> applyStimulator(player);
                     case "picnic_basket", "soul_bound_picnic_basket" -> feedPicnic(player);
-                    case "item_band_haste" -> applyBand(player, MobEffects.DIG_SPEED, 1);
+                    case "item_band_haste" -> applyBand(player, MobEffects.HASTE, 1);
                     case "item_band_health" -> applyBand(player, MobEffects.REGENERATION, 0);
                     case "wither_skeleton_golem" -> false;
                     default -> false;
@@ -72,7 +73,10 @@ public final class DynaToolGameEvents {
         if (!isWitherGolemBlock(golem, level)) {
             return;
         }
-        WitherSkeleton skeleton = EntityType.WITHER_SKELETON.create(level);
+        Entity skeleton =
+                BuiltInRegistries.ENTITY_TYPE
+                        .get(Identifier.parse("minecraft:wither_skeleton"))
+                        .create(level);
         if (skeleton == null) {
             return;
         }
@@ -103,8 +107,8 @@ public final class DynaToolGameEvents {
 
     private static boolean applyStimulator(ServerPlayer player) {
         DynaToolBehaviors.STIMULATOR_USES.incrementAndGet();
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, EFFECT_SECONDS * 20, 1));
-        player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, EFFECT_SECONDS * 20, 2));
+        player.addEffect(new MobEffectInstance(MobEffects.SPEED, EFFECT_SECONDS * 20, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.HASTE, EFFECT_SECONDS * 20, 2));
         return true;
     }
 
