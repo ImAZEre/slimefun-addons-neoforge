@@ -303,8 +303,7 @@ public final class ReactorCoreLogic implements TickingMachine {
             return;
         }
         // Prefer a dedicated OUTPUT status slot (slot 4 upstream full_status / border).
-        if (blockMenu.size() > 4
-                && blockMenu.preset().slot(4).map(s -> !s.isDecoration()).orElse(false)) {
+        if (blockMenu.size() > 4 && isStatusSlot(4)) {
             String lore =
                     "Remaining "
                             + burnTicks
@@ -341,5 +340,9 @@ public final class ReactorCoreLogic implements TickingMachine {
 
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
+    }
+
+    private static boolean isStatusSlot(int slot) {
+        return slot == 4 || slot == 30 || slot == 32;
     }
 }
