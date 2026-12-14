@@ -4,179 +4,26 @@ import io.github.imazere.electricspawners.items.Machines;
 import io.github.imazere.electricspawners.items.UpstreamSpawners;
 import io.github.imazere.slimefun.api.inventory.BlockMenuPreset;
 import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
+import io.github.imazere.slimefun.api.inventory.MenuSlotRole;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 /** BlockMenu presets for ElectricSpawners machines. */
 public final class ElectricSpawnersMenus {
     private ElectricSpawnersMenus() {}
 
     public static void register(BlockMenuRegistry menus) {
+        registerSpawnerToggle(menus, Machines.ESSENCE_EXTRACTOR, "Essence Extractor");
+        for (SlimefunItemId itemId : UpstreamSpawners.all()) {
+            registerSpawnerToggle(menus, itemId, itemId.path());
+        }
+    }
+
+    private static void registerSpawnerToggle(BlockMenuRegistry menus, SlimefunItemId itemId, String title) {
         menus.registerPreset(
-                BlockMenuPreset.builder(Machines.ELECTRIC_SPAWNER_ZOMBIE)
-                        .title("Electric Zombie Spawner")
+                BlockMenuPreset.builder(itemId)
+                        .title(title)
                         .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
+                        .slot(4, MenuSlotRole.BOTH)
                         .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(Machines.ELECTRIC_SPAWNER_SKELETON)
-                        .title("Electric Skeleton Spawner")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(Machines.ELECTRIC_SPAWNER_COW)
-                        .title("Electric Cow Spawner")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(Machines.ESSENCE_EXTRACTOR)
-                        .title("Essence Extractor")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-            menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE)
-                        .title("Electric Spawner (Blaze)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_CAVE_SPIDER)
-                        .title("Electric Spawner (Cave Spider)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_CHICKEN)
-                        .title("Electric Spawner (Chicken)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER)
-                        .title("Electric Spawner (Creeper)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_ENDERMAN)
-                        .title("Electric Spawner (Enderman)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_ENDERMITE)
-                        .title("Electric Spawner (Endermite)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_GHAST)
-                        .title("Electric Spawner (Ghast)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_GUARDIAN)
-                        .title("Electric Spawner (Guardian)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_HORSE)
-                        .title("Electric Spawner (Horse)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_IRON_GOLEM)
-                        .title("Electric Spawner (Iron Golem)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_MAGMA_CUBE)
-                        .title("Electric Spawner (Magma Cube)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_MUSHROOM_COW)
-                        .title("Electric Spawner (Mushroom Cow)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_OCELOT)
-                        .title("Electric Spawner (Ocelot)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_PIG)
-                        .title("Electric Spawner (Pig)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_RABBIT)
-                        .title("Electric Spawner (Rabbit)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_SHEEP)
-                        .title("Electric Spawner (Sheep)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_SILVERFISH)
-                        .title("Electric Spawner (Silverfish)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_SLIME)
-                        .title("Electric Spawner (Slime)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_SPIDER)
-                        .title("Electric Spawner (Spider)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_SQUID)
-                        .title("Electric Spawner (Squid)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_VILLAGER)
-                        .title("Electric Spawner (Villager)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_WITHER_SKELETON)
-                        .title("Electric Spawner (Wither Skeleton)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_WITCH)
-                        .title("Electric Spawner (Witch)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(UpstreamSpawners.ELECTRIC_SPAWNER_WOLF)
-                        .title("Electric Spawner (Wolf)")
-                        .rows(1)
-                        .slot(4, io.github.imazere.slimefun.api.inventory.MenuSlotRole.BOTH)
-                        .build());
-}
+    }
 }

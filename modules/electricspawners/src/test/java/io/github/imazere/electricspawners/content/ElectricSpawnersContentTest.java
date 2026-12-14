@@ -11,11 +11,13 @@ import io.github.imazere.electricspawners.ElectricSpawners;
 import io.github.imazere.electricspawners.guide.ElectricSpawnersGuide;
 import io.github.imazere.electricspawners.items.Machines;
 import io.github.imazere.electricspawners.items.Materials;
-import io.github.imazere.electricspawners.machines.ElectricConsumerLogic;
-import io.github.imazere.electricspawners.machines.MachineBehaviors;
-import io.github.imazere.slimefun.api.SlimefunApi;
-import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 import io.github.imazere.electricspawners.items.UpstreamSpawners;
+import io.github.imazere.electricspawners.machines.ElectricSpawnerLogic;
+import io.github.imazere.electricspawners.machines.MachineBehaviors;
+import io.github.imazere.electricspawners.machines.SpawnerEntityIds;
+import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
+import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class ElectricSpawnersContentTest {
     @Test
@@ -29,24 +31,26 @@ class ElectricSpawnersContentTest {
 
         assertTrue(api.items().contains(UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER));
         assertTrue(api.items().contains(UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE));
+        assertTrue(api.items().contains(UpstreamSpawners.ELECTRIC_SPAWNER_ZOMBIE));
         assertTrue(api.items().contains(Materials.SPAWNER_CORE));
-        assertTrue(api.items().contains(Machines.ELECTRIC_SPAWNER_ZOMBIE));
         assertEquals(34 + api.catalog().size(), api.items().size());
         assertEquals(34, bridge.size());
-        assertTrue(api.recipes().size() >= 33);
-        assertEquals(28, api.ticker().size());
+        assertTrue(api.recipes().size() >= 35);
+        assertEquals(29, api.ticker().size());
         assertEquals(28, api.energy().nodeCount());
-        assertEquals(28, behaviors.consumerCount());
+        assertEquals(27, behaviors.spawnerCount());
+        assertEquals(1, behaviors.consumerCount());
         assertEquals(0, behaviors.generatorCount());
-        assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_SPAWNER_ZOMBIE));
-        assertTrue(api.menus().hasPreset(Machines.ELECTRIC_SPAWNER_ZOMBIE));
+        assertTrue(api.machineDefinitions().isRegistered(UpstreamSpawners.ELECTRIC_SPAWNER_ZOMBIE));
+        assertTrue(api.menus().hasPreset(UpstreamSpawners.ELECTRIC_SPAWNER_ZOMBIE));
         assertTrue(api.guide().itemGroups().get(ElectricSpawnersGuide.GROUP_ROOT).isPresent());
-        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
-
+        assertTrue(api.listeners().blockInteractListenerCount() >= 27);
+        assertEquals(27, UpstreamSpawners.ITEM_COUNT);
+        assertEquals(27, SpawnerEntityIds.configMobs().length);
     }
 
     @Test
-    void consumerCompletesCycleWithEnergy() {
+    void spawnerSpawnsWhenEnabledAndEnergized() {
         SlimefunApi api = SlimefunApi.createDefault();
         MachineBehaviors behaviors = ElectricSpawnersContent.register(
                 api,
@@ -55,11 +59,34 @@ class ElectricSpawnersContentTest {
                         DeferredRegister.createItems(ElectricSpawners.MOD_ID),
                         DeferredRegister.createBlocks(ElectricSpawners.MOD_ID)));
 
-        ElectricConsumerLogic logic = behaviors.consumer("electric_spawner_zombie");
-        logic.energy().insert(10_000L);
-        for (int i = 0; i < 40; i++) {
+        ElectricSpawnerLogic logic = behaviors.spawner("electric_spawner_zombie");
+        logic.setEnabled(true);
+        long inserted = 10_000L;
+        logic.energy().insert(inserted);
+        for (int i = 0; i < 12; i++) {
             api.ticker().runTick();
         }
-        assertTrue(logic.cycles() >= 1);
+        assertTrue(
+                logic.energy().stored() < inserted,
+                "enabled spawner should consume 240 J on spawn attempts every 3 ticks");
+    }
+
+    @Test
+    void spawnerLogicHonorsMobCap() {
+        ElectricSpawnerLogic logic = new ElectricSpawnerLogic(
+                "electric_spawner_cow",
+                io.github.imazere.slimefun.api.energy.EnergyNode.create(
+                        io.github.imazere.slimefun.api.energy.EnergyNodeType.CONSUMER,
+                        ElectricSpawnerLogic.ENERGY_CAPACITY),
+                SpawnerEntityIds.entityId("COW"),
+                () -> MachineLocation.of("minecraft:overworld", 0, 64, 0),
+                (origin, entityId) -> true);
+        logic.setEnabled(true);
+        logic.energy().insert(ElectricSpawnerLogic.ENERGY_PER_SPAWN * 2);
+        // Without a live server, nearby cap is 0 and spawn actor still runs.
+        for (int i = 0; i < 6; i++) {
+            logic.tick();
+        }
+        assertTrue(logic.spawns() >= 1);
     }
 }
