@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 
+import io.github.imazere.gastronomicon.items.Foods;
+import io.github.imazere.gastronomicon.items.Materials;
 import io.github.imazere.gastronomicon.items.GastroPerfectFoods;
 import io.github.imazere.gastronomicon.items.GastroUpstreamStationMetadata;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -19,6 +21,37 @@ public final class GastroItemSetupFidelity {
     private GastroItemSetupFidelity() {}
 
     public record AuditResult(int matches, List<SlimefunItemId> mismatches) {}
+
+    public record DoughAuditResult(int matches, List<String> mismatches) {}
+
+    public static DoughAuditResult auditDoughCraftRoster(
+            io.github.imazere.slimefun.api.recipe.RecipeRegistry registry) {
+        List<String> mismatches = new ArrayList<>();
+        int matches = 0;
+        List<SlimefunRecipe> doughRecipes = registry.byResult(Materials.DOUGH);
+        for (GastroUpstreamDoughCatalog.DoughExpectation expectation : GastroUpstreamDoughCatalog.all()) {
+            if (matchesDoughExpectation(doughRecipes, expectation)) {
+                matches++;
+            } else {
+                mismatches.add(expectation.id());
+            }
+        }
+        return new DoughAuditResult(matches, List.copyOf(mismatches));
+    }
+
+    private static boolean matchesDoughExpectation(
+            List<SlimefunRecipe> doughRecipes, GastroUpstreamDoughCatalog.DoughExpectation expectation) {
+        for (SlimefunRecipe recipe : doughRecipes) {
+            if (!recipe.type().id().equals(expectation.type())) {
+                continue;
+            }
+            if (!multiset(expectation.ingredients()).equals(multiset(portIngredientKeys(recipe)))) {
+                continue;
+            }
+            return expectation.temperature().equals(GastroUpstreamStationMetadata.temperatureName(recipe.result()));
+        }
+        return false;
+    }
 
     public static AuditResult auditStationRoster(Iterable<SlimefunItemId> registered, RecipeLookup recipes) {
         List<SlimefunItemId> mismatches = new ArrayList<>();

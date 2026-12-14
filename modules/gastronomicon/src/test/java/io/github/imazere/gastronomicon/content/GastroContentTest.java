@@ -128,6 +128,22 @@ class GastroContentTest {
     }
 
     @Test
+    void culinaryWorkbenchCraftsDoughFromBarleyFlour() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MachineBehaviors behaviors = GastroContent.register(api, bridge());
+
+        MachineLocation loc = MachineLocation.of("prototype", 0, 64, 0);
+        var menu = api.menus().create(loc, Machines.CULINARY_WORKBENCH);
+        menu.set(10, LogicalItemStack.ofSlimefun(Foods.BARLEY_FLOUR, 1));
+        menu.set(11, LogicalItemStack.ofVanilla("minecraft:potion", 1));
+        for (int i = 0; i < 12; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(behaviors.recipeMachine(Machines.CULINARY_WORKBENCH.path()).crafted() >= 1);
+        assertEquals(Materials.DOUGH, menu.get(15).slimefunId().orElse(null));
+    }
+
+    @Test
     void multiStoveCraftsToastFromMenu() {
         SlimefunApi api = SlimefunApi.createDefault();
         MachineBehaviors behaviors = GastroContent.register(api, bridge());
