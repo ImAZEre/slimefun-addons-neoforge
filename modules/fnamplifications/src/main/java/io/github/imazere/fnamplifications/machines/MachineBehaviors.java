@@ -246,12 +246,28 @@ public final class MachineBehaviors {
                     api, jukebox, DEFAULT_CAPACITY, DEFAULT_ENERGY, 10, FnMachineRecipes.jukeboxRecipes());
         }
 
-        for (SlimefunItemId machine : List.of(
+        pack.addWorker(
+                api,
                 UpstreamFnDeepen.FN_BLOCK_BREAKER_I,
+                UpstreamFnDeepen.FN_BLOCK_BREAKER_I.path(),
+                DEFAULT_CAPACITY,
+                DEFAULT_ENERGY,
+                12);
+        pack.addWorker(
+                api,
                 UpstreamFnDeepen.FN_BLOCK_BREAKER_II,
+                UpstreamFnDeepen.FN_BLOCK_BREAKER_II.path(),
+                DEFAULT_CAPACITY,
+                DEFAULT_ENERGY,
+                6);
+        pack.addWorker(
+                api,
                 UpstreamFnDeepen.FN_BLOCK_BREAKER_III,
-                UpstreamFnDeepen.FN_BLOCK_ROTATOR,
-                UpstreamFnDeepen.FN_AUTO_LADDER)) {
+                UpstreamFnDeepen.FN_BLOCK_BREAKER_III.path(),
+                DEFAULT_CAPACITY,
+                DEFAULT_ENERGY,
+                2);
+        for (SlimefunItemId machine : List.of(UpstreamFnDeepen.FN_BLOCK_ROTATOR, UpstreamFnDeepen.FN_AUTO_LADDER)) {
             pack.addWorker(api, machine, machine.path(), DEFAULT_CAPACITY, DEFAULT_ENERGY, DEFAULT_TICKS);
         }
 

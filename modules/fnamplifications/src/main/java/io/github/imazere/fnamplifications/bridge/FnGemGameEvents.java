@@ -84,25 +84,9 @@ public final class FnGemGameEvents {
             return;
         }
 
-        if (mainId.get().equals(UpstreamFnDeepen.FN_GEM_UPGRADES_DISPLAY_ITEM) && isGemOrRune(off)) {
-            int tier = FnGemSockets.tier(off);
-            FnGemSockets.setTier(off, tier + 1);
-            main.shrink(1);
-            player.setItemInHand(InteractionHand.OFF_HAND, off);
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
+        if (mainId.get().equals(UpstreamFnDeepen.FN_GEM_UPGRADES_DISPLAY_ITEM)
+                || mainId.get().equals(UpstreamFnDeepen.FN_GEM_DOWNGRADE_DISPLAY_ITEM)) {
             return;
-        }
-
-        if (mainId.get().equals(UpstreamFnDeepen.FN_GEM_DOWNGRADE_DISPLAY_ITEM) && isGemOrRune(off)) {
-            int tier = FnGemSockets.tier(off);
-            if (tier > 0) {
-                FnGemSockets.setTier(off, tier - 1);
-                main.shrink(1);
-                player.setItemInHand(InteractionHand.OFF_HAND, off);
-            }
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
         }
     }
 
