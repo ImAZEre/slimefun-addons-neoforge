@@ -1,22 +1,20 @@
 package io.github.imazere.fnamplifications.tools.stick;
 
-import java.util.List;
-
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 
+import io.github.imazere.fnamplifications.registry.FnModDataComponents;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 public final class FnMysteryStickEffects {
-    private static final List<MobEffectInstance> RANDOM_DEBUFFS = List.of(
-            new MobEffectInstance(MobEffects.POISON, 60, 0),
-            new MobEffectInstance(MobEffects.WITHER, 40, 0),
-            new MobEffectInstance(MobEffects.BLINDNESS, 40, 0),
-            new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
-
     private FnMysteryStickEffects() {}
 
     public static boolean onUse(ServerPlayer player, SlimefunItemId stickId, ItemStack stack) {
@@ -25,8 +23,9 @@ public final class FnMysteryStickEffects {
             player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0));
             return true;
         }
-        player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 20 * 30, Math.min(3, req / 3)));
-        player.addEffect(new MobEffectInstance(MobEffects.SPEED, 20 * 20, 0));
+        ItemStack weapon = transform(player, stickId);
+        weapon.set(FnModDataComponents.MYSTERY_STICK_ORIGIN.get(), stickId.path());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, weapon);
         player.giveExperienceLevels(-1);
         return true;
     }
@@ -35,9 +34,44 @@ public final class FnMysteryStickEffects {
         if (!(attacker instanceof ServerPlayer player)) {
             return;
         }
-        MobEffectInstance effect = RANDOM_DEBUFFS.get(player.getRandom().nextInt(RANDOM_DEBUFFS.size()));
-        target.addEffect(effect);
-        attacker.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, 0));
+        ItemStack hand = player.getMainHandItem();
+        if (!isTransformedWeapon(hand)) {
+            return;
+        }
+        int tracked = hand.getOrDefault(FnModDataComponents.MYSTERY_STICK_DAMAGE.get(), 0);
+        hand.set(FnModDataComponents.MYSTERY_STICK_DAMAGE.get(), tracked + 1);
+    }
+
+    public static boolean isTransformedWeapon(ItemStack stack) {
+        return stack.has(FnModDataComponents.MYSTERY_STICK_ORIGIN.get());
+    }
+
+    private static ItemStack transform(ServerPlayer player, SlimefunItemId stickId) {
+        int level = levelRequirement(stickId);
+        ItemStack base = switch (level % 3) {
+            case 0 -> new ItemStack(Items.DIAMOND_SWORD);
+            case 1 -> new ItemStack(Items.DIAMOND_AXE);
+            default -> new ItemStack(Items.BOW);
+        };
+        int enchLevel = Math.min(5, 1 + level / 2);
+        var access = player.registryAccess();
+        enchant(access, base, Enchantments.SHARPNESS, enchLevel);
+        if (base.is(Items.BOW)) {
+            enchant(access, base, Enchantments.POWER, enchLevel);
+        } else {
+            enchant(access, base, Enchantments.UNBREAKING, Math.min(3, level / 4 + 1));
+        }
+        base.set(DataComponents.CUSTOM_NAME, Component.literal("Mystery Weapon " + level));
+        return base;
+    }
+
+    private static void enchant(
+            net.minecraft.core.RegistryAccess access,
+            ItemStack stack,
+            net.minecraft.resources.ResourceKey<Enchantment> key,
+            int level) {
+        var holder = access.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(key);
+        stack.enchant(holder, level);
     }
 
     private static int levelRequirement(SlimefunItemId id) {

@@ -88,5 +88,19 @@ public final class FnModDataComponents {
                             .persistent(Codec.INT)
                             .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MYSTERY_STICK_ORIGIN =
+            DATA_COMPONENTS.registerComponentType(
+                    "mystery_stick_origin",
+                    builder -> builder
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MYSTERY_STICK_DAMAGE =
+            DATA_COMPONENTS.registerComponentType(
+                    "mystery_stick_damage",
+                    builder -> builder
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private FnModDataComponents() {}
 }
