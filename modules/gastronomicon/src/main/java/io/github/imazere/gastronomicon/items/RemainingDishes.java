@@ -6,6 +6,7 @@ import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -220,7 +221,7 @@ public final class RemainingDishes {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(RICE, Machines.GRAIN_MILL_TYPE, List.of(Crops.SORGHUM)));
+        recipes.register(new SlimefunRecipe(RICE, RecipeType.NULL, java.util.Collections.emptyList()));
         recipes.register(new SlimefunRecipe(COOKED_RICE, Machines.MULTI_STOVE_TYPE, List.of(RICE)));
         recipes.register(new SlimefunRecipe(CHOCOLATE_TRUFFLE, Machines.MULTI_STOVE_TYPE, List.of(Crops.TRUFFLE, Foods.CARAMEL)));
         recipes.register(SlimefunRecipe.ofIngredients(
