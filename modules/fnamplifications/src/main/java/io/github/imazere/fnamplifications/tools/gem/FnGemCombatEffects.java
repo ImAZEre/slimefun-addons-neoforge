@@ -81,7 +81,7 @@ public final class FnGemCombatEffects {
     public static float damageMultiplier(String gemPath, int tier) {
         float scale = 1f + tier * 0.05f;
         return switch (gemPath) {
-            case "fn_gem_bane", "fn_gem_damnation", "fn_gem_awaken" -> 1.15f * scale;
+            case "fn_gem_bane", "fn_gem_damnation", "fn_gem_awaken", "fn_gem_axethrowie" -> 1.15f * scale;
             case "fn_gem_achilles_heel" -> 1.2f * scale;
             default -> 1f;
         };
