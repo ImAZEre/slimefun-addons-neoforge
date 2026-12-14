@@ -263,6 +263,7 @@ public final class MachineBehaviors {
         api.energy().addNode(node);
         MachineLocation demo = nextPrototype();
         Set<Integer> containerSlots = containerSlotsFor(id);
+        Set<Integer> toolSlots = toolSlotsFor(id);
         GastroRecipeMachineLogic logic =
                 new GastroRecipeMachineLogic(
                         id.path(),
@@ -272,6 +273,7 @@ public final class MachineBehaviors {
                         recipes,
                         recipeType,
                         containerSlots,
+                        toolSlots,
                         () -> api.menus().get(demo));
         api.ticker().register(logic);
         recipeMachines.put(id.path(), logic);
@@ -281,6 +283,7 @@ public final class MachineBehaviors {
         final int tpc = ticksPerCycle;
         final RecipeType type = recipeType;
         final Set<Integer> containers = containerSlots;
+        final Set<Integer> tools = toolSlots;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
@@ -295,6 +298,7 @@ public final class MachineBehaviors {
                                                         recipes,
                                                         type,
                                                         containers,
+                                                        tools,
                                                         () -> api.menus().get(ctx.location())))
                                 .build());
     }
@@ -309,6 +313,20 @@ public final class MachineBehaviors {
             return GastroStationContainerSlots.WORKBENCH;
         }
         return GastroStationContainerSlots.COMPACT;
+    }
+
+    private static Set<Integer> toolSlotsFor(SlimefunItemId id) {
+        if (Machines.FERMENTER.equals(id) || Machines.LARGE_FERMENTER.equals(id)) {
+            return GastroStationToolSlots.FERMENTER;
+        }
+        if (Machines.CULINARY_WORKBENCH.equals(id)
+                || Machines.ELECTRIC_KITCHEN.equals(id)
+                || Machines.ELECTRIC_KITCHEN_I.equals(id)
+                || Machines.ELECTRIC_KITCHEN_II.equals(id)
+                || Machines.ELECTRIC_KITCHEN_III.equals(id)) {
+            return GastroStationToolSlots.WORKBENCH;
+        }
+        return Set.of();
     }
 
     private void addPassiveProducer(

@@ -23,6 +23,7 @@ public final class GastroRecipeMachineLogic implements TickingMachine {
             RecipeRegistry recipes,
             RecipeType recipeType,
             Set<Integer> containerSlots,
+            Set<Integer> toolSlots,
             Supplier<Optional<BlockMenu>> menu) {
         Objects.requireNonNull(key, "key");
         this.delegate =
@@ -34,6 +35,7 @@ public final class GastroRecipeMachineLogic implements TickingMachine {
                         Objects.requireNonNull(recipes, "recipes"),
                         Objects.requireNonNull(recipeType, "recipeType"),
                         containerSlots,
+                        toolSlots,
                         Objects.requireNonNull(menu, "menu"));
     }
 
