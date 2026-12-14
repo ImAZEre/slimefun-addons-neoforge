@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
+import io.github.imazere.gastronomicon.items.GastroPerfectFoods;
 import io.github.imazere.gastronomicon.world.GastroObtainability;
 import io.github.imazere.gastronomicon.world.GastroWildHarvestCatalog;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -48,7 +49,10 @@ public final class GastroParityAnalyzer {
             boolean survivalOk = obtainable.contains(id);
             boolean matcherOk = recipe.map(r -> recipeMatchesMatcher(r, reachable(reach, worldDrops))).orElse(true);
 
-            if (recipe.isPresent() && recipe.get().type() == RecipeType.NULL) {
+            if (GastroPerfectFoods.isPerfect(id)) {
+                survivalOk = obtainable.contains(GastroPerfectFoods.baseId(id));
+                matcherOk = true;
+            } else if (recipe.isPresent() && recipe.get().type() == RecipeType.NULL) {
                 // Upstream NULL = wild harvest, traps, fishing nets, or planting — not shapeless crafts.
                 survivalOk = obtainable.contains(id);
                 matcherOk = true;

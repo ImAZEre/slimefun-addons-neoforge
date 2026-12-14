@@ -50,7 +50,7 @@ class GastroContentTest {
         assertTrue(api.items().contains(RemainingDishes.VANILLA_ICE_CREAM));
         assertTrue(api.items().contains(Machines.LARGE_FERMENTER));
         assertTrue(api.guide().researches().get(GastroGuide.RESEARCH_CHEFS_HAT).isPresent());
-        assertEquals(GastroContent.CATALOG_ITEM_COUNT + api.catalog().size(), api.items().size());
+        assertEquals(GastroContent.catalogItemCount(api) + api.catalog().size(), api.items().size());
         assertTrue(behaviors.behaviors().size() >= 15);
         assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_STOVE));
         assertTrue(api.machineDefinitions().isRegistered(Machines.FERMENTER));

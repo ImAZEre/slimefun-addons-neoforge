@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import io.github.imazere.gastronomicon.items.Foods;
+import io.github.imazere.gastronomicon.items.GastroPerfectFoods;
 import io.github.imazere.gastronomicon.items.Materials;
 import io.github.imazere.gastronomicon.items.RemainingDishes;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -59,6 +60,27 @@ public final class GastroFoodWiring {
                 builder.effect(FoodEffect.of("minecraft:levitation", 60, 0));
             }
             GastroUpstreamFoodEffects.registerEffects(builder, id);
+            foods.register(builder.build());
+            count++;
+        }
+        return count;
+    }
+
+    public static int registerPerfectVariants(SlimefunApi api) {
+        Objects.requireNonNull(api, "api");
+        FoodRegistry foods = api.foods();
+        int count = 0;
+        for (SlimefunItemId base : edibleIds()) {
+            SlimefunItemId perfect = GastroPerfectFoods.perfectId(base);
+            if (!api.items().contains(perfect)) {
+                continue;
+            }
+            FoodComponent.Builder builder =
+                    FoodComponent.builder(perfect)
+                            .nutrition((int) Math.ceil(nutritionFor(base) * 1.1))
+                            .saturation(saturationFor(base) * 1.1f)
+                            .eatSeconds(2);
+            GastroUpstreamFoodEffects.registerEffects(builder, base);
             foods.register(builder.build());
             count++;
         }
