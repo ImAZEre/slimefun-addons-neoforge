@@ -122,7 +122,7 @@ public final class FnMachineRecipes {
     public static List<FnMachineRecipe> gemAltarRecipes(IngredientCatalog catalog) {
         SlimefunItemId blankRune = catalogId(catalog, "blank_rune");
         List<FnMachineRecipe> list = new ArrayList<>();
-        for (SlimefunItemId gem : UpstreamFnDeepen.allGemIds()) {
+        for (SlimefunItemId gem : combatGemIds()) {
             list.add(recipe(
                     List.of(
                             RecipeIngredient.ofSlimefun(gem, 1),
@@ -130,6 +130,34 @@ public final class FnMachineRecipes {
                     LogicalItemStack.ofSlimefun(gem, 1)));
         }
         return list;
+    }
+
+    public static List<FnMachineRecipe> gemUpgraderRecipes() {
+        List<FnMachineRecipe> list = new ArrayList<>();
+        for (SlimefunItemId gem : combatGemIds()) {
+            list.add(recipe(
+                    List.of(
+                            RecipeIngredient.ofSlimefun(gem, 1),
+                            RecipeIngredient.ofSlimefun(UpstreamFnDeepen.FN_GEM_UPGRADES_DISPLAY_ITEM, 1)),
+                    LogicalItemStack.ofSlimefun(gem, 1)));
+        }
+        return list;
+    }
+
+    public static List<FnMachineRecipe> gemDowngraderRecipes() {
+        List<FnMachineRecipe> list = new ArrayList<>();
+        for (SlimefunItemId gem : combatGemIds()) {
+            list.add(recipe(
+                    List.of(RecipeIngredient.ofSlimefun(gem, 1)),
+                    LogicalItemStack.ofSlimefun(UpstreamFnDeepen.FN_GEM_DOWNGRADE_DISPLAY_ITEM, 1)));
+        }
+        return list;
+    }
+
+    private static List<SlimefunItemId> combatGemIds() {
+        return UpstreamFnDeepen.allGemIds().stream()
+                .filter(id -> !id.path().contains("display"))
+                .toList();
     }
 
     public static List<FnMachineRecipe> magicAltarRecipes(IngredientCatalog catalog) {

@@ -22,6 +22,8 @@ public final class FNAmplificationsMenus {
         machinePreset(menus, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER2, "FN Generator Tier II");
 
         machinePreset(menus, UpstreamFnDeepen.FN_GEM_ALTAR, "FN Gem Altar");
+        machinePreset(menus, UpstreamFnDeepen.FN_GEM_UPGRADER, "FN Gem Upgrader");
+        machinePreset(menus, UpstreamFnDeepen.FN_GEM_DOWNGRADER, "FN Gem Downgrader");
         for (SlimefunItemId id : new SlimefunItemId[] {
             UpstreamFnDeepen.FN_FAL_TRANSFORMER_1,
             UpstreamFnDeepen.FN_FAL_TRANSFORMER_2,

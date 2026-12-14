@@ -207,6 +207,20 @@ public final class MachineBehaviors {
                 FnMachineRecipes.gemAltarRecipes(api.catalog()));
         pack.addMenuMachine(
                 api,
+                UpstreamFnDeepen.FN_GEM_UPGRADER,
+                DEFAULT_CAPACITY,
+                DEFAULT_ENERGY,
+                DEFAULT_TICKS,
+                FnMachineRecipes.gemUpgraderRecipes());
+        pack.addMenuMachine(
+                api,
+                UpstreamFnDeepen.FN_GEM_DOWNGRADER,
+                DEFAULT_CAPACITY,
+                DEFAULT_ENERGY,
+                DEFAULT_TICKS,
+                FnMachineRecipes.gemDowngraderRecipes());
+        pack.addMenuMachine(
+                api,
                 UpstreamFnResidual.FN_MAGIC_ALTAR,
                 DEFAULT_CAPACITY,
                 DEFAULT_ENERGY,

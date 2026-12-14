@@ -76,6 +76,10 @@ public final class FnToolBehaviors {
                 ctx -> gateMachine(guide, ctx, UpstreamFnMaterials.FN_ASSEMBLY_STATION));
         listeners.onBlockInteract(UpstreamFnDeepen.FN_GEM_ALTAR, ctx -> gateMachine(guide, ctx, UpstreamFnDeepen.FN_GEM_ALTAR));
         listeners.onBlockInteract(
+                UpstreamFnDeepen.FN_GEM_UPGRADER, ctx -> gateMachine(guide, ctx, UpstreamFnDeepen.FN_GEM_UPGRADER));
+        listeners.onBlockInteract(
+                UpstreamFnDeepen.FN_GEM_DOWNGRADER, ctx -> gateMachine(guide, ctx, UpstreamFnDeepen.FN_GEM_DOWNGRADER));
+        listeners.onBlockInteract(
                 UpstreamFnResidual.FN_MAGIC_ALTAR, ctx -> gateMachine(guide, ctx, UpstreamFnResidual.FN_MAGIC_ALTAR));
         listeners.onBlockInteract(
                 UpstreamFnResidual.FN_STICK_ALTAR, ctx -> gateMachine(guide, ctx, UpstreamFnResidual.FN_STICK_ALTAR));
