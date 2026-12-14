@@ -8,6 +8,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 
+import io.github.imazere.foxymachines.bridge.FoxyNeoForgeSetup;
 import io.github.imazere.foxymachines.content.FoxyContent;
 import io.github.imazere.foxymachines.machines.MachineBehaviors;
 import io.github.imazere.foxymachines.registry.ModBlocks;
@@ -38,6 +39,7 @@ public class FoxyMachines {
 
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        modEventBus.addListener(FoxyNeoForgeSetup::registerChunkTickets);
 
         this.machineBehaviors = FoxyContent.register(Slimefun.api(), itemBridge);
 

@@ -2,6 +2,7 @@ package io.github.imazere.gastronomicon.menu;
 
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.slimefun.api.inventory.BlockMenuPreset;
+import io.github.imazere.slimefun.api.inventory.MenuSlotRole;
 import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
 
 /** BlockMenu presets for key Gastronomicon machines. */
@@ -55,6 +56,7 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.MULTI_STOVE)
                         .title("Multi-Stove")
                         .rows(3)
+                        .slot(10, MenuSlotRole.BOTH)
                         .inputSlots(11)
                         .outputSlots(15)
                         .build());

@@ -56,6 +56,10 @@ public final class MachineBehaviors {
         return materialGenerators.get(key);
     }
 
+    public Map<String, FnMaterialGeneratorLogic> materialGenerators() {
+        return Collections.unmodifiableMap(materialGenerators);
+    }
+
     public List<Object> behaviors() {
         return Collections.unmodifiableList(behaviors);
     }
@@ -251,6 +255,9 @@ public final class MachineBehaviors {
         }
 
         for (SlimefunItemId generatorId : UpstreamFnResidual.allMaterialGeneratorIds()) {
+            if (generatorId.equals(UpstreamFnResidual.FMG_GENERATOR_MULTIBLOCK)) {
+                continue;
+            }
             boolean broken = generatorId.path().endsWith("_broken");
             pack.addMaterialGenerator(
                     api,
