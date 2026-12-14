@@ -241,6 +241,14 @@ public final class UpstreamFnDeepen {
         }
     }
 
+    public static List<SlimefunItemId> allGemIds() {
+        return allGems();
+    }
+
+    public static List<SlimefunItemId> allRuneIds() {
+        return allMagicalRunes();
+    }
+
     private static List<SlimefunItemId> allGems() {
         return List.of(
                 FN_GEM_ACHILLES_HEEL,

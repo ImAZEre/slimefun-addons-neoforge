@@ -281,6 +281,30 @@ public final class UpstreamFnResidual {
         }
     }
 
+    public static List<SlimefunItemId> allStaffIds() {
+        return staffs();
+    }
+
+    public static List<SlimefunItemId> allQuiverIds() {
+        return quivers();
+    }
+
+    public static List<SlimefunItemId> allMysteryStickIds() {
+        return mysterySticks();
+    }
+
+    public static List<SlimefunItemId> allGearIds() {
+        return gears();
+    }
+
+    public static List<SlimefunItemId> allMaterialGeneratorIds() {
+        return materialGenerators();
+    }
+
+    public static List<SlimefunItemId> allPowerExpansionIds() {
+        return powerXpansion();
+    }
+
     private static List<SlimefunItemId> scrapParts() {
         return List.of(
                 FN_MACHINERY_COMPONENT_PART_SCRAP,
