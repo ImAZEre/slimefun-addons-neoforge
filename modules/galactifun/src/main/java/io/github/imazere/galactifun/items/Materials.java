@@ -142,8 +142,16 @@ public final class Materials {
                 List.of(HEAVY_DUTY_SHEET, DIAMOND_CIRCUIT)));
         recipes.register(new SlimefunRecipe(
                 OXYGEN_CANISTER, Machines.OXYGEN_COLLECTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                FAN_BLADE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(REINFORCED_CHANNEL)));
+        recipes.register(
+                new SlimefunRecipe(
+                        FAN_BLADE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        List.of(
+                                REINFORCED_CHANNEL,
+                                REINFORCED_CHANNEL,
+                                REINFORCED_CHANNEL,
+                                REINFORCED_CHANNEL,
+                                REINFORCED_CHANNEL)));
         recipes.register(new SlimefunRecipe(
                 AIR_FILTER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(GOLD_FOIL)));
         recipes.register(new SlimefunRecipe(

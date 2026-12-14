@@ -10,8 +10,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 
 import io.github.imazere.galactifun.Galactifun;
+import io.github.imazere.galactifun.world.GalPlanetTerrainFeatures;
 import io.github.imazere.galactifun.world.GalPlanetTerrainProfile;
 import io.github.imazere.galactifun.world.GalSimpleAlienWorldGenerator;
+import io.github.imazere.galactifun.world.GalSimplexOctave;
+
+import net.minecraft.util.RandomSource;
 
 @EventBusSubscriber(modid = Galactifun.MOD_ID)
 public final class GalPlanetTerrainGameEvents {
@@ -39,5 +43,17 @@ public final class GalPlanetTerrainGameEvents {
             return;
         }
         GalSimpleAlienWorldGenerator.generateChunk(level, chunk, profile);
+        long seed = level.getSeed();
+        GalSimplexOctave terrainNoise = new GalSimplexOctave(seed, profile.octaves(), profile.scale());
+        GalSimplexOctave craterNoise =
+                profile.craterSettings() == null
+                        ? null
+                        : new GalSimplexOctave(
+                                seed + 31,
+                                profile.craterSettings().octaves(),
+                                profile.craterSettings().scale());
+        RandomSource random = RandomSource.create(seed ^ chunk.getPos().hashCode());
+        GalPlanetTerrainFeatures.populateChunk(
+                level, chunk, profile, terrainNoise, craterNoise, random);
     }
 }

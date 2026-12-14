@@ -23,6 +23,9 @@ public final class GalPlanetMobGameEvents {
         if (planet.isEmpty() || planet.get().id().equals(GalUniverse.EARTH_ID)) {
             return;
         }
+        if ("enceladus".equals(planet.get().id())) {
+            return;
+        }
         if (!(event.getEntity() instanceof Mob mob)) {
             return;
         }

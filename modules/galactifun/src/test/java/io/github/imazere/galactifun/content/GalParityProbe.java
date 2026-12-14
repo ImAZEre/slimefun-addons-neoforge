@@ -76,7 +76,7 @@ public final class GalParityProbe {
                 shadowedResults.add(id);
                 continue;
             }
-            if (!recipeMatchesMatcher(r, obtainable)) {
+            if (!recipeMatchesMatcher(recipes, r, obtainable)) {
                 matcherFails.add(id);
             }
         }
@@ -150,26 +150,15 @@ public final class GalParityProbe {
         }
         List<LogicalItemStack> offered = stacksForRecipe(recipe);
         if (recipe.ingredients().size() == 9) {
-            Optional<SlimefunRecipe> hit = firstShapedMatch(recipes, recipe.type(), offered);
-            return hit.isPresent() && hit.get() == recipe;
+            return RecipeMatcher.findCrafting(recipes.recipes(), recipe.type(), offered)
+                    .filter(r -> r == recipe)
+                    .isPresent();
         }
-        return RecipeMatcher.matchesShapeless(recipe, offered);
+        return recipes.findShapeless(recipe.type(), offered).filter(r -> r == recipe).isPresent();
     }
 
-    private static Optional<SlimefunRecipe> firstShapedMatch(
-            RecipeRegistry recipes, RecipeType type, List<LogicalItemStack> grid) {
-        for (SlimefunRecipe candidate : recipes.recipes()) {
-            if (!candidate.type().equals(type)) {
-                continue;
-            }
-            if (RecipeMatcher.matchesShaped(candidate, grid)) {
-                return Optional.of(candidate);
-            }
-        }
-        return Optional.empty();
-    }
-
-    private static boolean recipeMatchesMatcher(SlimefunRecipe recipe, Set<SlimefunItemId> pool) {
+    private static boolean recipeMatchesMatcher(
+            RecipeRegistry recipes, SlimefunRecipe recipe, Set<SlimefunItemId> pool) {
         if (recipe.ingredients().isEmpty()) {
             return true;
         }
@@ -186,9 +175,11 @@ public final class GalParityProbe {
             offered.add(stack);
         }
         if (recipe.ingredients().size() == 9) {
-            return RecipeMatcher.matchesShaped(recipe, offered);
+            return RecipeMatcher.findCrafting(recipes.recipes(), recipe.type(), offered)
+                    .filter(r -> r == recipe)
+                    .isPresent();
         }
-        return RecipeMatcher.matchesShapeless(recipe, offered);
+        return recipes.findShapeless(recipe.type(), offered).filter(r -> r == recipe).isPresent();
     }
 
     private static LogicalItemStack stackFor(RecipeIngredient ingredient, Set<SlimefunItemId> pool) {
