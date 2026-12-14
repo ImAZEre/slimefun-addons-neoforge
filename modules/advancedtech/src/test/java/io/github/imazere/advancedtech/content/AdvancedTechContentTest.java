@@ -251,6 +251,43 @@ class AdvancedTechContentTest {
     }
 
     @Test
+    void solarDuskBandUsesNightRate() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        AdvancedTechContent.register(api, bridge());
+
+        MachineLocation hubLoc = MachineLocation.of("overworld", 20, 64, 20);
+        MachineLocation solarLoc = MachineLocation.of("overworld", 21, 64, 20);
+        StaticWorldEnvironmentView env =
+                new StaticWorldEnvironmentView("overworld")
+                        .dayTime(13_000L)
+                        .setCell(
+                                21,
+                                64,
+                                20,
+                                StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true).withLight(15));
+
+        api.worldMachines()
+                .place(
+                        api.machineDefinitions().get(UpstreamBaseItems.COMMAND_HUB).orElseThrow(),
+                        hubLoc);
+        api.worldMachines()
+                .place(
+                        api.machineDefinitions().get(UpstreamBaseItems.ADVANCED_SOLAR_GEN).orElseThrow(),
+                        solarLoc,
+                        null,
+                        0L,
+                        env);
+
+        AdvancedSolarGenLogic solar =
+                (AdvancedSolarGenLogic)
+                        api.worldMachines().get(solarLoc).orElseThrow().logic().orElseThrow();
+        assertEquals(1, solar.tick());
+        assertEquals(AdvancedSolarGenLogic.NIGHT_ENERGY, solar.energy().stored());
+        assertFalse(AdvancedSolarGenLogic.isDaytimeTick(13_000L));
+        assertTrue(AdvancedSolarGenLogic.isDaytimeTick(10_000L));
+    }
+
+    @Test
     void solarUsesNightRateWhileRaining() {
         SlimefunApi api = SlimefunApi.createDefault();
         AdvancedTechContent.register(api, bridge());
