@@ -38,12 +38,8 @@ public final class FnToolBehaviors {
         Objects.requireNonNull(guide, "guide");
 
         // Staff casts are handled in {@link io.github.imazere.fnamplifications.bridge.FnStaffGameEvents}.
-        for (SlimefunItemId quiver : UpstreamFnResidual.allQuiverIds()) {
-            listeners.onItemUse(quiver, ctx -> registerQuiver(guide, ctx));
-        }
-        for (SlimefunItemId gear : UpstreamFnResidual.allGearIds()) {
-            listeners.onItemUse(gear, ctx -> registerGear(guide, ctx));
-        }
+        // Quivers: {@link io.github.imazere.fnamplifications.bridge.FnQuiverGameEvents}.
+        // FN gear leveling: {@link io.github.imazere.fnamplifications.bridge.FnGearGameEvents}.
         // Gems/runes: socket + combat via {@link io.github.imazere.fnamplifications.bridge.FnGemGameEvents}.
         for (SlimefunItemId stick : UpstreamFnResidual.allMysteryStickIds()) {
             listeners.onItemUse(stick, ctx -> registerMystery(guide, ctx));
@@ -80,21 +76,6 @@ public final class FnToolBehaviors {
     }
 
 
-    private static boolean registerQuiver(GuideIndex guide, ItemUseContext ctx) {
-        if (!canUse(guide, ctx.playerId(), ctx.itemId())) {
-            return false;
-        }
-        QUIVER_USES.incrementAndGet();
-        return true;
-    }
-
-    private static boolean registerGear(GuideIndex guide, ItemUseContext ctx) {
-        if (!canUse(guide, ctx.playerId(), ctx.itemId())) {
-            return false;
-        }
-        GEAR_USES.incrementAndGet();
-        return true;
-    }
 
 
     private static boolean registerMystery(GuideIndex guide, ItemUseContext ctx) {

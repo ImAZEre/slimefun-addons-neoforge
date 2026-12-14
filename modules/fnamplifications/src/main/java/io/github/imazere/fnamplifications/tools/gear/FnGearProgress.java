@@ -1,0 +1,100 @@
+package io.github.imazere.fnamplifications.tools.gear;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+
+import io.github.imazere.fnamplifications.registry.FnModDataComponents;
+import io.github.imazere.fnamplifications.items.UpstreamFnResidual;
+import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
+
+public final class FnGearProgress {
+    private static final int MAX_LEVEL = 30;
+    private static final int START_XP_MAX = 50;
+    private static final int XP_INCREMENT = 25;
+
+    private FnGearProgress() {}
+
+    public static boolean isFnGear(ItemStack stack) {
+        return LogicalItemStackBridge.fromItemStack(stack)
+                .slimefunId()
+                .map(UpstreamFnResidual.allGearIds()::contains)
+                .orElse(false);
+    }
+
+    public static void ensureDefaults(ItemStack stack) {
+        if (!isFnGear(stack)) {
+            return;
+        }
+        if (!stack.has(FnModDataComponents.FN_GEAR_LEVEL.get())) {
+            stack.set(FnModDataComponents.FN_GEAR_LEVEL.get(), 1);
+        }
+        if (!stack.has(FnModDataComponents.FN_GEAR_PROGRESS_MAX.get())) {
+            stack.set(FnModDataComponents.FN_GEAR_PROGRESS_MAX.get(), START_XP_MAX);
+        }
+        if (!stack.has(FnModDataComponents.FN_GEAR_PROGRESS.get())) {
+            stack.set(FnModDataComponents.FN_GEAR_PROGRESS.get(), 0);
+        }
+    }
+
+    public static void onDefenderHit(ServerPlayer player, ItemStack armor) {
+        if (!isFnGear(armor)) {
+            return;
+        }
+        ensureDefaults(armor);
+        int level = armor.get(FnModDataComponents.FN_GEAR_LEVEL.get());
+        if (level >= MAX_LEVEL) {
+            return;
+        }
+        int progress = armor.get(FnModDataComponents.FN_GEAR_PROGRESS.get());
+        int max = armor.get(FnModDataComponents.FN_GEAR_PROGRESS_MAX.get());
+        progress++;
+        if (progress >= max) {
+            level++;
+            progress = 0;
+            max += XP_INCREMENT;
+            armor.set(FnModDataComponents.FN_GEAR_LEVEL.get(), level);
+            armor.set(FnModDataComponents.FN_GEAR_PROGRESS_MAX.get(), max);
+            player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+            player.sendSystemMessage(Component.literal("FN gear leveled up! (level " + level + ")"));
+        }
+        armor.set(FnModDataComponents.FN_GEAR_PROGRESS.get(), progress);
+        player.setItemSlot(slotFor(armor, player), armor);
+    }
+
+    public static void applyPassiveBonuses(ServerPlayer player) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) {
+                continue;
+            }
+            ItemStack armor = player.getItemBySlot(slot);
+            if (!isFnGear(armor)) {
+                continue;
+            }
+            ensureDefaults(armor);
+            int level = armor.get(FnModDataComponents.FN_GEAR_LEVEL.get());
+            if (level >= 5) {
+                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, Math.min(2, level / 10), false, true));
+            }
+            if (level >= 15) {
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0, false, true));
+            }
+            if (level >= 30 && slot == EquipmentSlot.CHEST) {
+                player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 80, 0, false, false));
+            }
+        }
+    }
+
+    private static EquipmentSlot slotFor(ItemStack armor, ServerPlayer player) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (player.getItemBySlot(slot) == armor) {
+                return slot;
+            }
+        }
+        return EquipmentSlot.CHEST;
+    }
+}
