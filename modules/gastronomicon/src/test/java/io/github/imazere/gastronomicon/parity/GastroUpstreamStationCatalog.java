@@ -22,7 +22,12 @@ public final class GastroUpstreamStationCatalog {
     private GastroUpstreamStationCatalog() {}
 
     public record StationExpectation(
-            String result, String type, List<String> ingredients, List<String> tools, String temperature) {}
+            String result,
+            String type,
+            List<String> ingredients,
+            List<String> tools,
+            String temperature,
+            String container) {}
 
     public static Optional<StationExpectation> forPortId(SlimefunItemId id) {
         if (!Gastronomicon.MOD_ID.equals(id.namespace())) {

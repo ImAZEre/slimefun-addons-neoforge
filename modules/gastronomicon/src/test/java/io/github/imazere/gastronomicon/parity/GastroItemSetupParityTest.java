@@ -23,6 +23,10 @@ class GastroItemSetupParityTest {
                 0,
                 audit.mismatches().size(),
                 () -> "ItemSetup station mismatches (" + audit.mismatches().size() + "): " + audit.mismatches());
+        assertEquals(170, GastroUpstreamStationCatalog.rosterSize());
+        assertEquals(
+                170,
+                io.github.imazere.gastronomicon.items.GastroUpstreamStationRecipes.UPSTREAM_STATION_RECIPE_COUNT);
     }
 
     @Test
