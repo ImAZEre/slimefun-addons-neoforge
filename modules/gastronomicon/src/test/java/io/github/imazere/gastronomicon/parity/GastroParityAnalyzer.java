@@ -126,6 +126,9 @@ public final class GastroParityAnalyzer {
     }
 
     private static LogicalItemStack stackForIngredient(RecipeIngredient ingredient, Set<SlimefunItemId> materialPool) {
+        if (ingredient.isEmptySlot()) {
+            return LogicalItemStack.EMPTY;
+        }
         var slimefun = ingredient.slimefunId();
         if (slimefun.isPresent() && materialPool.contains(slimefun.get())) {
             return LogicalItemStack.ofSlimefun(slimefun.get(), ingredient.count());

@@ -135,6 +135,9 @@ public final class GastroItemSetupFidelity {
     private static List<String> portIngredientKeys(SlimefunRecipe recipe) {
         List<String> keys = new ArrayList<>();
         for (RecipeIngredient ingredient : recipe.ingredients()) {
+            if (ingredient.isEmptySlot()) {
+                continue;
+            }
             keys.add(ingredientKey(ingredient));
         }
         return keys;

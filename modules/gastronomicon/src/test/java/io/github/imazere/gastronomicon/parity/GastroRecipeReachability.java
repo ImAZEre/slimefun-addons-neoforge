@@ -139,6 +139,9 @@ public final class GastroRecipeReachability {
     }
 
     private static LogicalItemStack stackForIngredient(RecipeIngredient ingredient, Set<SlimefunItemId> reachable) {
+        if (ingredient.isEmptySlot()) {
+            return LogicalItemStack.EMPTY;
+        }
         var slimefun = ingredient.slimefunId();
         if (slimefun.isPresent() && reachable.contains(slimefun.get())) {
             return LogicalItemStack.ofSlimefun(slimefun.get(), ingredient.count());
