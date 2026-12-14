@@ -143,9 +143,26 @@ public final class FnMachineRecipes {
     }
 
     public static List<FnMachineRecipe> jukeboxRecipes() {
-        return List.of(recipe(
-                RecipeIngredient.ofVanilla("minecraft:music_disc_13", 1),
-                LogicalItemStack.ofVanilla("minecraft:music_disc_13", 1)));
+        List<String> discs = List.of(
+                "music_disc_13",
+                "music_disc_cat",
+                "music_disc_blocks",
+                "music_disc_chirp",
+                "music_disc_far",
+                "music_disc_mall",
+                "music_disc_mellohi",
+                "music_disc_stal",
+                "music_disc_strad",
+                "music_disc_ward",
+                "music_disc_11",
+                "music_disc_wait",
+                "music_disc_pigstep");
+        List<FnMachineRecipe> recipes = new ArrayList<>();
+        for (String disc : discs) {
+            String id = "minecraft:" + disc;
+            recipes.add(recipe(RecipeIngredient.ofVanilla(id, 1), LogicalItemStack.ofVanilla(id, 1)));
+        }
+        return recipes;
     }
 
     public static LogicalItemStack materialGeneratorOutput(SlimefunItemId id) {
