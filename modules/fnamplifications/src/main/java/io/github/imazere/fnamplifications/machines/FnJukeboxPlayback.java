@@ -23,7 +23,22 @@ public final class FnJukeboxPlayback {
     private FnJukeboxPlayback() {}
 
     public static boolean menuPlaybackWired() {
-        return true;
+        Identifier mapped = discSoundIdForItem(Identifier.parse("minecraft:music_disc_13"));
+        return "music_disc.13".equals(mapped.getPath());
+    }
+
+    /** Item id {@code music_disc_13} → sound id {@code music_disc.13}. */
+    public static Identifier discSoundIdForItem(Identifier itemId) {
+        String path = itemId.getPath();
+        if (path.startsWith("music_disc_")) {
+            path = "music_disc." + path.substring("music_disc_".length());
+        }
+        return Identifier.fromNamespaceAndPath(itemId.getNamespace(), path);
+    }
+
+    public static boolean discSoundResolvable(Identifier itemId) {
+        Identifier soundId = discSoundIdForItem(itemId);
+        return BuiltInRegistries.SOUND_EVENT.containsKey(soundId);
     }
 
     public static void onDiscProduced(String machinePath, LogicalItemStack output, MachineLocation location) {
@@ -59,7 +74,7 @@ public final class FnJukeboxPlayback {
     }
 
     private static SoundEvent resolveDiscSound(Identifier itemId) {
-        Identifier soundId = Identifier.fromNamespaceAndPath(itemId.getNamespace(), itemId.getPath());
+        Identifier soundId = discSoundIdForItem(itemId);
         return BuiltInRegistries.SOUND_EVENT.get(soundId).map(h -> h.value()).orElse(null);
     }
 

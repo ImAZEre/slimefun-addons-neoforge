@@ -63,6 +63,9 @@ public final class FnGearProgress {
             player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
             player.sendSystemMessage(Component.literal("FN gear leveled up! (level " + newLevel + ")"));
             gearPath(armor).ifPresent(path -> FnGearLevelLadder.syncPiece(armor, path, newLevel, player.registryAccess()));
+            if (newLevel % 5 == 0) {
+                player.sendSystemMessage(Component.literal("FN Gear attributes has been increased!"));
+            }
         }
         armor.set(FnModDataComponents.FN_GEAR_PROGRESS.get(), progress);
         player.setItemSlot(slotFor(armor, player), armor);
@@ -72,7 +75,8 @@ public final class FnGearProgress {
         return FnGearLevelLadder.isLoaded("fn_gear_boots")
                 && FnGearLevelLadder.isLoaded("fn_gear_chestplate")
                 && FnGearLevelLadder.isLoaded("fn_gear_helmet")
-                && FnGearLevelLadder.isLoaded("fn_gear_leggings");
+                && FnGearLevelLadder.isLoaded("fn_gear_leggings")
+                && FnGearLevelLadder.attributesWired();
     }
 
     public static void applyPassiveBonuses(ServerPlayer player) {
