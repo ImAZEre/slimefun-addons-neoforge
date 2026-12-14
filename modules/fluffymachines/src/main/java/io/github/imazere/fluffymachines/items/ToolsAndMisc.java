@@ -1,16 +1,9 @@
 package io.github.imazere.fluffymachines.items;
 
-import java.util.Collections;
-
 import io.github.imazere.fluffymachines.FluffyMachines;
-import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
-import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
-import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
-import io.github.imazere.slimefun.api.recipe.RecipeType;
-import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
@@ -96,47 +89,6 @@ public final class ToolsAndMisc {
         bridge.registerBoundItem(items, item(FIREPROOF_RUNE, "Fireproof Rune"));
         bridge.registerBoundItem(items, item(ANCIENT_BOOK, "Ancient Book"));
         bridge.registerBoundItem(items, item(DOLLY, "Dolly"));
-    }
-
-    public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
-        SlimefunItemId smallCap = catalogId(catalog, "small_capacitor");
-        SlimefunItemId mediumCap = catalogId(catalog, "medium_capacitor");
-        for (SlimefunItemId itemId : ALL) {
-            if (itemId.equals(ANCIENT_BOOK)) {
-                // Registered by FluffyAltarWiring as ANCIENT_ALTAR — skip here.
-                continue;
-            } else if (itemId.equals(SMALL_PORTABLE_CHARGER)) {
-                recipes.register(
-                        SlimefunRecipe.ofIngredients(
-                                itemId,
-                                RecipeType.ENHANCED_CRAFTING_TABLE,
-                                RecipeIngredient.ofSlimefun(smallCap)));
-            } else if (itemId.equals(MEDIUM_PORTABLE_CHARGER)
-                    || itemId.equals(BIG_PORTABLE_CHARGER)) {
-                recipes.register(
-                        SlimefunRecipe.ofIngredients(
-                                itemId,
-                                RecipeType.ENHANCED_CRAFTING_TABLE,
-                                RecipeIngredient.ofSlimefun(mediumCap)));
-            } else if (itemId.equals(LARGE_PORTABLE_CHARGER)
-                    || itemId.equals(CARBONADO_PORTABLE_CHARGER)) {
-                recipes.register(
-                        SlimefunRecipe.ofIngredients(
-                                itemId,
-                                RecipeType.ENHANCED_CRAFTING_TABLE,
-                                RecipeIngredient.ofSlimefun(catalogId(catalog, "large_capacitor"))));
-            } else {
-                recipes.register(new SlimefunRecipe(
-                        itemId, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-            }
-        }
-    }
-
-    private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
-        SlimefunItemId id = SlimefunItemId.parse("slimefun:" + path);
-        return catalog.get(id)
-                .orElseThrow(() -> new IllegalStateException("missing catalog ingredient: " + id))
-                .id();
     }
 
     private static SlimefunItemId id(String path) {

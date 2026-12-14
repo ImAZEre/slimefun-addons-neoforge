@@ -2,6 +2,7 @@ package io.github.imazere.fluffymachines.content;
 
 import io.github.imazere.fluffymachines.altar.FluffyAltarWiring;
 import io.github.imazere.fluffymachines.guide.FluffyGuide;
+import io.github.imazere.fluffymachines.items.FluffyUpstreamRecipes;
 import io.github.imazere.fluffymachines.items.Machines;
 import io.github.imazere.fluffymachines.items.ToolsAndMisc;
 import io.github.imazere.fluffymachines.listeners.FluffyListeners;
@@ -27,8 +28,7 @@ public final class FluffyContent {
         FluffyMachineRecipes.registerTypes(api.recipes());
         ToolsAndMisc.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
-        ToolsAndMisc.registerRecipes(api.recipes(), api.catalog());
-        Machines.registerRecipes(api.recipes(), api.catalog());
+        FluffyUpstreamRecipes.registerAll(api.recipes(), api.catalog());
         FluffyMachineRecipes.registerSampleRecipes(api.recipes(), api.catalog());
         FluffyAltarWiring.register(api);
 
