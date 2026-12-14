@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+import io.github.imazere.gastronomicon.crops.GastroCropCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
@@ -236,7 +237,7 @@ public final class Crops {
     private static void registerCrop(
             ItemRegistry items, MinecraftItemBridge bridge, SlimefunItemId id, String name) {
         var item = GastroIds.item(id, name);
-        if (WORLDGEN_PLANT_BLOCKS.contains(id)) {
+        if (WORLDGEN_PLANT_BLOCKS.contains(id) || GastroCropCatalog.EXTRA_PLANT_BLOCKS.contains(id)) {
             bridge.registerBoundBlock(items, item);
         } else {
             bridge.registerBoundItem(items, item);

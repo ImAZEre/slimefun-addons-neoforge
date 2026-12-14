@@ -19,18 +19,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
 import io.github.imazere.gastronomicon.crops.CropGrowthTracker;
+import io.github.imazere.gastronomicon.crops.GastroCropCatalog;
 import io.github.imazere.gastronomicon.crops.GastroCropHarvestDrops;
 import io.github.imazere.gastronomicon.crops.GastroHarvestMath;
+import io.github.imazere.gastronomicon.food.GastroEatContainers;
 import io.github.imazere.gastronomicon.food.GastroProficiency;
 import io.github.imazere.gastronomicon.food.GastroUpstreamFoodEffects;
-import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Tools;
 import io.github.imazere.gastronomicon.machines.MultiStoveTemperatureStore;
@@ -72,6 +76,7 @@ public final class GastroGameEvents {
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
+        returnContainer(player, id.get());
         player.playSound(SoundEvents.PLAYER_BURP, 1.0f, player.getRandom().nextFloat() * 0.1f + 0.9f);
         event.setCanceled(true);
     }
@@ -100,22 +105,32 @@ public final class GastroGameEvents {
         if (held.isEmpty()) {
             return;
         }
+        if (GastroCropCatalog.isCropProductOnly(held.get())) {
+            event.setCanceled(true);
+            return;
+        }
         BlockPos target = clicked.is(Blocks.FARMLAND) ? pos.above() : pos;
 
-        if (isSeed(held.get())) {
-            if (!level.getBlockState(target).isAir() || !level.getBlockState(target.below()).is(Blocks.FARMLAND)) {
+        if (GastroCropCatalog.isPlantable(held.get())) {
+            GastroCropCatalog.Spec spec = GastroCropCatalog.spec(held.get()).orElseThrow();
+            boolean dirtOk = spec.kind() == GastroCropCatalog.Kind.SAPLING
+                    || spec.kind() == GastroCropCatalog.Kind.VINE;
+            boolean soilOk = level.getBlockState(target.below()).is(Blocks.FARMLAND)
+                    || (dirtOk && (level.getBlockState(target.below()).is(Blocks.DIRT)
+                            || level.getBlockState(target.below()).is(Blocks.GRASS_BLOCK)));
+            if (!level.getBlockState(target).isAir() || !soilOk) {
                 return;
             }
-            SlimefunItemId plant = cropBlockForSeed(held.get());
-            if (plant == null) {
+            if (server.getMaxLocalRawBrightness(target) < CropGrowthTracker.MIN_LIGHT) {
                 return;
             }
-            if (!placeSlimefunBlock(server, target, plant)) {
+            if (!placeSlimefunBlock(server, target, spec.plantBlock())) {
                 return;
             }
             CropGrowthTracker.registerPlanted(
                     MachineLocation.of(
-                            level.dimension().identifier().toString(), target.getX(), target.getY(), target.getZ()));
+                            level.dimension().identifier().toString(), target.getX(), target.getY(), target.getZ()),
+                    held.get());
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
@@ -123,24 +138,44 @@ public final class GastroGameEvents {
             return;
         }
 
-        if (isSickle(held.get()) && blockSf.filter(Crops.WORLDGEN_PLANT_BLOCKS::contains).isPresent()) {
+        if (isSickle(held.get()) && blockSf.filter(GastroCropCatalog::isPlantBlock).isPresent()) {
             harvestCrop(server, player, pos, blockSf.get());
             event.setCanceled(true);
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onBreakCrop(BreakBlockEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel server) || event.getLevel().isClientSide()) {
+            return;
+        }
+        if (!(event.getPlayer() instanceof ServerPlayer player)) {
+            return;
+        }
+        Optional<SlimefunItemId> blockSf = slimefunIdFromBlock(event.getState());
+        if (blockSf.filter(GastroCropCatalog::isPlantBlock).isEmpty()) {
+            return;
+        }
+        harvestCrop(server, player, event.getPos(), blockSf.get());
+        event.setCanceled(true);
+        event.setNotifyClient(true);
     }
 
     private static void harvestCrop(ServerLevel level, ServerPlayer player, BlockPos pos, SlimefunItemId crop) {
         MachineLocation plant =
                 MachineLocation.of(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
         boolean mature = CropGrowthTracker.isMature(plant);
+        SlimefunItemId seed = CropGrowthTracker.seedAt(plant).orElse(crop);
         int count =
                 GastroHarvestMath.cropDropCount(player.getMainHandItem(), 1 + level.getRandom().nextInt(2), mature);
-        for (GastroCropHarvestDrops.Drop drop : GastroCropHarvestDrops.harvestDrops(crop, count)) {
+        for (GastroCropHarvestDrops.Drop drop :
+                GastroCropHarvestDrops.harvestDrops(seed, crop, count, mature)) {
             dropSlimefunStack(level, pos, drop.id(), drop.count());
         }
         CropGrowthTracker.clear(plant);
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-        if (!player.getAbilities().instabuild) {
+        if (!player.getAbilities().instabuild
+                && slimefunId(player.getMainHandItem()).filter(GastroGameEvents::isSickle).isPresent()) {
             player.getMainHandItem()
                     .hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         }
@@ -180,6 +215,18 @@ public final class GastroGameEvents {
         }
     }
 
+    static void returnContainer(Player player, SlimefunItemId food) {
+        GastroEatContainers.container(food).ifPresent(container -> {
+            ItemStack returned = LogicalItemStackBridge.toItemStack(container);
+            if (returned.isEmpty()) {
+                return;
+            }
+            if (!player.getInventory().add(returned)) {
+                player.drop(returned, false, Prediction.PREDICTED);
+            }
+        });
+    }
+
     private static void dropSlimefunStack(ServerLevel level, BlockPos pos, SlimefunItemId id, int count) {
         ItemStack drop = LogicalItemStackBridge.toItemStack(LogicalItemStack.ofSlimefun(id, count));
         if (drop.isEmpty()) {
@@ -199,25 +246,6 @@ public final class GastroGameEvents {
             return false;
         }
         return level.setBlock(pos, state, 3);
-    }
-
-    private static boolean isSeed(SlimefunItemId id) {
-        String path = id.path();
-        return path.endsWith("_seeds") || path.endsWith("_sapling") || path.endsWith("_pit");
-    }
-
-    private static SlimefunItemId cropBlockForSeed(SlimefunItemId seed) {
-        String path = seed.path();
-        if (path.endsWith("_seeds")) {
-            return new SlimefunItemId(seed.namespace(), path.substring(0, path.length() - "_seeds".length()));
-        }
-        if (path.endsWith("_sapling")) {
-            return new SlimefunItemId(seed.namespace(), path.substring(0, path.length() - "_sapling".length()));
-        }
-        if (path.equals(Crops.AVOCADO_PIT.path())) {
-            return Crops.AVOCADO;
-        }
-        return null;
     }
 
     private static boolean isSickle(SlimefunItemId id) {
