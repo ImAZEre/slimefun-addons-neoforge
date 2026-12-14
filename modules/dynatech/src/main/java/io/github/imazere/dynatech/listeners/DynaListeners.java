@@ -1,9 +1,10 @@
 package io.github.imazere.dynatech.listeners;
 
+import io.github.imazere.dynatech.DynaTechRuntime;
 import io.github.imazere.dynatech.guide.DynaResearchGating;
 import io.github.imazere.dynatech.items.Machines;
 import io.github.imazere.dynatech.tools.DynaToolBehaviors;
-import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
+import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 
 /**
@@ -15,25 +16,25 @@ import io.github.imazere.slimefun.api.guide.GuideIndex;
 public final class DynaListeners {
     private DynaListeners() {}
 
-    public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
-        DynaToolBehaviors.register(listeners, guide);
+    public static void register(SlimefunApi api, DynaTechRuntime runtime, GuideIndex guide) {
+        DynaToolBehaviors.register(api, runtime, api.listeners(), guide);
 
-        listeners.onBlockInteract(
+        api.listeners().onBlockInteract(
                 Machines.GROWTH_CHAMBER,
                 ctx -> !DynaResearchGating.canUse(guide, ctx.playerId(), Machines.GROWTH_CHAMBER));
-        listeners.onBlockInteract(
+        api.listeners().onBlockInteract(
                 Machines.GROWTH_CHAMBER_MK2,
                 ctx -> !DynaResearchGating.canUse(guide, ctx.playerId(), Machines.GROWTH_CHAMBER_MK2));
-        listeners.onBlockInteract(Machines.MATERIAL_HIVE, ctx -> false);
-        listeners.onBlockInteract(Machines.ORECHID, ctx -> false);
-        listeners.onBlockInteract(
+        api.listeners().onBlockInteract(Machines.MATERIAL_HIVE, ctx -> false);
+        api.listeners().onBlockInteract(Machines.ORECHID, ctx -> false);
+        api.listeners().onBlockInteract(
                 Machines.TESSERACT,
                 ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Machines.TESSERACT));
-        listeners.onBlockInteract(Machines.WIRELESS_CHARGER, ctx -> false);
-        listeners.onBlockInteract(
+        api.listeners().onBlockInteract(Machines.WIRELESS_CHARGER, ctx -> false);
+        api.listeners().onBlockInteract(
                 Machines.HYDRO_TURBINE,
                 ctx -> !DynaResearchGating.canUse(guide, ctx.playerId(), Machines.HYDRO_TURBINE));
-        listeners.onBlockInteract(
+        api.listeners().onBlockInteract(
                 Machines.WATER_MILL,
                 ctx -> !DynaResearchGating.canUse(guide, ctx.playerId(), Machines.WATER_MILL));
     }

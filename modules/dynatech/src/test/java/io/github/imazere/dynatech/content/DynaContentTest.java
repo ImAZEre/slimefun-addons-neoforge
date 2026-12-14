@@ -12,7 +12,9 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.dynatech.DynaTech;
+import io.github.imazere.dynatech.DynaTechRuntime;
 import io.github.imazere.dynatech.guide.DynaGuide;
+import io.github.imazere.dynatech.items.Materials;
 import io.github.imazere.dynatech.items.Machines;
 import io.github.imazere.dynatech.items.Materials;
 import io.github.imazere.dynatech.items.Tools;
@@ -28,6 +30,8 @@ import io.github.imazere.dynatech.multiblock.WitherGolemMultiblock;
 import io.github.imazere.dynatech.tools.DynaToolBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.inventory.BlockMenu;
+import io.github.imazere.slimefun.api.inventory.BlockMenuPreset;
 import io.github.imazere.slimefun.api.geo.GeoResource;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -54,7 +58,7 @@ class DynaContentTest {
         assertTrue(api.recipes().size() >= expected);
 
         assertEquals(32, behaviors.behaviors().size());
-        assertEquals(37, api.ticker().size());
+        assertEquals(38, api.ticker().size());
         assertEquals(36, api.energy().nodeCount());
         assertEquals(1, behaviors.generators().size());
         assertEquals(3, behaviors.fuelGenerators().size());
@@ -196,6 +200,80 @@ class DynaContentTest {
         registerBehaviors(api);
         assertTrue(api.multiblocks().isRegistered(Tools.WITHER_SKELETON_GOLEM));
         assertEquals(0, WitherGolemMultiblock.SPAWNS.get());
+    }
+
+    @Test
+    void autoInputUpgradePullsFromAdjacentChestMenu() {
+        SlimefunApi api = createApi();
+        registerBehaviors(api);
+        DynaTechRuntime runtime = DynaTechRuntime.get();
+        MachineLocation machine = MachineLocation.of("dynatech", 0, 64, 0);
+        assertTrue(runtime.upgrades().apply(machine, "auto_input", "north"));
+        api.menus().create(machine, Machines.AUTO_KITCHEN);
+        MachineLocation chestLoc = runtime.upgrades().adjacent(machine, "north");
+        BlockMenu chestMenu =
+                new BlockMenu(
+                        BlockMenuPreset.builder(Tools.INVENTORY_FILTER)
+                                .title("Chest")
+                                .rows(3)
+                                .build());
+        chestMenu.set(0, LogicalItemStack.ofVanilla("minecraft:calcite", 4));
+        runtime.adjacentChests().bind(chestLoc, chestMenu);
+        assertTrue(runtime.adjacentChests().get(chestLoc).isPresent());
+        assertTrue(runtime.upgrades().hasUpgrade(machine, "auto_input"));
+        var machineMenu = api.menus().get(machine).orElseThrow();
+        assertEquals(0, machineMenu.insert(LogicalItemStack.ofVanilla("minecraft:calcite", 1)));
+        machineMenu.clearAll();
+        runtime.upgradeTick().tick();
+        assertTrue(runtime.upgradeTick().transfers() > 0, "expected upgrade tick to move items");
+        var after = api.menus().get(machine).orElseThrow();
+        boolean received =
+                java.util.stream.IntStream.range(0, after.size())
+                        .anyMatch(i -> !after.get(i).isEmpty());
+        assertTrue(received);
+        assertTrue(chestMenu.get(0).isEmpty());
+    }
+
+    @Test
+    void inventoryFilterRejectsConfiguredPickup() {
+        SlimefunApi api = createApi();
+        registerBehaviors(api);
+        DynaTechRuntime runtime = DynaTechRuntime.get();
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        assertTrue(
+                api.listeners()
+                        .dispatchItemUse(ItemUseContext.inAir(Tools.INVENTORY_FILTER, player, "tester", true)));
+        var menu = runtime.filterBackpacks().openOrCreate(player);
+        menu.set(0, LogicalItemStack.ofVanilla("minecraft:dirt", 1));
+        assertTrue(runtime.filterBackpacks().wouldReject(player, LogicalItemStack.ofVanilla("minecraft:dirt", 1)));
+        assertFalse(runtime.filterBackpacks().wouldReject(player, LogicalItemStack.ofVanilla("minecraft:stone", 1)));
+    }
+
+    @Test
+    void dimensionalHomeAssignsChunkAndToggles() {
+        SlimefunApi api = createApi();
+        registerBehaviors(api);
+        DynaTechRuntime runtime = DynaTechRuntime.get();
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        assertTrue(
+                api.listeners()
+                        .dispatchItemUse(ItemUseContext.inAir(Tools.DIMENSIONAL_HOME, player, "tester", true)));
+        assertTrue(runtime.dimensionalHome().chunkId(player) > 0);
+        assertTrue(runtime.dimensionalHome().isInHome(player));
+    }
+
+    @Test
+    void scoopLogicalCaptureRequiresCharge() {
+        SlimefunApi api = createApi();
+        registerBehaviors(api);
+        DynaTechRuntime runtime = DynaTechRuntime.get();
+        assertFalse(
+                DynaToolBehaviors.captureBeeLogical(
+                        runtime, LogicalItemStack.of(Materials.SCOOP, null, 1).withCharge(4F)));
+        assertTrue(
+                DynaToolBehaviors.captureBeeLogical(
+                        runtime, LogicalItemStack.of(Materials.SCOOP, null, 1).withCharge(64F)));
+        assertEquals(1, runtime.scoopCaptures().get());
     }
 
     @Test

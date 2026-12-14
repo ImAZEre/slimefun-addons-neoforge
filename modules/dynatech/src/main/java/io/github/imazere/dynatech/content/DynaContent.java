@@ -1,5 +1,6 @@
 package io.github.imazere.dynatech.content;
 
+import io.github.imazere.dynatech.DynaTechRuntime;
 import io.github.imazere.dynatech.fluid.DynaFluidWiring;
 import io.github.imazere.dynatech.guide.DynaGuide;
 import io.github.imazere.dynatech.items.Machines;
@@ -25,6 +26,9 @@ public final class DynaContent {
     private DynaContent() {}
 
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
+        DynaTechRuntime runtime = new DynaTechRuntime();
+        DynaTechRuntime.bind(runtime);
+
         Materials.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Tools.register(api.items(), bridge);
@@ -41,7 +45,8 @@ public final class DynaContent {
         DynaMenus.register(api.menus());
         DynaGuide.register(api.guide());
         DynaFluidWiring.register(api);
-        DynaListeners.register(api.listeners(), api.guide());
+        DynaListeners.register(api, runtime, api.guide());
+        runtime.registerUpgradeTick(api);
         DynaEnvironmentWiring.register(api);
         DynaWirelessWiring wiring = DynaWirelessWiring.register(api);
         WitherGolemMultiblock.register(api.multiblocks());
