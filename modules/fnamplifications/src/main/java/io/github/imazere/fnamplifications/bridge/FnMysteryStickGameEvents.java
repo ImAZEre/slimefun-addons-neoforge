@@ -63,6 +63,10 @@ public final class FnMysteryStickGameEvents {
         String origin = hand.get(io.github.imazere.fnamplifications.registry.FnModDataComponents.MYSTERY_STICK_ORIGIN.get());
         SlimefunItemId stickId = new SlimefunItemId(FNAmplifications.MOD_ID, origin);
         FnMysteryStickEffects.onHit(player, event.getEntity(), stickId);
+        boolean projectile = io.github.imazere.fnamplifications.tools.stick.FnMysteryStickHighTier.isArrowProjectile(
+                event.getSource());
+        FnMysteryStickEffects.onSwingCombat(
+                player, event.getEntity(), origin, event.getAmount(), projectile);
     }
 
     private static boolean canUse(ServerPlayer player, SlimefunItemId id) {

@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import io.github.imazere.fnamplifications.items.Machines;
 import io.github.imazere.fnamplifications.items.UpstreamFnDeepen;
@@ -361,7 +362,8 @@ public final class MachineBehaviors {
                                                 ept,
                                                 tpc,
                                                 recipeList,
-                                                () -> api.menus().get(ctx.location())))
+                                                () -> api.menus().get(ctx.location()),
+                                                () -> Optional.of(ctx.location())))
                                 .build());
     }
 

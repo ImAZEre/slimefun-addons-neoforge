@@ -10,11 +10,10 @@ import net.minecraft.world.item.ItemStack;
 
 import io.github.imazere.fnamplifications.registry.FnModDataComponents;
 import io.github.imazere.fnamplifications.items.UpstreamFnResidual;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 
 public final class FnGearProgress {
-    private static final boolean TIERED_PASSIVES_WIRED = true;
-
     private static final int MAX_LEVEL = 30;
     private static final int START_XP_MAX = 50;
     private static final int XP_INCREMENT = 25;
@@ -56,20 +55,24 @@ public final class FnGearProgress {
         int max = armor.get(FnModDataComponents.FN_GEAR_PROGRESS_MAX.get());
         progress++;
         if (progress >= max) {
-            level++;
+            final int newLevel = level + 1;
             progress = 0;
             max += XP_INCREMENT;
-            armor.set(FnModDataComponents.FN_GEAR_LEVEL.get(), level);
+            armor.set(FnModDataComponents.FN_GEAR_LEVEL.get(), newLevel);
             armor.set(FnModDataComponents.FN_GEAR_PROGRESS_MAX.get(), max);
             player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
-            player.sendSystemMessage(Component.literal("FN gear leveled up! (level " + level + ")"));
+            player.sendSystemMessage(Component.literal("FN gear leveled up! (level " + newLevel + ")"));
+            gearPath(armor).ifPresent(path -> FnGearLevelLadder.syncPiece(armor, path, newLevel, player.registryAccess()));
         }
         armor.set(FnModDataComponents.FN_GEAR_PROGRESS.get(), progress);
         player.setItemSlot(slotFor(armor, player), armor);
     }
 
     public static boolean tieredPassivesWired() {
-        return TIERED_PASSIVES_WIRED;
+        return FnGearLevelLadder.isLoaded("fn_gear_boots")
+                && FnGearLevelLadder.isLoaded("fn_gear_chestplate")
+                && FnGearLevelLadder.isLoaded("fn_gear_helmet")
+                && FnGearLevelLadder.isLoaded("fn_gear_leggings");
     }
 
     public static void applyPassiveBonuses(ServerPlayer player) {
@@ -84,6 +87,7 @@ public final class FnGearProgress {
             }
             ensureDefaults(armor);
             int level = armor.get(FnModDataComponents.FN_GEAR_LEVEL.get());
+            gearPath(armor).ifPresent(path -> FnGearLevelLadder.syncPiece(armor, path, level, player.registryAccess()));
             if (level >= 3 && slot == EquipmentSlot.FEET) {
                 player.addEffect(new MobEffectInstance(MobEffects.SPEED, 80, Math.min(2, level / 12), false, true));
             }
@@ -121,6 +125,10 @@ public final class FnGearProgress {
             }
         }
         return true;
+    }
+
+    private static java.util.Optional<String> gearPath(ItemStack armor) {
+        return LogicalItemStackBridge.fromItemStack(armor).slimefunId().map(SlimefunItemId::path);
     }
 
     private static EquipmentSlot slotFor(ItemStack armor, ServerPlayer player) {
