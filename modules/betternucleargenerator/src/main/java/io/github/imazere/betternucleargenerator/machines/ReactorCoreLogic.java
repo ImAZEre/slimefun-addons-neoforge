@@ -342,4 +342,5 @@ public final class ReactorCoreLogic implements TickingMachine {
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
     }
+
 }
