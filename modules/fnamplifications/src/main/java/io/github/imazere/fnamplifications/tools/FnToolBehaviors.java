@@ -44,12 +44,7 @@ public final class FnToolBehaviors {
         for (SlimefunItemId gear : UpstreamFnResidual.allGearIds()) {
             listeners.onItemUse(gear, ctx -> registerGear(guide, ctx));
         }
-        for (SlimefunItemId gem : UpstreamFnDeepen.allGemIds()) {
-            listeners.onItemUse(gem, ctx -> registerGem(guide, ctx));
-        }
-        for (SlimefunItemId rune : UpstreamFnDeepen.allRuneIds()) {
-            listeners.onItemUse(rune, ctx -> registerRune(guide, ctx));
-        }
+        // Gems/runes: socket + combat via {@link io.github.imazere.fnamplifications.bridge.FnGemGameEvents}.
         for (SlimefunItemId stick : UpstreamFnResidual.allMysteryStickIds()) {
             listeners.onItemUse(stick, ctx -> registerMystery(guide, ctx));
         }
@@ -101,21 +96,6 @@ public final class FnToolBehaviors {
         return true;
     }
 
-    private static boolean registerGem(GuideIndex guide, ItemUseContext ctx) {
-        if (!canUse(guide, ctx.playerId(), ctx.itemId())) {
-            return false;
-        }
-        GEM_USES.incrementAndGet();
-        return true;
-    }
-
-    private static boolean registerRune(GuideIndex guide, ItemUseContext ctx) {
-        if (!canUse(guide, ctx.playerId(), ctx.itemId())) {
-            return false;
-        }
-        RUNE_USES.incrementAndGet();
-        return true;
-    }
 
     private static boolean registerMystery(GuideIndex guide, ItemUseContext ctx) {
         if (!canUse(guide, ctx.playerId(), ctx.itemId())) {

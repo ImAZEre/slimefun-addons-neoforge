@@ -1,0 +1,68 @@
+package io.github.imazere.fnamplifications.bridge;
+
+import java.util.List;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+import io.github.imazere.fnamplifications.FNAmplifications;
+import io.github.imazere.fnamplifications.tools.gem.FnGemCombatEffects;
+import io.github.imazere.fnamplifications.tools.gem.FnGemSockets;
+import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
+
+@EventBusSubscriber(modid = FNAmplifications.MOD_ID)
+public final class FnGemCombatGameEvents {
+    private FnGemCombatGameEvents() {}
+
+    @SubscribeEvent
+    public static void onDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity().level().isClientSide()) {
+            return;
+        }
+        LivingEntity target = event.getEntity();
+        var source = event.getSource();
+        LivingEntity attacker = null;
+        if (source.getEntity() instanceof LivingEntity living) {
+            attacker = living;
+        }
+        if (attacker instanceof ServerPlayer player) {
+            float amount = event.getAmount();
+            for (ItemStack stack : collectCombatGear(player)) {
+                for (String path : FnGemSockets.socketedPaths(stack)) {
+                    if (FnGemSockets.isRunePath(path)) {
+                        continue;
+                    }
+                    int tier = FnGemSockets.tier(stack);
+                    amount *= FnGemCombatEffects.damageMultiplier(path, tier);
+                    FnGemCombatEffects.onAttackerHit(player, target, path, tier, amount);
+                }
+            }
+            event.setAmount(amount);
+        }
+        if (target instanceof ServerPlayer defender && attacker != null) {
+            for (ItemStack stack : collectCombatGear(defender)) {
+                for (String path : FnGemSockets.socketedPaths(stack)) {
+                    if (FnGemSockets.isRunePath(path)) {
+                        continue;
+                    }
+                    FnGemCombatEffects.onDefenderHit(defender, attacker, path, FnGemSockets.tier(stack));
+                }
+            }
+        }
+    }
+
+    private static List<ItemStack> collectCombatGear(Player player) {
+        return List.of(
+                player.getMainHandItem(),
+                player.getOffhandItem(),
+                player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD),
+                player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST),
+                player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS),
+                player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET));
+    }
+}

@@ -112,10 +112,9 @@ class FNAmplificationsContentTest {
         assertFalse(api.listeners()
                 .dispatchItemUse(ItemUseContext.inAir(
                         UpstreamFnResidual.FN_STAFF_TP, player, "tester", true)));
-        assertTrue(api.listeners()
+        assertFalse(api.listeners()
                 .dispatchItemUse(ItemUseContext.inAir(
                         UpstreamFnDeepen.FN_GEM_LIFESTEAL, player, "tester", true)));
-        assertTrue(FnToolBehaviors.GEM_USES.get() >= 1);
     }
 
     private static MinecraftItemBridge bridge() {
