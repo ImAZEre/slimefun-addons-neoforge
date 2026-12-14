@@ -1,7 +1,9 @@
 package io.github.imazere.gastronomicon.world;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.util.RandomSource;
 
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -22,6 +24,14 @@ public final class WeightedGastroLoot {
 
     public WeightedGastroLoot add(SlimefunItemId... ids) {
         return add(1, ids);
+    }
+
+    public Set<SlimefunItemId> ids() {
+        LinkedHashSet<SlimefunItemId> ids = new LinkedHashSet<>();
+        for (Entry entry : entries) {
+            ids.add(entry.id);
+        }
+        return Set.copyOf(ids);
     }
 
     public SlimefunItemId pick(RandomSource random) {

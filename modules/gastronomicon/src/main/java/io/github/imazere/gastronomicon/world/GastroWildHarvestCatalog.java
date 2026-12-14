@@ -2,7 +2,9 @@ package io.github.imazere.gastronomicon.world;
 
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -129,6 +131,23 @@ public final class GastroWildHarvestCatalog {
 
   public static boolean hasBlockLoot(Block block) {
     return CLIMATE_BLOCKS.containsKey(block) || BLOCKS.containsKey(block);
+  }
+
+  /** Every gastro item that wild harvest block or mob tables can drop. */
+  public static Set<SlimefunItemId> allWorldDropIds() {
+    LinkedHashSet<SlimefunItemId> ids = new LinkedHashSet<>();
+    for (Map<GastroClimate, WeightedGastroLoot> byClimate : CLIMATE_BLOCKS.values()) {
+      for (WeightedGastroLoot loot : byClimate.values()) {
+        ids.addAll(loot.ids());
+      }
+    }
+    for (WeightedGastroLoot loot : BLOCKS.values()) {
+      ids.addAll(loot.ids());
+    }
+    for (WeightedGastroLoot loot : MOBS.values()) {
+      ids.addAll(loot.ids());
+    }
+    return Set.copyOf(ids);
   }
 
   private static void register(Block block, WeightedGastroLoot loot) {

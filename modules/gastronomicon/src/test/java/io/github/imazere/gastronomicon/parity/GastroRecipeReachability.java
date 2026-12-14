@@ -53,7 +53,32 @@ public final class GastroRecipeReachability {
                     "minecraft:obsidian",
                     "minecraft:ender_pearl",
                     "minecraft:blaze_rod",
-                    "minecraft:nether_star");
+                    "minecraft:nether_star",
+                    "minecraft:egg",
+                    "minecraft:bread",
+                    "minecraft:apple",
+                    "minecraft:carrot",
+                    "minecraft:potato",
+                    "minecraft:beetroot",
+                    "minecraft:kelp",
+                    "minecraft:dried_kelp",
+                    "minecraft:porkchop",
+                    "minecraft:beef",
+                    "minecraft:chicken",
+                    "minecraft:mutton",
+                    "minecraft:cod",
+                    "minecraft:salmon",
+                    "minecraft:cooked_porkchop",
+                    "minecraft:cooked_beef",
+                    "minecraft:water_bucket",
+                    "minecraft:ink_sac",
+                    "minecraft:glow_ink_sac",
+                    "minecraft:cocoa_beans",
+                    "minecraft:chorus_fruit",
+                    "minecraft:ice",
+                    "minecraft:honey_bottle",
+                    "minecraft:melon_slice",
+                    "minecraft:pink_dye");
 
     private GastroRecipeReachability() {}
 

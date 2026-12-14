@@ -2,10 +2,10 @@ package io.github.imazere.gastronomicon.machines;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
-import java.util.Set;
-
+import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
@@ -73,16 +73,16 @@ public final class ElectricKitchenChefLogic implements TickingMachine {
         if (foodId.isEmpty()) {
             return 1;
         }
-        Optional<SlimefunRecipe> recipe =
-                recipes.recipes().stream()
-                        .filter(r -> r.type().equals(recipeType) && r.result().equals(foodId.get()))
-                        .findFirst();
-        if (recipe.isEmpty()) {
-            return 1;
+        Optional<SlimefunRecipe> matched = Optional.empty();
+        for (RecipeType stationType : Machines.kitchenStationTypes()) {
+            Optional<SlimefunRecipe> candidate =
+                    GastroFilteredMenuProcessing.findRecipe(recipes, stationType, blockMenu, RECIPE_INPUT_SLOTS);
+            if (candidate.isPresent() && candidate.get().result().equals(foodId.get())) {
+                matched = candidate;
+                break;
+            }
         }
-        Optional<SlimefunRecipe> matched =
-                GastroFilteredMenuProcessing.findRecipe(recipes, recipeType, blockMenu, RECIPE_INPUT_SLOTS);
-        if (matched.isEmpty() || !matched.get().result().equals(foodId.get())) {
+        if (matched.isEmpty()) {
             return 1;
         }
         if (MenuProcessing.consumeAndProduce(blockMenu, matched.get(), 1)) {
