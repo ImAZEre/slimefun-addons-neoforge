@@ -148,46 +148,35 @@ public final class Trees {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(OAK_APPLE_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(OAK_APPLE, Foods.HARVEST_TREE, List.of(OAK_APPLE_SAPLING)));
         recipes.register(new SlimefunRecipe(OAK_APPLE_JUICE, Foods.JUICER, List.of(OAK_APPLE)));
         recipes.register(new SlimefunRecipe(OAK_APPLE_PIE, Foods.KITCHEN, List.of(OAK_APPLE)));
-        recipes.register(new SlimefunRecipe(COCONUT_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(COCONUT, Foods.HARVEST_TREE, List.of(COCONUT_SAPLING)));
         recipes.register(new SlimefunRecipe(COCONUT_MILK, Foods.JUICER, List.of(COCONUT)));
-        recipes.register(new SlimefunRecipe(CHERRY_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(CHERRY, Foods.HARVEST_TREE, List.of(CHERRY_SAPLING)));
         recipes.register(new SlimefunRecipe(CHERRY_JUICE, Foods.JUICER, List.of(CHERRY)));
         recipes.register(new SlimefunRecipe(CHERRY_PIE, Foods.KITCHEN, List.of(CHERRY)));
-        recipes.register(new SlimefunRecipe(POMEGRANATE_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(POMEGRANATE, Foods.HARVEST_TREE, List.of(POMEGRANATE_SAPLING)));
         recipes.register(new SlimefunRecipe(POMEGRANATE_JUICE, Foods.JUICER, List.of(POMEGRANATE)));
         recipes.register(new SlimefunRecipe(POMEGRANATE_PIE, Foods.KITCHEN, List.of(POMEGRANATE)));
-        recipes.register(new SlimefunRecipe(LEMON_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(LEMON, Foods.HARVEST_TREE, List.of(LEMON_SAPLING)));
         recipes.register(new SlimefunRecipe(LEMON_JUICE, Foods.JUICER, List.of(LEMON)));
         recipes.register(new SlimefunRecipe(LEMON_PIE, Foods.KITCHEN, List.of(LEMON)));
-        recipes.register(new SlimefunRecipe(PLUM_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(PLUM, Foods.HARVEST_TREE, List.of(PLUM_SAPLING)));
         recipes.register(new SlimefunRecipe(PLUM_JUICE, Foods.JUICER, List.of(PLUM)));
         recipes.register(new SlimefunRecipe(PLUM_PIE, Foods.KITCHEN, List.of(PLUM)));
-        recipes.register(new SlimefunRecipe(LIME_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(LIME, Foods.HARVEST_TREE, List.of(LIME_SAPLING)));
         recipes.register(new SlimefunRecipe(LIME_JUICE, Foods.JUICER, List.of(LIME)));
         recipes.register(new SlimefunRecipe(LIME_PIE, Foods.KITCHEN, List.of(LIME)));
-        recipes.register(new SlimefunRecipe(ORANGE_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(ORANGE, Foods.HARVEST_TREE, List.of(ORANGE_SAPLING)));
         recipes.register(new SlimefunRecipe(ORANGE_JUICE, Foods.JUICER, List.of(ORANGE)));
         recipes.register(new SlimefunRecipe(ORANGE_PIE, Foods.KITCHEN, List.of(ORANGE)));
-        recipes.register(new SlimefunRecipe(PEACH_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(PEACH, Foods.HARVEST_TREE, List.of(PEACH_SAPLING)));
         recipes.register(new SlimefunRecipe(PEACH_JUICE, Foods.JUICER, List.of(PEACH)));
         recipes.register(new SlimefunRecipe(PEACH_PIE, Foods.KITCHEN, List.of(PEACH)));
-        recipes.register(new SlimefunRecipe(PEAR_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(PEAR, Foods.HARVEST_TREE, List.of(PEAR_SAPLING)));
         recipes.register(new SlimefunRecipe(PEAR_JUICE, Foods.JUICER, List.of(PEAR)));
         recipes.register(new SlimefunRecipe(PEAR_PIE, Foods.KITCHEN, List.of(PEAR)));
-        recipes.register(new SlimefunRecipe(DRAGON_FRUIT_SAPLING, Foods.BREAKING_GRASS, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(DRAGON_FRUIT, Foods.HARVEST_TREE, List.of(DRAGON_FRUIT_SAPLING)));
         recipes.register(new SlimefunRecipe(DRAGON_FRUIT_JUICE, Foods.JUICER, List.of(DRAGON_FRUIT)));
         recipes.register(new SlimefunRecipe(DRAGON_FRUIT_PIE, Foods.KITCHEN, List.of(DRAGON_FRUIT)));
