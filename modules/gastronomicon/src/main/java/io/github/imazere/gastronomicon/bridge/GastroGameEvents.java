@@ -26,6 +26,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
 import io.github.imazere.gastronomicon.crops.CropGrowthTracker;
+import io.github.imazere.gastronomicon.crops.GastroCropHarvestDrops;
 import io.github.imazere.gastronomicon.crops.GastroHarvestMath;
 import io.github.imazere.gastronomicon.food.GastroProficiency;
 import io.github.imazere.gastronomicon.food.GastroUpstreamFoodEffects;
@@ -134,7 +135,9 @@ public final class GastroGameEvents {
         boolean mature = CropGrowthTracker.isMature(plant);
         int count =
                 GastroHarvestMath.cropDropCount(player.getMainHandItem(), 1 + level.getRandom().nextInt(2), mature);
-        dropSlimefunStack(level, pos, crop, count);
+        for (GastroCropHarvestDrops.Drop drop : GastroCropHarvestDrops.harvestDrops(crop, count)) {
+            dropSlimefunStack(level, pos, drop.id(), drop.count());
+        }
         CropGrowthTracker.clear(plant);
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         if (!player.getAbilities().instabuild) {

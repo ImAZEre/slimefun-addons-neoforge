@@ -20,7 +20,7 @@ public final class GastroWorldgenWiring {
             worldgen.registerPlant(
                     PlantFeatureDefinition.builder(crop)
                             .plantBlock(crop)
-                            .soilBlock("minecraft:farmland")
+                            .soilBlock("minecraft:grass_block")
                             .triesPerChunk(2)
                             .dimension("minecraft:overworld")
                             .biome("#minecraft:is_overworld")
