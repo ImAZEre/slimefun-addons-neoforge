@@ -1,5 +1,6 @@
 package io.github.imazere.fastmachines.content;
 
+import io.github.imazere.fastmachines.catalog.FastMachinesCatalogSeeds;
 import io.github.imazere.fastmachines.guide.FastMachinesGuide;
 import io.github.imazere.fastmachines.items.Machines;
 import io.github.imazere.fastmachines.items.Materials;
@@ -19,6 +20,7 @@ public final class FastMachinesContent {
     private FastMachinesContent() {}
 
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
+        FastMachinesCatalogSeeds.register(api);
         Machines.registerTypes(api.recipes());
         FastMachineRecipeTypes.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
