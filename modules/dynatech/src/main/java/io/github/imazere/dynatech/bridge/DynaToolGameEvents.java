@@ -73,14 +73,16 @@ public final class DynaToolGameEvents {
         if (!isWitherGolemBlock(golem, level)) {
             return;
         }
-        Entity skeleton =
-                BuiltInRegistries.ENTITY_TYPE
-                        .get(Identifier.parse("minecraft:wither_skeleton"))
-                        .create(level);
+        EntityType<?> type =
+                BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse("minecraft:wither_skeleton"));
+        if (type == null) {
+            return;
+        }
+        Entity skeleton = type.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         if (skeleton == null) {
             return;
         }
-        skeleton.moveTo(golem.getX() + 0.5, golem.getY() + 0.5, golem.getZ() + 0.5, 0, 0);
+        skeleton.snapTo(golem.getX() + 0.5, golem.getY() + 0.5, golem.getZ() + 0.5, 0, 0);
         level.addFreshEntity(skeleton);
         level.removeBlock(pumpkin, false);
         level.removeBlock(golem, false);
