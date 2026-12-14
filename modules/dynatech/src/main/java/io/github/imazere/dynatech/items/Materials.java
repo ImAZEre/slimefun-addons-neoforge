@@ -2,8 +2,12 @@ package io.github.imazere.dynatech.items;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import io.github.imazere.dynatech.DynaTech;
+import io.github.imazere.slimefun.api.geo.BiomeMap;
+import io.github.imazere.slimefun.api.geo.GeoResource;
+import io.github.imazere.slimefun.api.geo.GeoResourceRegistry;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -112,6 +116,21 @@ public final class Materials {
         bridge.registerBoundItem(items, item(MILK_BOTTLE, "Milk Bottle"));
         bridge.registerBoundItem(items, item(HONEY_BUCKET, "Honey Bucket"));
         bridge.registerBoundItem(items, item(POTION_BUCKET, "Potion Bucket"));
+    }
+
+    public static void registerGeo(GeoResourceRegistry geo) {
+        geo.register(new GeoResource(
+                "stardust_meteor",
+                "Stardust Meteor",
+                STARDUST_METEOR,
+                4,
+                true,
+                0,
+                0,
+                0,
+                new BiomeMap(Map.of(
+                        "minecraft:meadow", 16,
+                        "minecraft:badlands", 16))));
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {

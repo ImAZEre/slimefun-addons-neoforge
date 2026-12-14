@@ -5,11 +5,16 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import io.github.imazere.dynatech.items.Machines;
+import io.github.imazere.dynatech.items.UpstreamDynaResidual;
+import io.github.imazere.dynatech.network.DynaWirelessWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
+import io.github.imazere.slimefun.api.inventory.BlockMenu;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -17,6 +22,7 @@ import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 import io.github.imazere.slimefun.api.network.NetworkChannelType;
 import io.github.imazere.slimefun.api.network.WirelessEndpoint;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
 import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
@@ -39,13 +45,25 @@ public final class MachineBehaviors {
 
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    private final Map<String, FuelGeneratorLogic> fuelGenerators = new LinkedHashMap<>();
+    private final Map<String, EggMillLogic> eggMills = new LinkedHashMap<>();
+    private final Map<String, RecipeMachineLogic> recipeMachines = new LinkedHashMap<>();
+    private final Map<String, GrowthChamberLogic> growthChambers = new LinkedHashMap<>();
+    private final Map<String, MaterialHiveLogic> hives = new LinkedHashMap<>();
+    private final Map<String, AreaEffectLogic> areaEffects = new LinkedHashMap<>();
+    private final Map<String, BandaidManagerLogic> bandaids = new LinkedHashMap<>();
     private final Map<String, ConsumerLogic> consumers = new LinkedHashMap<>();
 
     private WaterMillLogic waterMill;
     private WindMillLogic windMill;
     private HydroTurbineLogic hydroTurbine;
-    private GrowthChamberLogic growthChamber;
-    private GrowthChamberLogic growthChamberMk2;
+    private WirelessChargerLogic wirelessCharger;
+    private WirelessTickLogic wirelessTick;
+
+    private final Map<String, MachineLocation> prototypeLocations = new LinkedHashMap<>();
+    private int nextPrototypeX;
+    private WorldEnvironmentView prototypeEnvironment =
+            new StaticWorldEnvironmentView("minecraft:overworld");
 
     public WaterMillLogic waterMill() {
         return waterMill;
@@ -60,19 +78,47 @@ public final class MachineBehaviors {
     }
 
     public GrowthChamberLogic growthChamber() {
-        return growthChamber;
+        return growthChambers.get("growth_chamber");
     }
 
     public GrowthChamberLogic growthChamberMk2() {
-        return growthChamberMk2;
+        return growthChambers.get("growth_chamber_mk2");
     }
 
     public GeneratorLogic generator(String key) {
         return generators.get(key);
     }
 
+    public FuelGeneratorLogic fuelGenerator(String key) {
+        return fuelGenerators.get(key);
+    }
+
+    public EggMillLogic eggMill(String key) {
+        return eggMills.get(key);
+    }
+
+    public RecipeMachineLogic recipeMachine(String key) {
+        return recipeMachines.get(key);
+    }
+
     public ConsumerLogic consumer(String key) {
         return consumers.get(key);
+    }
+
+    public Map<String, FuelGeneratorLogic> fuelGenerators() {
+        return Collections.unmodifiableMap(fuelGenerators);
+    }
+
+    public Map<String, EggMillLogic> eggMills() {
+        return Collections.unmodifiableMap(eggMills);
+    }
+
+    public Map<String, GrowthChamberLogic> growthChambers() {
+        return Collections.unmodifiableMap(growthChambers);
+    }
+
+    public Map<String, RecipeMachineLogic> recipeMachines() {
+        return Collections.unmodifiableMap(recipeMachines);
     }
 
     public Map<String, GeneratorLogic> generators() {
@@ -83,11 +129,19 @@ public final class MachineBehaviors {
         return Collections.unmodifiableMap(consumers);
     }
 
+    public WirelessChargerLogic wirelessCharger() {
+        return wirelessCharger;
+    }
+
+    public WirelessTickLogic wirelessTick() {
+        return wirelessTick;
+    }
+
     public List<Object> behaviors() {
         return Collections.unmodifiableList(behaviors);
     }
 
-    public static MachineBehaviors register(SlimefunApi api) {
+    public static MachineBehaviors register(SlimefunApi api, DynaWirelessWiring wiring) {
         MachineBehaviors pack = new MachineBehaviors();
 
         EnergyNode water = EnergyNode.create(EnergyNodeType.GENERATOR, WATER_MILL_CAPACITY);
@@ -95,140 +149,337 @@ public final class MachineBehaviors {
         pack.waterMill = new WaterMillLogic(water);
         api.ticker().register(pack.waterMill);
         pack.behaviors.add(pack.waterMill);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.WATER_MILL)
-                                .energy(EnergyNodeType.GENERATOR, WATER_MILL_CAPACITY)
-                                .logic(ctx ->
-                                        envMill(
-                                                ctx,
-                                                EnvironmentAwareMillLogic.Mode.WATER,
-                                                WaterMillLogic.ENERGY_PER_TICK))
-                                .build());
+        registerEnvMill(api, pack, Machines.WATER_MILL, WATER_MILL_CAPACITY, EnvironmentAwareMillLogic.Mode.WATER, WaterMillLogic.ENERGY_PER_TICK);
 
         EnergyNode wind = EnergyNode.create(EnergyNodeType.GENERATOR, WIND_MILL_CAPACITY);
         api.energy().addNode(wind);
         pack.windMill = new WindMillLogic(wind);
         api.ticker().register(pack.windMill);
         pack.behaviors.add(pack.windMill);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.WIND_MILL)
-                                .energy(EnergyNodeType.GENERATOR, WIND_MILL_CAPACITY)
-                                .logic(ctx ->
-                                        envMill(
-                                                ctx,
-                                                EnvironmentAwareMillLogic.Mode.WIND,
-                                                WindMillLogic.ENERGY_PER_TICK))
-                                .build());
+        registerEnvMill(api, pack, Machines.WIND_MILL, WIND_MILL_CAPACITY, EnvironmentAwareMillLogic.Mode.WIND, WindMillLogic.ENERGY_PER_TICK);
 
         EnergyNode hydro = EnergyNode.create(EnergyNodeType.GENERATOR, HYDRO_TURBINE_CAPACITY);
         api.energy().addNode(hydro);
         pack.hydroTurbine = new HydroTurbineLogic(hydro);
         api.ticker().register(pack.hydroTurbine);
         pack.behaviors.add(pack.hydroTurbine);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.HYDRO_TURBINE)
-                                .energy(EnergyNodeType.GENERATOR, HYDRO_TURBINE_CAPACITY)
-                                .logic(ctx ->
-                                        envMill(
-                                                ctx,
-                                                EnvironmentAwareMillLogic.Mode.HYDRO,
-                                                HydroTurbineLogic.ENERGY_PER_TICK))
-                                .build());
+        registerEnvMill(api, pack, Machines.HYDRO_TURBINE, HYDRO_TURBINE_CAPACITY, EnvironmentAwareMillLogic.Mode.HYDRO, HydroTurbineLogic.ENERGY_PER_TICK);
 
-        pack.addEnvGenerator(
-                api, Machines.WIND_MILL_2, WIND_MILL_2_CAPACITY, 64L, EnvironmentAwareMillLogic.Mode.WIND);
-        pack.addGenerator(api, Machines.EGG_MILL, EGG_MILL_CAPACITY, 16L);
-        pack.addGenerator(api, Machines.EGG_MILL_2, EGG_MILL_2_CAPACITY, 64L);
-        pack.addGenerator(api, Machines.CHIPPING_GENERATOR, CHIPPING_CAPACITY, 8L);
-        pack.addGenerator(api, Machines.CULINARY_GENERATOR, CULINARY_CAPACITY, 16L);
-        pack.addGenerator(api, Machines.STARDUST_REACTOR, STARDUST_CAPACITY, 1024L);
+        pack.addEnvGenerator(api, Machines.WIND_MILL_2, WIND_MILL_2_CAPACITY, 64L, EnvironmentAwareMillLogic.Mode.WIND);
+        pack.addEggMill(api, Machines.EGG_MILL, EGG_MILL_CAPACITY, 16L, true);
+        pack.addEggMill(api, Machines.EGG_MILL_2, EGG_MILL_2_CAPACITY, 64L, false);
 
-        EnergyNode growth = EnergyNode.create(EnergyNodeType.CONSUMER, GROWTH_CHAMBER_CAPACITY);
-        api.energy().addNode(growth);
-        pack.growthChamber = GrowthChamberLogic.mk1(growth);
-        api.ticker().register(pack.growthChamber);
-        pack.behaviors.add(pack.growthChamber);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.GROWTH_CHAMBER)
-                                .energy(EnergyNodeType.CONSUMER, GROWTH_CHAMBER_CAPACITY)
-                                .logic(ctx -> GrowthChamberLogic.mk1(requireEnergy(ctx)))
-                                .build());
+        pack.addFuelGenerator(api, Machines.CULINARY_GENERATOR, CULINARY_CAPACITY, 16L, FuelGeneratorLogic::culinary);
+        pack.addFuelGenerator(api, Machines.CHIPPING_GENERATOR, CHIPPING_CAPACITY, 8L, FuelGeneratorLogic::chipping);
+        pack.addFuelGenerator(api, Machines.STARDUST_REACTOR, STARDUST_CAPACITY, 1024L, FuelGeneratorLogic::stardust);
 
-        EnergyNode growthMk2 = EnergyNode.create(EnergyNodeType.CONSUMER, GROWTH_CHAMBER_MK2_CAPACITY);
-        api.energy().addNode(growthMk2);
-        pack.growthChamberMk2 = GrowthChamberLogic.mk2(growthMk2);
-        api.ticker().register(pack.growthChamberMk2);
-        pack.behaviors.add(pack.growthChamberMk2);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.GROWTH_CHAMBER_MK2)
-                                .energy(EnergyNodeType.CONSUMER, GROWTH_CHAMBER_MK2_CAPACITY)
-                                .logic(ctx -> GrowthChamberLogic.mk2(requireEnergy(ctx)))
-                                .build());
+        pack.addGrowth(
+                api,
+                Machines.GROWTH_CHAMBER,
+                GROWTH_CHAMBER_CAPACITY,
+                (node, a, menu) -> GrowthChamberLogic.mk1(node, a.recipes(), menu));
+        pack.addGrowth(
+                api,
+                Machines.GROWTH_CHAMBER_MK2,
+                GROWTH_CHAMBER_MK2_CAPACITY,
+                (node, a, menu) -> GrowthChamberLogic.mk2(node, a.recipes(), menu));
+        pack.addGrowth(
+                api,
+                Machines.GROWTH_CHAMBER_OCEAN,
+                GROWTH_CHAMBER_CAPACITY,
+                (node, a, menu) -> GrowthChamberLogic.mk1Ocean(node, a.recipes(), menu));
+        pack.addGrowth(
+                api,
+                Machines.GROWTH_CHAMBER_NETHER,
+                GROWTH_CHAMBER_CAPACITY,
+                (node, a, menu) -> GrowthChamberLogic.mk1Nether(node, a.recipes(), menu));
+        pack.addGrowth(
+                api,
+                Machines.GROWTH_CHAMBER_END,
+                GROWTH_CHAMBER_CAPACITY,
+                (node, a, menu) -> GrowthChamberLogic.mk1End(node, a.recipes(), menu));
+        pack.addGrowth(
+                api,
+                Machines.GROWTH_CHAMBER_MK2_OCEAN,
+                GROWTH_CHAMBER_MK2_CAPACITY,
+                (node, a, menu) -> GrowthChamberLogic.mk2Ocean(node, a.recipes(), menu));
+        pack.addGrowth(
+                api,
+                Machines.GROWTH_CHAMBER_MK2_NETHER,
+                GROWTH_CHAMBER_MK2_CAPACITY,
+                (node, a, menu) -> GrowthChamberLogic.mk2Nether(node, a.recipes(), menu));
+        pack.addGrowth(
+                api,
+                Machines.GROWTH_CHAMBER_MK2_END,
+                GROWTH_CHAMBER_MK2_CAPACITY,
+                (node, a, menu) -> GrowthChamberLogic.mk2End(node, a.recipes(), menu));
 
-        pack.addConsumer(api, Machines.GROWTH_CHAMBER_OCEAN, GROWTH_CHAMBER_CAPACITY, 32L, 20);
-        pack.addConsumer(api, Machines.GROWTH_CHAMBER_NETHER, GROWTH_CHAMBER_CAPACITY, 32L, 20);
-        pack.addConsumer(api, Machines.GROWTH_CHAMBER_END, GROWTH_CHAMBER_CAPACITY, 32L, 20);
-        pack.addConsumer(api, Machines.GROWTH_CHAMBER_MK2_OCEAN, GROWTH_CHAMBER_MK2_CAPACITY, 48L, 10);
-        pack.addConsumer(api, Machines.GROWTH_CHAMBER_MK2_NETHER, GROWTH_CHAMBER_MK2_CAPACITY, 48L, 10);
-        pack.addConsumer(api, Machines.GROWTH_CHAMBER_MK2_END, GROWTH_CHAMBER_MK2_CAPACITY, 48L, 10);
+        pack.addHive(api, Machines.MATERIAL_HIVE, MACHINE_CAPACITY, 64L);
+        pack.addRecipeMachine(api, Machines.COAL_COKE_OVEN, 1_024L, 16L, 20, RecipeMachineLogic.COKE_OVEN);
+        pack.addRecipeMachine(api, Machines.AUTO_KITCHEN, 1_024L, 16L, 20, RecipeMachineLogic.AUTO_KITCHEN);
+        pack.addRecipeMachine(api, Machines.KITCHEN_AUTO_CRAFTER, 1_024L, 32L, 20, RecipeMachineLogic.KITCHEN_CRAFTER);
+        pack.addRecipeMachine(api, Machines.ORECHID, 16_384L, 64L, 40, UpstreamDynaResidual.ORECHID_TYPE);
+        pack.addRecipeMachine(api, Machines.PETAL_APOTHECARY, 512L, 8L, 20, RecipeMachineLogic.PETAL_APOTHECARY);
+        pack.addRecipeMachine(api, Machines.SEED_PLUCKER, 1_024L, 16L, 20, RecipeMachineLogic.SEED_PLUCKER);
 
-        pack.addConsumer(api, Machines.MATERIAL_HIVE, MACHINE_CAPACITY, 64L, 40);
-        pack.addConsumer(api, Machines.COAL_COKE_OVEN, 1_024L, 16L, 20);
-        pack.addConsumer(api, Machines.AUTO_KITCHEN, 1_024L, 16L, 20);
-        pack.addConsumer(api, Machines.KITCHEN_AUTO_CRAFTER, 1_024L, 32L, 20);
-        pack.addConsumer(api, Machines.ANTIGRAVITY_BUBBLE, 1_024L, 32L, 10);
-        pack.addConsumer(api, Machines.WEATHER_CONTROLLER, 512L, 32L, 40);
-        pack.addConsumer(api, Machines.POTION_SPRINKLER, 512L, 16L, 20);
-        pack.addConsumer(api, Machines.BARBED_WIRE, 256L, 8L, 10);
-        pack.addConsumer(api, Machines.SEED_PLUCKER, 1_024L, 16L, 20);
-        pack.addConsumer(api, Machines.BANDAID_MANAGER, 1_024L, 16L, 20);
-        pack.addConsumer(api, Machines.ORECHID, 16_384L, 64L, 40);
-        pack.addConsumer(api, Machines.EXTERNAL_HEATER, 2_048L, 32L, 10);
-        pack.addConsumer(api, Machines.PETAL_APOTHECARY, 512L, 8L, 20);
-        pack.addWirelessCharger(api, Machines.WIRELESS_CHARGER, 1_024L, 16L, 10);
+        pack.addAreaEffect(api, Machines.WEATHER_CONTROLLER, 512L, 32L, 40, AreaEffectLogic.Kind.WEATHER, 4);
+        pack.addAreaEffect(api, Machines.ANTIGRAVITY_BUBBLE, 1_024L, 32L, 10, AreaEffectLogic.Kind.ANTIGRAVITY, -1);
+        pack.addAreaEffect(api, Machines.POTION_SPRINKLER, 512L, 16L, 20, AreaEffectLogic.Kind.POTION_SPRINKLER, -1);
+        pack.addAreaEffect(api, Machines.BARBED_WIRE, 256L, 8L, 10, AreaEffectLogic.Kind.BARBED_WIRE, -1);
+        pack.addAreaEffect(api, Machines.EXTERNAL_HEATER, 2_048L, 32L, 10, AreaEffectLogic.Kind.EXTERNAL_HEATER, -1);
+
+        pack.addBandaid(api, Machines.BANDAID_MANAGER, 1_024L, 16L, 20);
+        pack.addWirelessCharger(api, wiring, Machines.WIRELESS_CHARGER, 1_024L, 16L, 10);
+
+        pack.wirelessTick = new WirelessTickLogic(wiring, 64L);
+        api.ticker().register(pack.wirelessTick);
+        pack.behaviors.add(pack.wirelessTick);
 
         return pack;
     }
 
-    private void addWirelessCharger(
-            SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick, int ticksPerCycle) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+    @FunctionalInterface
+    private interface GrowthFactory {
+        GrowthChamberLogic create(EnergyNode energy, SlimefunApi api, java.util.function.Supplier<Optional<BlockMenu>> menu);
+    }
+
+    @FunctionalInterface
+    private interface FuelFactory {
+        FuelGeneratorLogic create(EnergyNode energy, java.util.function.Supplier<Optional<BlockMenu>> menu);
+    }
+
+    private void addFuelGenerator(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            FuelFactory factory) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
         api.energy().addNode(node);
-        ConsumerLogic logic = new ConsumerLogic(node, energyPerTick, ticksPerCycle);
+        MachineLocation demo = nextPrototype();
+        FuelGeneratorLogic logic = factory.create(node, () -> api.menus().get(demo));
         api.ticker().register(logic);
-        consumers.put(id.path(), logic);
+        fuelGenerators.put(id.path(), logic);
         behaviors.add(logic);
 
-        final long ept = energyPerTick;
-        final int tpc = ticksPerCycle;
+        final FuelFactory fact = factory;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx ->
+                                        fact.create(requireEnergy(ctx), () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addEggMill(
+            SlimefunApi api, SlimefunItemId id, long capacity, long ept, boolean mk1) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        EggMillLogic logic =
+                mk1
+                        ? EggMillLogic.mk1(node, eggSupplier(api, demo))
+                        : EggMillLogic.mk2(node, eggSupplier(api, demo));
+        api.ticker().register(logic);
+        eggMills.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final boolean tierMk1 = mk1;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx ->
+                                        tierMk1
+                                                ? EggMillLogic.mk1(
+                                                        requireEnergy(ctx), eggSupplier(api, ctx.location()))
+                                                : EggMillLogic.mk2(
+                                                        requireEnergy(ctx), eggSupplier(api, ctx.location())))
+                                .build());
+    }
+
+    private void addGrowth(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            GrowthFactory factory) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        GrowthChamberLogic logic = factory.create(node, api, () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        growthChambers.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final GrowthFactory fact = factory;
+        final long cap = capacity;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, cap)
+                                .logic(ctx ->
+                                        fact.create(requireEnergy(ctx), api, () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addHive(SlimefunApi api, SlimefunItemId id, long capacity, long ept) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        MaterialHiveLogic logic = new MaterialHiveLogic(node, ept, () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        hives.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long perTick = ept;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new MaterialHiveLogic(
+                                                requireEnergy(ctx), perTick, () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addRecipeMachine(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long ept,
+            int tpc,
+            io.github.imazere.slimefun.api.recipe.RecipeType recipeType) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        RecipeMachineLogic logic =
+                new RecipeMachineLogic(
+                        id.path(),
+                        node,
+                        ept,
+                        tpc,
+                        api.recipes(),
+                        recipeType,
+                        () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        recipeMachines.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long energyPerTick = ept;
+        final int ticksPerCycle = tpc;
+        final io.github.imazere.slimefun.api.recipe.RecipeType type = recipeType;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new RecipeMachineLogic(
+                                                id.path(),
+                                                requireEnergy(ctx),
+                                                energyPerTick,
+                                                ticksPerCycle,
+                                                api.recipes(),
+                                                type,
+                                                () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addAreaEffect(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long ept,
+            int tpc,
+            AreaEffectLogic.Kind kind,
+            int weatherSlot) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        AreaEffectLogic logic =
+                new AreaEffectLogic(
+                        id.path(),
+                        kind,
+                        node,
+                        ept,
+                        tpc,
+                        () -> api.menus().get(demo),
+                        () -> prototypeEnvironment,
+                        weatherSlot);
+        api.ticker().register(logic);
+        areaEffects.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final AreaEffectLogic.Kind effectKind = kind;
+        final int slot = weatherSlot;
+        final long perTick = ept;
+        final int cycle = tpc;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new AreaEffectLogic(
+                                                id.path(),
+                                                effectKind,
+                                                requireEnergy(ctx),
+                                                perTick,
+                                                cycle,
+                                                () -> api.menus().get(ctx.location()),
+                                                () ->
+                                                        ctx.environment()
+                                                                .orElse(new StaticWorldEnvironmentView("minecraft:overworld")),
+                                                slot))
+                                .build());
+    }
+
+    private void addBandaid(SlimefunApi api, SlimefunItemId id, long capacity, long ept, int tpc) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        BandaidManagerLogic logic =
+                new BandaidManagerLogic(node, ept, tpc, () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        bandaids.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long perTick = ept;
+        final int cycle = tpc;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new BandaidManagerLogic(
+                                                requireEnergy(ctx),
+                                                perTick,
+                                                cycle,
+                                                () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addWirelessCharger(
+            SlimefunApi api,
+            DynaWirelessWiring wiring,
+            SlimefunItemId id,
+            long capacity,
+            long ept,
+            int tpc) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        wirelessCharger = new WirelessChargerLogic(node, ept, tpc, wiring);
+        api.ticker().register(wirelessCharger);
+        behaviors.add(wirelessCharger);
+
+        final long perTick = ept;
+        final int cycle = tpc;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
                                 .wireless(NetworkChannelType.ENERGY, WirelessEndpoint.Role.BIDIRECTIONAL)
-                                .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
-                                .build());
-    }
-
-    private void addGenerator(SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
-        api.energy().addNode(node);
-        GeneratorLogic logic = new GeneratorLogic(node, energyPerTick);
-        api.ticker().register(logic);
-        generators.put(id.path(), logic);
-        behaviors.add(logic);
-
-        final long ept = energyPerTick;
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.GENERATOR, capacity)
-                                .logic(ctx -> new GeneratorLogic(requireEnergy(ctx), ept))
+                                .logic(ctx ->
+                                        new WirelessChargerLogic(requireEnergy(ctx), perTick, cycle, wiring))
                                 .build());
     }
 
@@ -255,29 +506,24 @@ public final class MachineBehaviors {
                                 .build());
     }
 
-    private void addConsumer(
-            SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick, int ticksPerCycle) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
-        api.energy().addNode(node);
-        ConsumerLogic logic = new ConsumerLogic(node, energyPerTick, ticksPerCycle);
-        api.ticker().register(logic);
-        consumers.put(id.path(), logic);
-        behaviors.add(logic);
-
-        final long ept = energyPerTick;
-        final int tpc = ticksPerCycle;
+    private static void registerEnvMill(
+            SlimefunApi api,
+            MachineBehaviors pack,
+            SlimefunItemId id,
+            long capacity,
+            EnvironmentAwareMillLogic.Mode mode,
+            long baseEnergy) {
+        final long cap = capacity;
+        final EnvironmentAwareMillLogic.Mode millMode = mode;
+        final long ept = baseEnergy;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.CONSUMER, capacity)
-                                .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
+                                .energy(EnergyNodeType.GENERATOR, cap)
+                                .logic(ctx -> envMill(ctx, millMode, ept))
                                 .build());
     }
 
-    /**
-     * Place→BE factory: requires a live {@link WorldEnvironmentView} from core
-     * {@link PlacedMachineContext#requireEnvironment()}.
-     */
     static TickingMachine envMill(
             PlacedMachineContext ctx, EnvironmentAwareMillLogic.Mode mode, long baseEnergy) {
         WorldEnvironmentView env = ctx.requireEnvironment();
@@ -286,6 +532,23 @@ public final class MachineBehaviors {
         int y = loc.y().orElse(64);
         int z = loc.z().orElse(0);
         return new EnvironmentAwareMillLogic(requireEnergy(ctx), env, x, y, z, mode, baseEnergy);
+    }
+
+    private static java.util.function.BooleanSupplier eggSupplier(SlimefunApi api, MachineLocation loc) {
+        return () ->
+                api.menus()
+                        .get(loc)
+                        .map(menu -> menu.get(13))
+                        .flatMap(LogicalItemStack::vanillaItemId)
+                        .filter(EggMillLogic.DRAGON_EGG_BLOCK::equals)
+                        .isPresent();
+    }
+
+    private MachineLocation nextPrototype() {
+        MachineLocation loc = MachineLocation.of("dynatech", nextPrototypeX, 64, 0);
+        nextPrototypeX += 2;
+        prototypeLocations.put(loc.dimension() + ":" + loc.x().orElse(0), loc);
+        return loc;
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

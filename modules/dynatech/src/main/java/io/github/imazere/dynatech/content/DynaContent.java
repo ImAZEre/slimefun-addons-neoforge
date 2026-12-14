@@ -7,8 +7,11 @@ import io.github.imazere.dynatech.items.Materials;
 import io.github.imazere.dynatech.items.Tools;
 import io.github.imazere.dynatech.items.UpstreamDynaResidual;
 import io.github.imazere.dynatech.listeners.DynaListeners;
+import io.github.imazere.dynatech.machines.GrowthChamberLogic;
 import io.github.imazere.dynatech.machines.MachineBehaviors;
+import io.github.imazere.dynatech.machines.RecipeMachineLogic;
 import io.github.imazere.dynatech.menu.DynaMenus;
+import io.github.imazere.dynatech.multiblock.WitherGolemMultiblock;
 import io.github.imazere.dynatech.network.DynaWirelessWiring;
 import io.github.imazere.dynatech.world.DynaEnvironmentWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -31,14 +34,19 @@ public final class DynaContent {
         Tools.registerRecipes(api.recipes());
         UpstreamDynaResidual.registerRecipes(api.recipes());
 
+        GrowthChamberLogic.registerDefaultRecipes(api.recipes());
+        RecipeMachineLogic.registerDefaultRecipes(api.recipes());
+        Materials.registerGeo(api.geo());
+
         DynaMenus.register(api.menus());
         DynaGuide.register(api.guide());
         DynaFluidWiring.register(api);
         DynaListeners.register(api.listeners(), api.guide());
         DynaEnvironmentWiring.register(api);
-        DynaWirelessWiring.register(api);
+        DynaWirelessWiring wiring = DynaWirelessWiring.register(api);
+        WitherGolemMultiblock.register(api.multiblocks());
 
-        return MachineBehaviors.register(api);
+        return MachineBehaviors.register(api, wiring);
     }
 
     /** Expected slimefun item count for the full catalog (materials + machines + tools). */
