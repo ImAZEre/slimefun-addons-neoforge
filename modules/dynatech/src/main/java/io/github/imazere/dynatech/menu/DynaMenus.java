@@ -115,6 +115,27 @@ public final class DynaMenus {
                         .inputSlots(4)
                         .build());
         menus.registerPreset(
+                BlockMenuPreset.builder(Machines.ANTIGRAVITY_BUBBLE)
+                        .title("Antigravity Bubble")
+                        .rows(3)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.POTION_SPRINKLER)
+                        .title("Potion Sprinkler")
+                        .rows(3)
+                        .inputSlots(13)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.BARBED_WIRE)
+                        .title("Barbed Wire")
+                        .rows(3)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.EXTERNAL_HEATER)
+                        .title("External Heater")
+                        .rows(3)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.BANDAID_MANAGER)
                         .title("Item Band Manager")
                         .rows(3)
