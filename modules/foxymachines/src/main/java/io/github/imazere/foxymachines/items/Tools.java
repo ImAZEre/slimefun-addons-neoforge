@@ -1,15 +1,10 @@
 package io.github.imazere.foxymachines.items;
 
-import java.util.Collections;
-import java.util.List;
-
 import io.github.imazere.foxymachines.FoxyMachines;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
-import io.github.imazere.slimefun.api.recipe.RecipeType;
-import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 public final class Tools {
@@ -42,17 +37,7 @@ public final class Tools {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(ELECTRIC_WIND_STAFF, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.WIRELESS_TRANSMITTER)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_FIRE_STAFF, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.MAGMA_ESSENCE)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_FIRE_STAFF_II, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(ELECTRIC_FIRE_STAFF, Materials.MAGIC_LUMP_5)));
-        recipes.register(new SlimefunRecipe(POSEIDONS_FISHING_ROD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.POSEIDONS_BLESSING)));
-        recipes.register(new SlimefunRecipe(BERRY_BUSH_TRIMMER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.SWEET_INGOT)));
-        recipes.register(new SlimefunRecipe(REMOTE_CONTROLLER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Machines.FORCEFIELD_ENGINE)));
-        recipes.register(new SlimefunRecipe(GHOST_BLOCK_REMOVER, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(POSITION_SELECTOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FILL_WAND, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(POSITION_SELECTOR)));
-        recipes.register(new SlimefunRecipe(SPONGE_WAND, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.COMPRESSED_SPONGE, POSITION_SELECTOR)));
-        recipes.register(new SlimefunRecipe(UNBREAKABLE_RUNE, RecipeType.NULL, Collections.emptyList()));
+        // Upstream crafts: {@link FoxyUpstreamRecipes}.
     }
 
     private static SlimefunItemId id(String path) {
