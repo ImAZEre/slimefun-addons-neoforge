@@ -41,9 +41,20 @@ public final class FnGemGameEvents {
         }
         String path = mainId.get().path();
 
-        if (UpstreamFnDeepen.allGemIds().contains(mainId.get()) || UpstreamFnDeepen.allRuneIds().contains(mainId.get())) {
+        if (UpstreamFnDeepen.allRuneIds().contains(mainId.get())) {
+            if (!off.isEmpty()
+                    && io.github.imazere.fnamplifications.tools.gem.FnGemSocketRules.isHumanoidArmor(off)
+                    && FnGemSockets.addSocket(off, path, player)) {
+                main.shrink(1);
+                player.setItemInHand(InteractionHand.OFF_HAND, off);
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
+            }
+            return;
+        }
+        if (UpstreamFnDeepen.allGemIds().contains(mainId.get())) {
             if (!off.isEmpty() && !FnGemSockets.isDisplayOrUtilityGem(path)) {
-                if (FnGemSockets.addSocket(off, path)) {
+                if (FnGemSockets.addSocket(off, path, player)) {
                     FnGemSockets.setTier(off, Math.max(FnGemSockets.tier(off), FnGemSockets.tier(main)));
                     if ("fn_gem_retaliate".equals(path) && FnGemUpstreamHandlers.hasThrowGem(off)) {
                         off.set(FnModDataComponents.GEM_RETURN_WEAPON.get(), true);
@@ -58,11 +69,17 @@ public final class FnGemGameEvents {
         }
 
         if (path.contains("unbind") && path.startsWith("fn_gem_")) {
-            if (!off.isEmpty() && FnGemSockets.removeLastSocket(off)) {
-                main.shrink(1);
-                player.setItemInHand(InteractionHand.OFF_HAND, off);
-                event.setCanceled(true);
-                event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
+            if (!off.isEmpty()) {
+                var removed = FnGemSockets.removeLastSocketReturning(off);
+                if (removed.isPresent()) {
+                    if (player.getRandom().nextFloat() < unbindSuccessChance(path)) {
+                        giveGem(player, removed.get(), Math.max(1, FnGemSockets.tier(off)));
+                    }
+                    main.shrink(1);
+                    player.setItemInHand(InteractionHand.OFF_HAND, off);
+                    event.setCanceled(true);
+                    event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
+                }
             }
             return;
         }
@@ -87,6 +104,24 @@ public final class FnGemGameEvents {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
         }
+    }
+
+    private static float unbindSuccessChance(String unbindPath) {
+        return switch (unbindPath) {
+            case "fn_gem_precious_unbind" -> 1.0f;
+            case "fn_gem_flawless_unbind" -> 0.85f;
+            case "fn_gem_damaged_unbind" -> 0.65f;
+            case "fn_gem_blemished_unbind" -> 0.45f;
+            default -> 0.5f;
+        };
+    }
+
+    private static void giveGem(ServerPlayer player, String gemPath, int tier) {
+        SlimefunItemId id = new SlimefunItemId(FNAmplifications.MOD_ID, gemPath);
+        ItemStack stack = LogicalItemStackBridge.toItemStack(
+                io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofSlimefun(id, 1));
+        FnGemSockets.setTier(stack, tier);
+        player.getInventory().add(stack);
     }
 
     private static boolean isGemOrRune(ItemStack stack) {

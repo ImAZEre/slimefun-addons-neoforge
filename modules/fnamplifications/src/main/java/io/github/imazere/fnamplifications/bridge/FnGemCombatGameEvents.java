@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import io.github.imazere.fnamplifications.FNAmplifications;
 import io.github.imazere.fnamplifications.tools.gem.FnGemCombatEffects;
@@ -20,6 +21,13 @@ import io.github.imazere.fnamplifications.tools.gem.FnGemUpstreamHandlers;
 @EventBusSubscriber(modid = FNAmplifications.MOD_ID)
 public final class FnGemCombatGameEvents {
     private FnGemCombatGameEvents() {}
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && !player.level().isClientSide()) {
+            FnGemUpstreamHandlers.tickSmokeCriminal(player);
+        }
+    }
 
     @SubscribeEvent
     public static void onDamage(LivingIncomingDamageEvent event) {

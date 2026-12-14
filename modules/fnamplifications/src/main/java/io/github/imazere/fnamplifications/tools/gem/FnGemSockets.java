@@ -39,7 +39,17 @@ public final class FnGemSockets {
     }
 
     public static boolean addSocket(ItemStack gear, String gemPath) {
+        return addSocket(gear, gemPath, null);
+    }
+
+    public static boolean addSocket(ItemStack gear, String gemPath, net.minecraft.world.entity.player.Player player) {
         if (gear.isEmpty() || gemPath == null || gemPath.isBlank()) {
+            return false;
+        }
+        if (player != null && !FnGemSocketRules.canSocket(gear, gemPath, player)) {
+            return false;
+        }
+        if (FnGemSockets.isRunePath(gemPath) && isWeapon(gear)) {
             return false;
         }
         List<String> paths = new ArrayList<>(socketedPaths(gear));
@@ -52,17 +62,25 @@ public final class FnGemSockets {
     }
 
     public static boolean removeLastSocket(ItemStack gear) {
+        return removeLastSocketReturning(gear).isPresent();
+    }
+
+    public static java.util.Optional<String> removeLastSocketReturning(ItemStack gear) {
         List<String> paths = new ArrayList<>(socketedPaths(gear));
         if (paths.isEmpty()) {
-            return false;
+            return java.util.Optional.empty();
         }
-        paths.remove(paths.size() - 1);
+        String removed = paths.remove(paths.size() - 1);
         if (paths.isEmpty()) {
             gear.remove(FnModDataComponents.GEM_SOCKETS.get());
         } else {
             gear.set(FnModDataComponents.GEM_SOCKETS.get(), String.join(",", paths));
         }
-        return true;
+        return java.util.Optional.of(removed);
+    }
+
+    private static boolean isWeapon(ItemStack stack) {
+        return FnGemUpstreamHandlers.isSword(stack) || FnGemUpstreamHandlers.isAxe(stack);
     }
 
     public static boolean isDisplayOrUtilityGem(String path) {

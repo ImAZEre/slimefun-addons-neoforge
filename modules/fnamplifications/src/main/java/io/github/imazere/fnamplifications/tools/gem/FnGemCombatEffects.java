@@ -11,7 +11,6 @@ public final class FnGemCombatEffects {
     public static void onAttackerHit(
             LivingEntity attacker, LivingEntity target, String gemPath, int tier, float baseDamage) {
         if ("fn_gem_loot".equals(gemPath)) {
-            // Documented residual: upstream Vault transfer; core has no economy API.
             return;
         }
         FnGemUpstreamHandlers.onAttackerHit(attacker, target, gemPath, tier, baseDamage);
