@@ -5,6 +5,7 @@ import io.github.imazere.fastmachines.items.Machines;
 import io.github.imazere.fastmachines.items.Materials;
 import io.github.imazere.fastmachines.items.UpstreamFastMachines;
 import io.github.imazere.fastmachines.listeners.FastMachinesListeners;
+import io.github.imazere.fastmachines.machines.FastMachineRecipeTypes;
 import io.github.imazere.fastmachines.machines.MachineBehaviors;
 import io.github.imazere.fastmachines.menu.FastMachinesMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -19,11 +20,13 @@ public final class FastMachinesContent {
 
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
+        FastMachineRecipeTypes.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
         UpstreamFastMachines.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes(), api.catalog());
         UpstreamFastMachines.registerRecipes(api.recipes(), api.catalog());
+        FastMachineRecipeTypes.registerDisplaySamples(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
 
         FastMachinesMenus.register(api.menus());
