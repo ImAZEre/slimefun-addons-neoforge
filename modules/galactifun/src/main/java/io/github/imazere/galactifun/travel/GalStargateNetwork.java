@@ -18,10 +18,15 @@ public final class GalStargateNetwork {
     public void cycleAddress(UUID playerId) {
         List<String> keys = new ArrayList<>(endpoints.keySet());
         if (keys.isEmpty()) {
-            playerAddress.put(playerId, "1");
+            for (int i = 1; i <= 9; i++) {
+                keys.add(Integer.toString(i));
+            }
+        }
+        String current = playerAddress.get(playerId);
+        if (current == null) {
+            playerAddress.put(playerId, keys.getFirst());
             return;
         }
-        String current = playerAddress.getOrDefault(playerId, keys.getFirst());
         int index = keys.indexOf(current);
         if (index < 0) {
             index = 0;

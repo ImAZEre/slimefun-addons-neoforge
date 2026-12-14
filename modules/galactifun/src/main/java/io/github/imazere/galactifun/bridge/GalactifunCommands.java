@@ -120,12 +120,13 @@ public final class GalactifunCommands {
             ctx.getSource().sendFailure(Component.literal("Dimension not loaded."));
             return 0;
         }
-        BlockPos spawn = GalLandingPositions.resolve(level, planet.get().dimensionId());
+        GalLandingPositions.Landing spawn =
+                GalLandingPositions.resolve(level, planet.get().dimensionId());
         player.teleportTo(
                 level,
-                spawn.getX() + 0.5,
-                spawn.getY(),
-                spawn.getZ() + 0.5,
+                spawn.feet().getX() + 0.5,
+                spawn.feet().getY(),
+                spawn.feet().getZ() + 0.5,
                 Set.of(),
                 player.getYRot(),
                 player.getXRot(),

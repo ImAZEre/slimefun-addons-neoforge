@@ -7,7 +7,10 @@ import io.github.imazere.galactifun.GalactifunRuntime;
 import io.github.imazere.galactifun.items.Materials;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.RocketsAndSuits;
+import io.github.imazere.galactifun.atmosphere.GalSpaceSuitUpgrades;
 import io.github.imazere.galactifun.machines.GalForcefieldGeneratorLogic;
+import io.github.imazere.galactifun.travel.GalLandingHatchFx;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -58,9 +61,11 @@ public final class GalToolBehaviors {
         listeners.onItemUse(RocketsAndSuits.ROCKET_TIER_THREE, ctx -> onRocket(guide, ctx));
         listeners.onItemUse(RocketsAndSuits.ION_ROCKET, ctx -> onRocket(guide, ctx));
 
-        listeners.onItemUse(RocketsAndSuits.HEAT_RESISTANCE_UPGRADE, ctx -> ctx.hasTargetBlock());
-        listeners.onItemUse(RocketsAndSuits.COLD_RESISTANCE_UPGRADE, ctx -> ctx.hasTargetBlock());
-        listeners.onItemUse(RocketsAndSuits.RADIATION_RESISTANCE_UPGRADE, ctx -> ctx.hasTargetBlock());
+        listeners.onItemUse(RocketsAndSuits.HEAT_RESISTANCE_UPGRADE, ctx -> applyUpgrade(ctx, RocketsAndSuits.HEAT_RESISTANCE_UPGRADE));
+        listeners.onItemUse(RocketsAndSuits.COLD_RESISTANCE_UPGRADE, ctx -> applyUpgrade(ctx, RocketsAndSuits.COLD_RESISTANCE_UPGRADE));
+        listeners.onItemUse(
+                RocketsAndSuits.RADIATION_RESISTANCE_UPGRADE,
+                ctx -> applyUpgrade(ctx, RocketsAndSuits.RADIATION_RESISTANCE_UPGRADE));
 
         listeners.onItemUse(Materials.ION_ENGINE, ctx -> true);
         listeners.onItemUse(Materials.ROCKET_ENGINE, ctx -> true);
@@ -79,7 +84,25 @@ public final class GalToolBehaviors {
             }
             return true;
         });
-        listeners.onBlockInteract(Machines.LANDING_HATCH, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.LANDING_HATCH,
+                ctx -> {
+                    var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+                    if (server == null) {
+                        return false;
+                    }
+                    var player = server.getPlayerList().getPlayer(ctx.playerId());
+                    if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
+                        return false;
+                    }
+                    if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+                        return false;
+                    }
+                    sp.sendSystemMessage(
+                            net.minecraft.network.chat.Component.literal("Landing hatch standby — ready for rocket arrival."));
+                    GalLandingHatchFx.pulseOpen(level, new net.minecraft.core.BlockPos(ctx.x(), ctx.y(), ctx.z()));
+                    return true;
+                });
         listeners.onBlockInteract(Machines.AUTOMATIC_DOOR, ctx -> true);
         listeners.onBlockInteract(
                 Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR,
@@ -114,6 +137,21 @@ public final class GalToolBehaviors {
                             })
                             .orElse(false);
                 });
+    }
+
+    private static boolean applyUpgrade(ItemUseContext ctx, SlimefunItemId upgradeId) {
+        if (!ctx.mainHand()) {
+            return false;
+        }
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return false;
+        }
+        var player = server.getPlayerList().getPlayer(ctx.playerId());
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            return GalSpaceSuitUpgrades.tryApplyHeldUpgrade(sp, upgradeId);
+        }
+        return false;
     }
 
     private static boolean onSuitPiece(ItemUseContext ctx) {

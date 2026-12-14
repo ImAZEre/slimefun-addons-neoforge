@@ -25,7 +25,12 @@ public final class GalAlienCatalog {
                     alien("firestorm", "galactifun:io", "minecraft:blaze", List.of(new Drop(Materials.VOLCANIC_INGOT, 1, 2)), 10),
                     alien("mutant_creeper", "galactifun:moon", "minecraft:creeper", List.of(new Drop(Materials.MUNPOWDER, 1, 2)), 5),
                     alien("moon_cow", "galactifun:moon", "minecraft:cow", List.of(new Drop(Materials.MOON_CHEESE, 1, 3)), 40),
-                    alien("martian", "galactifun:mars", "minecraft:zombie", List.of(new Drop(Materials.MARS_DUST, 1, 2)), 1),
+                    alien(
+                            "martian",
+                            "galactifun:mars",
+                            "minecraft:zombie",
+                            List.of(new Drop(Materials.MARS_DUST, 1, 2), new Drop(Materials.MUNPOWDER, 0, 1)),
+                            1),
                     alien("leech", "galactifun:enceladus", "minecraft:silverfish", List.of(new Drop(Materials.MUNPOWDER, 0, 1)), 1),
                     alien("skywhale", "galactifun:earth_orbit", "minecraft:ghast", List.of(new Drop(Materials.MOON_DUST, 2, 4)), 3),
                     alien("titan", "galactifun:titan", "minecraft:iron_golem", List.of(new Drop(Materials.METHANE_ICE, 1, 2)), 5),
