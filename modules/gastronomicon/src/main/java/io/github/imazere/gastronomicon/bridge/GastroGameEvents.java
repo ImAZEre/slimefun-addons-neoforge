@@ -25,8 +25,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
+import io.github.imazere.gastronomicon.food.GastroUpstreamFoodEffects;
 import io.github.imazere.gastronomicon.items.Crops;
+import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Tools;
+import io.github.imazere.gastronomicon.machines.MultiStoveTemperatureStore;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.api.food.FoodComponent;
 import io.github.imazere.slimefun.api.food.FoodEffect;
@@ -84,6 +88,14 @@ public final class GastroGameEvents {
         }
         BlockPos pos = event.getPos();
         BlockState clicked = level.getBlockState(pos);
+        Optional<SlimefunItemId> blockSf = slimefunIdFromBlock(clicked);
+        if (blockSf.filter(id -> id.equals(Machines.MULTI_STOVE)).isPresent() && player.isSecondaryUseActive()) {
+            String dimension = level.dimension().identifier().toString();
+            MachineLocation stove = MachineLocation.of(dimension, pos.getX(), pos.getY(), pos.getZ());
+            MultiStoveTemperatureStore.cycle(stove);
+            event.setCanceled(true);
+            return;
+        }
         BlockPos target = clicked.is(Blocks.FARMLAND) ? pos.above() : pos;
 
         if (isSeed(held.get())) {
@@ -104,7 +116,6 @@ public final class GastroGameEvents {
             return;
         }
 
-        Optional<SlimefunItemId> blockSf = slimefunIdFromBlock(clicked);
         if (isSickle(held.get()) && blockSf.filter(Crops.WORLDGEN_PLANT_BLOCKS::contains).isPresent()) {
             harvestCrop(server, player, pos, blockSf.get());
             event.setCanceled(true);
@@ -134,6 +145,7 @@ public final class GastroGameEvents {
             holder.ifPresent(
                     h -> player.addEffect(new MobEffectInstance(h, effect.durationTicks(), effect.amplifier())));
         }
+        GastroUpstreamFoodEffects.applyExtras(player, component.itemId());
     }
 
     private static void dropSlimefunStack(ServerLevel level, BlockPos pos, SlimefunItemId id, int count) {
