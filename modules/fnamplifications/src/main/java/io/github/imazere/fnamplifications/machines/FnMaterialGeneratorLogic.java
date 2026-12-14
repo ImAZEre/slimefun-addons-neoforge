@@ -90,6 +90,10 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
         return upstreamStyle;
     }
 
+    public boolean isBrokenVariant() {
+        return broken;
+    }
+
     @Override
     public int tick() {
         if (location != null) {
