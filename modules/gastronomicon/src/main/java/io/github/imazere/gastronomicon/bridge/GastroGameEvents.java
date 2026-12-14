@@ -26,6 +26,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
 import io.github.imazere.gastronomicon.crops.CropGrowthTracker;
+import io.github.imazere.gastronomicon.crops.GastroHarvestMath;
+import io.github.imazere.gastronomicon.food.GastroProficiency;
 import io.github.imazere.gastronomicon.food.GastroUpstreamFoodEffects;
 import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Machines;
@@ -65,7 +67,7 @@ public final class GastroGameEvents {
         if (!player.getFoodData().needsFood() && !food.get().alwaysEdible()) {
             return;
         }
-        applyFood(player, food.get());
+        applyFood(player, food.get(), id.get());
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
@@ -127,7 +129,13 @@ public final class GastroGameEvents {
     }
 
     private static void harvestCrop(ServerLevel level, ServerPlayer player, BlockPos pos, SlimefunItemId crop) {
-        dropSlimefunStack(level, pos, crop, 1 + level.getRandom().nextInt(2));
+        MachineLocation plant =
+                MachineLocation.of(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
+        boolean mature = CropGrowthTracker.isMature(plant);
+        int count =
+                GastroHarvestMath.cropDropCount(player.getMainHandItem(), 1 + level.getRandom().nextInt(2), mature);
+        dropSlimefunStack(level, pos, crop, count);
+        CropGrowthTracker.clear(plant);
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         if (!player.getAbilities().instabuild) {
             player.getMainHandItem()
@@ -135,19 +143,37 @@ public final class GastroGameEvents {
         }
     }
 
-    private static void applyFood(Player player, FoodComponent component) {
+    private static void applyFood(Player player, FoodComponent component, SlimefunItemId id) {
+        boolean perfect = GastroProficiency.isPerfectTier(player.getUUID(), id);
+        int nutrition = component.nutrition();
+        float saturation = component.saturation();
+        if (perfect) {
+            nutrition = (int) Math.ceil(nutrition * 1.2);
+            saturation = (float) (saturation * 1.2);
+        }
+        GastroProficiency.recordEat(player.getUUID(), id);
         FoodData data = player.getFoodData();
-        data.setFoodLevel(Mth.clamp(data.getFoodLevel() + component.nutrition(), 0, 20));
-        data.setSaturation(
-                Mth.clamp(data.getSaturationLevel() + component.saturation(), 0.0F, data.getFoodLevel()));
+        data.setFoodLevel(Mth.clamp(data.getFoodLevel() + nutrition, 0, 20));
+        data.setSaturation(Mth.clamp(data.getSaturationLevel() + saturation, 0.0F, data.getFoodLevel()));
         for (FoodEffect effect : component.effects()) {
             if (player.getRandom().nextFloat() > effect.chance()) {
                 continue;
             }
+            int effectDuration = effect.durationTicks();
+            int effectAmp = effect.amplifier();
+            if (perfect) {
+                effectDuration = (int) Math.ceil(effectDuration * 1.2);
+                effectAmp = effectAmp + 1;
+            }
+            final int durationTicks = effectDuration;
+            final int amplifier = effectAmp;
             Optional<Holder.Reference<MobEffect>> holder =
                     BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(effect.potionId()));
-            holder.ifPresent(
-                    h -> player.addEffect(new MobEffectInstance(h, effect.durationTicks(), effect.amplifier())));
+            holder.ifPresent(h -> player.addEffect(new MobEffectInstance(h, durationTicks, amplifier)));
+        }
+        GastroUpstreamFoodEffects.applyExtras(player, id);
+        if (perfect) {
+            player.heal(1.0f);
         }
     }
 
