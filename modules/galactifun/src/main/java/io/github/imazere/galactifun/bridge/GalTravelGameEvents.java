@@ -22,6 +22,7 @@ import io.github.imazere.galactifun.travel.GalRocketFuelCatalog;
 import io.github.imazere.galactifun.travel.GalRocketLaunch;
 import io.github.imazere.galactifun.travel.GalRocketLaunchService;
 import io.github.imazere.galactifun.travel.GalLandingPositions;
+import io.github.imazere.galactifun.travel.GalRocketLaunchFx;
 import io.github.imazere.galactifun.travel.GalRocketCargo;
 import io.github.imazere.galactifun.travel.GalRocketProfile;
 import io.github.imazere.galactifun.universe.GalPlanet;
@@ -152,6 +153,9 @@ public final class GalTravelGameEvents {
                         player.getUUID(), padKey, origin, rocketId.get(), Optional.empty());
         if (!launch.success()) {
             return;
+        }
+        if (level instanceof ServerLevel padLevel) {
+            GalRocketLaunchFx.spawnPadRocket(padLevel, pad.originX(), pad.originY(), pad.originZ(), rocketId.get());
         }
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {

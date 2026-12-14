@@ -1,15 +1,18 @@
 {
-  "type": "minecraft:the_end",
+  "type": "minecraft:overworld",
   "generator": {
     "type": "minecraft:flat",
     "settings": {
-      "biome": "minecraft:frozen_ocean",
-      "features": false,
-      "lakes": false,
+      "biome": "minecraft:the_void",
       "layers": [
-        { "block": "minecraft:bedrock", "height": 1 },
-        { "block": "minecraft:ice", "height": 3 }
-      ]
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        }
+      ],
+      "lakes": false,
+      "features": false,
+      "structure_overrides": []
     }
   }
 }

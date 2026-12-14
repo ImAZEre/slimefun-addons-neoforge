@@ -79,8 +79,6 @@ public final class GalSurvivalSources {
                 Materials.SULFUR_BLOCK,
                 Materials.VENTSTONE,
                 Materials.FALLEN_METEOR,
-                Materials.MOON_CHEESE,
-                Materials.LASERITE_ORE,
-                Materials.MUNPOWDER);
+                Materials.MOON_CHEESE);
     }
 }

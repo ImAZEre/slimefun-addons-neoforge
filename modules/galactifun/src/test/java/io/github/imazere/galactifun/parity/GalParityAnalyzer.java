@@ -99,9 +99,7 @@ public final class GalParityAnalyzer {
             offered.add(stack);
         }
         if (recipe.ingredients().size() == 9) {
-            return RecipeMatcher.findCrafting(recipes.recipes(), recipe.type(), offered)
-                    .filter(r -> r == recipe)
-                    .isPresent();
+            return recipes.findCrafting(recipe.type(), offered).filter(r -> r == recipe).isPresent();
         }
         return recipes.findShapeless(recipe.type(), offered).filter(r -> r == recipe).isPresent();
     }

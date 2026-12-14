@@ -14,7 +14,6 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
-import io.github.imazere.slimefun.api.recipe.RecipeMatcher;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -150,9 +149,7 @@ public final class GalParityProbe {
         }
         List<LogicalItemStack> offered = stacksForRecipe(recipe);
         if (recipe.ingredients().size() == 9) {
-            return RecipeMatcher.findCrafting(recipes.recipes(), recipe.type(), offered)
-                    .filter(r -> r == recipe)
-                    .isPresent();
+            return recipes.findCrafting(recipe.type(), offered).filter(r -> r == recipe).isPresent();
         }
         return recipes.findShapeless(recipe.type(), offered).filter(r -> r == recipe).isPresent();
     }
@@ -175,9 +172,7 @@ public final class GalParityProbe {
             offered.add(stack);
         }
         if (recipe.ingredients().size() == 9) {
-            return RecipeMatcher.findCrafting(recipes.recipes(), recipe.type(), offered)
-                    .filter(r -> r == recipe)
-                    .isPresent();
+            return recipes.findCrafting(recipe.type(), offered).filter(r -> r == recipe).isPresent();
         }
         return recipes.findShapeless(recipe.type(), offered).filter(r -> r == recipe).isPresent();
     }
