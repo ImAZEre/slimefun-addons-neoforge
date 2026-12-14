@@ -32,6 +32,15 @@ public final class BushGrowthLogic implements TickingMachine {
         return harvestReady;
     }
 
+    /** Consumes one ripe harvest cycle (world interact harvest). */
+    public boolean consumeHarvest() {
+        if (harvestReady <= 0) {
+            return false;
+        }
+        harvestReady--;
+        return true;
+    }
+
     @Override
     public int tick() {
         progress++;
