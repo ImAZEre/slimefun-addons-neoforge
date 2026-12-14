@@ -1,46 +1,40 @@
 package io.github.imazere.fnamplifications.bridge;
 
-import net.minecraft.server.level.ServerLevel;
+import java.util.Iterator;
+
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 import io.github.imazere.fnamplifications.FNAmplifications;
 import io.github.imazere.fnamplifications.tools.gem.FnGemSockets;
 
 @EventBusSubscriber(modid = FNAmplifications.MOD_ID)
 public final class FnGemBreakGameEvents {
-    private static final double VACUUM_RADIUS = 2.5;
-
     private FnGemBreakGameEvents() {}
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onBreak(BreakBlockEvent event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level)) {
+    public static void onBlockDrops(BlockDropsEvent event) {
+        if (!(event.getBreaker() instanceof ServerPlayer player)) {
             return;
         }
         if (!hasTelepathy(player.getMainHandItem()) && !hasTelepathy(player.getOffhandItem())) {
             return;
         }
-        AABB box = new AABB(event.getPos()).inflate(VACUUM_RADIUS);
-        for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, box)) {
-            if (!entity.isAlive()) {
-                continue;
-            }
+        Iterator<ItemEntity> drops = event.getDrops().iterator();
+        while (drops.hasNext()) {
+            ItemEntity entity = drops.next();
             ItemStack stack = entity.getItem();
             if (stack.isEmpty()) {
                 continue;
             }
-            if (player.addItem(stack)) {
-                entity.discard();
-            } else {
-                player.drop(stack, false, Prediction.PREDICTED);
+            ItemStack copy = stack.copy();
+            if (player.addItem(copy)) {
+                drops.remove();
                 entity.discard();
             }
         }

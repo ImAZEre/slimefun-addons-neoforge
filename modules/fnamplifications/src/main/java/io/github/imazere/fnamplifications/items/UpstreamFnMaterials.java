@@ -58,34 +58,7 @@ public final class UpstreamFnMaterials {
     }
 
     public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
-        SlimefunItemId aluminum = catalogId(catalog, "aluminum_ingot");
-        SlimefunItemId motor = catalogId(catalog, "electric_motor");
-        SlimefunItemId steel = catalogId(catalog, "steel_ingot");
-        SlimefunItemId goldDust = catalogId(catalog, "gold_dust");
-
-        recipes.register(new SlimefunRecipe(FN_METAL_SCRAPS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(steel)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_MACHINE_PART_SCRAP, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_METAL_SCRAPS)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_MACHINE_PART, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_MACHINE_PART_SCRAP, motor)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_COMPONENT_PART, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_MACHINE_PART)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_MOTOR_SWITCH, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_POWER_COMPONENT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_COMPONENT_PART)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_GEAR_PART, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_MACHINE_PART, steel)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_ALUMINUM_PLATING, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(aluminum)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_GOLD_PLATING, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(goldDust)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_BASIC_MACHINE_BLOCK, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_MACHINE_PART, FN_MACHINERY_ALUMINUM_PLATING)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_REINFORCED_CASING, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_BASIC_MACHINE_BLOCK, steel)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_HIGHTECH_MACHINE_BLOCK, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_REINFORCED_CASING, FN_MACHINERY_POWER_COMPONENT)));
-        recipes.register(new SlimefunRecipe(FN_SCRAP_RECYCLER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_BASIC_MACHINE_BLOCK, motor)));
-        recipes.register(new SlimefunRecipe(FN_ASSEMBLY_STATION, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_HIGHTECH_MACHINE_BLOCK, motor)));
-        recipes.register(new SlimefunRecipe(FN_FAL_GENERATOR_TIER1, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_MACHINERY_BASIC_MACHINE_BLOCK, motor)));
-        recipes.register(new SlimefunRecipe(FN_FAL_GENERATOR_TIER2, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_FAL_GENERATOR_TIER1, FN_MACHINERY_POWER_COMPONENT)));
-    }
-
-    private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
-        SlimefunItemId id = SlimefunItemId.parse("slimefun:" + path);
-        return catalog.get(id)
-                .orElseThrow(() -> new IllegalStateException("missing catalog ingredient: " + id))
-                .id();
+        // Recipes live in {@link FnUpstreamRecipes}.
     }
 
     private static SlimefunItemId id(String path) {

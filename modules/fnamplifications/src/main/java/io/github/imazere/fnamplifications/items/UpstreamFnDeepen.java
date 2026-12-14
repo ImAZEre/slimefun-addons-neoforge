@@ -191,54 +191,7 @@ public final class UpstreamFnDeepen {
     }
 
     public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
-        SlimefunItemId motor = catalogId(catalog, "electric_motor");
-        SlimefunItemId blankRune = catalogId(catalog, "blank_rune");
-        SlimefunItemId emerald = catalogId(catalog, "synthetic_emerald");
-        // Generators tier 3+ chain from previous tier + power component
-        recipes.register(new SlimefunRecipe(FN_FAL_GENERATOR_TIER3, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(UpstreamFnMaterials.FN_FAL_GENERATOR_TIER2, UpstreamFnMaterials.FN_MACHINERY_POWER_COMPONENT)));
-        recipes.register(new SlimefunRecipe(FN_FAL_GENERATOR_TIER4, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(FN_FAL_GENERATOR_TIER3, UpstreamFnMaterials.FN_MACHINERY_POWER_COMPONENT)));
-        recipes.register(new SlimefunRecipe(FN_FAL_GENERATOR_TIER5, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(FN_FAL_GENERATOR_TIER4, UpstreamFnMaterials.FN_MACHINERY_POWER_COMPONENT)));
-        recipes.register(new SlimefunRecipe(FN_FAL_GENERATOR_TIER6, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(FN_FAL_GENERATOR_TIER5, UpstreamFnMaterials.FN_MACHINERY_POWER_COMPONENT)));
-        recipes.register(new SlimefunRecipe(FN_FAL_GENERATOR_TIER7, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(FN_FAL_GENERATOR_TIER6, UpstreamFnMaterials.FN_MACHINERY_POWER_COMPONENT)));
-        recipes.register(new SlimefunRecipe(FN_FAL_GENERATOR_TIER8, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(FN_FAL_GENERATOR_TIER7, UpstreamFnMaterials.FN_MACHINERY_POWER_COMPONENT)));
-
-        // Machines — basic/high-tech blocks + motor (simplified assembly patterns)
-        for (SlimefunItemId machine : List.of(
-                FN_FAL_TRANSFORMER_1,
-                FN_FAL_COMPRESSOR_1,
-                FN_FAL_CONDENSER_1,
-                FN_FAL_RECYCLER_1,
-                FN_FAL_DOWNGRADER,
-                FN_BLOCK_BREAKER_I,
-                FN_BLOCK_ROTATOR,
-                FN_AUTO_LADDER)) {
-            recipes.register(new SlimefunRecipe(machine, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_MACHINERY_BASIC_MACHINE_BLOCK, motor)));
-        }
-        for (SlimefunItemId machine : List.of(FN_FAL_TRANSFORMER_2, FN_FAL_COMPRESSOR_2, FN_FAL_CONDENSER_2, FN_FAL_RECYCLER_2, FN_BLOCK_BREAKER_II)) {
-            recipes.register(new SlimefunRecipe(machine, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_MACHINERY_HIGHTECH_MACHINE_BLOCK, motor)));
-        }
-        for (SlimefunItemId machine : List.of(FN_FAL_TRANSFORMER_3, FN_FAL_COMPRESSOR_3, FN_FAL_CONDENSER_3, FN_FAL_RECYCLER_3, FN_BLOCK_BREAKER_III)) {
-            recipes.register(new SlimefunRecipe(machine, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_MACHINERY_REINFORCED_CASING, motor)));
-        }
-        recipes.register(new SlimefunRecipe(FN_GEM_ALTAR, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(UpstreamFnMaterials.FN_MACHINERY_HIGHTECH_MACHINE_BLOCK, emerald)));
-        recipes.register(new SlimefunRecipe(FN_GEM_UPGRADER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_GEM_ALTAR)));
-        recipes.register(new SlimefunRecipe(FN_GEM_DOWNGRADER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_GEM_ALTAR)));
-        for (SlimefunItemId gem : allGems()) {
-            recipes.register(new SlimefunRecipe(gem, RecipeType.ANCIENT_ALTAR, List.of(emerald, blankRune)));
-        }
-        for (SlimefunItemId rune : allMagicalRunes()) {
-            recipes.register(new SlimefunRecipe(rune, RecipeType.ANCIENT_ALTAR, List.of(blankRune, blankRune)));
-        }
+        // Recipes live in {@link FnUpstreamRecipes}.
     }
 
     public static List<SlimefunItemId> allGemIds() {

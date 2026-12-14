@@ -12,7 +12,9 @@ import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 
 import io.github.imazere.fnamplifications.FNAmplifications;
 import io.github.imazere.fnamplifications.items.UpstreamFnResidual;
@@ -34,19 +36,6 @@ public final class FnQuiverGameEvents {
         ItemStack main = player.getMainHandItem();
         ItemStack off = player.getOffhandItem();
         Optional<SlimefunItemId> mainId = LogicalItemStackBridge.fromItemStack(main).slimefunId();
-
-        boolean bowEquipped = main.getItem() instanceof BowItem
-                || main.getItem() instanceof CrossbowItem
-                || off.getItem() instanceof BowItem
-                || off.getItem() instanceof CrossbowItem;
-
-        if (bowEquipped && event.getHand() == InteractionHand.MAIN_HAND) {
-            if (tryDrawForBow(player)) {
-                event.setCanceled(true);
-                event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
-            }
-            return;
-        }
 
         if (main.is(Items.ARROW) || main.is(Items.SPECTRAL_ARROW)) {
             if (depositArrowFromHand(player, main)) {
@@ -101,7 +90,32 @@ public final class FnQuiverGameEvents {
         return false;
     }
 
-    private static boolean tryDrawForBow(ServerPlayer player) {
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onBowDraw(LivingEntityUseItemEvent.Start event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
+            return;
+        }
+        if (!(event.getItem().getItem() instanceof BowItem) && !(event.getItem().getItem() instanceof CrossbowItem)) {
+            return;
+        }
+        if (hasAmmo(player)) {
+            return;
+        }
+        drawArrowFromQuiver(player);
+    }
+
+
+    private static boolean hasAmmo(ServerPlayer player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.is(Items.ARROW) || stack.is(Items.SPECTRAL_ARROW) || stack.is(Items.TIPPED_ARROW)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void drawArrowFromQuiver(ServerPlayer player) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             Optional<SlimefunItemId> id = LogicalItemStackBridge.fromItemStack(stack).slimefunId();
@@ -115,16 +129,15 @@ public final class FnQuiverGameEvents {
             if (FnQuiverStorage.arrows(stack) <= 0) {
                 continue;
             }
-            ItemStack arrow = FnQuiverStorage.arrowStack(stack);
-            if (!player.getInventory().add(arrow.copy())) {
-                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Inventory full — cannot draw from quiver."));
-                return true;
+            ItemStack arrow = FnQuiverStorage.arrowStack(stack).copy();
+            arrow.setCount(1);
+            if (!player.getInventory().add(arrow)) {
+                return;
             }
             FnQuiverStorage.setArrows(stack, FnQuiverStorage.arrows(stack) - 1);
             player.getInventory().setItem(i, stack);
-            return true;
+            return;
         }
-        return false;
     }
 
     private static boolean canUse(ServerPlayer player, SlimefunItemId id) {

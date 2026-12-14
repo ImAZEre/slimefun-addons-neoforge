@@ -2,6 +2,8 @@ package io.github.imazere.fnamplifications.items;
 
 import java.util.List;
 
+import net.minecraft.world.entity.EquipmentSlot;
+
 import io.github.imazere.fnamplifications.FNAmplifications;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
@@ -120,10 +122,10 @@ public final class UpstreamFnResidual {
     private UpstreamFnResidual() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundItem(items, new SlimefunItem(FN_GEAR_BOOTS, "Fn Gear Boots"));
-        bridge.registerBoundItem(items, new SlimefunItem(FN_GEAR_CHESTPLATE, "Fn Gear Chestplate"));
-        bridge.registerBoundItem(items, new SlimefunItem(FN_GEAR_HELMET, "Fn Gear Helmet"));
-        bridge.registerBoundItem(items, new SlimefunItem(FN_GEAR_LEGGINGS, "Fn Gear Leggings"));
+        bridge.registerBoundArmor(items, new SlimefunItem(FN_GEAR_BOOTS, "Fn Gear Boots"), EquipmentSlot.FEET);
+        bridge.registerBoundArmor(items, new SlimefunItem(FN_GEAR_CHESTPLATE, "Fn Gear Chestplate"), EquipmentSlot.CHEST);
+        bridge.registerBoundArmor(items, new SlimefunItem(FN_GEAR_HELMET, "Fn Gear Helmet"), EquipmentSlot.HEAD);
+        bridge.registerBoundArmor(items, new SlimefunItem(FN_GEAR_LEGGINGS, "Fn Gear Leggings"), EquipmentSlot.LEGS);
         bridge.registerBoundItem(items, new SlimefunItem(FN_HOE_5X5, "Fn Hoe 5x5"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_HOE_5X5_AUTO_PLANT, "Fn Hoe 5x5 Auto Plant"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_ORIENT_PEARL, "Fn Orient Pearl"));
@@ -219,66 +221,7 @@ public final class UpstreamFnResidual {
     }
 
     public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
-        SlimefunItemId motor = catalogId(catalog, "electric_motor");
-        SlimefunItemId blankRune = catalogId(catalog, "blank_rune");
-        // Simplified crafts — full upstream recipes depend on assembly/scrap runtime.
-        for (SlimefunItemId scrap : scrapParts()) {
-            recipes.register(new SlimefunRecipe(scrap, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_METAL_SCRAPS)));
-        }
-        for (SlimefunItemId part : machineParts()) {
-            recipes.register(new SlimefunRecipe(part, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_MACHINERY_MACHINE_PART, motor)));
-        }
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_BRASS_PLATING, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(UpstreamFnMaterials.FN_MACHINERY_ALUMINUM_PLATING)));
-        recipes.register(new SlimefunRecipe(FN_MACHINERY_DIAMOND_PLATING, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(UpstreamFnMaterials.FN_MACHINERY_GOLD_PLATING)));
-        recipes.register(new SlimefunRecipe(FN_MAGIC_ALTAR, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(UpstreamFnMaterials.FN_MACHINERY_HIGHTECH_MACHINE_BLOCK, blankRune)));
-        recipes.register(new SlimefunRecipe(FN_STICK_ALTAR, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(FN_MAGIC_ALTAR, blankRune)));
-        recipes.register(new SlimefunRecipe(FN_JUKEBOX_I, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(UpstreamFnMaterials.FN_MACHINERY_BASIC_MACHINE_BLOCK, motor)));
-        recipes.register(new SlimefunRecipe(FN_JUKEBOX_II, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_JUKEBOX_I, motor)));
-        recipes.register(new SlimefunRecipe(FN_JUKEBOX_III, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FN_JUKEBOX_II, motor)));
-        SlimefunItemId prev = null;
-        for (SlimefunItemId tier : powerXpansion()) {
-            if (prev == null) {
-                recipes.register(new SlimefunRecipe(tier, RecipeType.ENHANCED_CRAFTING_TABLE,
-                        List.of(UpstreamFnMaterials.FN_FAL_GENERATOR_TIER1, UpstreamFnMaterials.FN_MACHINERY_POWER_COMPONENT)));
-            } else {
-                recipes.register(new SlimefunRecipe(tier, RecipeType.ENHANCED_CRAFTING_TABLE,
-                        List.of(prev, UpstreamFnMaterials.FN_MACHINERY_POWER_COMPONENT)));
-            }
-            prev = tier;
-        }
-        for (SlimefunItemId gen : materialGenerators()) {
-            recipes.register(new SlimefunRecipe(gen, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_MACHINERY_BASIC_MACHINE_BLOCK, motor)));
-        }
-        for (SlimefunItemId upgrade : List.of(FN_MAT_GEN_UPGRADES_FAST_PRODUCE, FN_MAT_GEN_UPGRADES_REPAIR_ITEM)) {
-            recipes.register(new SlimefunRecipe(upgrade, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_MACHINERY_GEAR_PART, motor)));
-        }
-        for (SlimefunItemId gear : gears()) {
-            recipes.register(new SlimefunRecipe(gear, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_MACHINERY_GEAR_PART, blankRune)));
-        }
-        for (SlimefunItemId staff : staffs()) {
-            recipes.register(new SlimefunRecipe(staff, RecipeType.ANCIENT_ALTAR, List.of(blankRune, blankRune)));
-        }
-        for (SlimefunItemId quiver : quivers()) {
-            recipes.register(new SlimefunRecipe(quiver, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_MACHINERY_BASIC_MACHINE_BLOCK)));
-        }
-        for (SlimefunItemId stick : mysterySticks()) {
-            recipes.register(new SlimefunRecipe(stick, RecipeType.ANCIENT_ALTAR, List.of(blankRune)));
-        }
-        for (SlimefunItemId tool : List.of(FN_HOE_5X5, FN_HOE_5X5_AUTO_PLANT, FN_ORIENT_PEARL, FN_THROWABLE_TORCH)) {
-            recipes.register(new SlimefunRecipe(tool, RecipeType.ENHANCED_CRAFTING_TABLE,
-                    List.of(UpstreamFnMaterials.FN_MACHINERY_MACHINE_PART, motor)));
-        }
+        // Recipes live in {@link FnUpstreamRecipes}.
     }
 
     public static List<SlimefunItemId> allStaffIds() {

@@ -49,31 +49,7 @@ public final class FnMachineRecipes {
     }
 
     public static void registerProcessingRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
-        SlimefunItemId motor = catalogId(catalog, "electric_motor");
-        recipes.register(new SlimefunRecipe(
-                UpstreamFnMaterials.FN_MACHINERY_MACHINE_PART_SCRAP,
-                FN_SCRAP_RECYCLE,
-                List.of(UpstreamFnMaterials.FN_METAL_SCRAPS)));
-        recipes.register(new SlimefunRecipe(
-                Materials.METAL_SCRAP,
-                Machines.SCRAP_RECYCLE_TYPE,
-                List.of(Materials.SCRAP)));
-        recipes.register(new SlimefunRecipe(
-                UpstreamFnMaterials.FN_MACHINERY_MACHINE_PART,
-                FN_ASSEMBLY,
-                List.of(UpstreamFnMaterials.FN_MACHINERY_MACHINE_PART_SCRAP, motor)));
-        recipes.register(new SlimefunRecipe(
-                Materials.AMPLIFIER_CHIP,
-                Machines.AMPLIFIER_TYPE,
-                List.of(Materials.METAL_SCRAP, motor)));
-        recipes.register(new SlimefunRecipe(
-                UpstreamFnMaterials.FN_MACHINERY_COMPONENT_PART,
-                FN_ASSEMBLY,
-                List.of(UpstreamFnMaterials.FN_MACHINERY_MACHINE_PART)));
-        recipes.register(new SlimefunRecipe(
-                UpstreamFnResidual.FN_MACHINERY_COMPRESSOR_PART,
-                FN_ASSEMBLY,
-                List.of(UpstreamFnMaterials.FN_MACHINERY_MACHINE_PART, motor)));
+        // Scrap / assembly crafts are registered in {@link io.github.imazere.fnamplifications.items.FnUpstreamRecipes}.
     }
 
     public static List<FnMachineRecipe> compressorRecipes(IngredientCatalog catalog) {
@@ -114,22 +90,35 @@ public final class FnMachineRecipes {
     }
 
     public static List<FnMachineRecipe> downgraderRecipes() {
-        return List.of(recipe(
+        List<FnMachineRecipe> list = new ArrayList<>();
+        list.add(recipe(
                 RecipeIngredient.ofSlimefun(UpstreamFnMaterials.FN_MACHINERY_HIGHTECH_MACHINE_BLOCK, 1),
                 LogicalItemStack.ofSlimefun(UpstreamFnMaterials.FN_MACHINERY_BASIC_MACHINE_BLOCK, 1)));
-    }
-
-    public static List<FnMachineRecipe> gemAltarRecipes(IngredientCatalog catalog) {
-        SlimefunItemId blankRune = catalogId(catalog, "blank_rune");
-        List<FnMachineRecipe> list = new ArrayList<>();
-        for (SlimefunItemId gem : combatGemIds()) {
+        for (SlimefunItemId part : List.of(
+                UpstreamFnMaterials.FN_MACHINERY_MACHINE_PART,
+                UpstreamFnMaterials.FN_MACHINERY_COMPONENT_PART,
+                UpstreamFnMaterials.FN_MACHINERY_MOTOR_SWITCH,
+                UpstreamFnMaterials.FN_MACHINERY_POWER_COMPONENT,
+                UpstreamFnMaterials.FN_MACHINERY_GEAR_PART,
+                UpstreamFnResidual.FN_MACHINERY_THREAD_PART,
+                UpstreamFnResidual.FN_MACHINERY_COMPRESSOR_PART)) {
             list.add(recipe(
-                    List.of(
-                            RecipeIngredient.ofSlimefun(gem, 1),
-                            RecipeIngredient.ofSlimefun(blankRune, 1)),
-                    LogicalItemStack.ofSlimefun(gem, 1)));
+                    RecipeIngredient.ofSlimefun(part, 1),
+                    LogicalItemStack.ofSlimefun(UpstreamFnMaterials.FN_METAL_SCRAPS, 1)));
         }
         return list;
+    }
+
+    public static List<FnMachineRecipe> menuRecipesForType(RecipeRegistry recipes, RecipeType type) {
+        List<FnMachineRecipe> list = new ArrayList<>();
+        for (SlimefunRecipe registered : recipes.byType(type)) {
+            list.add(new FnMachineRecipe(registered.ingredients(), LogicalItemStack.ofSlimefun(registered.result(), 1)));
+        }
+        return list;
+    }
+
+    public static List<FnMachineRecipe> gemAltarRecipes(RecipeRegistry recipes) {
+        return menuRecipesForType(recipes, FN_GEM_BIND);
     }
 
     public static List<FnMachineRecipe> gemUpgraderRecipes() {
@@ -160,24 +149,12 @@ public final class FnMachineRecipes {
                 .toList();
     }
 
-    public static List<FnMachineRecipe> magicAltarRecipes(IngredientCatalog catalog) {
-        SlimefunItemId blankRune = catalogId(catalog, "blank_rune");
-        List<FnMachineRecipe> list = new ArrayList<>();
-        for (SlimefunItemId rune : UpstreamFnDeepen.allRuneIds()) {
-            list.add(recipe(List.of(RecipeIngredient.ofSlimefun(blankRune, 2)), LogicalItemStack.ofSlimefun(rune, 1)));
-        }
-        return list;
+    public static List<FnMachineRecipe> magicAltarRecipes(RecipeRegistry recipes) {
+        return menuRecipesForType(recipes, FN_MAGIC_ALTAR);
     }
 
-    public static List<FnMachineRecipe> stickAltarRecipes(IngredientCatalog catalog) {
-        SlimefunItemId blankRune = catalogId(catalog, "blank_rune");
-        List<FnMachineRecipe> list = new ArrayList<>();
-        for (SlimefunItemId stick : UpstreamFnResidual.allMysteryStickIds()) {
-            list.add(recipe(
-                    List.of(RecipeIngredient.ofSlimefun(blankRune, 1)),
-                    LogicalItemStack.ofSlimefun(stick, 1)));
-        }
-        return list;
+    public static List<FnMachineRecipe> stickAltarRecipes(RecipeRegistry recipes) {
+        return menuRecipesForType(recipes, FN_STICK_ALTAR);
     }
 
     public static List<FnMachineRecipe> jukeboxRecipes() {
