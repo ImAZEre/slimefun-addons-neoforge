@@ -75,7 +75,7 @@ public final class UpstreamReactor {
         bridge.registerBoundBlock(items, new SlimefunItem(BORIUM_ROD, "Borium Rod"));
         bridge.registerBoundBlock(items, new SlimefunItem(LEAD_BLOCK, "Lead Block"));
         bridge.registerBoundBlock(items, new SlimefunItem(LEAD_GLASS, "Lead Glass"));
-        bridge.registerBoundBlock(items, new SlimefunItem(HEAT_SENSOR, "Heat Sensor"));
+        bridge.registerBoundMachine(items, new SlimefunItem(HEAT_SENSOR, "Heat Sensor"));
         bridge.registerBoundMachine(items, new SlimefunItem(REACTOR_STOP, "Reactor Stop"));
         bridge.registerBoundMachine(items, new SlimefunItem(REACTOR_INPUT, "Reactor Input"));
         bridge.registerBoundMachine(items, new SlimefunItem(REACTOR_OUTPUT, "Reactor Output"));
@@ -119,8 +119,12 @@ public final class UpstreamReactor {
         SlimefunItemId cargoIn = catalogId(catalog, "cargo_node_input");
         SlimefunItemId cargoOutAdv = catalogId(catalog, "cargo_node_output_advanced");
 
-        recipes.register(new SlimefunRecipe(BORIUM, GEO_MINER, List.of()));
-        recipes.register(new SlimefunRecipe(GRAPHITE, GEO_MINER, List.of()));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        BORIUM, GEO_MINER, geoResourceIngredient("borium")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        GRAPHITE, GEO_MINER, geoResourceIngredient("graphite")));
         recipes.register(new SlimefunRecipe(HEATED_COOLANT, RecipeType.NULL, List.of()));
 
         recipes.register(SlimefunRecipe.ofIngredients(
@@ -264,5 +268,13 @@ public final class UpstreamReactor {
 
     private static SlimefunItemId id(String path) {
         return new SlimefunItemId(BetterNuclearGenerator.MOD_ID, path);
+    }
+
+    /**
+     * Marker ingredient matching {@link GeoResource#key()} so empty GEO miner recipes stay distinct
+     * under {@link io.github.imazere.slimefun.api.recipe.RecipeRegistry#findShapeless}.
+     */
+    static RecipeIngredient geoResourceIngredient(String resourceKey) {
+        return RecipeIngredient.ofVanilla("slimefun:geo_resource/" + resourceKey);
     }
 }

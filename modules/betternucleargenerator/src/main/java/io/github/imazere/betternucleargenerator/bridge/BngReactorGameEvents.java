@@ -2,6 +2,7 @@ package io.github.imazere.betternucleargenerator.bridge;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -10,12 +11,15 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Display;
@@ -36,8 +40,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import io.github.imazere.betternucleargenerator.BetterNuclearGenerator;
 import io.github.imazere.betternucleargenerator.items.UpstreamReactor;
 import io.github.imazere.betternucleargenerator.listeners.BetterNuclearGeneratorListeners;
+import io.github.imazere.betternucleargenerator.machines.HeatSensorLogic;
 import io.github.imazere.betternucleargenerator.machines.ReactorCoreLogic;
+import io.github.imazere.betternucleargenerator.machines.ReactorStopLogic;
 import io.github.imazere.slimefun.Slimefun;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachine;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
@@ -80,6 +87,7 @@ public final class BngReactorGameEvents {
         if (event.getServer() == null) {
             return;
         }
+        syncReactorStops(event);
         if (++particleTickCounter % 20 != 0) {
             return;
         }
@@ -151,6 +159,76 @@ public final class BngReactorGameEvents {
                             0.01);
                 }
             }
+        }
+    }
+
+    private static void syncReactorStops(ServerTickEvent.Post event) {
+        for (PlacedMachine placed : Slimefun.api().worldMachines().all()) {
+            SlimefunItemId id = placed.itemId();
+            if (UpstreamReactor.REACTOR_STOP.equals(id)) {
+                placed.logic()
+                        .filter(ReactorStopLogic.class::isInstance)
+                        .map(ReactorStopLogic.class::cast)
+                        .ifPresent(stop -> syncStopPowered(event, placed, stop));
+            } else if (UpstreamReactor.HEAT_SENSOR.equals(id)) {
+                placed.logic()
+                        .filter(HeatSensorLogic.class::isInstance)
+                        .map(HeatSensorLogic.class::cast)
+                        .ifPresent(sensor -> notifyHeatSensorNeighbors(event, placed, sensor));
+            }
+        }
+    }
+
+    private static void syncStopPowered(
+            ServerTickEvent.Post event, PlacedMachine placed, ReactorStopLogic stop) {
+        MachineLocation loc = placed.location();
+        OptionalInt y = loc.y();
+        OptionalInt x = loc.x();
+        OptionalInt z = loc.z();
+        if (loc.dimension().isEmpty() || y.isEmpty() || x.isEmpty() || z.isEmpty()) {
+            return;
+        }
+        ServerLevel level =
+                event.getServer()
+                        .getLevel(
+                                net.minecraft.resources.ResourceKey.create(
+                                        net.minecraft.core.registries.Registries.DIMENSION,
+                                        net.minecraft.resources.Identifier.parse(loc.dimension().get())));
+        if (level == null) {
+            return;
+        }
+        BlockPos pos = new BlockPos(x.getAsInt(), y.getAsInt(), z.getAsInt());
+        BlockState state = level.getBlockState(pos);
+        boolean lit =
+                state.hasProperty(BlockStateProperties.LIT)
+                        && state.getValue(BlockStateProperties.LIT);
+        boolean powered = lit || level.hasNeighborSignal(pos);
+        stop.setPowered(powered);
+    }
+
+    private static void notifyHeatSensorNeighbors(
+            ServerTickEvent.Post event, PlacedMachine placed, HeatSensorLogic sensor) {
+        if (sensor.redstoneOutput() <= 0) {
+            return;
+        }
+        MachineLocation loc = placed.location();
+        if (loc.dimension().isEmpty() || loc.y().isEmpty() || loc.x().isEmpty() || loc.z().isEmpty()) {
+            return;
+        }
+        ServerLevel level =
+                event.getServer()
+                        .getLevel(
+                                net.minecraft.resources.ResourceKey.create(
+                                        net.minecraft.core.registries.Registries.DIMENSION,
+                                        net.minecraft.resources.Identifier.parse(loc.dimension().get())));
+        if (level == null) {
+            return;
+        }
+        BlockPos pos = new BlockPos(loc.x().getAsInt(), loc.y().getAsInt(), loc.z().getAsInt());
+        BlockState state = level.getBlockState(pos);
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbor = pos.relative(direction);
+            level.updateNeighborsAt(neighbor, state.getBlock());
         }
     }
 

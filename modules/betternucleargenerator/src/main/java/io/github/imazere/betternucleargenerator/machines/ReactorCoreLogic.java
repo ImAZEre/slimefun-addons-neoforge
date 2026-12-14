@@ -42,9 +42,11 @@ public final class ReactorCoreLogic implements TickingMachine {
     private final EnergyNode energy;
     private final Supplier<Optional<BlockMenu>> menu;
     private final BooleanSupplier stopEnabled;
+    private final BooleanSupplier buildCompleteSupplier;
     private final int maxUraniumPer;
 
-    private boolean buildComplete = true;
+    private boolean buildComplete;
+    private boolean buildCompleteOverride;
     private int coolant;
     private int uran;
     private int coolantPer = DEFAULT_COOLANT_PER;
@@ -62,11 +64,13 @@ public final class ReactorCoreLogic implements TickingMachine {
             EnergyNode energy,
             Supplier<Optional<BlockMenu>> menu,
             BooleanSupplier stopEnabled,
+            BooleanSupplier buildCompleteSupplier,
             int maxUraniumPer) {
         this.name = Objects.requireNonNull(name, "name");
         this.energy = Objects.requireNonNull(energy, "energy");
         this.menu = Objects.requireNonNull(menu, "menu");
         this.stopEnabled = Objects.requireNonNull(stopEnabled, "stopEnabled");
+        this.buildCompleteSupplier = Objects.requireNonNull(buildCompleteSupplier, "buildCompleteSupplier");
         this.maxUraniumPer = Math.max(1, maxUraniumPer);
     }
 
@@ -82,8 +86,10 @@ public final class ReactorCoreLogic implements TickingMachine {
         return buildComplete;
     }
 
+    /** Test / editor override; placed cores use {@link #buildCompleteSupplier} when unset. */
     public void setBuildComplete(boolean buildComplete) {
         this.buildComplete = buildComplete;
+        this.buildCompleteOverride = true;
     }
 
     public int coolant() {
@@ -177,6 +183,9 @@ public final class ReactorCoreLogic implements TickingMachine {
         ticks++;
         if (exploded) {
             return 0;
+        }
+        if (!buildCompleteOverride) {
+            buildComplete = buildCompleteSupplier.getAsBoolean();
         }
 
         uniquePhase++;

@@ -94,7 +94,7 @@ public final class MachineBehaviors {
         pack.addGenerator(api, Machines.NUCLEAR_REACTOR, "nuclear_reactor", 4000L, 32L);
 
         // Upstream structure markers
-        pack.addIdleMarker(api, UpstreamReactor.HEAT_SENSOR);
+        pack.addHeatSensor(api);
         pack.addIdleMarker(api, UpstreamReactor.REACTOR_HATCH);
         pack.addIdleMarker(api, UpstreamReactor.BORIUM_ROD);
         pack.addIdleMarker(api, UpstreamReactor.LEAD_BLOCK);
@@ -119,6 +119,23 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(id)
                                 .logic(ctx -> new IdleMarkerLogic(id.path()))
+                                .build());
+    }
+
+    private void addHeatSensor(SlimefunApi api) {
+        MachineLocation prototypeLoc = MachineLocation.of("betternucleargenerator", 1, 70, 0);
+        HeatSensorLogic prototype =
+                new HeatSensorLogic(() -> prototypeLoc, api.worldMachines());
+        api.ticker().register(prototype);
+        behaviors.add(prototype);
+
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(UpstreamReactor.HEAT_SENSOR)
+                                .logic(
+                                        ctx ->
+                                                new HeatSensorLogic(
+                                                        ctx::location, api.worldMachines()))
                                 .build());
     }
 
@@ -178,6 +195,7 @@ public final class MachineBehaviors {
                             ReactorStopLogic stop = stops.get("reactor_stop");
                             return stop != null && stop.isStopping();
                         },
+                        () -> true,
                         UpstreamReactor.URAN_MAX);
         api.ticker().register(prototype);
         cores.put("reactor_core", prototype);
@@ -198,6 +216,9 @@ public final class MachineBehaviors {
                 requireEnergy(ctx),
                 () -> api.menus().get(ctx.location()),
                 () -> findStopEnabled(api, ctx.location()),
+                () ->
+                        ReactorMultiblockSync.isComplete(
+                                api, ctx.location(), ctx.environment()),
                 UpstreamReactor.URAN_MAX);
     }
 
