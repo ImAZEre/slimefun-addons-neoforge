@@ -47,6 +47,7 @@ public final class DynaContent {
         DynaFluidWiring.register(api);
         DynaListeners.register(api, runtime, api.guide());
         runtime.registerUpgradeTick(api);
+        runtime.registerTesseractTransfer(api);
         DynaEnvironmentWiring.register(api);
         DynaWirelessWiring wiring = DynaWirelessWiring.register(api);
         WitherGolemMultiblock.register(api.multiblocks());

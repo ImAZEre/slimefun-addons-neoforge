@@ -27,6 +27,7 @@ import io.github.imazere.dynatech.machines.RecipeMachineLogic;
 import io.github.imazere.dynatech.machines.WaterMillLogic;
 import io.github.imazere.dynatech.machines.WindMillLogic;
 import io.github.imazere.dynatech.multiblock.WitherGolemMultiblock;
+import io.github.imazere.dynatech.tools.DynaTesseractBinderLogic;
 import io.github.imazere.dynatech.tools.DynaToolBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
@@ -58,7 +59,7 @@ class DynaContentTest {
         assertTrue(api.recipes().size() >= expected);
 
         assertEquals(32, behaviors.behaviors().size());
-        assertEquals(38, api.ticker().size());
+        assertEquals(39, api.ticker().size());
         assertEquals(36, api.energy().nodeCount());
         assertEquals(1, behaviors.generators().size());
         assertEquals(3, behaviors.fuelGenerators().size());
@@ -355,7 +356,49 @@ class DynaContentTest {
                         .progress()
                         .of(player)
                         .tryUnlock(api.guide().researches().get(DynaGuide.RESEARCH_TESSERACT).orElseThrow(), 40));
-        assertTrue(api.listeners().dispatchItemUse(use));
+        assertFalse(api.listeners().dispatchItemUse(use));
+    }
+
+    @Test
+    void tesseractBinderPairsPlacedTesseractsAndTransferUsesPair() {
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        SlimefunApi api = createApi();
+        MachineBehaviors behaviors = registerBehaviors(api);
+        DynaTechRuntime runtime = DynaTechRuntime.get();
+
+        api.guide()
+                .progress()
+                .of(player)
+                .tryUnlock(api.guide().researches().get(DynaGuide.RESEARCH_TESSERACT).orElseThrow(), 40);
+
+        MachineLocation first = MachineLocation.of("minecraft:overworld", 1, 64, 1);
+        MachineLocation second = MachineLocation.of("minecraft:overworld", 9, 64, 9);
+        DynaTesseractBinderLogic.ensurePlacedTesseract(api, first);
+        DynaTesseractBinderLogic.ensurePlacedTesseract(api, second);
+        String blockId = Machines.TESSERACT.namespace() + ":" + Machines.TESSERACT.path();
+
+        ItemUseContext capture =
+                new ItemUseContext(Tools.TESSERACT_BINDER, player, "tester", true, 1, 64, 1, blockId);
+        assertTrue(api.listeners().dispatchItemUse(capture));
+
+        DynaTesseractBinderLogic.setLogicalSneaking(true);
+        try {
+            ItemUseContext bind =
+                    new ItemUseContext(Tools.TESSERACT_BINDER, player, "tester", true, 9, 64, 9, blockId);
+            assertTrue(api.listeners().dispatchItemUse(bind));
+        } finally {
+            DynaTesseractBinderLogic.clearLogicalSneaking();
+        }
+
+        assertEquals(first, runtime.tesseractPairs().pairTarget(second).orElseThrow());
+
+        var fromEndpoint =
+                api.worldMachines().get(second).orElseThrow().wirelessId().orElseThrow();
+        var toEndpoint = api.worldMachines().get(first).orElseThrow().wirelessId().orElseThrow();
+        runtime.tesseractBuffers().deposit(fromEndpoint, 32);
+        assertTrue(behaviors.wirelessTick() != null);
+        assertTrue(runtime.tesseractTransfer().transferPair(second) > 0);
+        assertTrue(runtime.tesseractBuffers().bufferOf(toEndpoint) > 0);
     }
 
     @Test

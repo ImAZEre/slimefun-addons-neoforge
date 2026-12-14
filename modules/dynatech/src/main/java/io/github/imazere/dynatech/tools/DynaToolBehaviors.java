@@ -55,7 +55,14 @@ public final class DynaToolBehaviors {
                 ctx -> applyUpgrade(api, runtime, ctx, "auto_output", AUTO_OUTPUT_USES));
         listeners.onItemUse(
                 Tools.TESSERACT_BINDER,
-                ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Tools.TESSERACT_BINDER));
+                ctx ->
+                        DynaTesseractBinderLogic.onUse(
+                                api,
+                                runtime,
+                                guide,
+                                ctx,
+                                DynaTesseractBinderLogic.logicalSneaking(),
+                                runtime.tesseractPairs().binderStashOf(ctx.playerId()).map(DynaTesseractBinderLogic::encodeLocation)));
         listeners.onItemUse(Tools.WITHER_SKELETON_GOLEM, ctx -> true);
     }
 

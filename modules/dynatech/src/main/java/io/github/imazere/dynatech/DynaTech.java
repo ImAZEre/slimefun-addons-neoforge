@@ -10,6 +10,7 @@ import net.neoforged.fml.common.Mod;
 
 import io.github.imazere.dynatech.content.DynaContent;
 import io.github.imazere.dynatech.machines.MachineBehaviors;
+import io.github.imazere.dynatech.registry.DynaTechModDataComponents;
 import io.github.imazere.dynatech.registry.ModBlocks;
 import io.github.imazere.dynatech.registry.ModItems;
 import io.github.imazere.slimefun.Slimefun;
@@ -38,6 +39,7 @@ public class DynaTech {
 
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        DynaTechModDataComponents.DATA_COMPONENTS.register(modEventBus);
 
         this.machineBehaviors = DynaContent.register(Slimefun.api(), itemBridge);
 
