@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import io.github.imazere.foxymachines.FoxyMachines;
 import io.github.imazere.foxymachines.items.Gear;
@@ -86,7 +86,7 @@ public final class FoxyToolGameEvents {
                 event.setCanceled(true);
             }
             case "acri_arcum" -> {
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 10 * 20, 1));
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 10 * 20, 1));
                 FoxyToolBehaviors.STAFF_USES.incrementAndGet();
                 event.setCanceled(true);
             }
@@ -101,8 +101,12 @@ public final class FoxyToolGameEvents {
     }
 
     @SubscribeEvent
-    public static void onBreakBerry(BlockEvent.BreakEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getPlayer() instanceof ServerPlayer player)) {
+    public static void onBreakBerry(BreakBlockEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        var player = event.getPlayer();
+        if (player == null) {
             return;
         }
         Optional<SlimefunItemId> tool =
