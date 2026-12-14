@@ -22,6 +22,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
     private final RecipeRegistry recipes;
     private final RecipeType recipeType;
     private final Set<Integer> containerSlots;
+    private final Set<Integer> toolSlots;
     private final Supplier<Optional<BlockMenu>> menu;
     private int progress;
     private int cycles;
@@ -35,6 +36,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
             RecipeRegistry recipes,
             RecipeType recipeType,
             Set<Integer> containerSlots,
+            Set<Integer> toolSlots,
             Supplier<Optional<BlockMenu>> menu) {
         this.name = Objects.requireNonNull(name, "name");
         this.energy = Objects.requireNonNull(energy, "energy");
@@ -43,6 +45,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
         this.recipes = Objects.requireNonNull(recipes, "recipes");
         this.recipeType = Objects.requireNonNull(recipeType, "recipeType");
         this.containerSlots = Set.copyOf(Objects.requireNonNull(containerSlots, "containerSlots"));
+        this.toolSlots = Set.copyOf(Objects.requireNonNull(toolSlots, "toolSlots"));
         this.menu = Objects.requireNonNull(menu, "menu");
     }
 
@@ -82,6 +85,10 @@ public final class GastroStationConsumerLogic implements TickingMachine {
         if (recipe.isPresent()
                 && !GastroStationContainers.hasRequiredContainer(
                         blockMenu, containerSlots, recipe.get().result())) {
+            recipe = Optional.empty();
+        }
+        if (recipe.isPresent()
+                && !GastroStationTools.hasRequiredTools(blockMenu, recipe.get().result(), toolSlots)) {
             recipe = Optional.empty();
         }
         if (recipe.isPresent()

@@ -80,7 +80,9 @@ public final class ElectricKitchenChefLogic implements TickingMachine {
             if (candidate.isPresent()
                     && candidate.get().result().equals(foodId.get())
                     && GastroStationContainers.hasRequiredContainer(
-                            blockMenu, GastroStationContainerSlots.WORKBENCH, candidate.get().result())) {
+                            blockMenu, GastroStationContainerSlots.WORKBENCH, candidate.get().result())
+                    && GastroStationTools.hasRequiredTools(
+                            blockMenu, candidate.get().result(), GastroStationToolSlots.WORKBENCH)) {
                 matched = candidate;
                 break;
             }
