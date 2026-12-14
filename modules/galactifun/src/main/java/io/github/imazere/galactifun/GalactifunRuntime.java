@@ -5,15 +5,15 @@ import io.github.imazere.galactifun.atmosphere.GalProtectionManager;
 import io.github.imazere.galactifun.atmosphere.GalSpaceSuitState;
 import io.github.imazere.galactifun.machines.GalAutomaticDoorState;
 import io.github.imazere.galactifun.travel.GalStargateNetwork;
-import io.github.imazere.galactifun.travel.GalRocketFuelStore;
+import io.github.imazere.galactifun.travel.GalLaunchPadFuelStore;
 import io.github.imazere.galactifun.travel.GalRocketLaunchService;
 import io.github.imazere.galactifun.universe.GalTravelState;
 
 /** Live Galactifun platform services (dimensions, travel, atmosphere, worldgen). */
 public final class GalactifunRuntime {
     private final GalTravelState travel = new GalTravelState();
-    private final GalRocketFuelStore rocketFuel = new GalRocketFuelStore();
-    private final GalRocketLaunchService rocketLaunch = new GalRocketLaunchService(travel, rocketFuel);
+    private final GalLaunchPadFuelStore launchPadFuel = new GalLaunchPadFuelStore();
+    private final GalRocketLaunchService rocketLaunch = new GalRocketLaunchService(travel, launchPadFuel);
     private final GalSpaceSuitState suits = new GalSpaceSuitState();
     private final GalOxygenSealedAreas sealedAreas = new GalOxygenSealedAreas();
     private final GalProtectionManager protection = new GalProtectionManager();
@@ -26,8 +26,8 @@ public final class GalactifunRuntime {
         return travel;
     }
 
-    public GalRocketFuelStore rocketFuel() {
-        return rocketFuel;
+    public GalLaunchPadFuelStore launchPadFuel() {
+        return launchPadFuel;
     }
 
     public GalRocketLaunchService rocketLaunch() {
