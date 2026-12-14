@@ -2,6 +2,8 @@ package io.github.imazere.foxymachines.content;
 
 import io.github.imazere.foxymachines.combat.FoxyCombatWiring;
 import io.github.imazere.foxymachines.guide.FoxyGuide;
+import io.github.imazere.foxymachines.items.FoxyUpstreamRecipeExtras;
+import io.github.imazere.foxymachines.items.FoxyUpstreamRecipes;
 import io.github.imazere.foxymachines.items.Gear;
 import io.github.imazere.foxymachines.items.Machines;
 import io.github.imazere.foxymachines.items.Materials;
@@ -31,6 +33,8 @@ public final class FoxyContent {
         Gear.registerRecipes(api.recipes());
         Tools.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes(), api.catalog());
+        FoxyUpstreamRecipes.registerAll(api.recipes(), api.catalog());
+        FoxyUpstreamRecipeExtras.register(api.recipes(), api.catalog());
 
         FoxyMenus.register(api.menus());
         FoxyGuide.register(api.guide());

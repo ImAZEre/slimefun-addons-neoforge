@@ -1,15 +1,10 @@
 package io.github.imazere.foxymachines.items;
 
-import java.util.Collections;
-import java.util.List;
-
 import io.github.imazere.foxymachines.FoxyMachines;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
-import io.github.imazere.slimefun.api.recipe.RecipeType;
-import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 public final class Gear {
@@ -46,19 +41,7 @@ public final class Gear {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(CURSED_SWORD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CURSED_SHARD)));
-        recipes.register(new SlimefunRecipe(CELESTIAL_SWORD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CELESTIAL_SHARD)));
-        recipes.register(new SlimefunRecipe(ELUCIDATOR, Machines.IMPROVEMENT_FORGE_TYPE, List.of(CURSED_SWORD, CELESTIAL_SWORD)));
-        recipes.register(new SlimefunRecipe(HEALING_BOW, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ACRI_ARCUM, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(HELMET_FRAME, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.AQUATIC_NETHERITE_INGOT)));
-        recipes.register(new SlimefunRecipe(AQUATIC_HELMET, Machines.IMPROVEMENT_FORGE_TYPE, List.of(HELMET_FRAME)));
-        recipes.register(new SlimefunRecipe(RESISTANT_CHESTPLATE_FRAME, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.DEMONIC_PLATE)));
-        recipes.register(new SlimefunRecipe(RESISTANT_CHESTPLATE, Machines.IMPROVEMENT_FORGE_TYPE, List.of(RESISTANT_CHESTPLATE_FRAME)));
-        recipes.register(new SlimefunRecipe(FIERY_LEGGINGS_FRAME, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.MAGMA_ESSENCE)));
-        recipes.register(new SlimefunRecipe(FIERY_LEGGINGS, Machines.IMPROVEMENT_FORGE_TYPE, List.of(FIERY_LEGGINGS_FRAME)));
-        recipes.register(new SlimefunRecipe(LIGHT_BOOTS_FRAME, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.PARROT_FEATHER)));
-        recipes.register(new SlimefunRecipe(LIGHT_BOOTS, Machines.IMPROVEMENT_FORGE_TYPE, List.of(LIGHT_BOOTS_FRAME)));
+        // Upstream crafts: {@link FoxyUpstreamRecipes}.
     }
 
     private static SlimefunItemId id(String path) {

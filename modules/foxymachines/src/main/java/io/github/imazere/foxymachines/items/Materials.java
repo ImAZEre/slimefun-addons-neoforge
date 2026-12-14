@@ -1,6 +1,5 @@
 package io.github.imazere.foxymachines.items;
 
-import java.util.Collections;
 import java.util.List;
 
 import io.github.imazere.foxymachines.FoxyMachines;
@@ -105,49 +104,10 @@ public final class Materials {
         bridge.registerBoundItem(items, item(HEADLESS_HORSEMAN_SPAWN_EGG, "Headless Horseman Spawn Egg"));
     }
 
+    /** Port-slice deepen recipes only; upstream roster crafts live in {@link FoxyUpstreamRecipes}. */
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(SCHEMATIC, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(HEAT_COIL, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(ELECTRIC_MOTOR_FRAME, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(HEAT_COIL)));
-        recipes.register(new SlimefunRecipe(STABILITY_CRYSTAL, RecipeType.SMELTERY, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(IMPROVEMENT_CORE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(STABILITY_CRYSTAL, ELECTRIC_MOTOR_FRAME)));
-        recipes.register(new SlimefunRecipe(WIRELESS_TRANSMITTER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(IMPROVEMENT_CORE)));
-        recipes.register(new SlimefunRecipe(BOOSTED_INGOT, Machines.ELECTRIC_FURNACE_TYPE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(IMPROVED_PART, Machines.IMPROVEMENT_CHAMBER_TYPE, List.of(IMPROVEMENT_CORE)));
-        recipes.register(new SlimefunRecipe(REINFORCED_STRING, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(STABILIZED_BLISTERING_BLOCK, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(DEMONIC_INGOT, RecipeType.SMELTERY, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(DEMONIC_PLATE, RecipeType.MACHINE, List.of(DEMONIC_INGOT)));
-        recipes.register(new SlimefunRecipe(SWEET_INGOT, RecipeType.SMELTERY, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SWEETENED_SWEET_INGOT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SWEET_INGOT)));
-        recipes.register(new SlimefunRecipe(MAGIC_LUMP_4, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MAGIC_LUMP_5, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(MAGIC_LUMP_4)));
-        recipes.register(new SlimefunRecipe(CURSED_SHARD, RecipeType.ANCIENT_ALTAR, List.of(BLOOD)));
-        recipes.register(
-                new SlimefunRecipe(CELESTIAL_SHARD, RecipeType.ANCIENT_ALTAR, List.of(POSEIDONS_BLESSING)));
-        recipes.register(new SlimefunRecipe(EQUANIMOUS_GEM, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(AQUATIC_NETHERITE_INGOT, RecipeType.SMELTERY, List.of(TROPICAL_FISH_SCALE)));
-        recipes.register(new SlimefunRecipe(BLOOD, RecipeType.GRIND_STONE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BUCKET_OF_BLOOD, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(BLOOD)));
-        recipes.register(new SlimefunRecipe(BLOOD_INFUSED_SKULL, RecipeType.SMELTERY, List.of(HUMAN_SKULL, BLOOD)));
-        recipes.register(new SlimefunRecipe(HUMAN_SKULL, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CURSED_RABBIT_PAW, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(PURE_BONE_DUST, RecipeType.GRIND_STONE, List.of(PURIFIED_BONE)));
-        recipes.register(new SlimefunRecipe(PURIFIED_BONE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UNHOLY_WITHER_SKELETON_BONE)));
-        recipes.register(new SlimefunRecipe(UNHOLY_WITHER_SKELETON_BONE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(PIXIE_DUST, RecipeType.GRIND_STONE, List.of(PIXIE_QUEEN_HEART)));
-        recipes.register(new SlimefunRecipe(PIXIE_QUEEN_HEART, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MAGMA_ESSENCE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(NUCLEAR_SALT, Machines.ELECTRIC_GOLD_REFINERY_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TROPICAL_FISH_SCALE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(POLAR_FOX_HIDE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(PARROT_FEATHER, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(POSEIDONS_BLESSING, RecipeType.NULL, List.of(AQUATIC_NETHERITE_INGOT)));
-        recipes.register(new SlimefunRecipe(COMPRESSED_SPONGE, RecipeType.MACHINE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(VILE_PUMPKIN, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(VILE_SEEDS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(VILE_PUMPKIN)));
-        recipes.register(new SlimefunRecipe(PIXIE_QUEEN_SPAWN_EGG, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(PIXIE_QUEEN_HEART)));
-        recipes.register(new SlimefunRecipe(HEADLESS_HORSEMAN_SPAWN_EGG, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(VILE_PUMPKIN)));
     }
 
     private static SlimefunItemId id(String path) {
