@@ -101,14 +101,27 @@ public final class ExtraToolsMenuMachineLogic implements TickingMachine {
     }
 
     private static boolean consumeAndProduce(BlockMenu menu, ExtraToolsMachineRecipe recipe) {
-        LogicalItemStack output = recipe.output();
-        if (!canFit(menu, output)) {
+        if (!canFitAll(menu, recipe.outputs())) {
             return false;
         }
         if (!MenuProcessing.consumeIngredients(menu, recipe.inputs())) {
             return false;
         }
-        return MenuProcessing.insertOutput(menu, output) == 0;
+        for (LogicalItemStack output : recipe.outputs()) {
+            if (MenuProcessing.insertOutput(menu, output) != 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean canFitAll(BlockMenu menu, List<LogicalItemStack> outputs) {
+        for (LogicalItemStack output : outputs) {
+            if (!canFit(menu, output)) {
+                return false;
+            }
+        }
+        return !outputs.isEmpty();
     }
 
     private static boolean canFit(BlockMenu menu, LogicalItemStack output) {

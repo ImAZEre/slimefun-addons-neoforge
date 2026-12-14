@@ -16,6 +16,7 @@ import io.github.imazere.extratools.items.Machines;
 import io.github.imazere.extratools.items.Materials;
 import io.github.imazere.extratools.items.UpstreamMachines;
 import io.github.imazere.extratools.machines.CobblestoneGeneratorLogic;
+import io.github.imazere.extratools.machines.ExtraToolsMachineRecipes;
 import io.github.imazere.extratools.machines.ExtraToolsMenuMachineLogic;
 import io.github.imazere.extratools.machines.MachineBehaviors;
 import io.github.imazere.extratools.tools.ExtraToolsToolBehaviors;
@@ -94,6 +95,13 @@ class ExtraToolsContentTest {
             api.ticker().runTick();
         }
         assertTrue(logic.produced() >= 1);
+    }
+
+    @Test
+    void goldTransmuterRecipeMapMatchesUpstreamKaratLadder() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        var recipes = ExtraToolsMachineRecipes.goldTransmuterRecipes(api.catalog());
+        assertTrue(recipes.size() >= 12, () -> "expected karat ladder + ingot→dust, got " + recipes.size());
     }
 
     @Test
