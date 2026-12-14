@@ -20,7 +20,7 @@ import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
  * dimensions produce 0 unless the view id contains {@code overworld} (upstream NORMAL-only default).
  *
  * <p>Day/night uses the NeoForge core solar light proxy ({@code light >= 12}) plus weather → night,
- * matching {@code SolarGeneratorLogic} until {@link WorldEnvironmentView} exposes world time.
+ * uses {@link WorldEnvironmentView#dayTime()} when present; weather proxy as fallback.
  */
 public final class AdvancedSolarGenLogic implements TickingMachine {
     public static final long DAY_ENERGY = 2056L;
@@ -89,7 +89,7 @@ public final class AdvancedSolarGenLogic implements TickingMachine {
         if (light < 15) {
             return 0;
         }
-        long rate = isDaytimeProxy() ? DAY_ENERGY : NIGHT_ENERGY;
+        long rate = isDaytime() ? DAY_ENERGY : NIGHT_ENERGY;
         if (rate <= 0) {
             return 0;
         }
@@ -101,9 +101,12 @@ public final class AdvancedSolarGenLogic implements TickingMachine {
         return 1;
     }
 
-    /** Upstream {@code isDaytime}: storm/thunder forces night; clear weather uses day until time API. */
-    private boolean isDaytimeProxy() {
-        return !world.isRaining() && !world.isThundering();
+    /** Upstream {@code isDaytime}: storm/thunder forces night; otherwise world clock ticks. */
+    private boolean isDaytime() {
+        if (world.isRaining() || world.isThundering()) {
+            return false;
+        }
+        return world.dayTime().map(ticks -> ticks < 12_000L).orElse(true);
     }
 
     static boolean isOverworld(String dimension) {
