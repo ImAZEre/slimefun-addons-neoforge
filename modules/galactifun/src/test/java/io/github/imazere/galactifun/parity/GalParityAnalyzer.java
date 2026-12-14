@@ -40,7 +40,7 @@ public final class GalParityAnalyzer {
             Optional<SlimefunRecipe> recipe =
                     recipes.recipes().stream().filter(r -> r.result().equals(id)).findFirst();
             boolean survivalOk = obtainable.contains(id);
-            boolean matcherOk = recipe.map(r -> recipeMatchesMatcher(r, obtainable)).orElse(true);
+            boolean matcherOk = recipe.map(r -> recipeMatchesMatcher(recipes, r, obtainable)).orElse(true);
 
             if (recipe.isPresent()
                     && (recipe.get().type() == RecipeType.NULL
@@ -81,19 +81,29 @@ public final class GalParityAnalyzer {
         return roster;
     }
 
-    private static boolean recipeMatchesMatcher(SlimefunRecipe recipe, Set<SlimefunItemId> materialPool) {
+    private static boolean recipeMatchesMatcher(
+            RecipeRegistry recipes, SlimefunRecipe recipe, Set<SlimefunItemId> materialPool) {
         if (recipe.type() == RecipeType.NULL || recipe.ingredients().isEmpty()) {
             return true;
         }
         List<LogicalItemStack> offered = new ArrayList<>();
         for (RecipeIngredient ingredient : recipe.ingredients()) {
+            if (ingredient == null) {
+                offered.add(LogicalItemStack.EMPTY);
+                continue;
+            }
             LogicalItemStack stack = stackFor(ingredient, materialPool);
             if (stack == null) {
                 return false;
             }
             offered.add(stack);
         }
-        return RecipeMatcher.matchesShapeless(recipe, offered);
+        if (recipe.ingredients().size() == 9) {
+            return RecipeMatcher.findCrafting(recipes.recipes(), recipe.type(), offered)
+                    .filter(r -> r == recipe)
+                    .isPresent();
+        }
+        return recipes.findShapeless(recipe.type(), offered).filter(r -> r == recipe).isPresent();
     }
 
     private static boolean ingredientsReachable(SlimefunRecipe recipe, Set<SlimefunItemId> pool) {

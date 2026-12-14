@@ -131,8 +131,14 @@ public final class Machines {
                 List.of(Materials.HEAVY_DUTY_SHEET, Materials.DIAMOND_CIRCUIT, Materials.HEAVY_DUTY_SHEET)));
         recipes.register(new SlimefunRecipe(CIRCUIT_PRESS, RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.HEAVY_DUTY_SHEET, Materials.REDSTONE_CIRCUIT)));
-        recipes.register(new SlimefunRecipe(OXYGEN_COLLECTOR, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.HEAVY_DUTY_SHEET, Materials.REINFORCED_CHANNEL)));
+        recipes.register(
+                new SlimefunRecipe(
+                        OXYGEN_COLLECTOR,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        List.of(
+                                Materials.HEAVY_DUTY_SHEET,
+                                Materials.REINFORCED_CHANNEL,
+                                Materials.NOZZLE)));
         recipes.register(new SlimefunRecipe(DIAMOND_ANVIL, RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.SPACE_GRADE_PLATE, Materials.DIAMOND_ANVIL_CELL)));
         recipes.register(SlimefunRecipe.ofIngredients(
