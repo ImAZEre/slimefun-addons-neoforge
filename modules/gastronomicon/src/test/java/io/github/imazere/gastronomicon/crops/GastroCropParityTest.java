@@ -47,6 +47,13 @@ class GastroCropParityTest {
     }
 
     @Test
+    void fruitingStagesSwapToFruitBlockWhenHalfMature() {
+        var squash = GastroCropCatalog.spec(Crops.SQUASH_SEEDS).orElseThrow();
+        assertEquals(Crops.SQUASH_SEEDS, GastroCropGrowthStages.blockFor(squash, 10));
+        assertEquals(Crops.SQUASH, GastroCropGrowthStages.blockFor(squash, CropGrowthTracker.MATURE));
+    }
+
+    @Test
     void cropSeedsPlaceCropBlocksAndFruitingSeedsPlaceStems() {
         assertEquals(
                 Crops.BARLEY, GastroCropCatalog.spec(Crops.BARLEY_SEEDS).orElseThrow().plantBlock());

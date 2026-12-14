@@ -9,6 +9,7 @@ import java.util.Set;
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
+import io.github.imazere.gastronomicon.recipe.GastroRecipeMatching;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -33,7 +34,7 @@ public final class GastroFilteredMenuProcessing {
         if (offered.isEmpty()) {
             return Optional.empty();
         }
-        return recipes.findShapeless(type, offered);
+        return GastroRecipeMatching.findStationRecipe(recipes, type, offered);
     }
 
     public static boolean consumeAndProduce(

@@ -1,7 +1,7 @@
 package io.github.imazere.gastronomicon.items;
 
-import java.util.Collections;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 import io.github.imazere.slimefun.api.item.ItemRegistry;
@@ -34,7 +34,15 @@ public final class GastroPerfectFoods {
 
     public static void registerRecipes(RecipeRegistry recipes, Set<SlimefunItemId> perfectIds) {
         for (SlimefunItemId perfect : perfectIds) {
-            recipes.register(new SlimefunRecipe(perfect, RecipeType.NULL, Collections.emptyList()));
+            SlimefunItemId base = baseId(perfect);
+            Optional<SlimefunRecipe> baseRecipe =
+                    recipes.recipes().stream().filter(r -> r.result().equals(base)).findFirst();
+            if (baseRecipe.isEmpty() || baseRecipe.get().ingredients().isEmpty()) {
+                continue;
+            }
+            SlimefunRecipe template = baseRecipe.get();
+            recipes.register(
+                    SlimefunRecipe.ofIngredients(perfect, template.type(), template.ingredients()));
         }
     }
 

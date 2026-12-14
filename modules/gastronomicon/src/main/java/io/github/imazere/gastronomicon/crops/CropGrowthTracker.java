@@ -88,7 +88,9 @@ public final class CropGrowthTracker {
             if (plant.age() >= MATURE) {
                 continue;
             }
-            PLANTS.put(loc, new Plant(plant.seed(), Math.min(MATURE, plant.age() + GROWTH_PER_TICK)));
+            int nextAge = Math.min(MATURE, plant.age() + GROWTH_PER_TICK);
+            PLANTS.put(loc, new Plant(plant.seed(), nextAge));
+            GastroCropStageApplier.applyIfNeeded(level, loc, nextAge);
             changed = true;
         }
         if (changed) {

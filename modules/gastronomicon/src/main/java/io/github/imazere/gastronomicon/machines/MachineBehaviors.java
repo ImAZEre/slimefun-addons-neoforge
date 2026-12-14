@@ -148,13 +148,19 @@ public final class MachineBehaviors {
 
     private void addChefTrainer(SlimefunApi api) {
         MachineLocation demo = nextPrototype();
-        chefTrainer = new ChefAndroidTrainerLogic(() -> api.menus().get(demo));
+        chefTrainer =
+                new ChefAndroidTrainerLogic(
+                        () -> api.menus().get(demo), () -> attributedPlayer(demo));
         api.ticker().register(chefTrainer);
         behaviors.add(chefTrainer);
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(Machines.CHEF_ANDROID_TRAINER)
-                                .logic(ctx -> new ChefAndroidTrainerLogic(() -> api.menus().get(ctx.location())))
+                                .logic(
+                                        ctx ->
+                                                new ChefAndroidTrainerLogic(
+                                                        () -> api.menus().get(ctx.location()),
+                                                        () -> attributedPlayer(ctx.location())))
                                 .build());
     }
 
@@ -171,7 +177,13 @@ public final class MachineBehaviors {
         MachineLocation demo = nextPrototype();
         ElectricKitchenChefLogic logic =
                 new ElectricKitchenChefLogic(
-                        node, energyPerTick, ticksPerCycle, recipes, recipeType, () -> api.menus().get(demo));
+                        node,
+                        energyPerTick,
+                        ticksPerCycle,
+                        recipes,
+                        recipeType,
+                        () -> api.menus().get(demo),
+                        () -> attributedPlayer(demo));
         api.ticker().register(logic);
         chefKitchens.put(id.path(), logic);
         behaviors.add(logic);
@@ -191,7 +203,8 @@ public final class MachineBehaviors {
                                                         tpc,
                                                         recipes,
                                                         type,
-                                                        () -> api.menus().get(ctx.location())))
+                                                        () -> api.menus().get(ctx.location()),
+                                                        () -> attributedPlayer(ctx.location())))
                                 .build());
     }
 
@@ -209,7 +222,8 @@ public final class MachineBehaviors {
                         recipes,
                         Machines.MULTI_STOVE_TYPE,
                         () -> api.menus().get(demo),
-                        () -> demo);
+                        () -> demo,
+                        () -> attributedPlayer(demo));
         api.ticker().register(logic);
         multiStoves.put(id.path(), logic);
         behaviors.add(logic);
@@ -228,7 +242,8 @@ public final class MachineBehaviors {
                                                         recipes,
                                                         Machines.MULTI_STOVE_TYPE,
                                                         () -> api.menus().get(ctx.location()),
-                                                        ctx::location))
+                                                        ctx::location,
+                                                        () -> attributedPlayer(ctx.location())))
                                 .build());
     }
 
@@ -274,7 +289,8 @@ public final class MachineBehaviors {
                         recipeType,
                         containerSlots,
                         toolSlots,
-                        () -> api.menus().get(demo));
+                        () -> api.menus().get(demo),
+                        () -> attributedPlayer(demo));
         api.ticker().register(logic);
         recipeMachines.put(id.path(), logic);
         behaviors.add(logic);
@@ -299,7 +315,8 @@ public final class MachineBehaviors {
                                                         type,
                                                         containers,
                                                         tools,
-                                                        () -> api.menus().get(ctx.location())))
+                                                        () -> api.menus().get(ctx.location()),
+                                                        () -> attributedPlayer(ctx.location())))
                                 .build());
     }
 
@@ -389,5 +406,9 @@ public final class MachineBehaviors {
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
         return ctx.energy()
                 .orElseThrow(() -> new IllegalStateException("Machine placement missing energy node"));
+    }
+
+    private static java.util.UUID attributedPlayer(MachineLocation location) {
+        return GastroStationCrafterStore.playerAt(location).orElse(null);
     }
 }

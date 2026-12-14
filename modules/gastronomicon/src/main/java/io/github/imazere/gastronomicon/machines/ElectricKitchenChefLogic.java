@@ -3,6 +3,7 @@ package io.github.imazere.gastronomicon.machines;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 import io.github.imazere.gastronomicon.items.Machines;
@@ -27,6 +28,7 @@ public final class ElectricKitchenChefLogic implements TickingMachine {
     private final RecipeRegistry recipes;
     private final RecipeType recipeType;
     private final Supplier<Optional<BlockMenu>> menu;
+    private final Supplier<UUID> attributedPlayer;
     private int progress;
     private int crafted;
 
@@ -36,13 +38,15 @@ public final class ElectricKitchenChefLogic implements TickingMachine {
             int ticksPerCycle,
             RecipeRegistry recipes,
             RecipeType recipeType,
-            Supplier<Optional<BlockMenu>> menu) {
+            Supplier<Optional<BlockMenu>> menu,
+            Supplier<UUID> attributedPlayer) {
         this.energy = Objects.requireNonNull(energy, "energy");
         this.energyPerTick = energyPerTick;
         this.ticksPerCycle = Math.max(1, ticksPerCycle);
         this.recipes = Objects.requireNonNull(recipes, "recipes");
         this.recipeType = Objects.requireNonNull(recipeType, "recipeType");
         this.menu = Objects.requireNonNull(menu, "menu");
+        this.attributedPlayer = Objects.requireNonNull(attributedPlayer, "attributedPlayer");
     }
 
     public int crafted() {
@@ -90,9 +94,19 @@ public final class ElectricKitchenChefLogic implements TickingMachine {
         if (matched.isEmpty()) {
             return 1;
         }
-        if (GastroStationRecipeProcessing.consumeAndProduce(
-                blockMenu, matched.get(), 1, GastroStationContainerSlots.WORKBENCH)) {
-            crafted++;
+        final Optional<SlimefunRecipe> toCraft = matched;
+        Runnable produce =
+                () -> {
+                    if (GastroStationRecipeProcessing.consumeAndProduce(
+                            blockMenu, toCraft.get(), 1, GastroStationContainerSlots.WORKBENCH)) {
+                        crafted++;
+                    }
+                };
+        UUID playerId = attributedPlayer.get();
+        if (playerId != null) {
+            GastroStationCrafterContext.runAs(playerId, produce);
+        } else {
+            produce.run();
         }
         return 1;
     }

@@ -37,6 +37,8 @@ import io.github.imazere.gastronomicon.food.GastroProficiency;
 import io.github.imazere.gastronomicon.food.GastroUpstreamFoodEffects;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Tools;
+import io.github.imazere.gastronomicon.machines.GastroStationCrafterStore;
+import io.github.imazere.gastronomicon.machines.GastroWorkstationIds;
 import io.github.imazere.gastronomicon.machines.MultiStoveTemperatureStore;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.Slimefun;
@@ -93,10 +95,12 @@ public final class GastroGameEvents {
         BlockPos pos = event.getPos();
         BlockState clicked = level.getBlockState(pos);
         Optional<SlimefunItemId> blockSf = slimefunIdFromBlock(clicked);
+        String dimension = level.dimension().identifier().toString();
+        MachineLocation machineLoc = MachineLocation.of(dimension, pos.getX(), pos.getY(), pos.getZ());
+        blockSf.filter(GastroWorkstationIds::isStation)
+                .ifPresent(id -> GastroStationCrafterStore.touch(machineLoc, player.getUUID()));
         if (blockSf.filter(id -> id.equals(Machines.MULTI_STOVE)).isPresent() && player.isSecondaryUseActive()) {
-            String dimension = level.dimension().identifier().toString();
-            MachineLocation stove = MachineLocation.of(dimension, pos.getX(), pos.getY(), pos.getZ());
-            MultiStoveTemperatureStore.cycle(stove);
+            MultiStoveTemperatureStore.cycle(machineLoc);
             event.setCanceled(true);
             return;
         }
