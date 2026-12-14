@@ -11,6 +11,16 @@ import net.minecraft.world.level.Level;
 public final class GalOxygenSealedAreas {
     private final Set<SealedPos> sealed = ConcurrentHashMap.newKeySet();
 
+    public void clear() {
+        sealed.clear();
+    }
+
+    public void sealAll(String dimensionId, Set<BlockPos> positions) {
+        for (BlockPos pos : positions) {
+            sealed.add(new SealedPos(dimensionId, pos));
+        }
+    }
+
     public void seal(ResourceKey<Level> dimension, BlockPos center, int radius) {
         seal(dimension.identifier().toString(), center, radius);
     }

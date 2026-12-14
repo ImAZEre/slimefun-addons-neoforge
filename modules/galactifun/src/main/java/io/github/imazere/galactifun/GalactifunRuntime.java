@@ -4,15 +4,19 @@ import io.github.imazere.galactifun.atmosphere.GalOxygenSealedAreas;
 import io.github.imazere.galactifun.atmosphere.GalProtectionManager;
 import io.github.imazere.galactifun.atmosphere.GalSpaceSuitState;
 import io.github.imazere.galactifun.machines.GalAutomaticDoorState;
-import io.github.imazere.galactifun.travel.GalStargateNetwork;
 import io.github.imazere.galactifun.travel.GalLaunchPadFuelStore;
+import io.github.imazere.galactifun.travel.GalRocketCargoStore;
 import io.github.imazere.galactifun.travel.GalRocketLaunchService;
+import io.github.imazere.galactifun.travel.GalStargateNetwork;
+import io.github.imazere.galactifun.universe.GalKnowledgeState;
 import io.github.imazere.galactifun.universe.GalTravelState;
 
 /** Live Galactifun platform services (dimensions, travel, atmosphere, worldgen). */
 public final class GalactifunRuntime {
     private final GalTravelState travel = new GalTravelState();
+    private final GalKnowledgeState knowledge = new GalKnowledgeState();
     private final GalLaunchPadFuelStore launchPadFuel = new GalLaunchPadFuelStore();
+    private final GalRocketCargoStore rocketCargo = new GalRocketCargoStore();
     private final GalRocketLaunchService rocketLaunch = new GalRocketLaunchService(travel, launchPadFuel);
     private final GalSpaceSuitState suits = new GalSpaceSuitState();
     private final GalOxygenSealedAreas sealedAreas = new GalOxygenSealedAreas();
@@ -22,12 +26,24 @@ public final class GalactifunRuntime {
 
     private static GalactifunRuntime instance;
 
+    public GalactifunRuntime() {
+        travel.bindKnowledge(knowledge);
+    }
+
     public GalTravelState travel() {
         return travel;
     }
 
+    public GalKnowledgeState knowledge() {
+        return knowledge;
+    }
+
     public GalLaunchPadFuelStore launchPadFuel() {
         return launchPadFuel;
+    }
+
+    public GalRocketCargoStore rocketCargo() {
+        return rocketCargo;
     }
 
     public GalRocketLaunchService rocketLaunch() {

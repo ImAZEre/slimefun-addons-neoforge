@@ -1,12 +1,12 @@
 package io.github.imazere.galactifun.bridge;
 
+import java.util.Optional;
+import java.util.Set;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -14,20 +14,23 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import io.github.imazere.galactifun.Galactifun;
 import io.github.imazere.galactifun.GalactifunRuntime;
+import io.github.imazere.galactifun.atmosphere.GalRoomFloodFill;
+import io.github.imazere.galactifun.items.Gases;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.machines.GalAreaProtectionLogic;
 import io.github.imazere.galactifun.machines.GalAreaProtectionProfile;
-import java.util.Optional;
-
+import io.github.imazere.galactifun.travel.GalStargateAssembly;
 import io.github.imazere.galactifun.travel.GalStargateNetwork;
 import io.github.imazere.slimefun.Slimefun;
+import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachine;
+import io.github.imazere.slimefun.bridge.multiblock.LevelStructureWorldView;
 
 @EventBusSubscriber(modid = Galactifun.MOD_ID)
 public final class GalGameplayGameEvents {
+    private static final int OXYGEN_INPUT_SLOT = 4;
     private static int areaScanCounter;
-    private static int doorScanCounter;
 
     private GalGameplayGameEvents() {}
 
@@ -37,16 +40,16 @@ public final class GalGameplayGameEvents {
         if (runtime == null || event.getServer() == null) {
             return;
         }
+        runtime.knowledge().tickObserveJobs();
         if (++areaScanCounter % 100 == 0) {
-            refreshAreaProtections(runtime);
-        }
-        if (++doorScanCounter % 10 == 0) {
-            tickAutomaticDoors(event, runtime);
+            refreshAreaProtections(event.getServer(), runtime);
         }
     }
 
-    private static void refreshAreaProtections(GalactifunRuntime runtime) {
+    private static void refreshAreaProtections(
+            net.minecraft.server.MinecraftServer server, GalactifunRuntime runtime) {
         runtime.protection().clear();
+        runtime.sealedAreas().clear();
         for (PlacedMachine placed : Slimefun.api().worldMachines().all()) {
             var logicOpt = placed.logic();
             if (logicOpt.isEmpty() || !(logicOpt.get() instanceof GalAreaProtectionLogic area)) {
@@ -55,111 +58,129 @@ public final class GalGameplayGameEvents {
             if (!area.powered()) {
                 continue;
             }
+            if ("super_fan".equals(area.key())) {
+                continue;
+            }
             GalAreaProtectionProfile.forKey(area.key())
-                    .ifPresent(
-                            profile -> {
-                                MachineLocation loc = placed.location();
-                                if (loc.dimension().isEmpty()
-                                        || loc.x().isEmpty()
-                                        || loc.y().isEmpty()
-                                        || loc.z().isEmpty()) {
-                                    return;
-                                }
-                                BlockPos center =
-                                        new BlockPos(
-                                                loc.x().getAsInt(),
-                                                loc.y().getAsInt(),
-                                                loc.z().getAsInt());
-                                runtime.protection()
-                                        .apply(
-                                                loc.dimension().get(),
-                                                center,
-                                                profile.radius(),
-                                                profile.effects(),
-                                                profile.sealsOxygen());
-                            });
+                    .ifPresent(profile -> applyProfile(server, runtime, placed, area, profile));
         }
     }
 
-    private static void tickAutomaticDoors(ServerTickEvent.Post event, GalactifunRuntime runtime) {
-        var server = event.getServer();
-        for (PlacedMachine placed : Slimefun.api().worldMachines().all()) {
-            if (!Machines.AUTOMATIC_DOOR.equals(placed.itemId())) {
-                continue;
-            }
-            MachineLocation loc = placed.location();
-            if (loc.dimension().isEmpty() || loc.x().isEmpty() || loc.y().isEmpty() || loc.z().isEmpty()) {
-                continue;
-            }
-            ServerLevel level =
-                    server.getLevel(
-                            net.minecraft.resources.ResourceKey.create(
-                                    net.minecraft.core.registries.Registries.DIMENSION,
-                                    net.minecraft.resources.Identifier.parse(loc.dimension().get())));
-            if (level == null) {
-                continue;
-            }
-            BlockPos origin =
-                    new BlockPos(loc.x().getAsInt(), loc.y().getAsInt(), loc.z().getAsInt());
-            boolean playerNear =
-                    level.players().stream().anyMatch(p -> p.blockPosition().closerThan(origin, 3.5));
-            BlockPos lower = origin.east();
-            BlockPos upper = lower.above();
-            if (playerNear) {
-                openDoor(level, lower, upper, runtime);
-            } else {
-                closeDoor(level, lower, upper, runtime);
-            }
-        }
-    }
-
-    private static void openDoor(ServerLevel level, BlockPos lower, BlockPos upper, GalactifunRuntime runtime) {
-        var state =
-                Blocks.IRON_DOOR
-                        .defaultBlockState()
-                        .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER)
-                        .setValue(DoorBlock.OPEN, true)
-                        .setValue(DoorBlock.HINGE, DoorHingeSide.LEFT);
-        level.setBlockAndUpdate(lower, state);
-        level.setBlockAndUpdate(
-                upper,
-                state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).setValue(DoorBlock.OPEN, true));
-        runtime.automaticDoors().markOpened(lower);
-        runtime.automaticDoors().markOpened(upper);
-    }
-
-    private static void closeDoor(ServerLevel level, BlockPos lower, BlockPos upper, GalactifunRuntime runtime) {
-        if (!runtime.automaticDoors().isManaged(lower)) {
+    private static void applyProfile(
+            net.minecraft.server.MinecraftServer server,
+            GalactifunRuntime runtime,
+            PlacedMachine placed,
+            GalAreaProtectionLogic area,
+            GalAreaProtectionProfile profile) {
+        MachineLocation loc = placed.location();
+        if (loc.dimension().isEmpty() || loc.x().isEmpty() || loc.y().isEmpty() || loc.z().isEmpty()) {
             return;
         }
-        level.setBlockAndUpdate(lower, Blocks.AIR.defaultBlockState());
-        level.setBlockAndUpdate(upper, Blocks.AIR.defaultBlockState());
-        runtime.automaticDoors().clearAt(lower);
-        runtime.automaticDoors().clearAt(upper);
+        BlockPos center = new BlockPos(loc.x().getAsInt(), loc.y().getAsInt(), loc.z().getAsInt());
+        String dimensionId = loc.dimension().get();
+        if (profile.floodFillMax() > 0) {
+            if (!hasOxygenCanister(placed.location())) {
+                return;
+            }
+            ServerLevel level = server.getLevel(dimensionKey(dimensionId));
+            if (level == null) {
+                return;
+            }
+            int max = profile.floodFillMax() + superFanBoost(level, center);
+            Optional<Set<BlockPos>> filled = GalRoomFloodFill.floodFill(level, center, max);
+            if (filled.isEmpty()) {
+                return;
+            }
+            runtime.protection().markOxygen(dimensionId, filled.get());
+            runtime.sealedAreas().sealAll(dimensionId, filled.get());
+            consumeOxygen(placed.location());
+            return;
+        }
+        if (profile.radius() > 0) {
+            runtime.protection()
+                    .apply(
+                            dimensionId,
+                            center,
+                            profile.radius(),
+                            profile.effects(),
+                            profile.sealsOxygen());
+        }
+    }
+
+    private static int superFanBoost(ServerLevel level, BlockPos center) {
+        int boost = 0;
+        int base = 1000;
+        for (Direction face : Direction.values()) {
+            BlockPos neighbor = center.relative(face);
+            Optional<String> id =
+                    new LevelStructureWorldView(level).blockIdAt(neighbor.getX(), neighbor.getY(), neighbor.getZ());
+            if (id.filter(Machines.SUPER_FAN.path()::equals).isPresent()) {
+                boost += (int) (base * 0.15);
+            }
+        }
+        return boost;
+    }
+
+    private static boolean hasOxygenCanister(MachineLocation location) {
+        Optional<BlockMenu> menu = Slimefun.api().menus().get(location);
+        if (menu.isEmpty()) {
+            return false;
+        }
+        var stack = menu.get().get(OXYGEN_INPUT_SLOT);
+        return stack.slimefunId().map(id -> id.equals(Gases.OXYGEN)).orElse(false);
+    }
+
+    private static void consumeOxygen(MachineLocation location) {
+        Optional<BlockMenu> menu = Slimefun.api().menus().get(location);
+        if (menu.isEmpty()) {
+            return;
+        }
+        BlockMenu blockMenu = menu.get();
+        var stack = blockMenu.get(OXYGEN_INPUT_SLOT);
+        if (!stack.slimefunId().map(id -> id.equals(Gases.OXYGEN)).orElse(false)) {
+            return;
+        }
+        int left = stack.count() - 1;
+        blockMenu.set(
+                OXYGEN_INPUT_SLOT,
+                left <= 0
+                        ? io.github.imazere.slimefun.api.inventory.LogicalItemStack.EMPTY
+                        : stack.withCount(left));
+    }
+
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimensionKey(
+            String dimensionId) {
+        return net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.DIMENSION,
+                net.minecraft.resources.Identifier.parse(dimensionId));
     }
 
     public static boolean tryStargateDial(
             GalactifunRuntime runtime, ServerPlayer player, String originDimension, BlockPos controllerPos) {
-        String address = runtime.stargates().selectedAddress(player.getUUID());
-        runtime.stargates().register(address, originDimension, controllerPos, true);
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return false;
         }
+        ServerLevel originLevel = server.getLevel(dimensionKey(originDimension));
+        if (originLevel == null) {
+            return false;
+        }
+        LevelStructureWorldView view = new LevelStructureWorldView(originLevel);
+        if (!GalStargateAssembly.isComplete(view, controllerPos.getX(), controllerPos.getY(), controllerPos.getZ())) {
+            return false;
+        }
+        String address = runtime.stargates().addressForGate(originDimension, controllerPos);
+        runtime.stargates().register(address, originDimension, controllerPos, true);
         Optional<GalStargateNetwork.Endpoint> target =
                 runtime.stargates().travelTarget(address, originDimension, controllerPos);
         if (target.isEmpty()) {
             return false;
         }
-        ServerLevel dest =
-                server.getLevel(
-                        net.minecraft.resources.ResourceKey.create(
-                                net.minecraft.core.registries.Registries.DIMENSION,
-                                net.minecraft.resources.Identifier.parse(target.get().dimensionId())));
+        ServerLevel dest = server.getLevel(dimensionKey(target.get().dimensionId()));
         if (dest == null) {
             return false;
         }
-        BlockPos destPos = target.get().controllerPos().above();
+        BlockPos destPos = target.get().controllerPos().relative(Direction.EAST);
         player.teleportTo(
                 dest,
                 destPos.getX() + 0.5,

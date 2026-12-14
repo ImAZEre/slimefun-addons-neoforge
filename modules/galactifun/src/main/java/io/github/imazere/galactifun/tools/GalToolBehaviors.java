@@ -55,9 +55,9 @@ public final class GalToolBehaviors {
         listeners.onItemUse(RocketsAndSuits.ROCKET_TIER_THREE, ctx -> onRocket(guide, ctx));
         listeners.onItemUse(RocketsAndSuits.ION_ROCKET, ctx -> onRocket(guide, ctx));
 
-        listeners.onItemUse(RocketsAndSuits.HEAT_RESISTANCE_UPGRADE, ctx -> true);
-        listeners.onItemUse(RocketsAndSuits.COLD_RESISTANCE_UPGRADE, ctx -> true);
-        listeners.onItemUse(RocketsAndSuits.RADIATION_RESISTANCE_UPGRADE, ctx -> true);
+        listeners.onItemUse(RocketsAndSuits.HEAT_RESISTANCE_UPGRADE, ctx -> ctx.hasTargetBlock());
+        listeners.onItemUse(RocketsAndSuits.COLD_RESISTANCE_UPGRADE, ctx -> ctx.hasTargetBlock());
+        listeners.onItemUse(RocketsAndSuits.RADIATION_RESISTANCE_UPGRADE, ctx -> ctx.hasTargetBlock());
 
         listeners.onItemUse(Materials.ION_ENGINE, ctx -> true);
         listeners.onItemUse(Materials.ROCKET_ENGINE, ctx -> true);
@@ -65,17 +65,14 @@ public final class GalToolBehaviors {
 
         listeners.onBlockInteract(Machines.PLANETARY_ANALYZER, ctx -> {
             PLANET_SCANS.incrementAndGet();
-            GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
-            if (runtime != null) {
-                runtime.travel().cycleDestination(ctx.playerId());
-            }
             return true;
         });
         listeners.onBlockInteract(Machines.OBSERVATORY, ctx -> {
             PLANET_SCANS.incrementAndGet();
             GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
             if (runtime != null) {
-                runtime.travel().cycleDestination(ctx.playerId());
+                io.github.imazere.galactifun.universe.GalKnowledgeService.cycleKnownDestination(
+                        runtime, ctx.playerId());
             }
             return true;
         });

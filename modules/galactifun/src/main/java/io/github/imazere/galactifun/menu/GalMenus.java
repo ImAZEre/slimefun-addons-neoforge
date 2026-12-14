@@ -87,10 +87,27 @@ public final class GalMenus {
         registerAreaPreset(menus, Machines.SPACE_HEATER_3, "Space Heater III");
         registerAreaPreset(menus, Machines.ION_DISPERSER_1, "Ion Disperser I");
         registerAreaPreset(menus, Machines.ION_DISPERSER_2, "Ion Disperser II");
-        registerAreaPreset(menus, Machines.OXYGEN_SEALER, "Oxygen Sealer");
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.OXYGEN_SEALER)
+                        .title("Oxygen Sealer")
+                        .rows(3)
+                        .inputSlots(4)
+                        .build());
         registerAreaPreset(menus, Machines.SUPER_FAN, "Super Fan");
         registerAreaPreset(menus, Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR, "Environmental Forcefield");
-        registerAreaPreset(menus, Machines.SPACE_SUIT_UPGRADER, "Space Suit Upgrader");
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.SPACE_SUIT_UPGRADER)
+                        .title("Space Suit Upgrader")
+                        .rows(3)
+                        .inputSlots(10, 11)
+                        .outputSlots(15)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.AUTOMATIC_DOOR)
+                        .title("Automatic Door")
+                        .rows(3)
+                        .inputSlots(4)
+                        .build());
     }
 
     private static void registerAreaPreset(
