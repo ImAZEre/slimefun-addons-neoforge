@@ -376,14 +376,30 @@ public final class FnGemUpstreamHandlers {
         }
     }
 
+    private static final Map<UUID, Integer> SMOKE_CRIMINAL_UNTIL_TICK = new HashMap<>();
+
     private static void scheduleSmokeCriminal(ServerPlayer victim) {
-        ServerLevel level = (ServerLevel) victim.level();
-        level.getServer().execute(() -> {
-            if (victim.getHealth() <= victim.getMaxHealth() * 0.3f) {
-                victim.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 100, 4, false, true));
-                victim.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 100, 0, false, false, false));
-            }
-        });
+        if (victim.getHealth() > victim.getMaxHealth() * 0.3f) {
+            return;
+        }
+        victim.setInvisible(true);
+        victim.getAbilities().invulnerable = true;
+        victim.onUpdateAbilities();
+        SMOKE_CRIMINAL_UNTIL_TICK.put(victim.getUUID(), victim.tickCount + 100);
+    }
+
+    public static void tickSmokeCriminal(ServerPlayer player) {
+        Integer until = SMOKE_CRIMINAL_UNTIL_TICK.remove(player.getUUID());
+        if (until == null) {
+            return;
+        }
+        if (player.tickCount >= until) {
+            player.setInvisible(false);
+            player.getAbilities().invulnerable = false;
+            player.onUpdateAbilities();
+        } else {
+            SMOKE_CRIMINAL_UNTIL_TICK.put(player.getUUID(), until);
+        }
     }
 
     public record ProjectileResult(float amount) {
