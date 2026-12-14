@@ -10,8 +10,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 
 import io.github.imazere.galactifun.Galactifun;
-import io.github.imazere.galactifun.world.GalPlanetTerrainDecorator;
 import io.github.imazere.galactifun.world.GalPlanetTerrainProfile;
+import io.github.imazere.galactifun.world.GalSimpleAlienWorldGenerator;
 
 @EventBusSubscriber(modid = Galactifun.MOD_ID)
 public final class GalPlanetTerrainGameEvents {
@@ -38,6 +38,6 @@ public final class GalPlanetTerrainGameEvents {
         if (!DECORATED_CHUNKS.add(key)) {
             return;
         }
-        GalPlanetTerrainDecorator.decorateChunk(level, chunk, profile);
+        GalSimpleAlienWorldGenerator.generateChunk(level, chunk, profile);
     }
 }
