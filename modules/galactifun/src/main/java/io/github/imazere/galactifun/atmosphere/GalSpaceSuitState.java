@@ -31,12 +31,12 @@ public final class GalSpaceSuitState {
     public boolean consumeOxygen(UUID playerId, int ticksSinceLastBreath) {
         PlayerState state = states.computeIfAbsent(playerId, ignored -> new PlayerState());
         int consume = (int) Math.ceil(ticksSinceLastBreath * OXYGEN_PER_TICK);
-        if (state.oxygen >= consume) {
-            state.oxygen -= consume;
-            return true;
+        if (state.oxygen < consume) {
+            state.oxygen = 0;
+            return false;
         }
-        state.oxygen = 0;
-        return false;
+        state.oxygen -= consume;
+        return true;
     }
 
     public int protection(GalSuitStat stat, UUID playerId) {
@@ -52,7 +52,7 @@ public final class GalSpaceSuitState {
     }
 
     private static final class PlayerState {
-        private int oxygen = 400;
+        private int oxygen;
         private final EnumMap<GalSuitStat, Integer> stats = new EnumMap<>(GalSuitStat.class);
     }
 }

@@ -45,24 +45,6 @@ public final class Gases {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(OXYGEN, Machines.ATMOSPHERIC_HARVESTER_TYPE,
-                java.util.Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(NITROGEN, Machines.ATMOSPHERIC_HARVESTER_TYPE,
-                java.util.Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CARBON_DIOXIDE, Machines.ATMOSPHERIC_HARVESTER_TYPE,
-                java.util.Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(WATER, Machines.ATMOSPHERIC_HARVESTER_TYPE,
-                java.util.Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(HELIUM, Machines.ATMOSPHERIC_HARVESTER_TYPE,
-                java.util.Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ARGON, Machines.ATMOSPHERIC_HARVESTER_TYPE,
-                java.util.Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(METHANE, Machines.ATMOSPHERIC_HARVESTER_TYPE,
-                java.util.Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(HYDROCARBONS, Machines.ATMOSPHERIC_HARVESTER_TYPE,
-                java.util.Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(HYDROGEN, Machines.ATMOSPHERIC_HARVESTER_TYPE,
-                java.util.Collections.emptyList()));
         recipes.register(new SlimefunRecipe(AMMONIA, Machines.CHEMICAL_REACTOR_TYPE,
                 List.of(NITROGEN, HYDROGEN, HYDROGEN, HYDROGEN)));
     }

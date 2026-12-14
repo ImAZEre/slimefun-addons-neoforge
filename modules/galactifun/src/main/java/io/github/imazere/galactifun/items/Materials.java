@@ -7,6 +7,8 @@ import io.github.imazere.galactifun.Galactifun;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -104,43 +106,26 @@ public final class Materials {
         registerItem(bridge, items, FUSION_PELLET, "Fusion Pellet");
         registerItem(bridge, items, LASERITE, "Laserite");
         registerItem(bridge, items, LASERITE_DUST, "Laserite Dust");
-        registerItem(bridge, items, LASERITE_ORE, "Laserite Ore");
-        registerItem(bridge, items, MOON_DUST, "Moon Dust");
-        registerItem(bridge, items, MOON_ROCK, "Moon Rock");
-        registerItem(bridge, items, MARS_DUST, "Mars Dust");
-        registerItem(bridge, items, MARS_ROCK, "Mars Rock");
-        registerItem(bridge, items, DRY_ICE, "Dry Ice");
-        registerItem(bridge, items, METHANE_ICE, "Methane Ice");
-        registerItem(bridge, items, SULFUR_BLOCK, "Sulfur Block");
-        registerItem(bridge, items, VENTSTONE, "Ventstone");
+        registerWorldBlock(bridge, items, MOON_DUST, "Moon Dust");
+        registerWorldBlock(bridge, items, MOON_ROCK, "Moon Rock");
+        registerWorldBlock(bridge, items, MARS_DUST, "Mars Dust");
+        registerWorldBlock(bridge, items, MARS_ROCK, "Mars Rock");
+        registerWorldBlock(bridge, items, DRY_ICE, "Dry Ice");
+        registerWorldBlock(bridge, items, METHANE_ICE, "Methane Ice");
+        registerWorldBlock(bridge, items, SULFUR_BLOCK, "Sulfur Block");
+        registerWorldBlock(bridge, items, VENTSTONE, "Ventstone");
         registerItem(bridge, items, MUNPOWDER, "Munpowder");
-        registerItem(bridge, items, FALLEN_METEOR, "Fallen Meteor");
-        registerItem(bridge, items, MOON_CHEESE, "Moon Cheese");
+        registerWorldBlock(bridge, items, FALLEN_METEOR, "Fallen Meteor");
+        registerWorldBlock(bridge, items, MOON_CHEESE, "Moon Cheese");
+        registerWorldBlock(bridge, items, LASERITE_ORE, "Laserite Ore");
         registerItem(bridge, items, ENDER_BLOCK, "Ender Block");
         registerItem(bridge, items, LUNAR_GLASS, "Lunar Glass");
         registerItem(bridge, items, VOLCANIC_INGOT, "Volcanic Ingot");
         registerItem(bridge, items, BLISTERING_VOLCANIC_INGOT, "Blistering Volcanic Ingot");
     }
 
-    public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(
-                ALUMINUM_COMPOSITE, RecipeType.SMELTERY, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                ALUMINUM_COMPOSITE_SHEET,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                nineOf(ALUMINUM_COMPOSITE)));
-        recipes.register(new SlimefunRecipe(
-                HEAVY_DUTY_SHEET,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                nineOf(ALUMINUM_COMPOSITE_SHEET)));
-        recipes.register(new SlimefunRecipe(
-                REDSTONE_CIRCUIT, Machines.CIRCUIT_PRESS_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                DIAMOND_CIRCUIT, Machines.CIRCUIT_PRESS_TYPE, List.of(REDSTONE_CIRCUIT)));
-        recipes.register(new SlimefunRecipe(
-                LAPIS_CIRCUIT, Machines.CIRCUIT_PRESS_TYPE, List.of(REDSTONE_CIRCUIT)));
-        recipes.register(new SlimefunRecipe(
-                GLOWSTONE_CIRCUIT, Machines.CIRCUIT_PRESS_TYPE, List.of(LAPIS_CIRCUIT)));
+    public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
+        GalMaterialsRecipes.register(recipes, catalog);
         recipes.register(new SlimefunRecipe(
                 REINFORCED_CHANNEL,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
@@ -158,16 +143,6 @@ public final class Materials {
         recipes.register(new SlimefunRecipe(
                 OXYGEN_CANISTER, Machines.OXYGEN_COLLECTOR_TYPE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(
-                SPACE_GRADE_PLATE,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(HEAVY_DUTY_SHEET, TUNGSTEN_CARBIDE)));
-        recipes.register(new SlimefunRecipe(
-                ULTRA_DUTY_SHEET,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                fourOf(SPACE_GRADE_PLATE)));
-        recipes.register(new SlimefunRecipe(
-                GOLD_FOIL, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
                 FAN_BLADE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(REINFORCED_CHANNEL)));
         recipes.register(new SlimefunRecipe(
                 AIR_FILTER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(GOLD_FOIL)));
@@ -183,8 +158,6 @@ public final class Materials {
                 List.of(SPARK_PLUG, TUNGSTEN_INGOT)));
         recipes.register(new SlimefunRecipe(
                 TUNGSTEN_INGOT, RecipeType.SMELTERY, List.of(FALLEN_METEOR)));
-        recipes.register(new SlimefunRecipe(
-                TUNGSTEN_CARBIDE, RecipeType.SMELTERY, List.of(TUNGSTEN_INGOT)));
         recipes.register(new SlimefunRecipe(
                 ADVANCED_PROCESSING_UNIT,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
@@ -214,33 +187,13 @@ public final class Materials {
                 Machines.DIAMOND_ANVIL_TYPE,
                 List.of(BLISTERING_VOLCANIC_INGOT, MOON_DUST)));
         recipes.register(new SlimefunRecipe(
-                LASERITE_ORE, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
                 LASERITE_DUST, RecipeType.ORE_CRUSHER, List.of(LASERITE_ORE)));
         recipes.register(new SlimefunRecipe(
                 LASERITE, Machines.DIAMOND_ANVIL_TYPE, List.of(LASERITE_DUST)));
-        recipes.register(new SlimefunRecipe(
-                MOON_DUST, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                MOON_ROCK, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                MARS_DUST, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                MARS_ROCK, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                DRY_ICE, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                METHANE_ICE, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                SULFUR_BLOCK, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                VENTSTONE, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                MUNPOWDER, Machines.ALIEN_DROP_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                FALLEN_METEOR, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                MOON_CHEESE, Machines.WORLD_GEN_TYPE, Collections.emptyList()));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                MUNPOWDER,
+                Machines.ALIEN_DROP_TYPE,
+                RecipeIngredient.ofVanilla("minecraft:creeper_head")));
         recipes.register(new SlimefunRecipe(
                 ENDER_BLOCK, Machines.DIAMOND_ANVIL_TYPE, List.of(BLISTERING_VOLCANIC_INGOT)));
         recipes.register(new SlimefunRecipe(
@@ -256,6 +209,11 @@ public final class Materials {
     private static void registerItem(
             MinecraftItemBridge bridge, ItemRegistry items, SlimefunItemId id, String name) {
         bridge.registerBoundItem(items, new SlimefunItem(id, name));
+    }
+
+    private static void registerWorldBlock(
+            MinecraftItemBridge bridge, ItemRegistry items, SlimefunItemId id, String name) {
+        bridge.registerBoundBlock(items, new SlimefunItem(id, name));
     }
 
     private static SlimefunItemId id(String path) {
