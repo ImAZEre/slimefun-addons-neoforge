@@ -70,12 +70,25 @@ def parse_ingredient(tok: str):
             lambda m: ing_expr("minecraft", m.group(1).lower(), int(m.group(2) or 1)),
         ),
         (
-            r"new SlimefunItemStack\(FNAmpItems\.(\w+),\s*(\d+)\)",
+            r"new SlimefunItemStack\(FNAmpItems\.(\w+)(?:,\s*(\d+))?\)",
             lambda m: (
-                f"RecipeIngredient.ofSlimefun({fn_const_to_port_ref(m.group(1))}, {m.group(2)})"
+                f"RecipeIngredient.ofSlimefun({fn_const_to_port_ref(m.group(1))}"
+                + (f", {m.group(2)})" if m.group(2) else ")")
                 if fn_const_to_port_ref(m.group(1))
                 else None
             ),
+        ),
+        (
+            r"^FNAmpItems\.(\w+)$",
+            lambda m: (
+                f"RecipeIngredient.ofSlimefun({fn_const_to_port_ref(m.group(1))})"
+                if fn_const_to_port_ref(m.group(1))
+                else None
+            ),
+        ),
+        (
+            r"^SlimefunItems\.(\w+)$",
+            lambda m: ing_expr("slimefun", m.group(1).lower()),
         ),
         (
             r"new SlimefunItemStack\(SlimefunItems\.(\w+),\s*(\d+)\)",
@@ -117,21 +130,77 @@ RTYPE_MAP = {
     "ElectricMachineDowngrader.RECIPE_TYPE": "FnMachineRecipes.FN_DOWNGRADER",
 }
 
-GRID = r"new ItemStack\[\]\{([^}]+)\}(?:,\s*\d+)?"
+ARRAY_PREFIX = "new ItemStack[]"
+
+
+def array_body_start(text: str, start: int):
+    if not text.startswith(ARRAY_PREFIX, start):
+        return None
+    i = start + len(ARRAY_PREFIX)
+    while i < len(text) and text[i].isspace():
+        i += 1
+    if i >= len(text) or text[i] != "{":
+        return None
+    return i + 1
+
+
+def split_top_level_commas(text: str):
+  parts = []
+  depth = 0
+  start = 0
+  for i, ch in enumerate(text):
+      if ch in "({<":
+          depth += 1
+      elif ch in ")}>":
+          depth -= 1
+      elif ch == "," and depth == 0:
+          parts.append(text[start:i].strip())
+          start = i + 1
+  parts.append(text[start:].strip())
+  return parts
+
+
+def extract_item_stack_array_body(text: str, start: int):
+    """Return (body, end_index) for `new ItemStack[]{...}` starting at start, or None."""
+    open_brace = array_body_start(text, start)
+    if open_brace is None:
+        return None
+    i = open_brace
+    depth = 1
+    while i < len(text) and depth > 0:
+        ch = text[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+        i += 1
+    if depth != 0:
+        return None
+    body = text[open_brace:i - 1]
+    return body, i
+
+
+def iter_grid_recipes(text: str, header_re: str):
+    for m in re.finditer(header_re, text, re.S):
+        res_const, rtype = m.group(1), m.group(2)
+        pos = m.end()
+        parsed = extract_item_stack_array_body(text, pos)
+        if not parsed:
+            continue
+        grid, _end = parsed
+        yield res_const, rtype, grid
 
 
 def extract_from_text(text: str):
     out = []
     header = r"new \w+\([^,]+,\s*(?:FNAmpItems\.\w+,\s*)?FNAmpItems\.(\w+),\s*([\w.]+),\s*"
-    for m in re.finditer(header + GRID, text, re.S):
-        res_const, rtype, grid = m.group(1), m.group(2), m.group(3)
+    for res_const, rtype, grid in iter_grid_recipes(text, header):
         res_ref = fn_const_to_port_ref(res_const)
         rtype_java = RTYPE_MAP.get(rtype)
         if not res_ref or not rtype_java:
             continue
         ings = []
-        for t in grid.split(","):
-            tok = t.strip()
+        for tok in split_top_level_commas(grid):
             if tok == "null":
                 ings.append("RecipeIngredient.EMPTY_SLOT")
             else:
@@ -146,17 +215,39 @@ def extract_from_text(text: str):
             out.append((res_ref, rtype_java, tuple(ings[:9])))
         if res_ref and len([x for x in ings if x != "RecipeIngredient.EMPTY_SLOT"]) and len(ings) != 9:
             print(f"warn {res_ref} ingredient slots={len(ings)}", file=sys.stderr)
-    for m in re.finditer(
-        r"new UnplaceableBlock\([^,]+,\s*FNAmpItems\.(\w+),\s*([\w.]+),\s*" + GRID, text, re.S
-    ):
-        res_const, rtype, grid = m.group(1), m.group(2), m.group(3)
+    super_header = r"super\(FNAmpItems\.MULTIBLOCK,\s*FNAmpItems\.(\w+),\s*"
+    for m in re.finditer(super_header, text):
+        res_const = m.group(1)
+        parsed = extract_item_stack_array_body(text, m.end())
+        if not parsed:
+            continue
+        grid, _end = parsed
+        res_ref = fn_const_to_port_ref(res_const)
+        if not res_ref:
+            continue
+        ings = []
+        for tok in split_top_level_commas(grid):
+            if tok == "null":
+                ings.append("RecipeIngredient.EMPTY_SLOT")
+            else:
+                ing = parse_ingredient(tok)
+                if ing:
+                    ings.append(ing)
+                else:
+                    ings.append("RecipeIngredient.EMPTY_SLOT")
+        if any(i != "RecipeIngredient.EMPTY_SLOT" for i in ings):
+            while len(ings) < 9:
+                ings.append("RecipeIngredient.EMPTY_SLOT")
+            out.append((res_ref, "RecipeType.ENHANCED_CRAFTING_TABLE", tuple(ings[:9])))
+
+    unplace_header = r"new UnplaceableBlock\([^,]+,\s*FNAmpItems\.(\w+),\s*([\w.]+),\s*"
+    for res_const, rtype, grid in iter_grid_recipes(text, unplace_header):
         res_ref = fn_const_to_port_ref(res_const)
         rtype_java = RTYPE_MAP.get(rtype)
         if not res_ref or not rtype_java:
             continue
         ings = []
-        for t in grid.split(","):
-            tok = t.strip()
+        for tok in split_top_level_commas(grid):
             if tok == "null":
                 ings.append("RecipeIngredient.EMPTY_SLOT")
             else:

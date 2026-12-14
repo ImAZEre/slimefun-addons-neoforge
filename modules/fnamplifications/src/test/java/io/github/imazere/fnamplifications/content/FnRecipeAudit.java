@@ -61,6 +61,8 @@ final class FnRecipeAudit {
                 Map.entry(FnMachineRecipes.FN_SCRAP_RECYCLE.id(), UpstreamFnMaterials.FN_SCRAP_RECYCLER),
                 Map.entry(FnMachineRecipes.FN_ASSEMBLY.id(), UpstreamFnMaterials.FN_ASSEMBLY_STATION),
                 Map.entry(FnMachineRecipes.FN_GEM_BIND.id(), UpstreamFnDeepen.FN_GEM_ALTAR),
+                Map.entry(FnMachineRecipes.FN_GEM_UPGRADE.id(), UpstreamFnDeepen.FN_GEM_UPGRADER),
+                Map.entry(FnMachineRecipes.FN_GEM_DOWNGRADE.id(), UpstreamFnDeepen.FN_GEM_DOWNGRADER),
                 Map.entry(FnMachineRecipes.FN_MAGIC_ALTAR.id(), UpstreamFnResidual.FN_MAGIC_ALTAR),
                 Map.entry(FnMachineRecipes.FN_STICK_ALTAR.id(), UpstreamFnResidual.FN_STICK_ALTAR),
                 Map.entry(Machines.SCRAP_RECYCLE_TYPE.id(), Machines.SCRAP_RECYCLER),

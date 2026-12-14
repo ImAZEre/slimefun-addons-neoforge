@@ -28,6 +28,8 @@ public final class FnMachineRecipes {
     public static final RecipeType FN_TRANSFORMER = new RecipeType(FNAmplifications.MOD_ID, "fn_transformer");
     public static final RecipeType FN_DOWNGRADER = new RecipeType(FNAmplifications.MOD_ID, "fn_downgrader");
     public static final RecipeType FN_GEM_BIND = new RecipeType(FNAmplifications.MOD_ID, "fn_gem_bind");
+    public static final RecipeType FN_GEM_UPGRADE = new RecipeType(FNAmplifications.MOD_ID, "fn_gem_upgrader");
+    public static final RecipeType FN_GEM_DOWNGRADE = new RecipeType(FNAmplifications.MOD_ID, "fn_gem_downgrader");
     public static final RecipeType FN_MAGIC_ALTAR = new RecipeType(FNAmplifications.MOD_ID, "fn_magic_altar");
     public static final RecipeType FN_STICK_ALTAR = new RecipeType(FNAmplifications.MOD_ID, "fn_stick_altar");
     public static final RecipeType FN_JUKEBOX = new RecipeType(FNAmplifications.MOD_ID, "fn_jukebox");
@@ -43,6 +45,8 @@ public final class FnMachineRecipes {
         recipes.registerType(FN_TRANSFORMER);
         recipes.registerType(FN_DOWNGRADER);
         recipes.registerType(FN_GEM_BIND);
+        recipes.registerType(FN_GEM_UPGRADE);
+        recipes.registerType(FN_GEM_DOWNGRADE);
         recipes.registerType(FN_MAGIC_ALTAR);
         recipes.registerType(FN_STICK_ALTAR);
         recipes.registerType(FN_JUKEBOX);
