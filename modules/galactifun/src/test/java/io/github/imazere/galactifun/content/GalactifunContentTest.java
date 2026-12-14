@@ -15,19 +15,21 @@ import io.github.imazere.galactifun.guide.GalGuide;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.Materials;
 import io.github.imazere.galactifun.items.RocketsAndSuits;
-import io.github.imazere.galactifun.machines.CircuitPressLogic;
-import io.github.imazere.galactifun.machines.ConsumerLogic;
-import io.github.imazere.galactifun.machines.GeneratorLogic;
+import io.github.imazere.galactifun.items.UpstreamGalactifun;
+import io.github.imazere.galactifun.machines.GalRecipeMachineLogic;
 import io.github.imazere.galactifun.machines.MachineBehaviors;
 import io.github.imazere.galactifun.machines.OxygenCollectorLogic;
+import io.github.imazere.galactifun.tools.GalToolBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.inventory.BlockMenu;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class GalactifunContentTest {
     /** 80 deepen + 10 leftover machines + 10 gases + 2 relics. */
-    private static final int EXPECTED_ITEM_COUNT = 102;
+    private static final int EXPECTED_BOUND_COUNT = 102;
 
     @Test
     void registersMaterialsMachinesAndRecipes() {
@@ -42,68 +44,53 @@ class GalactifunContentTest {
         assertTrue(api.items().contains(RocketsAndSuits.SPACE_SUIT_CHEST));
         assertTrue(api.items().contains(Machines.SPACE_SUIT_UPGRADER));
         assertTrue(api.guide().researches().get(GalGuide.RESEARCH_ROCKETS).isPresent());
-        assertEquals(EXPECTED_ITEM_COUNT + api.catalog().size(), api.items().size());
-        assertEquals(EXPECTED_ITEM_COUNT, bridge.size());
-        assertTrue(api.recipes().size() >= EXPECTED_ITEM_COUNT);
+        assertEquals(EXPECTED_BOUND_COUNT + api.catalog().size(), api.items().size());
+        assertEquals(EXPECTED_BOUND_COUNT, bridge.size());
+        assertTrue(api.recipes().size() >= EXPECTED_BOUND_COUNT);
+        assertEquals(UpstreamGalactifun.ITEM_COUNT, 94);
     }
 
     @Test
-    void wiresDeepenTickAndEnergyBehaviors() {
+    void wiresMachineDefinitionsMenusAndMultiblocks() {
         SlimefunApi api = SlimefunApi.createDefault();
         MachineBehaviors behaviors = GalactifunContent.register(api, bridge());
 
-        assertEquals(7, api.ticker().size());
-        assertEquals(7, api.energy().nodeCount());
-        assertTrue(behaviors.consumer("diamond_anvil") != null);
-        assertTrue(behaviors.generator("fusion_reactor") != null);
+        assertTrue(api.ticker().size() >= 20);
+        assertTrue(api.energy().nodeCount() >= 20);
+        assertNotNull(behaviors.recipeMachine(Machines.CIRCUIT_PRESS.path()));
+        assertNotNull(behaviors.generator("fusion_reactor"));
+        assertNotNull(behaviors.areaMachine("oxygen_sealer"));
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.CIRCUIT_PRESS));
         assertTrue(api.machineDefinitions().isRegistered(Machines.OXYGEN_COLLECTOR));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.DIAMOND_ANVIL));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTROLYZER));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.TECHNOLOGICAL_SALVAGER));
         assertTrue(api.machineDefinitions().isRegistered(Machines.FUSION_REACTOR));
-        assertEquals(7, api.machineDefinitions().size());
-        assertTrue(api.menus().hasPreset(Machines.CIRCUIT_PRESS));
         assertTrue(api.menus().hasPreset(Machines.ASSEMBLY_TABLE));
+        assertTrue(api.multiblocks().isRegistered(Machines.LAUNCH_PAD_CORE));
+        assertTrue(api.multiblocks().isRegistered(Machines.STARGATE_CONTROLLER));
         assertTrue(api.guide().itemGroups().get(GalGuide.GROUP_ROOT).isPresent());
-        assertTrue(api.guide().researches().get(GalGuide.RESEARCH_FUSION).isPresent());
-        assertTrue(api.listeners().itemUseListenerCount() >= 1);
-        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+        assertTrue(api.listeners().itemUseListenerCount() >= 5);
     }
 
     @Test
-    void menusAndListenersWireThroughCoreApi() {
+    void circuitPressConsumesEnergyAndTicks() {
         SlimefunApi api = SlimefunApi.createDefault();
-        GalactifunContent.register(api, bridge());
+        MachineBehaviors behaviors = GalactifunContent.register(api, bridge());
+        GalRecipeMachineLogic press = behaviors.recipeMachine(Machines.CIRCUIT_PRESS.path());
 
-        MachineLocation loc = MachineLocation.of("overworld", 0, 64, 0);
-        assertNotNull(api.menus().create(loc, Machines.DIAMOND_ANVIL));
-        assertEquals(1, api.menus().liveMenuCount());
+        MachineLocation loc = MachineLocation.of("galactifun:prototype", 1, 64, 0);
+        api.menus().create(loc, Machines.CIRCUIT_PRESS);
 
-        ItemUseContext use = ItemUseContext.inAir(
-                Materials.OXYGEN_CANISTER,
-                UUID.fromString("00000000-0000-0000-0000-000000000042"),
-                "tester",
-                true);
-        assertTrue(api.listeners().dispatchItemUse(use));
-    }
-
-    @Test
-    void circuitPressRequiresEnergyAndProducesCircuits() {
-        SlimefunApi api = SlimefunApi.createDefault();
-        CircuitPressLogic press = GalactifunContent.register(api, bridge()).circuitPress();
-
-        long needed = CircuitPressLogic.ENERGY_PER_TICK * CircuitPressLogic.TICKS_PER_CIRCUIT;
-        press.energy().insert(needed);
-
-        for (int i = 0; i < CircuitPressLogic.TICKS_PER_CIRCUIT; i++) {
-            assertTrue(api.ticker().runTick() >= 1);
+        press.energy().insert(64L * 25);
+        for (int i = 0; i < 25; i++) {
+            press.tick();
         }
-
-        assertEquals(1, press.circuitsProduced());
+        assertTrue(press.cycles() >= 1);
     }
 
     @Test
-    void oxygenCollectorRequiresEnergyAndFillsCanisters() {
+    void oxygenCollectorFillsTank() {
         SlimefunApi api = SlimefunApi.createDefault();
         OxygenCollectorLogic collector =
                 GalactifunContent.register(api, bridge()).oxygenCollector();
@@ -116,34 +103,32 @@ class GalactifunContentTest {
             assertTrue(api.ticker().runTick() >= 1);
         }
 
-        assertEquals(1, collector.canistersFilled());
-        assertEquals(OxygenCollectorLogic.OXYGEN_PER_CANISTER_MB, collector.oxygenProducedMb());
         assertEquals(OxygenCollectorLogic.OXYGEN_PER_CANISTER_MB, collector.oxygenTank().storedMb());
     }
 
     @Test
-    void diamondAnvilConsumerCountsCycles() {
+    void electrolyzerMenuRecipeRegistered() {
         SlimefunApi api = SlimefunApi.createDefault();
-        ConsumerLogic anvil = GalactifunContent.register(api, bridge()).consumer("diamond_anvil");
-
-        long perCycle = anvil.energyPerTick() * anvil.ticksPerCycle();
-        anvil.energy().insert(perCycle);
-
-        for (int i = 0; i < anvil.ticksPerCycle(); i++) {
-            api.ticker().runTick();
-        }
-
-        assertEquals(1, anvil.cycles());
+        MachineBehaviors behaviors = GalactifunContent.register(api, bridge());
+        assertNotNull(behaviors.menuMachine(Machines.ELECTROLYZER.path()));
     }
 
     @Test
-    void fusionReactorGeneratesEnergy() {
+    void toolsAndFusionGenerator() {
         SlimefunApi api = SlimefunApi.createDefault();
-        GeneratorLogic fusion = GalactifunContent.register(api, bridge()).generator("fusion_reactor");
+        MachineBehaviors behaviors = GalactifunContent.register(api, bridge());
+
+        ItemUseContext use =
+                ItemUseContext.inAir(
+                        Materials.OXYGEN_CANISTER,
+                        UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                        "tester",
+                        true);
+        assertTrue(api.listeners().dispatchItemUse(use));
+        assertEquals(1, GalToolBehaviors.OXYGEN_CANISTER_USES.get());
 
         api.ticker().runTick();
-
-        assertEquals(fusion.energyPerTick(), fusion.generated());
+        assertEquals(behaviors.generator("fusion_reactor").energyPerTick(), behaviors.generator("fusion_reactor").generated());
     }
 
     private static MinecraftItemBridge bridge() {

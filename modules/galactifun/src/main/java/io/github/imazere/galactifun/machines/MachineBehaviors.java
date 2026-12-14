@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
@@ -13,7 +12,10 @@ import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.fluid.FluidTank;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /**
@@ -24,28 +26,36 @@ public final class MachineBehaviors {
     public static final long CIRCUIT_PRESS_CAPACITY = 8_000L;
     public static final long OXYGEN_COLLECTOR_CAPACITY = 6_000L;
     public static final long DIAMOND_ANVIL_CAPACITY = 32_768L;
-    public static final long ATMOSPHERIC_HARVESTER_CAPACITY = 128L;
+    public static final long ATMOSPHERIC_HARVESTER_CAPACITY = 512L;
     public static final long CHEMICAL_REACTOR_CAPACITY = 512L;
     public static final long ELECTROLYZER_CAPACITY = 512L;
     public static final long FUSION_REACTOR_CAPACITY = 65_536L;
+    public static final long ASSEMBLY_CAPACITY = 16_384L;
+    public static final long AREA_MACHINE_CAPACITY = 4_096L;
 
     private final List<Object> behaviors = new ArrayList<>();
-    private final Map<String, ConsumerLogic> consumers = new LinkedHashMap<>();
+    private final Map<String, GalRecipeMachineLogic> recipeMachines = new LinkedHashMap<>();
+    private final Map<String, GalMenuMachineLogic> menuMachines = new LinkedHashMap<>();
+    private final Map<String, GalAreaProtectionLogic> areaMachines = new LinkedHashMap<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
 
-    private CircuitPressLogic circuitPress;
     private OxygenCollectorLogic oxygenCollector;
-
-    public CircuitPressLogic circuitPress() {
-        return circuitPress;
-    }
+    private int prototypeX;
 
     public OxygenCollectorLogic oxygenCollector() {
         return oxygenCollector;
     }
 
-    public ConsumerLogic consumer(String key) {
-        return consumers.get(key);
+    public GalRecipeMachineLogic recipeMachine(String key) {
+        return recipeMachines.get(key);
+    }
+
+    public GalMenuMachineLogic menuMachine(String key) {
+        return menuMachines.get(key);
+    }
+
+    public GalAreaProtectionLogic areaMachine(String key) {
+        return areaMachines.get(key);
     }
 
     public GeneratorLogic generator(String key) {
@@ -58,30 +68,118 @@ public final class MachineBehaviors {
 
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
+        RecipeRegistry recipes = api.recipes();
 
-        EnergyNode press = EnergyNode.create(EnergyNodeType.CONSUMER, CIRCUIT_PRESS_CAPACITY);
-        api.energy().addNode(press);
-        pack.circuitPress = new CircuitPressLogic(press);
-        api.ticker().register(pack.circuitPress);
-        pack.behaviors.add(pack.circuitPress);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.CIRCUIT_PRESS)
-                                .energy(EnergyNodeType.CONSUMER, CIRCUIT_PRESS_CAPACITY)
-                                .logic(ctx -> new CircuitPressLogic(requireEnergy(ctx)))
-                                .build());
+        pack.addOxygenCollector(api, recipes);
+        pack.addRecipeMachine(
+                api,
+                Machines.CIRCUIT_PRESS,
+                CIRCUIT_PRESS_CAPACITY,
+                64L,
+                20,
+                recipes,
+                Machines.CIRCUIT_PRESS_TYPE);
+        pack.addRecipeMachine(
+                api,
+                Machines.DIAMOND_ANVIL,
+                DIAMOND_ANVIL_CAPACITY,
+                512L,
+                40,
+                recipes,
+                Machines.DIAMOND_ANVIL_TYPE);
+        pack.addRecipeMachine(
+                api,
+                Machines.ASSEMBLY_TABLE,
+                ASSEMBLY_CAPACITY,
+                128L,
+                30,
+                recipes,
+                Machines.ASSEMBLY_TABLE_TYPE);
+        pack.addRecipeMachine(
+                api,
+                Machines.ATMOSPHERIC_HARVESTER,
+                ATMOSPHERIC_HARVESTER_CAPACITY,
+                32L,
+                25,
+                recipes,
+                Machines.ATMOSPHERIC_HARVESTER_TYPE);
+        pack.addRecipeMachine(
+                api,
+                Machines.CHEMICAL_REACTOR,
+                CHEMICAL_REACTOR_CAPACITY,
+                64L,
+                25,
+                recipes,
+                Machines.CHEMICAL_REACTOR_TYPE);
+        pack.addRecipeMachine(
+                api,
+                Machines.OXYGEN_FILLER,
+                OXYGEN_COLLECTOR_CAPACITY,
+                48L,
+                20,
+                recipes,
+                Machines.OXYGEN_FILLER_TYPE);
 
-        EnergyNode oxygen = EnergyNode.create(EnergyNodeType.CONSUMER, OXYGEN_COLLECTOR_CAPACITY);
-        api.energy().addNode(oxygen);
-        FluidTank oxygenTank =
+        pack.addMenuMachine(
+                api,
+                Machines.ELECTROLYZER,
+                ELECTROLYZER_CAPACITY,
+                128L,
+                10,
+                GalMachineRecipes.electrolyzerRecipes(api.catalog()));
+        pack.addMenuMachine(
+                api,
+                Machines.TECHNOLOGICAL_SALVAGER,
+                DIAMOND_ANVIL_CAPACITY,
+                256L,
+                15,
+                GalMachineRecipes.salvagerRecipes(api.catalog()));
+
+        pack.addAreaMachine(api, Machines.COOLING_UNIT_1, "cooling_unit_1", 24L, 40);
+        pack.addAreaMachine(api, Machines.COOLING_UNIT_2, "cooling_unit_2", 32L, 35);
+        pack.addAreaMachine(api, Machines.COOLING_UNIT_3, "cooling_unit_3", 48L, 30);
+        pack.addAreaMachine(api, Machines.SPACE_HEATER_1, "space_heater_1", 24L, 40);
+        pack.addAreaMachine(api, Machines.SPACE_HEATER_2, "space_heater_2", 32L, 35);
+        pack.addAreaMachine(api, Machines.SPACE_HEATER_3, "space_heater_3", 48L, 30);
+        pack.addAreaMachine(api, Machines.ION_DISPERSER_1, "ion_disperser_1", 32L, 35);
+        pack.addAreaMachine(api, Machines.ION_DISPERSER_2, "ion_disperser_2", 48L, 30);
+        pack.addAreaMachine(api, Machines.OXYGEN_SEALER, "oxygen_sealer", 32L, 35);
+        pack.addAreaMachine(api, Machines.SUPER_FAN, "super_fan", 16L, 20);
+        pack.addAreaMachine(
+                api, Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR, "environmental_forcefield_generator", 64L, 25);
+        pack.addAreaMachine(api, Machines.SPACE_SUIT_UPGRADER, "space_suit_upgrader", 128L, 20);
+
+        pack.addGenerator(api, Machines.FUSION_REACTOR, "fusion_reactor", FUSION_REACTOR_CAPACITY, 1024L);
+
+        return pack;
+    }
+
+    private void addOxygenCollector(SlimefunApi api, RecipeRegistry recipes) {
+        EnergyNode energy = EnergyNode.create(EnergyNodeType.CONSUMER, OXYGEN_COLLECTOR_CAPACITY);
+        api.energy().addNode(energy);
+        FluidTank tank =
                 api.fluids()
                         .addTank(
                                 FluidTank.create(
                                         OxygenCollectorLogic.TANK_CAPACITY_MB,
                                         OxygenCollectorLogic.OXYGEN_FLUID_ID));
-        pack.oxygenCollector = new OxygenCollectorLogic(oxygen, oxygenTank);
-        api.ticker().register(pack.oxygenCollector);
-        pack.behaviors.add(pack.oxygenCollector);
+        MachineLocation demo = nextPrototype();
+        oxygenCollector = new OxygenCollectorLogic(energy, tank);
+        GalRecipeMachineLogic canisterCraft =
+                new GalRecipeMachineLogic(
+                        Machines.OXYGEN_COLLECTOR.path(),
+                        energy,
+                        0L,
+                        1,
+                        recipes,
+                        Machines.OXYGEN_COLLECTOR_TYPE,
+                        () -> api.menus().get(demo));
+        api.ticker().register(oxygenCollector);
+        api.ticker().register(canisterCraft);
+        recipeMachines.put(Machines.OXYGEN_COLLECTOR.path(), canisterCraft);
+        behaviors.add(oxygenCollector);
+        behaviors.add(canisterCraft);
+
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(Machines.OXYGEN_COLLECTOR)
@@ -90,39 +188,117 @@ public final class MachineBehaviors {
                                         OxygenCollectorLogic.TANK_CAPACITY_MB,
                                         OxygenCollectorLogic.OXYGEN_FLUID_ID)
                                 .logic(
-                                        ctx ->
-                                                new OxygenCollectorLogic(
-                                                        requireEnergy(ctx), ctx.requireFluidTank()))
+                                        ctx -> {
+                                            EnergyNode node = requireEnergy(ctx);
+                                            FluidTank placedTank = ctx.requireFluidTank();
+                                            OxygenCollectorLogic fluidLogic =
+                                                    new OxygenCollectorLogic(node, placedTank);
+                                            GalRecipeMachineLogic canisterLogic =
+                                                    new GalRecipeMachineLogic(
+                                                            Machines.OXYGEN_COLLECTOR.path(),
+                                                            node,
+                                                            0L,
+                                                            1,
+                                                            recipes,
+                                                            Machines.OXYGEN_COLLECTOR_TYPE,
+                                                            () -> api.menus().get(ctx.location()));
+                                            return new OxygenCollectorCompositeLogic(fluidLogic, canisterLogic);
+                                        })
                                 .build());
-
-        pack.addConsumer(api, Machines.DIAMOND_ANVIL, "diamond_anvil", DIAMOND_ANVIL_CAPACITY, 512L, 40);
-        pack.addConsumer(
-                api,
-                Machines.ATMOSPHERIC_HARVESTER,
-                "atmospheric_harvester",
-                ATMOSPHERIC_HARVESTER_CAPACITY,
-                16L,
-                30);
-        pack.addConsumer(
-                api, Machines.CHEMICAL_REACTOR, "chemical_reactor", CHEMICAL_REACTOR_CAPACITY, 64L, 25);
-        pack.addConsumer(api, Machines.ELECTROLYZER, "electrolyzer", ELECTROLYZER_CAPACITY, 64L, 25);
-        pack.addGenerator(api, Machines.FUSION_REACTOR, "fusion_reactor", FUSION_REACTOR_CAPACITY, 1024L);
-
-        return pack;
     }
 
-    private void addConsumer(
+    private void addRecipeMachine(
             SlimefunApi api,
             SlimefunItemId id,
-            String key,
             long capacity,
             long energyPerTick,
-            int ticksPerCycle) {
+            int ticksPerCycle,
+            RecipeRegistry recipes,
+            RecipeType recipeType) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        ConsumerLogic logic = new ConsumerLogic(node, energyPerTick, ticksPerCycle);
+        MachineLocation demo = nextPrototype();
+        GalRecipeMachineLogic logic =
+                new GalRecipeMachineLogic(
+                        id.path(),
+                        node,
+                        energyPerTick,
+                        ticksPerCycle,
+                        recipes,
+                        recipeType,
+                        () -> api.menus().get(demo));
         api.ticker().register(logic);
-        consumers.put(key, logic);
+        recipeMachines.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final RecipeType type = recipeType;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new GalRecipeMachineLogic(
+                                                        id.path(),
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        tpc,
+                                                        recipes,
+                                                        type,
+                                                        () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addMenuMachine(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            List<GalMachineRecipe> recipeList) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        GalMenuMachineLogic logic =
+                new GalMenuMachineLogic(
+                        id.path(),
+                        node,
+                        energyPerTick,
+                        ticksPerCycle,
+                        recipeList,
+                        () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        menuMachines.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final List<GalMachineRecipe> recipesCopy = recipeList;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new GalMenuMachineLogic(
+                                                        id.path(),
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        tpc,
+                                                        recipesCopy,
+                                                        () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addAreaMachine(
+            SlimefunApi api, SlimefunItemId id, String key, long energyPerTick, int ticksPerCycle) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, AREA_MACHINE_CAPACITY);
+        api.energy().addNode(node);
+        GalAreaProtectionLogic logic = new GalAreaProtectionLogic(key, node, energyPerTick, ticksPerCycle);
+        api.ticker().register(logic);
+        areaMachines.put(key, logic);
         behaviors.add(logic);
 
         final long ept = energyPerTick;
@@ -130,8 +306,8 @@ public final class MachineBehaviors {
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.CONSUMER, capacity)
-                                .logic(ctx -> new ConsumerLogic(requireEnergy(ctx), ept, tpc))
+                                .energy(EnergyNodeType.CONSUMER, AREA_MACHINE_CAPACITY)
+                                .logic(ctx -> new GalAreaProtectionLogic(key, requireEnergy(ctx), ept, tpc))
                                 .build());
     }
 
@@ -148,12 +324,12 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.GENERATOR, capacity)
-                                .logic(ctx -> placeGenerator(ctx, energyPerTick))
+                                .logic(ctx -> new GeneratorLogic(requireEnergy(ctx), energyPerTick))
                                 .build());
     }
 
-    private static TickingMachine placeGenerator(PlacedMachineContext ctx, long energyPerTick) {
-        return new GeneratorLogic(requireEnergy(ctx), energyPerTick);
+    private MachineLocation nextPrototype() {
+        return MachineLocation.of("galactifun:prototype", prototypeX++, 64, 0);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

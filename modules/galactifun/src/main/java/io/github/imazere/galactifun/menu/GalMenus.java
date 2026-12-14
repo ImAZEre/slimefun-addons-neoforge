@@ -45,13 +45,6 @@ public final class GalMenus {
                         .outputSlots(14, 15, 16)
                         .build());
         menus.registerPreset(
-                BlockMenuPreset.builder(Machines.ELECTROLYZER)
-                        .title("Electrolyzer")
-                        .rows(3)
-                        .inputSlots(11)
-                        .outputSlots(15)
-                        .build());
-        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.FUSION_REACTOR)
                         .title("Fusion Reactor")
                         .rows(4)
@@ -65,5 +58,44 @@ public final class GalMenus {
                         .inputSlots(10, 11, 12, 19, 20, 21, 28, 29, 30)
                         .outputSlots(24, 25, 33, 34)
                         .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.OXYGEN_FILLER)
+                        .title("Oxygen Filler")
+                        .rows(3)
+                        .inputSlots(11)
+                        .outputSlots(15)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.ELECTROLYZER)
+                        .title("Electrolyzer")
+                        .rows(3)
+                        .inputSlots(11)
+                        .outputSlots(14, 15, 16)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.TECHNOLOGICAL_SALVAGER)
+                        .title("Technological Salvager")
+                        .rows(3)
+                        .inputSlots(11)
+                        .outputSlots(14, 15, 16)
+                        .build());
+        registerAreaPreset(menus, Machines.COOLING_UNIT_1, "Cooling Unit I");
+        registerAreaPreset(menus, Machines.COOLING_UNIT_2, "Cooling Unit II");
+        registerAreaPreset(menus, Machines.COOLING_UNIT_3, "Cooling Unit III");
+        registerAreaPreset(menus, Machines.SPACE_HEATER_1, "Space Heater I");
+        registerAreaPreset(menus, Machines.SPACE_HEATER_2, "Space Heater II");
+        registerAreaPreset(menus, Machines.SPACE_HEATER_3, "Space Heater III");
+        registerAreaPreset(menus, Machines.ION_DISPERSER_1, "Ion Disperser I");
+        registerAreaPreset(menus, Machines.ION_DISPERSER_2, "Ion Disperser II");
+        registerAreaPreset(menus, Machines.OXYGEN_SEALER, "Oxygen Sealer");
+        registerAreaPreset(menus, Machines.SUPER_FAN, "Super Fan");
+        registerAreaPreset(menus, Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR, "Environmental Forcefield");
+        registerAreaPreset(menus, Machines.SPACE_SUIT_UPGRADER, "Space Suit Upgrader");
+    }
+
+    private static void registerAreaPreset(
+            BlockMenuRegistry menus, io.github.imazere.slimefun.api.item.SlimefunItemId id, String title) {
+        menus.registerPreset(
+                BlockMenuPreset.builder(id).title(title).rows(3).inputSlots(11).outputSlots(15).build());
     }
 }
