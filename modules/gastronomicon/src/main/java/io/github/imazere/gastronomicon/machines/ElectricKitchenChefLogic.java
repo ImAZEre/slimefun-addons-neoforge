@@ -77,7 +77,10 @@ public final class ElectricKitchenChefLogic implements TickingMachine {
         for (RecipeType stationType : Machines.kitchenStationTypes()) {
             Optional<SlimefunRecipe> candidate =
                     GastroFilteredMenuProcessing.findRecipe(recipes, stationType, blockMenu, RECIPE_INPUT_SLOTS);
-            if (candidate.isPresent() && candidate.get().result().equals(foodId.get())) {
+            if (candidate.isPresent()
+                    && candidate.get().result().equals(foodId.get())
+                    && GastroStationContainers.hasRequiredContainer(
+                            blockMenu, GastroStationContainerSlots.WORKBENCH, candidate.get().result())) {
                 matched = candidate;
                 break;
             }
@@ -85,7 +88,8 @@ public final class ElectricKitchenChefLogic implements TickingMachine {
         if (matched.isEmpty()) {
             return 1;
         }
-        if (MenuProcessing.consumeAndProduce(blockMenu, matched.get(), 1)) {
+        if (GastroStationRecipeProcessing.consumeAndProduce(
+                blockMenu, matched.get(), 1, GastroStationContainerSlots.WORKBENCH)) {
             crafted++;
         }
         return 1;

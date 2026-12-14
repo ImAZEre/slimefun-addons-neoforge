@@ -9,6 +9,8 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import java.util.Set;
+
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
@@ -260,6 +262,7 @@ public final class MachineBehaviors {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
         MachineLocation demo = nextPrototype();
+        Set<Integer> containerSlots = containerSlotsFor(id);
         GastroRecipeMachineLogic logic =
                 new GastroRecipeMachineLogic(
                         id.path(),
@@ -268,6 +271,7 @@ public final class MachineBehaviors {
                         ticksPerCycle,
                         recipes,
                         recipeType,
+                        containerSlots,
                         () -> api.menus().get(demo));
         api.ticker().register(logic);
         recipeMachines.put(id.path(), logic);
@@ -276,6 +280,7 @@ public final class MachineBehaviors {
         final long ept = energyPerTick;
         final int tpc = ticksPerCycle;
         final RecipeType type = recipeType;
+        final Set<Integer> containers = containerSlots;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
@@ -289,8 +294,21 @@ public final class MachineBehaviors {
                                                         tpc,
                                                         recipes,
                                                         type,
+                                                        containers,
                                                         () -> api.menus().get(ctx.location())))
                                 .build());
+    }
+
+    private static Set<Integer> containerSlotsFor(SlimefunItemId id) {
+        if (Machines.CULINARY_WORKBENCH.equals(id)
+                || Machines.REFRIGERATOR.equals(id)
+                || Machines.ELECTRIC_KITCHEN.equals(id)
+                || Machines.ELECTRIC_KITCHEN_I.equals(id)
+                || Machines.ELECTRIC_KITCHEN_II.equals(id)
+                || Machines.ELECTRIC_KITCHEN_III.equals(id)) {
+            return GastroStationContainerSlots.WORKBENCH;
+        }
+        return GastroStationContainerSlots.COMPACT;
     }
 
     private void addPassiveProducer(

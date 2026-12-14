@@ -14,6 +14,7 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.ELECTRIC_STOVE)
                         .title("Electric Stove")
                         .rows(3)
+                        .slot(14, MenuSlotRole.BOTH)
                         .inputSlots(10, 11)
                         .outputSlots(15)
                         .build());
@@ -21,6 +22,7 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.FERMENTER)
                         .title("Fermenter")
                         .rows(3)
+                        .slot(14, MenuSlotRole.BOTH)
                         .inputSlots(10, 11)
                         .outputSlots(15)
                         .build());
@@ -28,6 +30,7 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.GRAIN_MILL)
                         .title("Grain Mill")
                         .rows(3)
+                        .slot(14, MenuSlotRole.BOTH)
                         .inputSlots(11)
                         .outputSlots(15)
                         .build());
@@ -35,6 +38,8 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.ELECTRIC_KITCHEN)
                         .title("Electric Kitchen")
                         .rows(4)
+                        .slot(13, MenuSlotRole.BOTH)
+                        .slot(14, MenuSlotRole.BOTH)
                         .slot(17, MenuSlotRole.BOTH)
                         .inputSlots(10, 11, 12, 19, 20, 21)
                         .outputSlots(15, 16, 24, 25)
@@ -43,6 +48,8 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.CULINARY_WORKBENCH)
                         .title("Culinary Workbench")
                         .rows(4)
+                        .slot(13, MenuSlotRole.BOTH)
+                        .slot(14, MenuSlotRole.BOTH)
                         .inputSlots(10, 11, 12, 19, 20, 21)
                         .outputSlots(15, 16, 24, 25)
                         .build());
@@ -50,7 +57,9 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.REFRIGERATOR)
                         .title("Refrigerator")
                         .rows(4)
-                        .inputSlots(10, 11, 12, 13, 14, 15, 16)
+                        .slot(13, MenuSlotRole.BOTH)
+                        .slot(14, MenuSlotRole.BOTH)
+                        .inputSlots(10, 11, 12, 15, 16)
                         .outputSlots(19, 20, 21, 22, 23, 24, 25)
                         .build());
         menus.registerPreset(
@@ -58,6 +67,7 @@ public final class GastroMenus {
                         .title("Multi-Stove")
                         .rows(3)
                         .slot(10, MenuSlotRole.BOTH)
+                        .slot(14, MenuSlotRole.BOTH)
                         .inputSlots(11, 12)
                         .outputSlots(15)
                         .build());
@@ -65,6 +75,7 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.LARGE_FERMENTER)
                         .title("Large Fermenter")
                         .rows(3)
+                        .slot(14, MenuSlotRole.BOTH)
                         .inputSlots(10, 11)
                         .outputSlots(15)
                         .build());
@@ -104,6 +115,8 @@ public final class GastroMenus {
         return BlockMenuPreset.builder(id)
                 .title(title)
                 .rows(4)
+                .slot(13, MenuSlotRole.BOTH)
+                .slot(14, MenuSlotRole.BOTH)
                 .slot(17, MenuSlotRole.BOTH)
                 .inputSlots(10, 11, 12, 19, 20, 21)
                 .outputSlots(15, 16, 24, 25)

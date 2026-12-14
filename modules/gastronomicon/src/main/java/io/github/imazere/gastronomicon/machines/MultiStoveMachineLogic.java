@@ -81,7 +81,10 @@ public final class MultiStoveMachineLogic implements TickingMachine {
         Optional<SlimefunRecipe> recipe = findStoveRecipe(recipes, recipeType, live.get(), heat);
         if (recipe.isPresent()
                 && MultiStoveToolRequirements.hasRequiredTool(live.get(), recipe.get().result())
-                && MenuProcessing.consumeAndProduce(live.get(), recipe.get(), 1)) {
+                && GastroStationContainers.hasRequiredContainer(
+                        live.get(), GastroStationContainerSlots.COMPACT, recipe.get().result())
+                && GastroStationRecipeProcessing.consumeAndProduce(
+                        live.get(), recipe.get(), 1, GastroStationContainerSlots.COMPACT)) {
             crafted++;
         }
         return 1;
