@@ -238,7 +238,7 @@ public final class RemainingDishes {
         recipes.register(SlimefunRecipe.ofIngredients(
                 BACON_PIEROGIES, Machines.ELECTRIC_KITCHEN_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:cooked_porkchop"), RecipeIngredient.ofSlimefun(Materials.DOUGH)));
-        recipes.register(new SlimefunRecipe(BANANA_SHAVED_ICE, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.BANANA, SHAVED_ICE)));
+        recipes.register(new SlimefunRecipe(BANANA_SHAVED_ICE, Machines.REFRIGERATOR_TYPE, List.of(Crops.BANANA, SHAVED_ICE)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 BBQ_CHICKEN, Machines.MULTI_STOVE_TYPE, RecipeIngredient.ofVanilla("minecraft:cooked_chicken")));
         recipes.register(SlimefunRecipe.ofIngredients(
@@ -262,7 +262,7 @@ public final class RemainingDishes {
                 RecipeIngredient.ofVanilla("minecraft:water_bucket"),
                 RecipeIngredient.ofVanilla("minecraft:sugar")));
         recipes.register(SlimefunRecipe.ofIngredients(
-                BLUEBERRY_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                BLUEBERRY_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:sweet_berries"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(new SlimefunRecipe(BROCCOLI_CHOWDER, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.BROCCOLI, Materials.BUTTER)));
         recipes.register(new SlimefunRecipe(BUBBLE_MILK_TEA, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Foods.TAPIOCA_PEARLS, Foods.CARAMEL)));
@@ -276,12 +276,12 @@ public final class RemainingDishes {
                 CANDY_APPLE, Machines.MULTI_STOVE_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:apple"), RecipeIngredient.ofVanilla("minecraft:sugar")));
         recipes.register(new SlimefunRecipe(CANTALOUPE_BUBBLE_TEA, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.CANTALOUPE, Foods.TAPIOCA_PEARLS)));
-        recipes.register(new SlimefunRecipe(CARAMEL_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Foods.CARAMEL)));
+        recipes.register(new SlimefunRecipe(CARAMEL_ICE_CREAM, Machines.REFRIGERATOR_TYPE, List.of(Foods.CARAMEL)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 CARROT_MUFFIN, Machines.ELECTRIC_KITCHEN_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:carrot"), RecipeIngredient.ofSlimefun(Foods.BARLEY_FLOUR)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                CHERRY_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                CHERRY_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:sweet_berries"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(SlimefunRecipe.ofIngredients(
                 CHICKEN_POTSTICKERS, Machines.ELECTRIC_KITCHEN_TYPE,
@@ -290,30 +290,30 @@ public final class RemainingDishes {
                 CHICKEN_UDON, Machines.ELECTRIC_KITCHEN_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:cooked_chicken"), RecipeIngredient.ofSlimefun(Materials.DOUGH)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                CHOCOLATE_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                CHOCOLATE_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:cocoa_beans"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(SlimefunRecipe.ofIngredients(
-                CHORUS_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                CHORUS_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:chorus_fruit"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(SlimefunRecipe.ofIngredients(
                 CHORUS_PIE, Machines.ELECTRIC_KITCHEN_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:chorus_fruit"), RecipeIngredient.ofSlimefun(Foods.BARLEY_FLOUR)));
         recipes.register(new SlimefunRecipe(CLAM_STEW, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.CLAM)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                COCONUT_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                COCONUT_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:milk_bucket"), RecipeIngredient.ofSlimefun(Crops.BANANA)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                COOKIE_DOUGH_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                COOKIE_DOUGH_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:cookie"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(SlimefunRecipe.ofIngredients(
                 CORN_CHOWDER, Machines.ELECTRIC_KITCHEN_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:wheat"), RecipeIngredient.ofSlimefun(Materials.BUTTER)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                COWBERRY_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                COWBERRY_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:sweet_berries"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(new SlimefunRecipe(CRAB_HOTPOT, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.CRAB, Crops.BOK_CHOY)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                CRANBERRY_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                CRANBERRY_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:sweet_berries"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(SlimefunRecipe.ofIngredients(
                 CRANBERRY_MUFFIN, Machines.ELECTRIC_KITCHEN_TYPE,
@@ -345,7 +345,7 @@ public final class RemainingDishes {
                 RecipeIngredient.ofSlimefun(DONUT), RecipeIngredient.ofVanilla("minecraft:honey_bottle")));
         recipes.register(new SlimefunRecipe(KAPPA_ROLL, Machines.ELECTRIC_KITCHEN_TYPE, List.of(COOKED_RICE, Crops.CUCUMBER)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                LEMON_SHAVED_ICE, Machines.ELECTRIC_KITCHEN_TYPE,
+                LEMON_SHAVED_ICE, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:yellow_dye"), RecipeIngredient.ofSlimefun(SHAVED_ICE)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 LEMON_TART, Machines.ELECTRIC_KITCHEN_TYPE,
@@ -355,14 +355,14 @@ public final class RemainingDishes {
                 RecipeIngredient.ofVanilla("minecraft:potato"), RecipeIngredient.ofSlimefun(Materials.BUTTER)));
         recipes.register(new SlimefunRecipe(MASHED_TURNIPS, Machines.MULTI_STOVE_TYPE, List.of(Crops.TURNIP, Materials.BUTTER)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                MINT_CHOCOLATE_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                MINT_CHOCOLATE_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofSlimefun(Crops.MINT), RecipeIngredient.ofVanilla("minecraft:cocoa_beans")));
         recipes.register(new SlimefunRecipe(MISO_SOUP, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Foods.MISO, Foods.TOFU)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                ORANGE_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                ORANGE_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:orange_dye"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(SlimefunRecipe.ofIngredients(
-                PEACH_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                PEACH_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:orange_dye"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(SlimefunRecipe.ofIngredients(
                 PEANUT_BUTTER_ICE_CREAM,
@@ -374,7 +374,7 @@ public final class RemainingDishes {
         recipes.register(new SlimefunRecipe(PEANUT_GLUTINOUS_RICE_BALLS, Machines.ELECTRIC_KITCHEN_TYPE, List.of(COOKED_RICE, Crops.PEANUTS)));
         recipes.register(new SlimefunRecipe(PIEROGIES, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Materials.DOUGH, Materials.CHEESE)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                PINEAPPLE_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                PINEAPPLE_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:yellow_dye"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(new SlimefunRecipe(POPPED_SORGHUM, Machines.MULTI_STOVE_TYPE, List.of(Crops.SORGHUM)));
         recipes.register(SlimefunRecipe.ofIngredients(
@@ -384,7 +384,7 @@ public final class RemainingDishes {
                 RAISIN_MUFFIN, Machines.ELECTRIC_KITCHEN_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:sweet_berries"), RecipeIngredient.ofSlimefun(Foods.BARLEY_FLOUR)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                RASPBERRY_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                RASPBERRY_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:sweet_berries"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
         recipes.register(new SlimefunRecipe(RED_BEAN_BUNS, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Foods.RED_BEAN_PASTE, Materials.DOUGH)));
         recipes.register(new SlimefunRecipe(RED_BEAN_GLUTINOUS_RICE_BALLS, Machines.ELECTRIC_KITCHEN_TYPE, List.of(COOKED_RICE, Foods.RED_BEAN_PASTE)));
@@ -413,7 +413,7 @@ public final class RemainingDishes {
         recipes.register(new SlimefunRecipe(SALMON_ROE_SUSHI_ROLL, Machines.ELECTRIC_KITCHEN_TYPE, List.of(COOKED_RICE, Crops.SALMON_ROE)));
         recipes.register(new SlimefunRecipe(SESAME_GLUTINOUS_RICE_BALLS, Machines.ELECTRIC_KITCHEN_TYPE, List.of(COOKED_RICE, Crops.SESAME_SEEDS)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                SHAVED_ICE, Machines.ELECTRIC_KITCHEN_TYPE, RecipeIngredient.ofVanilla("minecraft:ice")));
+                SHAVED_ICE, Machines.REFRIGERATOR_TYPE, RecipeIngredient.ofVanilla("minecraft:ice")));
         recipes.register(new SlimefunRecipe(SHRIMP_DUMPLINGS, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Crops.SHRIMP, Materials.DOUGH)));
         recipes.register(new SlimefunRecipe(SHRIMP_FRIED_RICE, Machines.ELECTRIC_KITCHEN_TYPE, List.of(COOKED_RICE, Crops.SHRIMP)));
         recipes.register(new SlimefunRecipe(STIR_FRY_NOODLES, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Materials.DOUGH, Crops.BOK_CHOY, Crops.GREEN_ONION)));
@@ -424,9 +424,9 @@ public final class RemainingDishes {
                 STRAWBERRY_CUPCAKE, Machines.ELECTRIC_KITCHEN_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:sweet_berries"), RecipeIngredient.ofSlimefun(Foods.BARLEY_FLOUR)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                STRAWBERRY_ICE_CREAM, Machines.ELECTRIC_KITCHEN_TYPE,
+                STRAWBERRY_ICE_CREAM, Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:sweet_berries"), RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
-        recipes.register(new SlimefunRecipe(STRAWBERRY_SHAVED_ICE, Machines.ELECTRIC_KITCHEN_TYPE, List.of(SHAVED_ICE)));
+        recipes.register(new SlimefunRecipe(STRAWBERRY_SHAVED_ICE, Machines.REFRIGERATOR_TYPE, List.of(SHAVED_ICE)));
         recipes.register(new SlimefunRecipe(TAIYAKI, Machines.ELECTRIC_KITCHEN_TYPE, List.of(Foods.BARLEY_FLOUR, Foods.RED_BEAN_PASTE)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 TEMPURA_SHRIMP_ROLL,
@@ -450,7 +450,7 @@ public final class RemainingDishes {
                 RecipeIngredient.ofSlimefun(Crops.SPINACH)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 VANILLA_ICE_CREAM,
-                Machines.ELECTRIC_KITCHEN_TYPE,
+                Machines.REFRIGERATOR_TYPE,
                 RecipeIngredient.ofVanilla("minecraft:milk_bucket"),
                 RecipeIngredient.ofSlimefun(Materials.BUTTER),
                 RecipeIngredient.ofVanilla("minecraft:sugar"),

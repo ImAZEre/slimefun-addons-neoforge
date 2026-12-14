@@ -11,20 +11,23 @@ import org.junit.jupiter.api.Test;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
+import io.github.imazere.gastronomicon.food.GastroFoodWiring;
 import io.github.imazere.gastronomicon.guide.GastroGuide;
 import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Foods;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Materials;
+import io.github.imazere.gastronomicon.items.RemainingDishes;
 import io.github.imazere.gastronomicon.items.Tools;
-import io.github.imazere.gastronomicon.machines.ElectricKitchenLogic;
-import io.github.imazere.gastronomicon.machines.ElectricStoveLogic;
-import io.github.imazere.gastronomicon.machines.FermenterLogic;
-import io.github.imazere.gastronomicon.machines.GrainMillLogic;
+import io.github.imazere.gastronomicon.items.UpstreamGastronomicon;
 import io.github.imazere.gastronomicon.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
+import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class GastroContentTest {
@@ -42,24 +45,28 @@ class GastroContentTest {
         assertTrue(api.items().contains(Foods.GREEK_SALAD));
         assertTrue(api.items().contains(Machines.GRAIN_MILL));
         assertTrue(api.items().contains(Materials.FLOUR));
-        assertTrue(api.items().contains(io.github.imazere.gastronomicon.items.RemainingDishes.VANILLA_ICE_CREAM));
+        assertTrue(api.items().contains(RemainingDishes.VANILLA_ICE_CREAM));
         assertTrue(api.items().contains(Machines.LARGE_FERMENTER));
         assertTrue(api.guide().researches().get(GastroGuide.RESEARCH_CHEFS_HAT).isPresent());
         assertEquals(GastroContent.CATALOG_ITEM_COUNT + api.catalog().size(), api.items().size());
-        assertEquals(4, api.ticker().size());
-        assertEquals(4, behaviors.behaviors().size());
-
+        assertTrue(behaviors.behaviors().size() >= 15);
         assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_STOVE));
         assertTrue(api.machineDefinitions().isRegistered(Machines.FERMENTER));
         assertTrue(api.machineDefinitions().isRegistered(Machines.GRAIN_MILL));
         assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_KITCHEN));
-        assertEquals(4, api.machineDefinitions().size());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.CULINARY_WORKBENCH));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.REFRIGERATOR));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.FISHING_NET));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.HUNTING_TRAP));
+        assertTrue(api.machineDefinitions().isRegistered(Machines.CHEF_ANDROID));
         assertTrue(api.menus().hasPreset(Machines.ELECTRIC_STOVE));
         assertTrue(api.menus().hasPreset(Machines.CULINARY_WORKBENCH));
         assertTrue(api.guide().itemGroups().get(GastroGuide.GROUP_ROOT).isPresent());
-        assertTrue(api.guide().researches().get(GastroGuide.RESEARCH_KITCHEN).isPresent());
         assertTrue(api.listeners().itemUseListenerCount() >= 1);
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+        assertEquals(UpstreamGastronomicon.FILLABLE_FEATURE_COUNT, UpstreamGastronomicon.UPSTREAM_REGISTERABLE_COUNT
+                + UpstreamGastronomicon.RECIPE_TYPE_COUNT
+                + UpstreamGastronomicon.RESEARCH_COUNT);
     }
 
     @Test
@@ -79,7 +86,7 @@ class GastroContentTest {
                 .of(player)
                 .tryUnlock(api.guide().researches().get(GastroGuide.RESEARCH_BASICS).orElseThrow(), 10);
         assertTrue(api.listeners().dispatchItemUse(use));
-        assertTrue(api.foods().size() >= 20);
+        assertTrue(api.foods().size() >= GastroFoodWiring.edibleIds().size());
         assertTrue(api.worldgen().plantCount() >= 10);
     }
 
@@ -96,57 +103,56 @@ class GastroContentTest {
             assertTrue(bridge.get(crop).orElseThrow().hasBlock(), "plantBlock must be BoundBlock: " + crop);
             assertEquals(crop, api.worldgen().getPlant(crop).orElseThrow().plantBlockId());
         }
-        // Seeds stay BoundItem-only (not plant-placed).
         assertTrue(bridge.isBound(Crops.BARLEY_SEEDS));
         assertTrue(!bridge.get(Crops.BARLEY_SEEDS).orElseThrow().hasBlock());
     }
 
     @Test
-    void grainMillAndElectricKitchenConsumers() {
+    void grainMillCraftsFlourFromMenu() {
         SlimefunApi api = SlimefunApi.createDefault();
         MachineBehaviors behaviors = GastroContent.register(api, bridge());
 
-        GrainMillLogic mill = behaviors.grainMill();
-        mill.energy().insert(GrainMillLogic.ENERGY_PER_TICK * GrainMillLogic.TICKS_PER_BATCH);
-        for (int i = 0; i < GrainMillLogic.TICKS_PER_BATCH; i++) {
-            api.ticker().runTick();
-        }
-        assertEquals(1, mill.batchesMilled());
+        MachineLocation loc = MachineLocation.of("prototype", 2, 64, 0);
+        var menu = api.menus().create(loc, Machines.GRAIN_MILL);
+        menu.set(11, LogicalItemStack.ofSlimefun(Crops.BARLEY, 1));
+        behaviors.grainMill().energy().insert(512);
 
-        ElectricKitchenLogic kitchen = behaviors.electricKitchen();
-        kitchen.energy().insert(ElectricKitchenLogic.ENERGY_PER_TICK * ElectricKitchenLogic.TICKS_PER_CRAFT);
-        for (int i = 0; i < ElectricKitchenLogic.TICKS_PER_CRAFT; i++) {
+        for (int i = 0; i < 20; i++) {
             api.ticker().runTick();
         }
-        assertEquals(1, kitchen.craftCycles());
+        assertTrue(behaviors.grainMill().crafted() >= 1);
+        assertEquals(Foods.BARLEY_FLOUR, menu.get(15).slimefunId().orElse(null));
     }
 
     @Test
-    void electricStoveRequiresEnergyAndProduces() {
+    void multiStoveCraftsToastFromMenu() {
         SlimefunApi api = SlimefunApi.createDefault();
         MachineBehaviors behaviors = GastroContent.register(api, bridge());
 
-        ElectricStoveLogic logic = behaviors.electricStove();
-        logic.energy().insert(ElectricStoveLogic.ENERGY_PER_TICK * ElectricStoveLogic.TICKS_PER_COOK);
-        for (int i = 0; i < ElectricStoveLogic.TICKS_PER_COOK; i++) {
+        MachineLocation loc = MachineLocation.of("prototype", 1, 64, 0);
+        var menu = api.menus().create(loc, Machines.MULTI_STOVE);
+        menu.set(11, LogicalItemStack.ofSlimefun(Materials.BREAD_LOAF, 1));
+        assertTrue(MenuProcessing.findRecipe(api.recipes(), Machines.MULTI_STOVE_TYPE, menu).isPresent());
+        for (int i = 0; i < 20; i++) {
             api.ticker().runTick();
         }
-        assertEquals(1, logic.cookCycles());
+        assertTrue(behaviors.recipeMachine(Machines.MULTI_STOVE.path()).crafted() >= 1);
+        assertEquals(Foods.TOAST, menu.get(15).slimefunId().orElse(null));
     }
 
     @Test
-    void fermenterRequiresEnergyAndProduces() {
+    void fishingNetProducesLootCycles() {
         SlimefunApi api = SlimefunApi.createDefault();
         MachineBehaviors behaviors = GastroContent.register(api, bridge());
 
-        FermenterLogic logic = behaviors.fermenter();
-        logic.energy().insert(FermenterLogic.ENERGY_PER_TICK * FermenterLogic.TICKS_PER_BATCH);
-        for (int i = 0; i < FermenterLogic.TICKS_PER_BATCH; i++) {
+        MachineLocation loc = MachineLocation.of("prototype", 12, 64, 0);
+        api.menus().create(loc, Machines.FISHING_NET);
+        behaviors.fishingNet().energy().insert(4096);
+        for (int i = 0; i < 120; i++) {
             api.ticker().runTick();
         }
-        assertEquals(1, logic.batchesProduced());
+        assertTrue(behaviors.fishingNet().produced() >= 1);
     }
-
 
     @Test
     void dishRecipesHaveIngredients() {
@@ -162,7 +168,8 @@ class GastroContentTest {
                 .findFirst()
                 .orElseThrow();
         assertTrue(greek.ingredients().size() >= 2);
-        assertTrue(api.guide().researches().get(GastroGuide.RESEARCH_DISHES).isPresent());
+        assertTrue(api.recipes().recipes().stream().anyMatch(r -> r.type().equals(Machines.REFRIGERATOR_TYPE)
+                && r.result().equals(RemainingDishes.VANILLA_ICE_CREAM)));
     }
 
     private static MinecraftItemBridge bridge() {

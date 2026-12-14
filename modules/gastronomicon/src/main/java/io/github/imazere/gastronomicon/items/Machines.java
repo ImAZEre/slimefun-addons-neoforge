@@ -12,6 +12,8 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /** Gastronomicon workstations (placeable blocks). */
 public final class Machines {
+    public static final RecipeType CULINARY_WORKBENCH_TYPE =
+            new RecipeType(Gastronomicon.MOD_ID, "culinary_workbench");
     public static final RecipeType ELECTRIC_STOVE_TYPE =
             new RecipeType(Gastronomicon.MOD_ID, "electric_stove");
     public static final RecipeType FERMENTER_TYPE =
@@ -53,6 +55,7 @@ public final class Machines {
     private Machines() {}
 
     public static void registerTypes(RecipeRegistry recipes) {
+        recipes.registerType(CULINARY_WORKBENCH_TYPE);
         recipes.registerType(ELECTRIC_STOVE_TYPE);
         recipes.registerType(FERMENTER_TYPE);
         recipes.registerType(GRAIN_MILL_TYPE);

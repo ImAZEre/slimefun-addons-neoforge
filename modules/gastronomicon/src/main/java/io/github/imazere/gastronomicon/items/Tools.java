@@ -53,19 +53,19 @@ public final class Tools {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(ROLLING_PIN, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(ROLLING_PIN, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
         recipes.register(new SlimefunRecipe(BLENDER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(MORTAR_AND_PESTLE, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(PEELER, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(WHISK, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(DISTILLATION_CHAMBER, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(MORTAR_AND_PESTLE, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
+        recipes.register(new SlimefunRecipe(PEELER, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
+        recipes.register(new SlimefunRecipe(WHISK, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
+        recipes.register(new SlimefunRecipe(DISTILLATION_CHAMBER, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
         recipes.register(new SlimefunRecipe(BAKING_TRAY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(FRYING_PAN, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(STEEL_POT, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(STEEL_BOWL, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(STEEL_WIRE, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(STEEL_SPRING, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CRAB_TRAP, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(FRYING_PAN, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
+        recipes.register(new SlimefunRecipe(STEEL_POT, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
+        recipes.register(new SlimefunRecipe(STEEL_BOWL, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
+        recipes.register(new SlimefunRecipe(STEEL_WIRE, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
+        recipes.register(new SlimefunRecipe(STEEL_SPRING, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
+        recipes.register(new SlimefunRecipe(CRAB_TRAP, Machines.CULINARY_WORKBENCH_TYPE, List.of(STEEL_WIRE)));
         recipes.register(new SlimefunRecipe(CHEFS_HAT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.KITCHEN_KNIFE)));
         recipes.register(new SlimefunRecipe(WOODEN_SICKLE, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(STEEL_SICKLE, RecipeType.NULL, Collections.emptyList()));
