@@ -34,6 +34,8 @@ public final class MachineBehaviors {
     private final Map<String, GastroRecipeMachineLogic> recipeMachines = new LinkedHashMap<>();
     private final Map<String, GastroPassiveProducerLogic> passiveMachines = new LinkedHashMap<>();
     private final Map<String, MultiStoveMachineLogic> multiStoves = new LinkedHashMap<>();
+    private final Map<String, ElectricKitchenChefLogic> chefKitchens = new LinkedHashMap<>();
+    private ChefAndroidTrainerLogic chefTrainer;
     private int prototypeX;
 
     public List<Object> behaviors() {
@@ -52,8 +54,8 @@ public final class MachineBehaviors {
         return recipeMachines.get(Machines.GRAIN_MILL.path());
     }
 
-    public GastroRecipeMachineLogic electricKitchen() {
-        return recipeMachines.get(Machines.ELECTRIC_KITCHEN.path());
+    public ElectricKitchenChefLogic electricKitchen() {
+        return chefKitchens.get(Machines.ELECTRIC_KITCHEN.path());
     }
 
     public GastroPassiveProducerLogic fishingNet() {
@@ -62,6 +64,10 @@ public final class MachineBehaviors {
 
     public MultiStoveMachineLogic multiStove() {
         return multiStoves.get(Machines.MULTI_STOVE.path());
+    }
+
+    public ChefAndroidTrainerLogic chefTrainer() {
+        return chefTrainer;
     }
 
     public static MachineBehaviors register(SlimefunApi api) {
@@ -81,9 +87,9 @@ public final class MachineBehaviors {
 
         pack.addRecipeMachine(
                 api, Machines.ELECTRIC_STOVE, ELECTRIC_STOVE_CAPACITY, 24L, 12, recipes, Machines.ELECTRIC_STOVE_TYPE);
-        pack.addRecipeMachine(
+        pack.addChefKitchen(
                 api, Machines.ELECTRIC_KITCHEN, ELECTRIC_KITCHEN_CAPACITY, 32L, 16, recipes, Machines.ELECTRIC_KITCHEN_TYPE);
-        pack.addRecipeMachine(
+        pack.addChefKitchen(
                 api,
                 Machines.ELECTRIC_KITCHEN_I,
                 ELECTRIC_KITCHEN_CAPACITY,
@@ -91,7 +97,7 @@ public final class MachineBehaviors {
                 16,
                 recipes,
                 Machines.ELECTRIC_KITCHEN_TYPE);
-        pack.addRecipeMachine(
+        pack.addChefKitchen(
                 api,
                 Machines.ELECTRIC_KITCHEN_II,
                 ELECTRIC_KITCHEN_CAPACITY,
@@ -99,7 +105,7 @@ public final class MachineBehaviors {
                 12,
                 recipes,
                 Machines.ELECTRIC_KITCHEN_TYPE);
-        pack.addRecipeMachine(
+        pack.addChefKitchen(
                 api,
                 Machines.ELECTRIC_KITCHEN_III,
                 ELECTRIC_KITCHEN_CAPACITY,
@@ -124,7 +130,7 @@ public final class MachineBehaviors {
                 loc -> true,
                 ctx -> loc -> true);
 
-        pack.addRecipeMachine(
+        pack.addChefKitchen(
                 api,
                 Machines.CHEF_ANDROID,
                 ELECTRIC_KITCHEN_CAPACITY,
@@ -133,7 +139,58 @@ public final class MachineBehaviors {
                 recipes,
                 Machines.ELECTRIC_KITCHEN_TYPE);
 
+        pack.addChefTrainer(api);
+
         return pack;
+    }
+
+    private void addChefTrainer(SlimefunApi api) {
+        MachineLocation demo = nextPrototype();
+        chefTrainer = new ChefAndroidTrainerLogic(() -> api.menus().get(demo));
+        api.ticker().register(chefTrainer);
+        behaviors.add(chefTrainer);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.CHEF_ANDROID_TRAINER)
+                                .logic(ctx -> new ChefAndroidTrainerLogic(() -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addChefKitchen(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            RecipeRegistry recipes,
+            RecipeType recipeType) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        ElectricKitchenChefLogic logic =
+                new ElectricKitchenChefLogic(
+                        node, energyPerTick, ticksPerCycle, recipes, recipeType, () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        chefKitchens.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final RecipeType type = recipeType;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new ElectricKitchenChefLogic(
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        tpc,
+                                                        recipes,
+                                                        type,
+                                                        () -> api.menus().get(ctx.location())))
+                                .build());
     }
 
     private void addMultiStove(SlimefunApi api, RecipeRegistry recipes) {

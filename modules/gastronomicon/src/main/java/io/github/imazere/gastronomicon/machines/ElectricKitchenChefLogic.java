@@ -1,0 +1,89 @@
+package io.github.imazere.gastronomicon.machines;
+
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Supplier;
+
+import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
+import io.github.imazere.slimefun.api.energy.EnergyNode;
+import io.github.imazere.slimefun.api.inventory.BlockMenu;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
+import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
+import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
+
+/** Electric kitchen that follows a programmed chef android's gastro recipe. */
+public final class ElectricKitchenChefLogic implements TickingMachine {
+    private static final int ANDROID_SLOT = 17;
+
+    private final EnergyNode energy;
+    private final long energyPerTick;
+    private final int ticksPerCycle;
+    private final RecipeRegistry recipes;
+    private final RecipeType recipeType;
+    private final Supplier<Optional<BlockMenu>> menu;
+    private int progress;
+    private int crafted;
+
+    public ElectricKitchenChefLogic(
+            EnergyNode energy,
+            long energyPerTick,
+            int ticksPerCycle,
+            RecipeRegistry recipes,
+            RecipeType recipeType,
+            Supplier<Optional<BlockMenu>> menu) {
+        this.energy = Objects.requireNonNull(energy, "energy");
+        this.energyPerTick = energyPerTick;
+        this.ticksPerCycle = Math.max(1, ticksPerCycle);
+        this.recipes = Objects.requireNonNull(recipes, "recipes");
+        this.recipeType = Objects.requireNonNull(recipeType, "recipeType");
+        this.menu = Objects.requireNonNull(menu, "menu");
+    }
+
+    public int crafted() {
+        return crafted;
+    }
+
+    public EnergyNode energy() {
+        return energy;
+    }
+
+    @Override
+    public int tick() {
+        if (energy.extract(energyPerTick) < energyPerTick) {
+            return 0;
+        }
+        progress++;
+        if (progress < ticksPerCycle) {
+            return 1;
+        }
+        progress = 0;
+        Optional<BlockMenu> live = menu.get();
+        if (live.isEmpty()) {
+            return 1;
+        }
+        BlockMenu blockMenu = live.get();
+        var androidStack = LogicalItemStackBridge.toItemStack(blockMenu.get(ANDROID_SLOT));
+        Optional<SlimefunItemId> foodId = GastroChefAndroidData.readFood(androidStack);
+        if (foodId.isEmpty()) {
+            return 1;
+        }
+        Optional<SlimefunRecipe> recipe =
+                recipes.recipes().stream()
+                        .filter(r -> r.type().equals(recipeType) && r.result().equals(foodId.get()))
+                        .findFirst();
+        if (recipe.isEmpty()) {
+            return 1;
+        }
+        Optional<SlimefunRecipe> matched = MenuProcessing.findRecipe(recipes, recipeType, blockMenu);
+        if (matched.isEmpty() || !matched.get().result().equals(foodId.get())) {
+            return 1;
+        }
+        if (MenuProcessing.consumeAndProduce(blockMenu, matched.get(), 1)) {
+            crafted++;
+        }
+        return 1;
+    }
+}

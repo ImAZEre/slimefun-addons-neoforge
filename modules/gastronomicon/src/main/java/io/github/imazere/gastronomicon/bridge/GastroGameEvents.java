@@ -25,6 +25,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
+import io.github.imazere.gastronomicon.crops.CropGrowthTracker;
+import io.github.imazere.gastronomicon.food.GastroUpstreamFoodEffects;
 import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Tools;
@@ -108,6 +110,9 @@ public final class GastroGameEvents {
             if (!placeSlimefunBlock(server, target, plant)) {
                 return;
             }
+            CropGrowthTracker.registerPlanted(
+                    MachineLocation.of(
+                            level.dimension().identifier().toString(), target.getX(), target.getY(), target.getZ()));
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }

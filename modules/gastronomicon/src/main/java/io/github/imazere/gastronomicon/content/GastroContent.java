@@ -1,5 +1,6 @@
 package io.github.imazere.gastronomicon.content;
 
+import io.github.imazere.gastronomicon.crops.CropGrowthTicker;
 import io.github.imazere.gastronomicon.guide.GastroGuide;
 import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Foods;
@@ -42,6 +43,7 @@ public final class GastroContent {
         GastroFoodWiring.register(api);
         GastroWorldgenWiring.register(api);
 
+        api.ticker().register(new CropGrowthTicker());
         return MachineBehaviors.register(api);
     }
 }

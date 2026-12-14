@@ -34,7 +34,7 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.ELECTRIC_KITCHEN)
                         .title("Electric Kitchen")
                         .rows(4)
-                        .inputSlots(10, 11, 12, 19, 20, 21)
+                        .inputSlots(10, 11, 12, 17, 19, 20, 21)
                         .outputSlots(15, 16, 24, 25)
                         .build());
         menus.registerPreset(
@@ -86,6 +86,13 @@ public final class GastroMenus {
                         .inputSlots(10, 11, 12, 19, 20, 21)
                         .outputSlots(15, 16, 24, 25)
                         .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.CHEF_ANDROID_TRAINER)
+                        .title("Chef Android Trainer")
+                        .rows(3)
+                        .inputSlots(11, 13)
+                        .outputSlots(15)
+                        .build());
     }
 
     private static BlockMenuPreset workstationPreset(
@@ -93,7 +100,7 @@ public final class GastroMenus {
         return BlockMenuPreset.builder(id)
                 .title(title)
                 .rows(4)
-                .inputSlots(10, 11, 12, 19, 20, 21)
+                .inputSlots(10, 11, 12, 17, 19, 20, 21)
                 .outputSlots(15, 16, 24, 25)
                 .build();
     }
