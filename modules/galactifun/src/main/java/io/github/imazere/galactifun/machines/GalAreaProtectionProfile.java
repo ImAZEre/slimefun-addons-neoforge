@@ -17,15 +17,6 @@ public final class GalAreaProtectionProfile {
             Map.entry("ion_disperser_1", cooling(GalAtmosphericEffect.RADIATION, 2, 8)),
             Map.entry("ion_disperser_2", cooling(GalAtmosphericEffect.RADIATION, 4, 10)),
             Map.entry("oxygen_sealer", new GalAreaProtectionProfile(0, Map.of(), true, 1000)),
-            Map.entry(
-                    "environmental_forcefield_generator",
-                    new GalAreaProtectionProfile(
-                            10,
-                            Map.of(
-                                    GalAtmosphericEffect.HEAT, 5,
-                                    GalAtmosphericEffect.COLD, 5,
-                                    GalAtmosphericEffect.RADIATION, 5),
-                            true)),
             Map.entry("super_fan", new GalAreaProtectionProfile(0, Map.of(), false, 0)));
 
     private final int radius;

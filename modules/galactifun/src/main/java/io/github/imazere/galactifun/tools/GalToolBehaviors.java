@@ -7,7 +7,10 @@ import io.github.imazere.galactifun.GalactifunRuntime;
 import io.github.imazere.galactifun.items.Materials;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.RocketsAndSuits;
+import io.github.imazere.galactifun.machines.GalForcefieldGeneratorLogic;
+import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
@@ -78,6 +81,39 @@ public final class GalToolBehaviors {
         });
         listeners.onBlockInteract(Machines.LANDING_HATCH, ctx -> true);
         listeners.onBlockInteract(Machines.AUTOMATIC_DOOR, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR,
+                ctx -> {
+                    var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+                    if (server == null) {
+                        return false;
+                    }
+                    var player = server.getPlayerList().getPlayer(ctx.playerId());
+                    if (player == null) {
+                        return false;
+                    }
+                    String dimension = ((net.minecraft.server.level.ServerLevel) player.level())
+                            .dimension()
+                            .identifier()
+                            .toString();
+                    MachineLocation location =
+                            MachineLocation.of(dimension, ctx.x(), ctx.y(), ctx.z());
+                    return Slimefun.api()
+                            .worldMachines()
+                            .get(location)
+                            .flatMap(placed -> placed.logic())
+                            .filter(GalForcefieldGeneratorLogic.class::isInstance)
+                            .map(GalForcefieldGeneratorLogic.class::cast)
+                            .map(logic -> {
+                                boolean active =
+                                        logic.toggle((net.minecraft.server.level.ServerLevel) player.level());
+                                player.sendSystemMessage(
+                                        net.minecraft.network.chat.Component.literal(
+                                                active ? "Activated" : "Deactivated"));
+                                return true;
+                            })
+                            .orElse(false);
+                });
     }
 
     private static boolean onSuitPiece(ItemUseContext ctx) {

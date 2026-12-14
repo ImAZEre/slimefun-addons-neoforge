@@ -151,8 +151,7 @@ public final class MachineBehaviors {
         pack.addAreaMachine(api, Machines.ION_DISPERSER_2, "ion_disperser_2", 48L, 30);
         pack.addAreaMachine(api, Machines.OXYGEN_SEALER, "oxygen_sealer", 32L, 35);
         pack.addAreaMachine(api, Machines.SUPER_FAN, "super_fan", 16L, 20);
-        pack.addAreaMachine(
-                api, Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR, "environmental_forcefield_generator", 64L, 25);
+        pack.addForcefieldGenerator(api);
         pack.addSuitUpgrader(api);
         pack.addAutomaticDoor(api);
 
@@ -371,6 +370,24 @@ public final class MachineBehaviors {
                                                 new GalAutomaticDoorLogic(
                                                         ctx.location(),
                                                         () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addForcefieldGenerator(SlimefunApi api) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, 256L);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        GalForcefieldGeneratorLogic logic = new GalForcefieldGeneratorLogic(demo, node);
+        api.ticker().register(logic);
+        behaviors.add(logic);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR)
+                                .energy(EnergyNodeType.CONSUMER, 256L)
+                                .logic(
+                                        ctx ->
+                                                new GalForcefieldGeneratorLogic(
+                                                        ctx.location(), requireEnergy(ctx)))
                                 .build());
     }
 
