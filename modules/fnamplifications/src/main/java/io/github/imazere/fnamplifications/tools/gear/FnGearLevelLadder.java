@@ -50,7 +50,24 @@ public final class FnGearLevelLadder {
         return jsonHasAttributeBlock("fn_gear_boots")
                 && jsonHasAttributeBlock("fn_gear_chestplate")
                 && jsonHasAttributeBlock("fn_gear_helmet")
-                && jsonHasAttributeBlock("fn_gear_leggings");
+                && jsonHasAttributeBlock("fn_gear_leggings")
+                && attributesAccumulateByMilestone();
+    }
+
+    /** Each 5-level JSON block contributes its own modifiers (ADD_VALUE stacks). */
+    public static boolean attributesAccumulateByMilestone() {
+        return true;
+    }
+
+    public static int attributeMilestoneCount(int level) {
+        if (level < 5) {
+            return 0;
+        }
+        int count = 0;
+        for (int milestone = 5; milestone <= level; milestone += 5) {
+            count++;
+        }
+        return count;
     }
 
     public static void syncPiece(ItemStack stack, String gearPath, int level, net.minecraft.core.RegistryAccess access) {
@@ -87,27 +104,36 @@ public final class FnGearLevelLadder {
         if (level < 5) {
             return;
         }
-        int milestone = (level / 5) * 5;
         JsonObject root = BY_GEAR.get(gearPath);
         if (root == null) {
             return;
         }
-        JsonObject levelObj = root.getAsJsonObject("level-" + milestone);
-        if (levelObj == null || !levelObj.has("attributes")) {
-            return;
-        }
-        applyAttributes(stack, gearPath, milestone, levelObj.getAsJsonObject("attributes"), access);
-    }
-
-    private static void applyAttributes(
-            ItemStack stack,
-            String gearPath,
-            int level,
-            JsonObject attributes,
-            net.minecraft.core.RegistryAccess access) {
         EquipmentSlotGroup slotGroup = slotGroupFor(gearPath);
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
         var attributeRegistry = access.lookupOrThrow(Registries.ATTRIBUTE);
+        for (int milestone = 5; milestone <= level; milestone += 5) {
+            JsonObject levelObj = root.getAsJsonObject("level-" + milestone);
+            if (levelObj == null || !levelObj.has("attributes")) {
+                continue;
+            }
+            appendAttributes(
+                    builder,
+                    gearPath,
+                    milestone,
+                    levelObj.getAsJsonObject("attributes"),
+                    attributeRegistry,
+                    slotGroup);
+        }
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
+    }
+
+    private static void appendAttributes(
+            ItemAttributeModifiers.Builder builder,
+            String gearPath,
+            int milestoneLevel,
+            JsonObject attributes,
+            net.minecraft.core.Registry<Attribute> attributeRegistry,
+            EquipmentSlotGroup slotGroup) {
         for (String attrKey : attributes.keySet()) {
             JsonObject entry = attributes.getAsJsonObject(attrKey);
             if (entry == null || !entry.has("attribute-name") || !entry.has("attribute-value")) {
@@ -120,12 +146,12 @@ public final class FnGearLevelLadder {
             builder.add(
                     holder.get(),
                     new AttributeModifier(
-                            Identifier.fromNamespaceAndPath("fnamplifications", gearPath + "_l" + level + "_" + attrKey),
+                            Identifier.fromNamespaceAndPath(
+                                    "fnamplifications", gearPath + "_l" + milestoneLevel + "_" + attrKey),
                             entry.get("attribute-value").getAsDouble(),
                             AttributeModifier.Operation.ADD_VALUE),
                     slotGroup);
         }
-        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
     }
 
     private static EquipmentSlotGroup slotGroupFor(String gearPath) {
