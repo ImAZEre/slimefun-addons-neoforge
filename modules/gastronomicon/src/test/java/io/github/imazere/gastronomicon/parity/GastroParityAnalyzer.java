@@ -49,8 +49,9 @@ public final class GastroParityAnalyzer {
             boolean matcherOk = recipe.map(r -> recipeMatchesMatcher(r, reachable(reach, worldDrops))).orElse(true);
 
             if (recipe.isPresent() && recipe.get().type() == RecipeType.NULL) {
-                matcherOk = worldDrops.contains(id);
-                survivalOk = worldDrops.contains(id);
+                // Upstream NULL = wild harvest, traps, fishing nets, or planting — not shapeless crafts.
+                survivalOk = obtainable.contains(id);
+                matcherOk = true;
             } else if (recipe.isPresent() && !recipe.get().ingredients().isEmpty()) {
                 survivalOk = survivalOk && ingredientsReachableFromOffered(recipe.get(), reachable(reach, worldDrops));
             }
