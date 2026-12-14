@@ -12,18 +12,6 @@ public final class EgUpstreamRecipeExtras {
 
     public static void register(RecipeRegistry recipes, IngredientCatalog catalog) {
         recipes.register(SlimefunRecipe.ofIngredients(
-                Tools.GRASS_SEEDS,
-                Foods.BREAKING_GRASS,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.ofVanilla("minecraft:short_grass"),
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT));
-        recipes.register(SlimefunRecipe.ofIngredients(
                 Tools.KITCHEN,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 RecipeIngredient.ofVanilla("minecraft:brick_stairs"),
