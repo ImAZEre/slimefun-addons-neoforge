@@ -92,7 +92,7 @@ class AdvancedTechContentTest {
                         "minecraft:stone",
                         null,
                         UpstreamBaseItems.HANDHELD_DIGGER_2);
-        assertTrue(api.listeners().dispatchBlockBreak(ctx));
+        assertFalse(api.listeners().dispatchBlockBreak(ctx));
         assertEquals(1, AdvancedTechListeners.DIG_ACTIVATIONS.get());
     }
 

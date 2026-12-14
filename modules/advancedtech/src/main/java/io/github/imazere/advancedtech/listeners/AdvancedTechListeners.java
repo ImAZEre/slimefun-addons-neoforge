@@ -91,7 +91,7 @@ public final class AdvancedTechListeners {
         DIG_ACTIVATIONS.incrementAndGet();
         // Offsets consumed by AdvancedTechToolEvents for world breaks; logical side just records.
         HandheldDiggerLogic.offsets(tool);
-        return true;
+        return false;
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {
