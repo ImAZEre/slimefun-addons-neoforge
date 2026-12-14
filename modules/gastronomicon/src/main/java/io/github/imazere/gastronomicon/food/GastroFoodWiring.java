@@ -57,6 +57,7 @@ public final class GastroFoodWiring {
             if (id.path().contains("chorus")) {
                 builder.effect(FoodEffect.of("minecraft:levitation", 60, 0));
             }
+            GastroUpstreamFoodEffects.registerEffects(builder, id);
             foods.register(builder.build());
             count++;
         }
