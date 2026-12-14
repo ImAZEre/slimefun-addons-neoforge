@@ -107,6 +107,13 @@ public final class FluffyMachineRecipes {
                 LogicalItemStack.ofVanilla("minecraft:chest", 1)));
     }
 
+    public static List<FluffyMachineRecipe> superheatedFurnaceRecipes(IngredientCatalog catalog) {
+        SlimefunItemId copperDust = catalogId(catalog, "copper_dust");
+        SlimefunItemId copperIngot = catalogId(catalog, "copper_ingot");
+        return List.of(recipe(
+                RecipeIngredient.ofSlimefun(copperDust, 1), LogicalItemStack.ofSlimefun(copperIngot, 1)));
+    }
+
     private static FluffyMachineRecipe recipe(RecipeIngredient input, LogicalItemStack output) {
         return new FluffyMachineRecipe(List.of(input), output);
     }

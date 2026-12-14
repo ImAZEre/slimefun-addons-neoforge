@@ -37,6 +37,8 @@ public final class MachineBehaviors {
     public static final long DUST_RECYCLER_ENERGY = 32L;
     public static final long SMART_FACTORY_CAPACITY = 3072L;
     public static final long SMART_FACTORY_ENERGY = 1024L;
+    public static final long SUPERHEATED_FURNACE_CAPACITY = 16_384L;
+    public static final long SUPERHEATED_FURNACE_ENERGY = 64L;
 
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, FluffyMenuMachineLogic> menuMachines = new LinkedHashMap<>();
@@ -154,6 +156,13 @@ public final class MachineBehaviors {
                 BACKPACK_ENERGY,
                 1,
                 FluffyMachineRecipes.backpackUnloaderRecipes());
+        pack.addMenuMachine(
+                api,
+                Machines.SUPERHEATED_FURNACE,
+                SUPERHEATED_FURNACE_CAPACITY,
+                SUPERHEATED_FURNACE_ENERGY,
+                2,
+                FluffyMachineRecipes.superheatedFurnaceRecipes(api.catalog()));
 
         pack.addProcessor(
                 api,

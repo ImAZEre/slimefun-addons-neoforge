@@ -10,6 +10,7 @@ import io.github.imazere.fluffymachines.machines.MachineBehaviors;
 import io.github.imazere.fluffymachines.tools.FluffyToolBehaviors;
 import io.github.imazere.fluffymachines.menu.FluffyMenus;
 import io.github.imazere.fluffymachines.multiblock.CrankGeneratorMultiblock;
+import io.github.imazere.fluffymachines.multiblock.FluffyMultiblocks;
 import io.github.imazere.fluffymachines.persistence.FluffyNamedStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
@@ -33,8 +34,9 @@ public final class FluffyContent {
 
         FluffyMenus.register(api.menus());
         FluffyGuide.register(api.guide());
-        CrankGeneratorMultiblock.register(api.multiblocks());
         FluffyNamedStorageWiring named = FluffyNamedStorageWiring.register(api);
+        CrankGeneratorMultiblock.register(api.multiblocks());
+        FluffyMultiblocks.register(api.multiblocks(), named);
         FluffyListeners.register(api.listeners(), api.guide(), named);
         FluffyToolBehaviors.register(api.listeners(), api.guide(), api.catalog(), named);
 
