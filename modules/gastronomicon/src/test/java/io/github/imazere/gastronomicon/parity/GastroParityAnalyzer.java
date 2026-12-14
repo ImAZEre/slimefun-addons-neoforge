@@ -14,7 +14,7 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
-import io.github.imazere.slimefun.api.recipe.RecipeMatcher;
+import io.github.imazere.gastronomicon.recipe.GastroRecipeMatching;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -47,7 +47,9 @@ public final class GastroParityAnalyzer {
             Optional<SlimefunRecipe> recipe =
                     recipes.recipes().stream().filter(r -> r.result().equals(id)).findFirst();
             boolean survivalOk = obtainable.contains(id);
-            boolean matcherOk = recipe.map(r -> recipeMatchesMatcher(r, reachable(reach, worldDrops))).orElse(true);
+            boolean matcherOk =
+                    recipe.map(r -> recipeMatchesMatcher(api.recipes(), r, reachable(reach, worldDrops)))
+                            .orElse(true);
 
             if (GastroPerfectFoods.isPerfect(id)) {
                 survivalOk = obtainable.contains(GastroPerfectFoods.baseId(id));
@@ -98,7 +100,8 @@ public final class GastroParityAnalyzer {
         return all;
     }
 
-    private static boolean recipeMatchesMatcher(SlimefunRecipe recipe, Set<SlimefunItemId> materialPool) {
+    private static boolean recipeMatchesMatcher(
+            RecipeRegistry recipes, SlimefunRecipe recipe, Set<SlimefunItemId> materialPool) {
         if (recipe.type() == RecipeType.NULL || recipe.ingredients().isEmpty()) {
             return true;
         }
@@ -110,7 +113,7 @@ public final class GastroParityAnalyzer {
             }
             offered.add(stack);
         }
-        return RecipeMatcher.matchesShapeless(recipe, offered);
+        return GastroRecipeMatching.recipeMatchesProbe(recipes, recipe, offered);
     }
 
     private static boolean ingredientsReachableFromOffered(SlimefunRecipe recipe, Set<SlimefunItemId> materialPool) {

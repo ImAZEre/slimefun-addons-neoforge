@@ -9,6 +9,7 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
+import io.github.imazere.gastronomicon.recipe.GastroRecipeMatching;
 import io.github.imazere.slimefun.api.recipe.RecipeMatcher;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
@@ -91,7 +92,8 @@ public final class GastroRecipeReachability {
         boolean changed = true;
         while (changed) {
             changed = false;
-            for (SlimefunRecipe recipe : api.recipes().recipes()) {
+            RecipeRegistry registry = api.recipes();
+            for (SlimefunRecipe recipe : registry.recipes()) {
                 if (recipe.type() == RecipeType.NULL) {
                     continue;
                 }
@@ -130,6 +132,9 @@ public final class GastroRecipeReachability {
             }
             offered.add(stack);
         }
+        if (recipe.ingredients().size() == 9) {
+            return RecipeMatcher.matchesShaped(recipe, offered);
+        }
         return RecipeMatcher.matchesShapeless(recipe, offered);
     }
 
@@ -148,6 +153,6 @@ public final class GastroRecipeReachability {
     public record ReachabilityResult(int full, int partial, int missing, Set<SlimefunItemId> reachableIds) {}
 
     public static boolean menuRecipeMatches(RecipeRegistry recipes, RecipeType type, List<LogicalItemStack> offered) {
-        return recipes.findShapeless(type, offered).isPresent();
+        return GastroRecipeMatching.findStationRecipe(recipes, type, offered).isPresent();
     }
 }

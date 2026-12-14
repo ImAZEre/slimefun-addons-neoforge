@@ -27,6 +27,7 @@ public final class MultiStoveMachineLogic implements TickingMachine {
     private final RecipeType recipeType;
     private final Supplier<Optional<BlockMenu>> menu;
     private final Supplier<MachineLocation> location;
+    private final Supplier<java.util.UUID> attributedPlayer;
     private int progress;
     private int cycles;
     private int crafted;
@@ -39,7 +40,8 @@ public final class MultiStoveMachineLogic implements TickingMachine {
             RecipeRegistry recipes,
             RecipeType recipeType,
             Supplier<Optional<BlockMenu>> menu,
-            Supplier<MachineLocation> location) {
+            Supplier<MachineLocation> location,
+            Supplier<java.util.UUID> attributedPlayer) {
         this.name = Objects.requireNonNull(name, "name");
         this.energy = Objects.requireNonNull(energy, "energy");
         this.energyPerTick = energyPerTick;
@@ -48,6 +50,7 @@ public final class MultiStoveMachineLogic implements TickingMachine {
         this.recipeType = Objects.requireNonNull(recipeType, "recipeType");
         this.menu = Objects.requireNonNull(menu, "menu");
         this.location = Objects.requireNonNull(location, "location");
+        this.attributedPlayer = Objects.requireNonNull(attributedPlayer, "attributedPlayer");
     }
 
     public EnergyNode energy() {
@@ -79,13 +82,23 @@ public final class MultiStoveMachineLogic implements TickingMachine {
         }
         MultiStoveTemperature heat = MultiStoveTemperatureStore.get(location.get());
         Optional<SlimefunRecipe> recipe = findStoveRecipe(recipes, recipeType, live.get(), heat);
-        if (recipe.isPresent()
-                && MultiStoveToolRequirements.hasRequiredTool(live.get(), recipe.get().result())
-                && GastroStationContainers.hasRequiredContainer(
-                        live.get(), GastroStationContainerSlots.COMPACT, recipe.get().result())
-                && GastroStationRecipeProcessing.consumeAndProduce(
-                        live.get(), recipe.get(), 1, GastroStationContainerSlots.COMPACT)) {
-            crafted++;
+        final Optional<SlimefunRecipe> match = recipe;
+        java.util.UUID playerId = attributedPlayer.get();
+        Runnable craft =
+                () -> {
+                    if (match.isPresent()
+                            && MultiStoveToolRequirements.hasRequiredTool(live.get(), match.get().result())
+                            && GastroStationContainers.hasRequiredContainer(
+                                    live.get(), GastroStationContainerSlots.COMPACT, match.get().result())
+                            && GastroStationRecipeProcessing.consumeAndProduce(
+                                    live.get(), match.get(), 1, GastroStationContainerSlots.COMPACT)) {
+                        crafted++;
+                    }
+                };
+        if (playerId != null) {
+            GastroStationCrafterContext.runAs(playerId, craft);
+        } else {
+            craft.run();
         }
         return 1;
     }

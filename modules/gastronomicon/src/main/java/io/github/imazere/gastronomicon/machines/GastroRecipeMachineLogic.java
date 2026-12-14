@@ -24,7 +24,8 @@ public final class GastroRecipeMachineLogic implements TickingMachine {
             RecipeType recipeType,
             Set<Integer> containerSlots,
             Set<Integer> toolSlots,
-            Supplier<Optional<BlockMenu>> menu) {
+            Supplier<Optional<BlockMenu>> menu,
+            java.util.function.Supplier<java.util.UUID> attributedPlayer) {
         Objects.requireNonNull(key, "key");
         this.delegate =
                 new GastroStationConsumerLogic(
@@ -36,7 +37,8 @@ public final class GastroRecipeMachineLogic implements TickingMachine {
                         Objects.requireNonNull(recipeType, "recipeType"),
                         containerSlots,
                         toolSlots,
-                        Objects.requireNonNull(menu, "menu"));
+                        Objects.requireNonNull(menu, "menu"),
+                        Objects.requireNonNull(attributedPlayer, "attributedPlayer"));
     }
 
     public EnergyNode energy() {

@@ -3,6 +3,7 @@ package io.github.imazere.gastronomicon.machines;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
@@ -24,6 +25,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
     private final Set<Integer> containerSlots;
     private final Set<Integer> toolSlots;
     private final Supplier<Optional<BlockMenu>> menu;
+    private final Supplier<UUID> attributedPlayer;
     private int progress;
     private int cycles;
     private int crafted;
@@ -37,7 +39,8 @@ public final class GastroStationConsumerLogic implements TickingMachine {
             RecipeType recipeType,
             Set<Integer> containerSlots,
             Set<Integer> toolSlots,
-            Supplier<Optional<BlockMenu>> menu) {
+            Supplier<Optional<BlockMenu>> menu,
+            Supplier<UUID> attributedPlayer) {
         this.name = Objects.requireNonNull(name, "name");
         this.energy = Objects.requireNonNull(energy, "energy");
         this.energyPerTick = energyPerTick;
@@ -47,6 +50,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
         this.containerSlots = Set.copyOf(Objects.requireNonNull(containerSlots, "containerSlots"));
         this.toolSlots = Set.copyOf(Objects.requireNonNull(toolSlots, "toolSlots"));
         this.menu = Objects.requireNonNull(menu, "menu");
+        this.attributedPlayer = Objects.requireNonNull(attributedPlayer, "attributedPlayer");
     }
 
     public EnergyNode energy() {
@@ -91,9 +95,20 @@ public final class GastroStationConsumerLogic implements TickingMachine {
                 && !GastroStationTools.hasRequiredTools(blockMenu, recipe.get().result(), toolSlots)) {
             recipe = Optional.empty();
         }
-        if (recipe.isPresent()
-                && GastroStationRecipeProcessing.consumeAndProduce(blockMenu, recipe.get(), 1, containerSlots)) {
-            crafted++;
+        final Optional<SlimefunRecipe> match = recipe;
+        Runnable produce =
+                () -> {
+                    if (match.isPresent()
+                            && GastroStationRecipeProcessing.consumeAndProduce(
+                                    blockMenu, match.get(), 1, containerSlots)) {
+                        crafted++;
+                    }
+                };
+        UUID playerId = attributedPlayer.get();
+        if (playerId != null) {
+            GastroStationCrafterContext.runAs(playerId, produce);
+        } else {
+            produce.run();
         }
         return 1;
     }
