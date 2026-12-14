@@ -1,5 +1,6 @@
 package io.github.imazere.galactifun.content;
 
+import io.github.imazere.galactifun.GalactifunRuntime;
 import io.github.imazere.galactifun.guide.GalGuide;
 import io.github.imazere.galactifun.items.Gases;
 import io.github.imazere.galactifun.items.Machines;
@@ -33,6 +34,8 @@ public final class GalactifunContent {
         Relics.registerRecipes(api.recipes(), api.catalog());
         RocketsAndSuits.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes(), api.catalog());
+
+        GalactifunRuntime.bind(new GalactifunRuntime());
 
         GalMenus.register(api.menus());
         GalGuide.register(api.guide());
