@@ -9,91 +9,381 @@ import java.util.Map;
 import io.github.imazere.fnamplifications.items.Machines;
 import io.github.imazere.fnamplifications.items.UpstreamFnDeepen;
 import io.github.imazere.fnamplifications.items.UpstreamFnMaterials;
+import io.github.imazere.fnamplifications.items.UpstreamFnResidual;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.catalog.gameplay.ProcessingConsumerLogic;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
-import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /**
- * Wires FNAmplifications machine logics into the core ticker + energy network,
- * and registers {@link MachineDefinition}s so place→BE can spawn per-world instances.
+ * Wires FNAmplifications machine logics into the core ticker + energy network, and registers
+ * {@link MachineDefinition}s so place→BE can spawn per-world instances.
  */
 public final class MachineBehaviors {
-    private final List<Object> behaviors = new ArrayList<>();
-    private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
-    private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    public static final long DEFAULT_CAPACITY = 10_000L;
+    public static final long DEFAULT_ENERGY = 64L;
+    public static final int DEFAULT_TICKS = 15;
 
-    public ElectricConsumerLogic consumer(String name) { return consumers.get(name); }
-    public GeneratorLogic generator(String name) { return generators.get(name); }
-    public List<Object> behaviors() { return Collections.unmodifiableList(behaviors); }
-    public int consumerCount() { return consumers.size(); }
-    public int generatorCount() { return generators.size(); }
+    private final List<Object> behaviors = new ArrayList<>();
+    private final Map<String, FnMenuMachineLogic> menuMachines = new LinkedHashMap<>();
+    private final Map<String, ProcessingConsumerLogic> processors = new LinkedHashMap<>();
+    private final Map<String, ElectricConsumerLogic> workers = new LinkedHashMap<>();
+    private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    private final Map<String, FnMaterialGeneratorLogic> materialGenerators = new LinkedHashMap<>();
+    private int nextPrototypeX;
+
+    public FnMenuMachineLogic menuMachine(String key) {
+        return menuMachines.get(key);
+    }
+
+    public ProcessingConsumerLogic processor(String key) {
+        return processors.get(key);
+    }
+
+    public ElectricConsumerLogic worker(String key) {
+        return workers.get(key);
+    }
+
+    public GeneratorLogic generator(String key) {
+        return generators.get(key);
+    }
+
+    public FnMaterialGeneratorLogic materialGenerator(String key) {
+        return materialGenerators.get(key);
+    }
+
+    public List<Object> behaviors() {
+        return Collections.unmodifiableList(behaviors);
+    }
+
+    public int menuMachineCount() {
+        return menuMachines.size();
+    }
+
+    public int processorCount() {
+        return processors.size();
+    }
+
+    public int workerCount() {
+        return workers.size();
+    }
+
+    public int generatorCount() {
+        return generators.size();
+    }
+
+    public int materialGeneratorCount() {
+        return materialGenerators.size();
+    }
+
+    /** @deprecated use {@link #processor(String)} or {@link #worker(String)} */
+    @Deprecated
+    public ElectricConsumerLogic consumer(String name) {
+        ProcessingConsumerLogic proc = processors.get(name);
+        if (proc != null) {
+            return null;
+        }
+        return workers.get(name);
+    }
+
+    /** @deprecated use {@link #generator(String)} */
+    @Deprecated
+    public int consumerCount() {
+        return processorCount() + workerCount() + menuMachineCount() + materialGeneratorCount();
+    }
 
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
-        pack.addConsumer(api, Machines.SCRAP_RECYCLER, "scrap_recycler", 8000L, 48L, 15);
-        pack.addConsumer(api, Machines.AMPLIFIER_STATION, "amplifier_station", 10000L, 64L, 20);
-        pack.addGenerator(api, Machines.FAL_GENERATOR, "fal_generator", 4000L, 32L);
 
+        pack.addProcessor(
+                api,
+                Machines.SCRAP_RECYCLER,
+                DEFAULT_CAPACITY,
+                48L,
+                15,
+                Machines.SCRAP_RECYCLE_TYPE);
+        pack.addProcessor(
+                api,
+                Machines.AMPLIFIER_STATION,
+                DEFAULT_CAPACITY,
+                64L,
+                20,
+                Machines.AMPLIFIER_TYPE);
+        pack.addProcessor(
+                api,
+                UpstreamFnMaterials.FN_SCRAP_RECYCLER,
+                DEFAULT_CAPACITY,
+                48L,
+                15,
+                FnMachineRecipes.FN_SCRAP_RECYCLE);
+        pack.addProcessor(
+                api,
+                UpstreamFnMaterials.FN_ASSEMBLY_STATION,
+                DEFAULT_CAPACITY,
+                64L,
+                15,
+                FnMachineRecipes.FN_ASSEMBLY);
 
-        pack.addConsumer(api, UpstreamFnMaterials.FN_SCRAP_RECYCLER, "fn_scrap_recycler", 8000L, 48L, 15);
-        pack.addConsumer(api, UpstreamFnMaterials.FN_ASSEMBLY_STATION, "fn_assembly_station", 10000L, 64L, 15);
-        pack.addGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER1, "fn_fal_generator_tier1", 8000L, 64L);
-        pack.addGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER2, "fn_fal_generator_tier2", 16000L, 128L);
+        pack.addGenerator(api, Machines.FAL_GENERATOR, "fal_generator", 4_000L, 32L);
+        pack.addGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER1, "fn_fal_generator_tier1", 8_000L, 64L);
+        pack.addGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER2, "fn_fal_generator_tier2", 16_000L, 128L);
+        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER3, "fn_fal_generator_tier3", 8_000L, 64L);
+        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER4, "fn_fal_generator_tier4", 16_000L, 128L);
+        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER5, "fn_fal_generator_tier5", 32_000L, 256L);
+        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER6, "fn_fal_generator_tier6", 64_000L, 512L);
+        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER7, "fn_fal_generator_tier7", 128_000L, 1_024L);
+        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER8, "fn_fal_generator_tier8", 256_000L, 2_048L);
 
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER3, "fn_fal_generator_tier3", 8000L, 64L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER4, "fn_fal_generator_tier4", 16000L, 128L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER5, "fn_fal_generator_tier5", 32000L, 256L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER6, "fn_fal_generator_tier6", 64000L, 512L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER7, "fn_fal_generator_tier7", 128000L, 1024L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER8, "fn_fal_generator_tier8", 256000L, 2048L);
+        for (SlimefunItemId tier : UpstreamFnResidual.allPowerExpansionIds()) {
+            long cap = 12_000L + tier.path().hashCode() % 8_000L;
+            pack.addGenerator(api, tier, tier.path(), cap, 48L + cap / 128);
+        }
 
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_TRANSFORMER_1, "fn_fal_transformer_1", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_TRANSFORMER_2, "fn_fal_transformer_2", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_TRANSFORMER_3, "fn_fal_transformer_3", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_COMPRESSOR_1, "fn_fal_compressor_1", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_COMPRESSOR_2, "fn_fal_compressor_2", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_COMPRESSOR_3, "fn_fal_compressor_3", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_CONDENSER_1, "fn_fal_condenser_1", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_CONDENSER_2, "fn_fal_condenser_2", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_CONDENSER_3, "fn_fal_condenser_3", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_RECYCLER_1, "fn_fal_recycler_1", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_RECYCLER_2, "fn_fal_recycler_2", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_RECYCLER_3, "fn_fal_recycler_3", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_FAL_DOWNGRADER, "fn_fal_downgrader", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_BLOCK_BREAKER_I, "fn_block_breaker_i", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_BLOCK_BREAKER_II, "fn_block_breaker_ii", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_BLOCK_BREAKER_III, "fn_block_breaker_iii", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_BLOCK_ROTATOR, "fn_block_rotator", 10000L, 64L, 15);
-        pack.addConsumer(api, UpstreamFnDeepen.FN_AUTO_LADDER, "fn_auto_ladder", 10000L, 64L, 15);
+        for (SlimefunItemId machine : List.of(
+                UpstreamFnDeepen.FN_FAL_TRANSFORMER_1,
+                UpstreamFnDeepen.FN_FAL_TRANSFORMER_2,
+                UpstreamFnDeepen.FN_FAL_TRANSFORMER_3)) {
+            pack.addMenuMachine(
+                    api,
+                    machine,
+                    DEFAULT_CAPACITY,
+                    DEFAULT_ENERGY,
+                    DEFAULT_TICKS,
+                    FnMachineRecipes.transformerRecipes(api.catalog()));
+        }
+        for (SlimefunItemId machine : List.of(
+                UpstreamFnDeepen.FN_FAL_COMPRESSOR_1,
+                UpstreamFnDeepen.FN_FAL_COMPRESSOR_2,
+                UpstreamFnDeepen.FN_FAL_COMPRESSOR_3)) {
+            pack.addMenuMachine(
+                    api,
+                    machine,
+                    DEFAULT_CAPACITY,
+                    DEFAULT_ENERGY,
+                    DEFAULT_TICKS,
+                    FnMachineRecipes.compressorRecipes(api.catalog()));
+        }
+        for (SlimefunItemId machine : List.of(
+                UpstreamFnDeepen.FN_FAL_CONDENSER_1,
+                UpstreamFnDeepen.FN_FAL_CONDENSER_2,
+                UpstreamFnDeepen.FN_FAL_CONDENSER_3)) {
+            pack.addMenuMachine(
+                    api,
+                    machine,
+                    DEFAULT_CAPACITY,
+                    DEFAULT_ENERGY,
+                    DEFAULT_TICKS,
+                    FnMachineRecipes.condenserRecipes(api.catalog()));
+        }
+        for (SlimefunItemId machine : List.of(
+                UpstreamFnDeepen.FN_FAL_RECYCLER_1,
+                UpstreamFnDeepen.FN_FAL_RECYCLER_2,
+                UpstreamFnDeepen.FN_FAL_RECYCLER_3)) {
+            pack.addMenuMachine(
+                    api,
+                    machine,
+                    DEFAULT_CAPACITY,
+                    DEFAULT_ENERGY,
+                    DEFAULT_TICKS,
+                    FnMachineRecipes.recyclerRecipes());
+        }
+        pack.addMenuMachine(
+                api,
+                UpstreamFnDeepen.FN_FAL_DOWNGRADER,
+                DEFAULT_CAPACITY,
+                DEFAULT_ENERGY,
+                DEFAULT_TICKS,
+                FnMachineRecipes.downgraderRecipes());
+        pack.addMenuMachine(
+                api,
+                UpstreamFnDeepen.FN_GEM_ALTAR,
+                DEFAULT_CAPACITY,
+                DEFAULT_ENERGY,
+                DEFAULT_TICKS,
+                FnMachineRecipes.gemAltarRecipes(api.catalog()));
+        pack.addMenuMachine(
+                api,
+                UpstreamFnResidual.FN_MAGIC_ALTAR,
+                DEFAULT_CAPACITY,
+                DEFAULT_ENERGY,
+                20,
+                FnMachineRecipes.magicAltarRecipes(api.catalog()));
+        pack.addMenuMachine(
+                api,
+                UpstreamFnResidual.FN_STICK_ALTAR,
+                DEFAULT_CAPACITY,
+                DEFAULT_ENERGY,
+                20,
+                FnMachineRecipes.stickAltarRecipes(api.catalog()));
+        for (SlimefunItemId jukebox : List.of(
+                UpstreamFnResidual.FN_JUKEBOX_I,
+                UpstreamFnResidual.FN_JUKEBOX_II,
+                UpstreamFnResidual.FN_JUKEBOX_III)) {
+            pack.addMenuMachine(
+                    api, jukebox, DEFAULT_CAPACITY, DEFAULT_ENERGY, 10, FnMachineRecipes.jukeboxRecipes());
+        }
+
+        for (SlimefunItemId machine : List.of(
+                UpstreamFnDeepen.FN_BLOCK_BREAKER_I,
+                UpstreamFnDeepen.FN_BLOCK_BREAKER_II,
+                UpstreamFnDeepen.FN_BLOCK_BREAKER_III,
+                UpstreamFnDeepen.FN_BLOCK_ROTATOR,
+                UpstreamFnDeepen.FN_AUTO_LADDER)) {
+            pack.addWorker(api, machine, machine.path(), DEFAULT_CAPACITY, DEFAULT_ENERGY, DEFAULT_TICKS);
+        }
+
+        for (SlimefunItemId generatorId : UpstreamFnResidual.allMaterialGeneratorIds()) {
+            boolean broken = generatorId.path().endsWith("_broken");
+            pack.addMaterialGenerator(
+                    api,
+                    generatorId,
+                    DEFAULT_CAPACITY,
+                    DEFAULT_ENERGY,
+                    20,
+                    FnMachineRecipes.materialGeneratorOutput(generatorId),
+                    broken);
+        }
 
         return pack;
     }
 
-    private void addConsumer(
+    private void addProcessor(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            io.github.imazere.slimefun.api.recipe.RecipeType recipeType) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        ProcessingConsumerLogic logic = new ProcessingConsumerLogic(
+                id.path(),
+                node,
+                energyPerTick,
+                ticksPerCycle,
+                api.recipes(),
+                recipeType,
+                () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        processors.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final io.github.imazere.slimefun.api.recipe.RecipeType type = recipeType;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new ProcessingConsumerLogic(
+                                                id.path(),
+                                                requireEnergy(ctx),
+                                                ept,
+                                                tpc,
+                                                api.recipes(),
+                                                type,
+                                                () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addMenuMachine(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            List<FnMachineRecipe> recipes) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        FnMenuMachineLogic logic = new FnMenuMachineLogic(
+                id.path(), node, energyPerTick, ticksPerCycle, recipes, () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        menuMachines.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final List<FnMachineRecipe> recipeList = recipes;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new FnMenuMachineLogic(
+                                                id.path(),
+                                                requireEnergy(ctx),
+                                                ept,
+                                                tpc,
+                                                recipeList,
+                                                () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addWorker(
             SlimefunApi api,
             SlimefunItemId id,
             String key,
             long capacity,
-            long perTick,
+            long energyPerTick,
             int ticksPerCycle) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        ElectricConsumerLogic logic = new ElectricConsumerLogic(key, node, perTick, ticksPerCycle);
+        ElectricConsumerLogic logic = new ElectricConsumerLogic(key, node, energyPerTick, ticksPerCycle);
         api.ticker().register(logic);
-        consumers.put(key, logic);
+        workers.put(key, logic);
         behaviors.add(logic);
 
-        final long ept = perTick;
+        final long ept = energyPerTick;
         final int tpc = ticksPerCycle;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
                                 .logic(ctx -> new ElectricConsumerLogic(key, requireEnergy(ctx), ept, tpc))
+                                .build());
+    }
+
+    private void addMaterialGenerator(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            io.github.imazere.slimefun.api.inventory.LogicalItemStack output,
+            boolean broken) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        FnMaterialGeneratorLogic logic = new FnMaterialGeneratorLogic(
+                id.path(), node, energyPerTick, ticksPerCycle, output, broken, () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        materialGenerators.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final io.github.imazere.slimefun.api.inventory.LogicalItemStack out = output;
+        final boolean isBroken = broken;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new FnMaterialGeneratorLogic(
+                                                id.path(),
+                                                requireEnergy(ctx),
+                                                ept,
+                                                tpc,
+                                                out,
+                                                isBroken,
+                                                () -> api.menus().get(ctx.location())))
                                 .build());
     }
 
@@ -112,6 +402,10 @@ public final class MachineBehaviors {
                                 .energy(EnergyNodeType.GENERATOR, capacity)
                                 .logic(ctx -> new GeneratorLogic(key, requireEnergy(ctx), ept))
                                 .build());
+    }
+
+    private MachineLocation nextPrototype() {
+        return MachineLocation.of("fnamplifications:prototype", nextPrototypeX++, 64, 0);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
