@@ -32,8 +32,9 @@ public final class ExoticListeners {
         }
 
         for (SlimefunItemId plant : MagicalPlants.ALL_PLANTS) {
-            listeners.onBlockInteract(plant, ctx -> canUse(guide, ctx.playerId(), plant));
-            listeners.onSlimefunBlockBreak(plant, ctx -> true);
+            listeners.onBlockInteract(
+                    plant, ctx -> !canUse(guide, ctx.playerId(), plant));
+            listeners.onSlimefunBlockBreak(plant, ctx -> false);
         }
 
         // Sapling place / bonemeal-style interact — mirrors upstream PlantsListener grow path.

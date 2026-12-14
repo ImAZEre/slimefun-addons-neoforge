@@ -19,7 +19,9 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import io.github.imazere.exoticgarden.ExoticGarden;
 import io.github.imazere.exoticgarden.harvest.ExoticHarvestProducts;
+import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Tools;
+import io.github.imazere.exoticgarden.world.ExoticObtainability;
 import io.github.imazere.exoticgarden.machines.BushGrowthLogic;
 import io.github.imazere.exoticgarden.machines.SaplingGrowthLogic;
 import io.github.imazere.slimefun.Slimefun;
@@ -77,6 +79,54 @@ public final class ExoticGardenToolGameEvents {
             }
             event.setCanceled(true);
         }
+    }
+
+    @SubscribeEvent
+    public static void onMagicalPlantHarvest(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        SlimefunItemId blockId =
+                EgBoundBlockIds.fromState(event.getLevel().getBlockState(event.getPos())).orElse(null);
+        if (blockId == null || !MagicalPlants.ALL_PLANTS.contains(blockId)) {
+            return;
+        }
+        SlimefunApi api = Slimefun.api();
+        if (!api.guide()
+                .progress()
+                .of(player.getUUID())
+                .canAccessItem(api.guide().researches(), blockId)) {
+            return;
+        }
+        Optional<SlimefunItemId> essence = ExoticObtainability.essenceForPlant(blockId);
+        if (essence.isEmpty()) {
+            return;
+        }
+        giveSlimefunItem(player, essence.get());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onMagicalPlantBreak(BreakBlockEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        var player = event.getPlayer();
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        SlimefunItemId blockId = EgBoundBlockIds.fromState(event.getState()).orElse(null);
+        if (blockId == null || !MagicalPlants.ALL_PLANTS.contains(blockId)) {
+            return;
+        }
+        SlimefunApi api = Slimefun.api();
+        if (!api.guide()
+                .progress()
+                .of(serverPlayer.getUUID())
+                .canAccessItem(api.guide().researches(), blockId)) {
+            return;
+        }
+        ExoticObtainability.essenceForPlant(blockId).ifPresent(essence -> giveSlimefunItem(serverPlayer, essence));
     }
 
     @SubscribeEvent

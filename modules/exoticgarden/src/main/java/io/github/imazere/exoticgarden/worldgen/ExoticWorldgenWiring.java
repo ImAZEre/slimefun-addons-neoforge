@@ -1,6 +1,8 @@
 package io.github.imazere.exoticgarden.worldgen;
 
+import java.util.LinkedHashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Plants;
@@ -13,7 +15,23 @@ import io.github.imazere.slimefun.api.worldgen.WorldgenRegistry;
 
 /** Registers ExoticGarden bushes / saplings / magical plants into {@link WorldgenRegistry}. */
 public final class ExoticWorldgenWiring {
+    private static final Set<SlimefunItemId> WORLDGEN_MAGICAL_PLANTS =
+            Set.of(
+                    MagicalPlants.NETHERITE_PLANT,
+                    MagicalPlants.ENDER_PLANT,
+                    MagicalPlants.GLOWSTONE_PLANT,
+                    MagicalPlants.QUARTZ_PLANT);
+
     private ExoticWorldgenWiring() {}
+
+    /** Bush / sapling / nether-end magical plant ids placed through core worldgen. */
+    public static Set<SlimefunItemId> worldPlantIds() {
+        Set<SlimefunItemId> ids = new LinkedHashSet<>();
+        ids.addAll(Plants.ALL_BUSHES);
+        ids.addAll(Trees.ALL_SAPLINGS);
+        ids.addAll(WORLDGEN_MAGICAL_PLANTS);
+        return Set.copyOf(ids);
+    }
 
     public static int register(SlimefunApi api) {
         Objects.requireNonNull(api, "api");

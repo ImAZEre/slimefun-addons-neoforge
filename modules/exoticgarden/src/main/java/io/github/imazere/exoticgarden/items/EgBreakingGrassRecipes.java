@@ -11,8 +11,9 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 /**
  * Matcher-distinct {@link Foods#BREAKING_GRASS} grids: upstream uses weighted drops from one grass
  * break; the port assigns a unique (slot, vanilla grass block) pair per bush/sapling so
- * {@code RecipeRegistry.findCrafting} does not shadow siblings. Wild obtainability still comes from
- * {@link io.github.imazere.exoticgarden.world.ExoticSurvivalSources}.
+ * {@code RecipeRegistry.findCrafting} does not shadow siblings. Survival obtainability uses
+ * {@link io.github.imazere.exoticgarden.world.EgBreakingGrassLoot} (runtime drops) plus the same
+ * grids for matcher identity.
  */
 public final class EgBreakingGrassRecipes {
     private static final String[] GRASS_BLOCKS = {
