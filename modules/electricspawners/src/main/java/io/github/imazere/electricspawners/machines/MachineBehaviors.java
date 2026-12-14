@@ -13,6 +13,7 @@ import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 
@@ -22,49 +23,77 @@ import io.github.imazere.slimefun.api.tick.TickingMachine;
  */
 public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
+    private final Map<String, ElectricSpawnerLogic> spawners = new LinkedHashMap<>();
     private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
-    private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
 
-    public ElectricConsumerLogic consumer(String name) { return consumers.get(name); }
-    public GeneratorLogic generator(String name) { return generators.get(name); }
-    public List<Object> behaviors() { return Collections.unmodifiableList(behaviors); }
-    public int consumerCount() { return consumers.size(); }
-    public int generatorCount() { return generators.size(); }
+    public ElectricSpawnerLogic spawner(String name) {
+        return spawners.get(name);
+    }
+
+    public ElectricConsumerLogic consumer(String name) {
+        return consumers.get(name);
+    }
+
+    public List<Object> behaviors() {
+        return Collections.unmodifiableList(behaviors);
+    }
+
+    public int spawnerCount() {
+        return spawners.size();
+    }
+
+    public int consumerCount() {
+        return consumers.size();
+    }
+
+    public int generatorCount() {
+        return 0;
+    }
 
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
-        pack.addConsumer(api, Machines.ELECTRIC_SPAWNER_ZOMBIE, "electric_spawner_zombie", 2048L, 240L, 1);
-        pack.addConsumer(api, Machines.ELECTRIC_SPAWNER_SKELETON, "electric_spawner_skeleton", 2048L, 240L, 1);
-        pack.addConsumer(api, Machines.ELECTRIC_SPAWNER_COW, "electric_spawner_cow", 2048L, 240L, 1);
+
+        TickingMachine clock = ElectricSpawnerGlobalClock.instance();
+        api.ticker().register(clock);
+        pack.behaviors.add(clock);
+
+        for (String mob : SpawnerEntityIds.configMobs()) {
+            SlimefunItemId itemId = UpstreamSpawners.forMob(mob);
+            String key = SpawnerEntityIds.logicKey(mob);
+            String entityId = SpawnerEntityIds.entityId(mob);
+            pack.addSpawner(api, itemId, key, entityId);
+        }
+
         pack.addConsumer(api, Machines.ESSENCE_EXTRACTOR, "essence_extractor", 2048L, 240L, 1);
 
-
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE, "electric_spawner_blaze", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_CAVE_SPIDER, "electric_spawner_cave_spider", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_CHICKEN, "electric_spawner_chicken", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER, "electric_spawner_creeper", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_ENDERMAN, "electric_spawner_enderman", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_ENDERMITE, "electric_spawner_endermite", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_GHAST, "electric_spawner_ghast", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_GUARDIAN, "electric_spawner_guardian", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_HORSE, "electric_spawner_horse", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_IRON_GOLEM, "electric_spawner_iron_golem", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_MAGMA_CUBE, "electric_spawner_magma_cube", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_MUSHROOM_COW, "electric_spawner_mushroom_cow", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_OCELOT, "electric_spawner_ocelot", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_PIG, "electric_spawner_pig", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_RABBIT, "electric_spawner_rabbit", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_SHEEP, "electric_spawner_sheep", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_SILVERFISH, "electric_spawner_silverfish", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_SLIME, "electric_spawner_slime", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_SPIDER, "electric_spawner_spider", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_SQUID, "electric_spawner_squid", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_VILLAGER, "electric_spawner_villager", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_WITHER_SKELETON, "electric_spawner_wither_skeleton", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_WITCH, "electric_spawner_witch", 2048L, 240L, 1);
-        pack.addConsumer(api, UpstreamSpawners.ELECTRIC_SPAWNER_WOLF, "electric_spawner_wolf", 2048L, 240L, 1);
-
         return pack;
+    }
+
+    private void addSpawner(SlimefunApi api, SlimefunItemId id, String key, String entityId) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, ElectricSpawnerLogic.ENERGY_CAPACITY);
+        api.energy().addNode(node);
+        MachineLocation offline = MachineLocation.of("minecraft:overworld", 0, 64, 0);
+        ElectricSpawnerLogic logic =
+                new ElectricSpawnerLogic(key, node, entityId, () -> offline, ElectricSpawnerWorld::trySpawn);
+        api.ticker().register(logic);
+        spawners.put(key, logic);
+        behaviors.add(logic);
+
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, ElectricSpawnerLogic.ENERGY_CAPACITY)
+                                .logic(ctx -> placeSpawner(ctx, key, entityId))
+                                .build());
+    }
+
+    private static TickingMachine placeSpawner(PlacedMachineContext ctx, String key, String entityId) {
+        return new ElectricSpawnerLogic(
+                key,
+                ctx.requireEnergy(),
+                entityId,
+                () -> ctx.location(),
+                ElectricSpawnerWorld::trySpawn);
     }
 
     private void addConsumer(
@@ -87,24 +116,7 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
-                                .logic(ctx -> new ElectricConsumerLogic(key, requireEnergy(ctx), ept, tpc))
-                                .build());
-    }
-
-    private void addGenerator(SlimefunApi api, SlimefunItemId id, String key, long capacity, long perTick) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
-        api.energy().addNode(node);
-        GeneratorLogic logic = new GeneratorLogic(key, node, perTick);
-        api.ticker().register(logic);
-        generators.put(key, logic);
-        behaviors.add(logic);
-
-        final long ept = perTick;
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.GENERATOR, capacity)
-                                .logic(ctx -> new GeneratorLogic(key, requireEnergy(ctx), ept))
+                                .logic(placed -> new ElectricConsumerLogic(key, requireEnergy(placed), ept, tpc))
                                 .build());
     }
 

@@ -2,14 +2,14 @@ package io.github.imazere.electricspawners.guide;
 
 import io.github.imazere.electricspawners.ElectricSpawners;
 import io.github.imazere.electricspawners.items.Materials;
-import io.github.imazere.electricspawners.items.UpstreamSpawners;
 import io.github.imazere.electricspawners.items.Machines;
+import io.github.imazere.electricspawners.items.UpstreamSpawners;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.guide.ItemGroup;
 import io.github.imazere.slimefun.api.guide.Research;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
-/** Guide ItemGroups + starter research for ElectricSpawners. */
+/** Guide ItemGroups + researches for ElectricSpawners. */
 public final class ElectricSpawnersGuide {
     public static final SlimefunItemId GROUP_ROOT = id("guide_root");
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
@@ -35,11 +35,7 @@ public final class ElectricSpawnersGuide {
                                 .displayName("Machines")
                                 .parent(GROUP_ROOT)
                                 .tier(1)
-                                .items(
-                                        Machines.ELECTRIC_SPAWNER_ZOMBIE,
-                                        Machines.ELECTRIC_SPAWNER_SKELETON,
-                                        Machines.ELECTRIC_SPAWNER_COW,
-                                        Machines.ESSENCE_EXTRACTOR)
+                                .items(UpstreamSpawners.ELECTRIC_SPAWNER_ZOMBIE, UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE)
                                 .build());
 
         guide.researches()
@@ -47,7 +43,11 @@ public final class ElectricSpawnersGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("ElectricSpawners Basics")
                                 .cost(10)
-                                .unlock(Machines.ELECTRIC_SPAWNER_ZOMBIE, Machines.ELECTRIC_SPAWNER_SKELETON, UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE, UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER)
+                                .unlock(
+                                        UpstreamSpawners.ELECTRIC_SPAWNER_ZOMBIE,
+                                        UpstreamSpawners.ELECTRIC_SPAWNER_SKELETON,
+                                        UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE,
+                                        UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER)
                                 .build());
 
         guide.itemGroups()
@@ -56,7 +56,7 @@ public final class ElectricSpawnersGuide {
                                 .displayName("Upstream Catalog")
                                 .parent(GROUP_ROOT)
                                 .tier(2)
-                                .items(UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE, UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER)
+                                .items(UpstreamSpawners.all().toArray(SlimefunItemId[]::new))
                                 .build());
 
         guide.researches()
@@ -72,10 +72,7 @@ public final class ElectricSpawnersGuide {
                         Research.builder(RESEARCH_ELECTRIC_SPAWNERS)
                                 .displayName("Powered Spawners")
                                 .cost(30)
-                                .unlock(
-                                        Machines.ELECTRIC_SPAWNER_ZOMBIE,
-                                        UpstreamSpawners.ELECTRIC_SPAWNER_BLAZE,
-                                        UpstreamSpawners.ELECTRIC_SPAWNER_CREEPER)
+                                .unlock(UpstreamSpawners.all().toArray(SlimefunItemId[]::new))
                                 .build());
     }
 
