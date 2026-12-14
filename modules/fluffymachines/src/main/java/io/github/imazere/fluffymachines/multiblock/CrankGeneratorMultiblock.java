@@ -30,6 +30,17 @@ public final class CrankGeneratorMultiblock {
                         .pattern(pattern)
                         .handler(interaction -> {
                             CRANK_USES.incrementAndGet();
+                            var origin = interaction.matched();
+                            var loc = io.github.imazere.slimefun.api.machine.MachineLocation.of(
+                                    "minecraft:overworld",
+                                    origin.originX(),
+                                    origin.originY(),
+                                    origin.originZ());
+                            io.github.imazere.slimefun.Slimefun.api()
+                                    .worldMachines()
+                                    .get(loc)
+                                    .flatMap(io.github.imazere.slimefun.api.machine.PlacedMachine::energy)
+                                    .ifPresent(node -> node.insert(32L));
                             return true;
                         })
                         .build());
