@@ -1,5 +1,6 @@
 package io.github.imazere.gastronomicon.content;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,6 +22,7 @@ import io.github.imazere.gastronomicon.items.RemainingDishes;
 import io.github.imazere.gastronomicon.items.Tools;
 import io.github.imazere.gastronomicon.items.UpstreamGastronomicon;
 import io.github.imazere.gastronomicon.machines.MachineBehaviors;
+import io.github.imazere.gastronomicon.machines.MultiStoveToolRequirements;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
@@ -152,6 +154,18 @@ class GastroContentTest {
             api.ticker().runTick();
         }
         assertTrue(behaviors.fishingNet().produced() >= 1);
+    }
+
+    @Test
+    void friedEggNeedsFryingPanInToolSlot() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        GastroContent.register(api, bridge());
+        MachineLocation loc = MachineLocation.of("prototype", 3, 64, 0);
+        var menu = api.menus().create(loc, Machines.MULTI_STOVE);
+        menu.set(11, LogicalItemStack.ofVanilla("minecraft:egg", 1));
+        assertFalse(MultiStoveToolRequirements.hasRequiredTool(menu, Foods.FRIED_EGG));
+        menu.set(MultiStoveToolRequirements.TOOL_SLOT, LogicalItemStack.ofSlimefun(Tools.FRYING_PAN, 1));
+        assertTrue(MultiStoveToolRequirements.hasRequiredTool(menu, Foods.FRIED_EGG));
     }
 
     @Test

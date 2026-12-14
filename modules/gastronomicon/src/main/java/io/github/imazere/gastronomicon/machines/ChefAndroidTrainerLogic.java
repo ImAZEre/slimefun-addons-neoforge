@@ -2,8 +2,10 @@ package io.github.imazere.gastronomicon.machines;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Supplier;
 
+import io.github.imazere.gastronomicon.food.GastroProficiency;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
@@ -18,10 +20,16 @@ public final class ChefAndroidTrainerLogic implements TickingMachine {
     private static final int OUTPUT_SLOT = 15;
 
     private final Supplier<Optional<BlockMenu>> menu;
+    private final java.util.function.Supplier<java.util.UUID> trainerPlayer;
     private int trained;
 
     public ChefAndroidTrainerLogic(Supplier<Optional<BlockMenu>> menu) {
+        this(menu, () -> null);
+    }
+
+    public ChefAndroidTrainerLogic(Supplier<Optional<BlockMenu>> menu, java.util.function.Supplier<java.util.UUID> trainerPlayer) {
         this.menu = Objects.requireNonNull(menu, "menu");
+        this.trainerPlayer = Objects.requireNonNull(trainerPlayer, "trainerPlayer");
     }
 
     public int trained() {
@@ -45,6 +53,10 @@ public final class ChefAndroidTrainerLogic implements TickingMachine {
             return 1;
         }
         SlimefunItemId foodId = food.slimefunId().orElseThrow();
+        UUID playerId = trainerPlayer.get();
+        if (playerId != null && !GastroProficiency.canTrain(playerId, foodId)) {
+            return 1;
+        }
         var stack = LogicalItemStackBridge.toItemStack(android.withCount(1));
         GastroChefAndroidData.writeFood(stack, foodId);
         blockMenu.set(ANDROID_SLOT, android.withCount(android.count() - 1));
