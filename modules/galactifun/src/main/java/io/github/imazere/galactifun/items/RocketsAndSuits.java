@@ -2,6 +2,8 @@ package io.github.imazere.galactifun.items;
 
 import java.util.List;
 
+import net.minecraft.world.entity.EquipmentSlot;
+
 import io.github.imazere.galactifun.Galactifun;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
@@ -41,10 +43,10 @@ public final class RocketsAndSuits {
         registerItem(bridge, items, ROCKET_TIER_TWO, "Rocket Tier II");
         registerItem(bridge, items, ROCKET_TIER_THREE, "Rocket Tier III");
         registerItem(bridge, items, ION_ROCKET, "Ion Rocket");
-        registerItem(bridge, items, SPACE_SUIT_HELMET, "Space Suit Helmet");
-        registerItem(bridge, items, SPACE_SUIT_CHEST, "Space Suit Chest");
-        registerItem(bridge, items, SPACE_SUIT_PANTS, "Space Suit Pants");
-        registerItem(bridge, items, SPACE_SUIT_BOOTS, "Space Suit Boots");
+        registerArmor(bridge, items, SPACE_SUIT_HELMET, "Space Suit Helmet", EquipmentSlot.HEAD);
+        registerArmor(bridge, items, SPACE_SUIT_CHEST, "Space Suit Chest", EquipmentSlot.CHEST);
+        registerArmor(bridge, items, SPACE_SUIT_PANTS, "Space Suit Pants", EquipmentSlot.LEGS);
+        registerArmor(bridge, items, SPACE_SUIT_BOOTS, "Space Suit Boots", EquipmentSlot.FEET);
         registerItem(bridge, items, HEAT_RESISTANCE_UPGRADE, "Heat Resistance Upgrade");
         registerItem(bridge, items, COLD_RESISTANCE_UPGRADE, "Cold Resistance Upgrade");
         registerItem(bridge, items, RADIATION_RESISTANCE_UPGRADE, "Radiation Resistance Upgrade");
@@ -135,6 +137,15 @@ public final class RocketsAndSuits {
     private static void registerItem(
             MinecraftItemBridge bridge, ItemRegistry items, SlimefunItemId id, String name) {
         bridge.registerBoundItem(items, new SlimefunItem(id, name));
+    }
+
+    private static void registerArmor(
+            MinecraftItemBridge bridge,
+            ItemRegistry items,
+            SlimefunItemId id,
+            String name,
+            EquipmentSlot slot) {
+        bridge.registerBoundArmor(items, new SlimefunItem(id, name), slot);
     }
 
     private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
