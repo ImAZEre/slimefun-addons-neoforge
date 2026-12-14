@@ -1,18 +1,8 @@
 {
   "type": "minecraft:overworld",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "minecraft:the_void",
-      "layers": [
-        {
-          "block": "minecraft:bedrock",
-          "height": 1
-        }
-      ],
-      "lakes": false,
-      "features": false,
-      "structure_overrides": []
-    }
+    "type": "galactifun:alien",
+    "planet": "galactifun:europa",
+    "biome": "minecraft:the_void"
   }
 }

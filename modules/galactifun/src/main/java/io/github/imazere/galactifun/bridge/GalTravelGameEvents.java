@@ -154,57 +154,17 @@ public final class GalTravelGameEvents {
         if (!launch.success()) {
             return;
         }
-        if (level instanceof ServerLevel padLevel) {
-            GalRocketLaunchFx.spawnPadRocket(padLevel, pad.originX(), pad.originY(), pad.originZ(), rocketId.get());
-        }
-        var server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) {
+        if (!(level instanceof ServerLevel padLevel)) {
             return;
         }
-        ServerLevel targetLevel = server.getLevel(launch.destination().dimension());
-        if (targetLevel == null) {
-            return;
-        }
-        int cargoSlots =
-                GalRocketProfile.forRocket(rocketId.get())
-                        .map(GalRocketProfile::storageCapacity)
-                        .orElse(0);
-        if (cargoSlots > 0) {
-            runtime.rocketCargo()
-                    .stash(player.getUUID(), GalRocketCargo.collect(player, cargoSlots, rocketId.get()));
-        }
-        net.minecraft.core.BlockPos landing =
-                GalLandingPositions.resolve(
-                        targetLevel, launch.destination().dimension().identifier().toString());
-        player.teleportTo(
-                targetLevel,
-                landing.getX() + 0.5,
-                landing.getY(),
-                landing.getZ() + 0.5,
-                java.util.Set.of(),
-                player.getYRot(),
-                player.getXRot(),
-                false);
-        for (var cargo : runtime.rocketCargo().take(player.getUUID())) {
-            ItemStack stack = LogicalItemStackBridge.toItemStack(cargo);
-            if (!stack.isEmpty() && !player.getInventory().add(stack)) {
-                targetLevel.addFreshEntity(
-                        new net.minecraft.world.entity.item.ItemEntity(
-                                targetLevel, player.getX(), player.getY(), player.getZ(), stack));
-            }
-        }
-        if (!held.isEmpty()) {
-            held.shrink(1);
-        }
-        ItemStack landed =
-                LogicalItemStackBridge.toItemStack(
-                        io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofSlimefun(rocketId.get(), 1));
-        if (!landed.isEmpty() && !player.getInventory().add(landed)) {
-            net.minecraft.world.entity.item.ItemEntity drop =
-                    new net.minecraft.world.entity.item.ItemEntity(
-                            targetLevel, player.getX(), player.getY(), player.getZ(), landed);
-            targetLevel.addFreshEntity(drop);
-        }
+        GalRocketLaunchFx.beginLaunchSequence(
+                player,
+                padLevel,
+                pad.originX(),
+                pad.originY(),
+                pad.originZ(),
+                launch,
+                rocketId.get());
         event.setCanceled(true);
     }
 }
