@@ -1,16 +1,9 @@
 package io.github.imazere.fluffymachines.items;
 
-import java.util.Collections;
-
 import io.github.imazere.fluffymachines.FluffyMachines;
-import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
-import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
-import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
-import io.github.imazere.slimefun.api.recipe.RecipeType;
-import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
@@ -130,54 +123,6 @@ public final class Machines {
         bridge.registerBoundMachine(items, item(BOTTOMLESS_FLUFFY_BARREL, "Bottomless Fluffy Barrel"));
         bridge.registerBoundMachine(items, item(ENDER_CHEST_INSERTION_NODE, "Ender Chest Insertion Node"));
         bridge.registerBoundMachine(items, item(ENDER_CHEST_EXTRACTION_NODE, "Ender Chest Extraction Node"));
-    }
-
-    public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
-        SlimefunItemId motor = catalogId(catalog, "electric_motor");
-        SlimefunItemId steel = catalogId(catalog, "steel_ingot");
-        for (SlimefunItemId itemId : ALL) {
-            if (itemId.equals(AUTO_ANCIENT_ALTAR)) {
-                recipes.register(
-                        SlimefunRecipe.ofIngredients(
-                                itemId,
-                                RecipeType.ENHANCED_CRAFTING_TABLE,
-                                RecipeIngredient.ofSlimefun(motor),
-                                RecipeIngredient.ofSlimefun(catalogId(catalog, "medium_capacitor")),
-                                RecipeIngredient.ofSlimefun(steel)));
-            } else if (itemId.equals(AUTO_MAGIC_WORKBENCH)) {
-                recipes.register(
-                        SlimefunRecipe.ofIngredients(
-                                itemId,
-                                RecipeType.ENHANCED_CRAFTING_TABLE,
-                                RecipeIngredient.ofSlimefun(motor),
-                                RecipeIngredient.ofSlimefun(catalogId(catalog, "small_capacitor"))));
-            } else if (itemId.equals(AUTO_ARMOR_FORGE)) {
-                recipes.register(
-                        SlimefunRecipe.ofIngredients(
-                                itemId,
-                                RecipeType.ENHANCED_CRAFTING_TABLE,
-                                RecipeIngredient.ofSlimefun(steel),
-                                RecipeIngredient.ofSlimefun(motor)));
-            } else if (itemId.equals(DUST_FABRICATOR) || itemId.equals(SMART_FACTORY)) {
-                recipes.register(
-                        SlimefunRecipe.ofIngredients(
-                                itemId,
-                                RecipeType.ENHANCED_CRAFTING_TABLE,
-                                RecipeIngredient.ofSlimefun(motor),
-                                RecipeIngredient.ofSlimefun(catalogId(catalog, "heating_coil")),
-                                RecipeIngredient.ofSlimefun(catalogId(catalog, "large_capacitor"))));
-            } else {
-                recipes.register(new SlimefunRecipe(
-                        itemId, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-            }
-        }
-    }
-
-    private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
-        SlimefunItemId id = SlimefunItemId.parse("slimefun:" + path);
-        return catalog.get(id)
-                .orElseThrow(() -> new IllegalStateException("missing catalog ingredient: " + id))
-                .id();
     }
 
     private static SlimefunItemId id(String path) {

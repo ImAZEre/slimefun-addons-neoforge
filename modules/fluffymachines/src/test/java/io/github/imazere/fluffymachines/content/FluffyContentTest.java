@@ -99,7 +99,7 @@ class FluffyContentTest {
                         .stream()
                         .anyMatch(r -> r.result().equals(ToolsAndMisc.ANCIENT_BOOK)));
         assertTrue(
-                api.recipes().byType(RecipeType.MAGIC_WORKBENCH)
+                api.recipes().byType(RecipeType.ENHANCED_CRAFTING_TABLE)
                         .stream()
                         .anyMatch(r -> r.result().equals(ToolsAndMisc.FIREPROOF_RUNE)));
         assertTrue(
@@ -164,11 +164,17 @@ class FluffyContentTest {
         AutoRecipePullLogic altarLogic = behaviors.recipePuller("auto_ancient_altar");
         MachineLocation loc = altarLogic.location();
         var menu = api.menus().create(loc, Machines.AUTO_ANCIENT_ALTAR);
-        SlimefunItemId steel = SlimefunItemId.parse("slimefun:steel_ingot");
-        SlimefunItemId motor = SlimefunItemId.parse("slimefun:electric_motor");
-        menu.set(10, LogicalItemStack.ofSlimefun(steel, 1));
-        menu.set(11, LogicalItemStack.ofSlimefun(motor, 1));
+        SlimefunItemId flask = SlimefunItemId.parse("slimefun:filled_flask_of_knowledge");
+        SlimefunItemId rune = SlimefunItemId.parse("slimefun:ancient_rune_enchantment");
+        menu.set(10, LogicalItemStack.ofVanilla("minecraft:book", 1));
+        menu.set(11, LogicalItemStack.ofSlimefun(flask, 1));
         menu.set(12, LogicalItemStack.ofVanilla("minecraft:book", 1));
+        menu.set(19, LogicalItemStack.ofSlimefun(flask, 1));
+        menu.set(20, LogicalItemStack.ofSlimefun(rune, 1));
+        menu.set(21, LogicalItemStack.ofSlimefun(flask, 1));
+        menu.set(28, LogicalItemStack.ofVanilla("minecraft:book", 1));
+        menu.set(29, LogicalItemStack.ofSlimefun(flask, 1));
+        menu.set(30, LogicalItemStack.ofVanilla("minecraft:book", 1));
 
         assertEquals(RecipeType.ANCIENT_ALTAR, altarLogic.recipeType());
         altarLogic.energy().insert(altarLogic.energyPerTick());
@@ -180,6 +186,9 @@ class FluffyContentTest {
         assertTrue(menu.get(10).isEmpty());
         assertTrue(menu.get(11).isEmpty());
         assertTrue(menu.get(12).isEmpty());
+        assertTrue(menu.get(19).isEmpty());
+        assertTrue(menu.get(20).isEmpty());
+        assertTrue(menu.get(21).isEmpty());
     }
 
     @Test

@@ -23,24 +23,6 @@ public final class FluffyMachineRecipes {
     }
 
     public static void registerSampleRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
-        SlimefunItemId motor = catalogId(catalog, "electric_motor");
-        SlimefunItemId copper = catalogId(catalog, "copper_ingot");
-        recipes.register(SlimefunRecipe.ofIngredients(
-                ToolsAndMisc.HELICOPTER_HAT,
-                RecipeType.MAGIC_WORKBENCH,
-                RecipeIngredient.ofSlimefun(copper, 1),
-                RecipeIngredient.ofVanilla("minecraft:leather", 1)));
-        recipes.register(SlimefunRecipe.ofIngredients(
-                ToolsAndMisc.FIREPROOF_RUNE,
-                RecipeType.MAGIC_WORKBENCH,
-                RecipeIngredient.ofSlimefun(copper, 4),
-                RecipeIngredient.ofSlimefun(catalogId(catalog, "blistering_ingot"), 1)));
-        recipes.register(SlimefunRecipe.ofIngredients(
-                ToolsAndMisc.ANCIENT_BOOK,
-                RecipeType.ANCIENT_ALTAR,
-                RecipeIngredient.ofSlimefun(catalogId(catalog, "steel_ingot"), 1),
-                RecipeIngredient.ofSlimefun(motor, 1),
-                RecipeIngredient.ofVanilla("minecraft:book", 1)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 SlimefunItemId.parse("slimefun:oak_wood"),
                 TABLE_SAW,
