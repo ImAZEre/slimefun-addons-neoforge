@@ -3,6 +3,7 @@ package io.github.imazere.galactifun.tools;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import io.github.imazere.galactifun.GalactifunRuntime;
 import io.github.imazere.galactifun.items.Materials;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.items.RocketsAndSuits;
@@ -12,8 +13,7 @@ import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 
 /**
- * Logical parity for rockets, space suits, oxygen canisters, and suit upgrades (world launch / atmosphere
- * FX are platform residuals).
+ * Rockets, suits, oxygen canisters, and planet selection (world launch/atmosphere bridged on NeoForge).
  */
 public final class GalToolBehaviors {
     public static final AtomicInteger OXYGEN_CANISTER_USES = new AtomicInteger();
@@ -61,10 +61,18 @@ public final class GalToolBehaviors {
 
         listeners.onBlockInteract(Machines.PLANETARY_ANALYZER, ctx -> {
             PLANET_SCANS.incrementAndGet();
+            GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
+            if (runtime != null) {
+                runtime.travel().cycleDestination(ctx.playerId());
+            }
             return true;
         });
         listeners.onBlockInteract(Machines.OBSERVATORY, ctx -> {
             PLANET_SCANS.incrementAndGet();
+            GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
+            if (runtime != null) {
+                runtime.travel().cycleDestination(ctx.playerId());
+            }
             return true;
         });
         listeners.onBlockInteract(Machines.LANDING_HATCH, ctx -> true);
