@@ -17,6 +17,7 @@ import io.github.imazere.galactifun.items.Materials;
 import io.github.imazere.galactifun.items.RocketsAndSuits;
 import io.github.imazere.galactifun.items.UpstreamGalactifun;
 import io.github.imazere.galactifun.machines.GalRecipeMachineLogic;
+import io.github.imazere.galactifun.machines.GalFusionReactorLogic;
 import io.github.imazere.galactifun.machines.MachineBehaviors;
 import io.github.imazere.galactifun.machines.OxygenCollectorLogic;
 import io.github.imazere.galactifun.tools.GalToolBehaviors;
@@ -58,7 +59,7 @@ class GalactifunContentTest {
         assertTrue(api.ticker().size() >= 20);
         assertTrue(api.energy().nodeCount() >= 20);
         assertNotNull(behaviors.recipeMachine(Machines.CIRCUIT_PRESS.path()));
-        assertNotNull(behaviors.generator("fusion_reactor"));
+        assertNotNull(behaviors.fusionReactor());
         assertNotNull(behaviors.areaMachine("oxygen_sealer"));
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.CIRCUIT_PRESS));
@@ -127,8 +128,12 @@ class GalactifunContentTest {
         assertTrue(api.listeners().dispatchItemUse(use));
         assertEquals(1, GalToolBehaviors.OXYGEN_CANISTER_USES.get());
 
+        var fusion = behaviors.fusionReactor();
         api.ticker().runTick();
-        assertEquals(behaviors.generator("fusion_reactor").energyPerTick(), behaviors.generator("fusion_reactor").generated());
+        assertEquals(0, fusion.generated());
+        fusion.chargeFromPellet();
+        api.ticker().runTick();
+        assertEquals(GalFusionReactorLogic.ENERGY_PER_TICK, fusion.generated());
     }
 
     private static MinecraftItemBridge bridge() {

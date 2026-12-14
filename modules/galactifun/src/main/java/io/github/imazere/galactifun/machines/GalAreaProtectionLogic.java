@@ -16,6 +16,7 @@ public final class GalAreaProtectionLogic implements TickingMachine {
     private final int ticksPerCycle;
     private int progress;
     private int cycles;
+    private boolean powered;
 
     public GalAreaProtectionLogic(String key, EnergyNode energy, long energyPerTick, int ticksPerCycle) {
         this.key = Objects.requireNonNull(key, "key");
@@ -36,11 +37,19 @@ public final class GalAreaProtectionLogic implements TickingMachine {
         return cycles;
     }
 
+    /** True only while the last tick drew full power (upstream stops when energy runs out). */
+    public boolean powered() {
+        return powered;
+    }
+
     @Override
     public int tick() {
         if (energy.extract(energyPerTick) < energyPerTick) {
+            powered = false;
+            progress = 0;
             return 0;
         }
+        powered = true;
         progress++;
         if (progress >= ticksPerCycle) {
             progress = 0;
