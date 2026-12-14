@@ -22,7 +22,6 @@ import io.github.imazere.slimefun.api.catalog.gameplay.CoreMachineMenus;
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.catalog.gameplay.MultiblockCraftLogic;
 import io.github.imazere.slimefun.api.catalog.gameplay.ProcessingConsumerLogic;
-import io.github.imazere.slimefun.api.recipe.RecipeMatcher;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
