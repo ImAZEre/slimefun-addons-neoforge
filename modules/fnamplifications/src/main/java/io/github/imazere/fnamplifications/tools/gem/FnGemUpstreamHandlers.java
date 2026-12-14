@@ -162,7 +162,12 @@ public final class FnGemUpstreamHandlers {
                 yield ProjectileResult.pass(amount);
             }
             case "fn_gem_psychokinesis" -> {
-                target.teleportTo(shooter.getX(), shooter.getY(), shooter.getZ());
+                Vec3 towardShooter = shooter.position().subtract(target.position());
+                double dist = towardShooter.length();
+                if (dist > 0.35) {
+                    Vec3 step = towardShooter.scale(Math.min(2.5, dist * 0.45) / dist);
+                    target.teleportTo(target.getX() + step.x, target.getY() + step.y, target.getZ() + step.z);
+                }
                 yield ProjectileResult.pass(amount);
             }
             default -> ProjectileResult.pass(amount);
@@ -372,6 +377,7 @@ public final class FnGemUpstreamHandlers {
         if (zombie instanceof Mob mob) {
             mob.setTarget(target);
             zombie.setCustomName(Component.literal("Guardian"));
+            mob.setPersistenceRequired();
             GUARDIAN_BY_OWNER.put(owner.getUUID(), zombie.getUUID());
         }
     }
