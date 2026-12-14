@@ -15,9 +15,9 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
     private final String name;
     private final EnergyNode energy;
     private final long energyPerTick;
-    private final int ticksPerCycle;
+    private int ticksPerCycle;
     private final LogicalItemStack output;
-    private final boolean broken;
+    private boolean broken;
     private final Supplier<Optional<BlockMenu>> menu;
     private int progress;
     private int cycles;
@@ -54,6 +54,14 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
 
     public int produced() {
         return produced;
+    }
+
+    public void applyFastProduce() {
+        ticksPerCycle = Math.max(1, ticksPerCycle / 2);
+    }
+
+    public void repair() {
+        broken = false;
     }
 
     @Override

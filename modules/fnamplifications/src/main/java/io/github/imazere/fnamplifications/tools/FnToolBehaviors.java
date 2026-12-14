@@ -41,17 +41,8 @@ public final class FnToolBehaviors {
         // Quivers: {@link io.github.imazere.fnamplifications.bridge.FnQuiverGameEvents}.
         // FN gear leveling: {@link io.github.imazere.fnamplifications.bridge.FnGearGameEvents}.
         // Gems/runes: socket + combat via {@link io.github.imazere.fnamplifications.bridge.FnGemGameEvents}.
-        for (SlimefunItemId stick : UpstreamFnResidual.allMysteryStickIds()) {
-            listeners.onItemUse(stick, ctx -> registerMystery(guide, ctx));
-        }
-        listeners.onItemUse(UpstreamFnResidual.FN_ORIENT_PEARL, ctx -> registerTool(guide, ctx));
-        listeners.onItemUse(UpstreamFnResidual.FN_THROWABLE_TORCH, ctx -> registerTool(guide, ctx));
-        listeners.onItemUse(UpstreamFnResidual.FN_HOE_5X5, ctx -> true);
-        listeners.onItemUse(UpstreamFnResidual.FN_HOE_5X5_AUTO_PLANT, ctx -> true);
-        listeners.onToolBreak(UpstreamFnResidual.FN_HOE_5X5, ctx -> harvestHoe(guide, ctx));
-        listeners.onToolBreak(UpstreamFnResidual.FN_HOE_5X5_AUTO_PLANT, ctx -> harvestHoe(guide, ctx));
-        listeners.onItemUse(UpstreamFnResidual.FN_MAT_GEN_UPGRADES_FAST_PRODUCE, ctx -> registerUpgrade(guide, ctx));
-        listeners.onItemUse(UpstreamFnResidual.FN_MAT_GEN_UPGRADES_REPAIR_ITEM, ctx -> registerUpgrade(guide, ctx));
+        // Mystery sticks, orient pearl/torch, hoes, mat-gen upgrades: NeoForge bridges in
+        // {@code io.github.imazere.fnamplifications.bridge.*GameEvents}.
 
         listeners.onBlockInteract(Machines.SCRAP_RECYCLER, ctx -> gateMachine(guide, ctx, Machines.SCRAP_RECYCLER));
         listeners.onBlockInteract(
@@ -78,43 +69,6 @@ public final class FnToolBehaviors {
 
 
 
-    private static boolean registerMystery(GuideIndex guide, ItemUseContext ctx) {
-        if (!canUse(guide, ctx.playerId(), ctx.itemId())) {
-            return false;
-        }
-        MYSTERY_USES.incrementAndGet();
-        return true;
-    }
-
-    private static boolean registerTool(GuideIndex guide, ItemUseContext ctx) {
-        if (!canUse(guide, ctx.playerId(), ctx.itemId())) {
-            return false;
-        }
-        TOOL_USES.incrementAndGet();
-        return true;
-    }
-
-    private static boolean registerUpgrade(GuideIndex guide, ItemUseContext ctx) {
-        if (!canUse(guide, ctx.playerId(), ctx.itemId())) {
-            return false;
-        }
-        UPGRADE_USES.incrementAndGet();
-        return true;
-    }
-
-    private static boolean harvestHoe(GuideIndex guide, BlockBreakContext ctx) {
-        if (ctx.toolSlimefunId().isEmpty()
-                || !guide.progress()
-                        .of(ctx.playerId())
-                        .canAccessItem(guide.researches(), ctx.toolSlimefunId().get())) {
-            return false;
-        }
-        if (HOE_CROPS.contains(ctx.brokenBlockId())) {
-            HOE_HARVESTS.incrementAndGet();
-            return true;
-        }
-        return false;
-    }
 
     private static boolean gateMachine(GuideIndex guide, BlockInteractContext ctx, SlimefunItemId machine) {
         return !canUse(guide, ctx.playerId(), machine);
