@@ -10,6 +10,7 @@ import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.inventory.MenuSlotRole;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 
@@ -21,6 +22,7 @@ public final class FnMenuMachineLogic implements TickingMachine {
     private final int ticksPerCycle;
     private final List<FnMachineRecipe> recipes;
     private final Supplier<Optional<BlockMenu>> menu;
+    private final Supplier<Optional<MachineLocation>> machineLocation;
     private int progress;
     private int cycles;
     private int crafted;
@@ -32,12 +34,24 @@ public final class FnMenuMachineLogic implements TickingMachine {
             int ticksPerCycle,
             List<FnMachineRecipe> recipes,
             Supplier<Optional<BlockMenu>> menu) {
+        this(name, energy, energyPerTick, ticksPerCycle, recipes, menu, Optional::empty);
+    }
+
+    public FnMenuMachineLogic(
+            String name,
+            EnergyNode energy,
+            long energyPerTick,
+            int ticksPerCycle,
+            List<FnMachineRecipe> recipes,
+            Supplier<Optional<BlockMenu>> menu,
+            Supplier<Optional<MachineLocation>> machineLocation) {
         this.name = Objects.requireNonNull(name, "name");
         this.energy = Objects.requireNonNull(energy, "energy");
         this.energyPerTick = energyPerTick;
         this.ticksPerCycle = Math.max(1, ticksPerCycle);
         this.recipes = List.copyOf(Objects.requireNonNull(recipes, "recipes"));
         this.menu = Objects.requireNonNull(menu, "menu");
+        this.machineLocation = Objects.requireNonNull(machineLocation, "machineLocation");
     }
 
     public String name() {
@@ -107,7 +121,7 @@ public final class FnMenuMachineLogic implements TickingMachine {
         }
         boolean ok = MenuProcessing.insertOutput(menu, output) == 0;
         if (ok) {
-            FnJukeboxPlayback.onDiscProduced(name, output);
+            machineLocation.get().ifPresent(loc -> FnJukeboxPlayback.onDiscProduced(name, output, loc));
         }
         return ok;
     }

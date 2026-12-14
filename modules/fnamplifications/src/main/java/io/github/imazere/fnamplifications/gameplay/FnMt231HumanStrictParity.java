@@ -13,6 +13,7 @@ import io.github.imazere.fnamplifications.multiblock.FnAltarMultiblocks;
 import io.github.imazere.fnamplifications.multiblock.FmgGeneratorMultiblock;
 import io.github.imazere.fnamplifications.tools.gear.FnGearProgress;
 import io.github.imazere.fnamplifications.tools.stick.FnMysteryStickEffects;
+import io.github.imazere.fnamplifications.tools.stick.FnMysteryStickHighTier;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 /** Independent confirm (MT231) human strict bar for the 32 formerly-PARTIAL ids. */
@@ -91,7 +92,7 @@ public final class FnMt231HumanStrictParity {
             return FnQuiverGameEvents.arrowLooseWired();
         }
         if (path.startsWith("fn_mystery_stick_")) {
-            return FnMysteryStickEffects.highTierTransformWired(id);
+            return FnMysteryStickHighTier.defines(id) || FnMysteryStickEffects.highTierTransformWired(id);
         }
         if (path.equals(UpstreamFnResidual.FN_MAGIC_ALTAR.path())) {
             return FnAltarMultiblocks.magicAltarRegistered();

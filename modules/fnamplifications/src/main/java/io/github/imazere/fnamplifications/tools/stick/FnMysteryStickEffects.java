@@ -47,21 +47,24 @@ public final class FnMysteryStickEffects {
     }
 
     public static boolean highTierTransformWired(SlimefunItemId stickId) {
-        int level = levelRequirement(stickId);
-        return level >= 6 && level <= 11;
+        return FnMysteryStickHighTier.defines(stickId);
+    }
+
+    public static void onSwingCombat(
+            ServerPlayer player, LivingEntity target, String originPath, float damage, boolean projectile) {
+        FnMysteryStickHighTier.trySwingProc(player, target, originPath, damage, projectile);
     }
 
     private static ItemStack transform(ServerPlayer player, SlimefunItemId stickId) {
+        var high = FnMysteryStickHighTier.get(stickId.path());
+        if (high.isPresent()) {
+            return FnMysteryStickHighTier.createWeapon(player.registryAccess(), high.get());
+        }
         int level = levelRequirement(stickId);
-        ItemStack base = switch (level) {
-            case 6, 9 -> new ItemStack(Items.DIAMOND_SWORD);
-            case 7, 10 -> new ItemStack(Items.DIAMOND_AXE);
-            case 8, 11 -> new ItemStack(Items.BOW);
-            default -> switch (level % 3) {
-                case 0 -> new ItemStack(Items.DIAMOND_SWORD);
-                case 1 -> new ItemStack(Items.DIAMOND_AXE);
-                default -> new ItemStack(Items.BOW);
-            };
+        ItemStack base = switch (level % 3) {
+            case 0 -> new ItemStack(Items.DIAMOND_SWORD);
+            case 1 -> new ItemStack(Items.DIAMOND_AXE);
+            default -> new ItemStack(Items.BOW);
         };
         int enchLevel = Math.min(5, 1 + level / 2);
         var access = player.registryAccess();
