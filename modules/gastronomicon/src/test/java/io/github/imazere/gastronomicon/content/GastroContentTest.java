@@ -136,7 +136,7 @@ class GastroContentTest {
         for (int i = 0; i < 20; i++) {
             api.ticker().runTick();
         }
-        assertTrue(behaviors.recipeMachine(Machines.MULTI_STOVE.path()).crafted() >= 1);
+        assertTrue(behaviors.multiStove().crafted() >= 1);
         assertEquals(Foods.TOAST, menu.get(15).slimefunId().orElse(null));
     }
 

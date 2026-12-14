@@ -5,6 +5,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -30,6 +33,7 @@ public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, GastroRecipeMachineLogic> recipeMachines = new LinkedHashMap<>();
     private final Map<String, GastroPassiveProducerLogic> passiveMachines = new LinkedHashMap<>();
+    private final Map<String, MultiStoveMachineLogic> multiStoves = new LinkedHashMap<>();
     private int prototypeX;
 
     public List<Object> behaviors() {
@@ -56,13 +60,17 @@ public final class MachineBehaviors {
         return passiveMachines.get(Machines.FISHING_NET.path());
     }
 
+    public MultiStoveMachineLogic multiStove() {
+        return multiStoves.get(Machines.MULTI_STOVE.path());
+    }
+
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
         RecipeRegistry recipes = api.recipes();
 
         pack.addRecipeMachine(
                 api, Machines.CULINARY_WORKBENCH, MANUAL_CAPACITY, 0L, 8, recipes, Machines.CULINARY_WORKBENCH_TYPE);
-        pack.addRecipeMachine(api, Machines.MULTI_STOVE, MANUAL_CAPACITY, 0L, 10, recipes, Machines.MULTI_STOVE_TYPE);
+        pack.addMultiStove(api, recipes);
         pack.addRecipeMachine(api, Machines.GRAIN_MILL, MANUAL_CAPACITY, 0L, 8, recipes, Machines.GRAIN_MILL_TYPE);
         pack.addRecipeMachine(api, Machines.MILL, MANUAL_CAPACITY, 0L, 8, recipes, Machines.GRAIN_MILL_TYPE);
         pack.addRecipeMachine(api, Machines.FERMENTER, MANUAL_CAPACITY, 0L, 24, recipes, Machines.FERMENTER_TYPE);
@@ -100,12 +108,21 @@ public final class MachineBehaviors {
                 recipes,
                 Machines.ELECTRIC_KITCHEN_TYPE);
 
-        pack.addPassiveProducer(api, Machines.FISHING_NET, FISHING_NET_CAPACITY, 8L, 40, 1, GastroMachineRecipes.fishingLoot());
-        pack.addPassiveProducer(api, Machines.FISHING_NET_I, FISHING_NET_CAPACITY, 8L, 32, 1, GastroMachineRecipes.fishingLoot());
-        pack.addPassiveProducer(api, Machines.FISHING_NET_II, FISHING_NET_CAPACITY, 12L, 24, 2, GastroMachineRecipes.fishingLoot());
-        pack.addPassiveProducer(api, Machines.FISHING_NET_III, FISHING_NET_CAPACITY, 16L, 16, 4, GastroMachineRecipes.fishingLoot());
+        pack.addFishingNet(api, Machines.FISHING_NET, FISHING_NET_CAPACITY, 8L, 40, 1);
+        pack.addFishingNet(api, Machines.FISHING_NET_I, FISHING_NET_CAPACITY, 8L, 32, 1);
+        pack.addFishingNet(api, Machines.FISHING_NET_II, FISHING_NET_CAPACITY, 12L, 24, 2);
+        pack.addFishingNet(api, Machines.FISHING_NET_III, FISHING_NET_CAPACITY, 16L, 16, 4);
 
-        pack.addPassiveProducer(api, Machines.HUNTING_TRAP, TRAP_CAPACITY, 0L, 60, 1, GastroMachineRecipes.huntingTrapLoot());
+        pack.addPassiveProducer(
+                api,
+                Machines.HUNTING_TRAP,
+                TRAP_CAPACITY,
+                0L,
+                60,
+                1,
+                GastroMachineRecipes.huntingTrapLoot(),
+                loc -> true,
+                ctx -> loc -> true);
 
         pack.addRecipeMachine(
                 api,
@@ -117,6 +134,62 @@ public final class MachineBehaviors {
                 Machines.ELECTRIC_KITCHEN_TYPE);
 
         return pack;
+    }
+
+    private void addMultiStove(SlimefunApi api, RecipeRegistry recipes) {
+        SlimefunItemId id = Machines.MULTI_STOVE;
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, MANUAL_CAPACITY);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        MultiStoveMachineLogic logic =
+                new MultiStoveMachineLogic(
+                        id.path(),
+                        node,
+                        0L,
+                        10,
+                        recipes,
+                        Machines.MULTI_STOVE_TYPE,
+                        () -> api.menus().get(demo),
+                        () -> demo);
+        api.ticker().register(logic);
+        multiStoves.put(id.path(), logic);
+        behaviors.add(logic);
+
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, MANUAL_CAPACITY)
+                                .logic(
+                                        ctx ->
+                                                new MultiStoveMachineLogic(
+                                                        id.path(),
+                                                        requireEnergy(ctx),
+                                                        0L,
+                                                        10,
+                                                        recipes,
+                                                        Machines.MULTI_STOVE_TYPE,
+                                                        () -> api.menus().get(ctx.location()),
+                                                        ctx::location))
+                                .build());
+    }
+
+    private void addFishingNet(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            int batchCount) {
+        addPassiveProducer(
+                api,
+                id,
+                capacity,
+                energyPerTick,
+                ticksPerCycle,
+                batchCount,
+                GastroMachineRecipes.fishingLoot(),
+                loc -> FishingNetPlacement.canProduce(loc, Optional.empty()),
+                ctx -> loc -> FishingNetPlacement.canProduce(loc, ctx.environment()));
     }
 
     private void addRecipeMachine(
@@ -170,13 +243,23 @@ public final class MachineBehaviors {
             long energyPerTick,
             int ticksPerCycle,
             int batchCount,
-            List<io.github.imazere.slimefun.api.inventory.LogicalItemStack> loot) {
+            List<io.github.imazere.slimefun.api.inventory.LogicalItemStack> loot,
+            Predicate<MachineLocation> prototypeGate,
+            Function<PlacedMachineContext, Predicate<MachineLocation>> placedGateFactory) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
         MachineLocation demo = nextPrototype();
         GastroPassiveProducerLogic logic =
                 new GastroPassiveProducerLogic(
-                        id.path(), node, energyPerTick, ticksPerCycle, batchCount, loot, () -> api.menus().get(demo));
+                        id.path(),
+                        node,
+                        energyPerTick,
+                        ticksPerCycle,
+                        batchCount,
+                        loot,
+                        () -> api.menus().get(demo),
+                        () -> demo,
+                        prototypeGate);
         api.ticker().register(logic);
         passiveMachines.put(id.path(), logic);
         behaviors.add(logic);
@@ -190,15 +273,19 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
                                 .logic(
-                                        ctx ->
-                                                new GastroPassiveProducerLogic(
-                                                        id.path(),
-                                                        requireEnergy(ctx),
-                                                        ept,
-                                                        tpc,
-                                                        batch,
-                                                        lootCopy,
-                                                        () -> api.menus().get(ctx.location())))
+                                        ctx -> {
+                                            Predicate<MachineLocation> gate = placedGateFactory.apply(ctx);
+                                            return new GastroPassiveProducerLogic(
+                                                    id.path(),
+                                                    requireEnergy(ctx),
+                                                    ept,
+                                                    tpc,
+                                                    batch,
+                                                    lootCopy,
+                                                    () -> api.menus().get(ctx.location()),
+                                                    ctx::location,
+                                                    gate);
+                                        })
                                 .build());
     }
 
