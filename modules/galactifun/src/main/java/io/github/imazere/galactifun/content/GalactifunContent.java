@@ -12,6 +12,7 @@ import io.github.imazere.galactifun.machines.MachineBehaviors;
 import io.github.imazere.galactifun.menu.GalMenus;
 import io.github.imazere.galactifun.multiblock.GalMultiblocks;
 import io.github.imazere.galactifun.tools.GalToolBehaviors;
+import io.github.imazere.galactifun.worldgen.GalWorldgenWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -36,6 +37,7 @@ public final class GalactifunContent {
         Machines.registerRecipes(api.recipes(), api.catalog());
 
         GalactifunRuntime.bind(new GalactifunRuntime());
+        GalWorldgenWiring.register(api);
 
         GalMenus.register(api.menus());
         GalGuide.register(api.guide());
