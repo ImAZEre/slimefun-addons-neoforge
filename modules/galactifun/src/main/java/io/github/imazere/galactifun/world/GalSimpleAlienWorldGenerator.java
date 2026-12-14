@@ -1,0 +1,120 @@
+package io.github.imazere.galactifun.world;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+/**
+ * Upstream {@link io.github.addoncommunity.galactifun.api.worlds.SimpleAlienWorld} height + column
+ * generation (Simplex + optional craters), applied per chunk on load.
+ */
+public final class GalSimpleAlienWorldGenerator {
+    private GalSimpleAlienWorldGenerator() {}
+
+    public static void generateChunk(ServerLevel level, LevelChunk chunk, GalPlanetTerrainProfile profile) {
+        long seed = level.getSeed();
+        GalSimplexOctave terrainNoise = new GalSimplexOctave(seed, profile.octaves(), profile.scale());
+        GalSimplexOctave craterNoise =
+                profile.craterSettings() == null
+                        ? null
+                        : new GalSimplexOctave(
+                                seed + 31,
+                                profile.craterSettings().octaves(),
+                                profile.craterSettings().scale());
+        RandomSource random = RandomSource.create(seed ^ chunk.getPos().getBlockX(8) ^ chunk.getPos().getBlockZ(8));
+
+        for (int localX = 0; localX < 16; localX++) {
+            for (int localZ = 0; localZ < 16; localZ++) {
+                int worldX = chunk.getPos().getBlockX(localX);
+                int worldZ = chunk.getPos().getBlockZ(localZ);
+                int height = surfaceHeight(worldX, worldZ, profile, terrainNoise, craterNoise);
+                rebuildColumn(level, worldX, worldZ, height, profile, random);
+            }
+        }
+    }
+
+    static int surfaceHeight(
+            int worldX,
+            int worldZ,
+            GalPlanetTerrainProfile profile,
+            GalSimplexOctave terrainNoise,
+            GalSimplexOctave craterNoise) {
+        double noise =
+                terrainNoise.noise(worldX, worldZ, profile.frequency(), profile.amplitude());
+        if (profile.smoothenTerrain()) {
+            noise *= noise;
+        }
+        if (craterNoise != null && profile.craterSettings() != null) {
+            double crater =
+                    craterNoise.noise(
+                            worldX,
+                            worldZ,
+                            profile.craterSettings().frequency(),
+                            profile.craterSettings().amplitude());
+            crater += 1.0 - profile.craterSettings().noiseDepth();
+            if (crater < 0) {
+                noise += crater;
+            }
+        }
+        double temp = profile.averageHeight() + profile.maxDeviation() * noise;
+        int height = temp >= 0 ? (int) temp : (int) temp - 1;
+        return Math.clamp(height, levelMin(profile) + 4, profile.averageHeight() + profile.maxDeviation() + 8);
+    }
+
+    private static int levelMin(GalPlanetTerrainProfile profile) {
+        return -64;
+    }
+
+    private static void rebuildColumn(
+            ServerLevel level,
+            int worldX,
+            int worldZ,
+            int surfaceY,
+            GalPlanetTerrainProfile profile,
+            RandomSource random) {
+        int minY = level.getMinY();
+        BlockState bedrock = Blocks.BEDROCK.defaultBlockState();
+        level.setBlockAndUpdate(new BlockPos(worldX, minY, worldZ), bedrock);
+
+        int bodyTop = surfaceY - profile.surfaceDepth();
+        for (int y = minY + 1; y < bodyTop; y++) {
+            BlockState filler = profile.filler().defaultBlockState();
+            if (profile.rareOre().isPresent() && y > bodyTop - 4 && random.nextFloat() < profile.rareOreChance()) {
+                filler = profile.rareOre().get().defaultBlockState();
+            }
+            if (profile.laseriteBlock().isPresent()
+                    && profile.dimensionKey().equals("galactifun:titan")
+                    && y > minY + 8
+                    && random.nextFloat() < 0.008f) {
+                filler = profile.laseriteBlock().get().defaultBlockState();
+            }
+            level.setBlockAndUpdate(new BlockPos(worldX, y, worldZ), filler);
+        }
+
+        int y = surfaceY;
+        int placedSurface = 0;
+        while (placedSurface < profile.surfaceDepth() && y > minY) {
+            level.setBlockAndUpdate(new BlockPos(worldX, y, worldZ), profile.surface().defaultBlockState());
+            placedSurface++;
+            y--;
+        }
+        while (y > bodyTop - profile.subsurfaceDepth() && y > minY) {
+            BlockState sub = profile.subsurface().defaultBlockState();
+            if (profile.rareOre().isPresent() && random.nextFloat() < profile.rareOreChance() * 0.5f) {
+                sub = profile.rareOre().get().defaultBlockState();
+            }
+            level.setBlockAndUpdate(new BlockPos(worldX, y, worldZ), sub);
+            y--;
+        }
+        for (int clearY = surfaceY + 1; clearY < level.getMaxY(); clearY++) {
+            BlockPos pos = new BlockPos(worldX, clearY, worldZ);
+            BlockState existing = level.getBlockState(pos);
+            if (!existing.isAir() && !existing.liquid()) {
+                level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            }
+        }
+    }
+}

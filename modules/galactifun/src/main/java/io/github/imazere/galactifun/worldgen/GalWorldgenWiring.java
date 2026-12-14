@@ -23,7 +23,7 @@ public final class GalWorldgenWiring {
                         .schematicId("galactifun:fallen_satellite")
                         .placeBlock("galactifun:fallen_satellite_relic")
                         .rarityWeight(200)
-                        .yRange(64, 220);
+                        .yRange(48, 128);
         alienDimensions.forEach(satellite::dimension);
         api.worldgen().registerStructure(satellite.build());
 
@@ -32,7 +32,7 @@ public final class GalWorldgenWiring {
                         .schematicId("galactifun:broken_solar_panel")
                         .placeBlock("galactifun:broken_solar_panel_relic")
                         .rarityWeight(400)
-                        .yRange(64, 220);
+                        .yRange(48, 128);
         alienDimensions.forEach(solar::dimension);
         api.worldgen().registerStructure(solar.build());
 
@@ -45,6 +45,15 @@ public final class GalWorldgenWiring {
                                 .replaceBlock("minecraft:stone")
                                 .dimension("galactifun:mars")
                                 .dimension("galactifun:moon")
+                                .build());
+        api.worldgen()
+                .registerOre(
+                        OreFeatureDefinition.builder(Materials.LASERITE_ORE)
+                                .veinSize(4)
+                                .countPerChunk(2)
+                                .yRange(20, 80)
+                                .replaceBlock("minecraft:packed_ice")
+                                .dimension("galactifun:titan")
                                 .build());
     }
 }
