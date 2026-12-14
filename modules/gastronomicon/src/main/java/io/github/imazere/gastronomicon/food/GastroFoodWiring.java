@@ -9,6 +9,7 @@ import java.util.Set;
 
 import io.github.imazere.gastronomicon.items.Foods;
 import io.github.imazere.gastronomicon.items.Materials;
+import io.github.imazere.gastronomicon.items.RemainingDishes;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.food.FoodComponent;
 import io.github.imazere.slimefun.api.food.FoodEffect;
@@ -66,7 +67,14 @@ public final class GastroFoodWiring {
 
     public static List<SlimefunItemId> edibleIds() {
         List<SlimefunItemId> ids = new ArrayList<>();
-        for (Field field : Foods.class.getFields()) {
+        collectEdibleIds(Foods.class, ids);
+        collectEdibleIds(RemainingDishes.class, ids);
+        ids.addAll(MATERIAL_EDIBLES);
+        return List.copyOf(ids);
+    }
+
+    private static void collectEdibleIds(Class<?> holder, List<SlimefunItemId> ids) {
+        for (Field field : holder.getFields()) {
             if (!Modifier.isStatic(field.getModifiers()) || field.getType() != SlimefunItemId.class) {
                 continue;
             }
@@ -80,8 +88,6 @@ public final class GastroFoodWiring {
                 // skip
             }
         }
-        ids.addAll(MATERIAL_EDIBLES);
-        return List.copyOf(ids);
     }
 
     private static boolean isNonEdible(SlimefunItemId id) {

@@ -80,7 +80,7 @@ class GastroSurvivalRootsTest {
             }
         });
         GastroRecipeReachability.ReachabilityResult result =
-                GastroRecipeReachability.analyze(api, gastro, Set.of(Crops.ASPARAGUS, Crops.FIDDLEHEADS));
+                GastroRecipeReachability.analyze(api, gastro, GastroSurvivalSources.forReachability());
 
         // Log-only guard: do not assert FULL until downstream P0/P1 work lands; ensures test executes matcher walk.
         assertTrue(result.full() >= 0);

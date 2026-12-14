@@ -1,5 +1,7 @@
 package io.github.imazere.gastronomicon.items;
 
+import java.util.List;
+
 import io.github.imazere.gastronomicon.Gastronomicon;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -62,6 +64,17 @@ public final class Machines {
         recipes.registerType(REFRIGERATOR_TYPE);
         recipes.registerType(ELECTRIC_KITCHEN_TYPE);
         recipes.registerType(FISHING_NET_TYPE);
+    }
+
+    /** Recipe families the electric kitchen automates (upstream runs every gastro station recipe). */
+    public static List<RecipeType> kitchenStationTypes() {
+        return List.of(
+                CULINARY_WORKBENCH_TYPE,
+                ELECTRIC_STOVE_TYPE,
+                FERMENTER_TYPE,
+                GRAIN_MILL_TYPE,
+                MULTI_STOVE_TYPE,
+                REFRIGERATOR_TYPE);
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {

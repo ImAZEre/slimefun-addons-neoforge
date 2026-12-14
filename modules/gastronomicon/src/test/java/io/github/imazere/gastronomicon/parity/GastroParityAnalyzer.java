@@ -1,0 +1,154 @@
+package io.github.imazere.gastronomicon.parity;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import io.github.imazere.gastronomicon.Gastronomicon;
+import io.github.imazere.gastronomicon.world.GastroWildHarvestCatalog;
+import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
+import io.github.imazere.slimefun.api.recipe.RecipeMatcher;
+import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
+import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
+
+/**
+ * Authoritative fillable parity snapshot: survival obtainability plus core {@link RecipeMatcher}
+ * probes on every registered gastro recipe.
+ */
+public final class GastroParityAnalyzer {
+    private GastroParityAnalyzer() {}
+
+    public static ParitySnapshot analyze(SlimefunApi api, Set<SlimefunItemId> gastroRegistered) {
+        Set<SlimefunItemId> worldDrops = GastroWildHarvestCatalog.allWorldDropIds();
+        GastroRecipeReachability.ReachabilityResult reach =
+                GastroRecipeReachability.analyze(api, gastroRegistered, GastroSurvivalSources.forReachability());
+
+        Set<SlimefunItemId> obtainable = new HashSet<>(reach.reachableIds());
+        obtainable.addAll(worldDrops);
+
+        List<SlimefunItemId> missing = new ArrayList<>();
+        List<SlimefunItemId> partial = new ArrayList<>();
+        int full = 0;
+
+        RecipeRegistry recipes = api.recipes();
+        for (SlimefunItemId id : gastroRegistered) {
+            Optional<SlimefunRecipe> recipe =
+                    recipes.recipes().stream().filter(r -> r.result().equals(id)).findFirst();
+            boolean survivalOk = obtainable.contains(id);
+            boolean matcherOk = recipe.map(r -> recipeMatchesMatcher(r, reachable(reach, worldDrops))).orElse(true);
+
+            if (recipe.isPresent() && recipe.get().type() == RecipeType.NULL) {
+                matcherOk = worldDrops.contains(id);
+                survivalOk = worldDrops.contains(id);
+            } else if (recipe.isPresent() && !recipe.get().ingredients().isEmpty()) {
+                survivalOk = survivalOk && ingredientsReachableFromOffered(recipe.get(), reachable(reach, worldDrops));
+            }
+
+            if (!survivalOk) {
+                missing.add(id);
+            } else if (!matcherOk) {
+                partial.add(id);
+            } else {
+                full++;
+            }
+        }
+
+        return new ParitySnapshot(full, partial.size(), missing.size(), partial, missing);
+    }
+
+    private static Set<SlimefunItemId> reachable(
+            GastroRecipeReachability.ReachabilityResult reach, Set<SlimefunItemId> worldDrops) {
+        Set<SlimefunItemId> all = new HashSet<>(reach.reachableIds());
+        all.addAll(worldDrops);
+        return all;
+    }
+
+    private static boolean recipeMatchesMatcher(SlimefunRecipe recipe, Set<SlimefunItemId> materialPool) {
+        if (recipe.type() == RecipeType.NULL || recipe.ingredients().isEmpty()) {
+            return true;
+        }
+        List<LogicalItemStack> offered = new ArrayList<>();
+        for (RecipeIngredient ingredient : recipe.ingredients()) {
+            LogicalItemStack stack = stackForIngredient(ingredient, materialPool);
+            if (stack == null) {
+                return false;
+            }
+            offered.add(stack);
+        }
+        return RecipeMatcher.matchesShapeless(recipe, offered);
+    }
+
+    private static boolean ingredientsReachableFromOffered(SlimefunRecipe recipe, Set<SlimefunItemId> materialPool) {
+        for (RecipeIngredient ingredient : recipe.ingredients()) {
+            if (stackForIngredient(ingredient, materialPool) == null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static LogicalItemStack stackForIngredient(RecipeIngredient ingredient, Set<SlimefunItemId> materialPool) {
+        var slimefun = ingredient.slimefunId();
+        if (slimefun.isPresent() && materialPool.contains(slimefun.get())) {
+            return LogicalItemStack.ofSlimefun(slimefun.get(), ingredient.count());
+        }
+        var vanilla = ingredient.vanillaItemId();
+        if (vanilla.isPresent()) {
+            return LogicalItemStack.ofVanilla(vanilla.get(), ingredient.count());
+        }
+        return null;
+    }
+
+    public static Set<SlimefunItemId> allGastroItems(SlimefunApi api) {
+        Set<SlimefunItemId> gastro = new HashSet<>();
+        api.items()
+                .all()
+                .forEach(item -> {
+                    SlimefunItemId id = item.getId();
+                    if (Gastronomicon.MOD_ID.equals(id.namespace())) {
+                        gastro.add(id);
+                    }
+                });
+        return gastro;
+    }
+
+    public record ParitySnapshot(
+            int full, int partial, int missing, List<SlimefunItemId> partialIds, List<SlimefunItemId> missingIds) {
+
+        public int fillableGaps() {
+            return partial + missing;
+        }
+
+        public String summary() {
+            return "FULL=" + full + " PARTIAL=" + partial + " MISSING=" + missing + " (registered gastro items="
+                    + (full + partial + missing) + ")";
+        }
+
+        public String sampleFailures(int limit) {
+            StringBuilder sb = new StringBuilder();
+            int n = 0;
+            for (SlimefunItemId id : missingIds) {
+                if (n++ >= limit) {
+                    break;
+                }
+                sb.append("  MISSING ").append(id).append('\n');
+            }
+            for (SlimefunItemId id : partialIds) {
+                if (n++ >= limit) {
+                    break;
+                }
+                sb.append("  PARTIAL ").append(id).append('\n');
+            }
+            if (n >= limit) {
+                sb.append("  ...\n");
+            }
+            return sb.toString();
+        }
+    }
+}
