@@ -1,5 +1,7 @@
 package io.github.imazere.galactifun;
 
+import io.github.imazere.galactifun.atmosphere.GalOxygenSealedAreas;
+import io.github.imazere.galactifun.atmosphere.GalSpaceSuitState;
 import io.github.imazere.galactifun.travel.GalRocketFuelStore;
 import io.github.imazere.galactifun.travel.GalRocketLaunchService;
 import io.github.imazere.galactifun.universe.GalTravelState;
@@ -9,6 +11,8 @@ public final class GalactifunRuntime {
     private final GalTravelState travel = new GalTravelState();
     private final GalRocketFuelStore rocketFuel = new GalRocketFuelStore();
     private final GalRocketLaunchService rocketLaunch = new GalRocketLaunchService(travel, rocketFuel);
+    private final GalSpaceSuitState suits = new GalSpaceSuitState();
+    private final GalOxygenSealedAreas sealedAreas = new GalOxygenSealedAreas();
 
     private static GalactifunRuntime instance;
 
@@ -22,6 +26,14 @@ public final class GalactifunRuntime {
 
     public GalRocketLaunchService rocketLaunch() {
         return rocketLaunch;
+    }
+
+    public GalSpaceSuitState suits() {
+        return suits;
+    }
+
+    public GalOxygenSealedAreas sealedAreas() {
+        return sealedAreas;
     }
 
     public static void bind(GalactifunRuntime runtime) {
