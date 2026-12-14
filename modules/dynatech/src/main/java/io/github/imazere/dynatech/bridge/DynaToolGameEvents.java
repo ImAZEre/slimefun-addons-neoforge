@@ -2,12 +2,15 @@ package io.github.imazere.dynatech.bridge;
 
 import java.util.Optional;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.core.BlockPos;
@@ -61,6 +64,9 @@ public final class DynaToolGameEvents {
             return;
         }
         Level level = event.getLevel();
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
         if (!event.getItemStack().is(Items.CARVED_PUMPKIN)) {
             return;
         }
@@ -78,15 +84,15 @@ public final class DynaToolGameEvents {
         if (type == null) {
             return;
         }
-        Entity skeleton = type.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+        Entity skeleton = type.create(serverLevel, EntitySpawnReason.SPAWN_ITEM_USE);
         if (skeleton == null) {
             return;
         }
         skeleton.snapTo(golem.getX() + 0.5, golem.getY() + 0.5, golem.getZ() + 0.5, 0, 0);
-        level.addFreshEntity(skeleton);
-        level.removeBlock(pumpkin, false);
-        level.removeBlock(golem, false);
-        level.removeBlock(blackstone, false);
+        serverLevel.addFreshEntity(skeleton);
+        serverLevel.removeBlock(pumpkin, false);
+        serverLevel.removeBlock(golem, false);
+        serverLevel.removeBlock(blackstone, false);
         if (!player.getAbilities().instabuild) {
             event.getItemStack().shrink(1);
         }
