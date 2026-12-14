@@ -17,7 +17,7 @@ import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /** Multi-stove consumer that only completes crafts when heat matches the recipe. */
 public final class MultiStoveMachineLogic implements TickingMachine {
-    public static final Set<Integer> RECIPE_INPUT_SLOTS = Set.of(11, 12);
+    public static final Set<Integer> RECIPE_INPUT_SLOTS = GastroWorkstationSlots.INGREDIENTS;
 
     private final String name;
     private final EnergyNode energy;
@@ -80,8 +80,9 @@ public final class MultiStoveMachineLogic implements TickingMachine {
         MultiStoveTemperature heat = MultiStoveTemperatureStore.get(location.get());
         Optional<SlimefunRecipe> recipe = findStoveRecipe(recipes, recipeType, live.get(), heat);
         if (recipe.isPresent()
-                && MultiStoveToolRequirements.hasRequiredTool(live.get(), recipe.get().result())
-                && MenuProcessing.consumeAndProduce(live.get(), recipe.get(), 1)) {
+                && GastroRecipeMeta.hasRequiredTools(live.get(), recipe.get().result())
+                && MenuProcessing.consumeAndProduce(
+                        live.get(), recipe.get(), GastroRecipeMeta.outputAmount(recipe.get().result()))) {
             crafted++;
         }
         return 1;
@@ -94,7 +95,7 @@ public final class MultiStoveMachineLogic implements TickingMachine {
         if (match.isEmpty()) {
             return Optional.empty();
         }
-        MultiStoveTemperature required = MultiStoveRecipeTemperatures.required(match.get().result());
+        MultiStoveTemperature required = GastroRecipeMeta.temperature(match.get().result());
         return required == heat ? match : Optional.empty();
     }
 }

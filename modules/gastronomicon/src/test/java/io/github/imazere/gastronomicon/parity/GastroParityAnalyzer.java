@@ -37,6 +37,7 @@ public final class GastroParityAnalyzer {
         obtainable.addAll(worldDrops);
         obtainable.addAll(GastroObtainability.workstationSlimefunLoot());
         obtainable = GastroObtainability.expandPlantHarvest(obtainable);
+        final Set<SlimefunItemId> materials = Set.copyOf(obtainable);
 
         List<SlimefunItemId> missing = new ArrayList<>();
         List<SlimefunItemId> partial = new ArrayList<>();
@@ -44,20 +45,19 @@ public final class GastroParityAnalyzer {
 
         RecipeRegistry recipes = api.recipes();
         for (SlimefunItemId id : gastroRegistered) {
-            Optional<SlimefunRecipe> recipe =
-                    recipes.recipes().stream().filter(r -> r.result().equals(id)).findFirst();
-            boolean survivalOk = obtainable.contains(id);
-            boolean matcherOk = recipe.map(r -> recipeMatchesMatcher(r, reachable(reach, worldDrops))).orElse(true);
+            Optional<SlimefunRecipe> recipe = preferredRecipe(recipes, id);
+            boolean survivalOk = materials.contains(id);
+            boolean matcherOk = recipe.map(r -> recipeMatchesMatcher(r, materials)).orElse(true);
 
             if (GastroPerfectFoods.isPerfect(id)) {
                 survivalOk = obtainable.contains(GastroPerfectFoods.baseId(id));
                 matcherOk = true;
             } else if (recipe.isPresent() && recipe.get().type() == RecipeType.NULL) {
                 // Upstream NULL = wild harvest, traps, fishing nets, or planting — not shapeless crafts.
-                survivalOk = obtainable.contains(id);
+                survivalOk = materials.contains(id);
                 matcherOk = true;
             } else if (recipe.isPresent() && !recipe.get().ingredients().isEmpty()) {
-                survivalOk = survivalOk && ingredientsReachableFromOffered(recipe.get(), reachable(reach, worldDrops));
+                survivalOk = survivalOk && ingredientsReachableFromOffered(recipe.get(), materials);
             }
 
             if (!survivalOk) {
@@ -72,11 +72,16 @@ public final class GastroParityAnalyzer {
         return new ParitySnapshot(full, partial.size(), missing.size(), partial, missing);
     }
 
-    private static Set<SlimefunItemId> reachable(
-            GastroRecipeReachability.ReachabilityResult reach, Set<SlimefunItemId> worldDrops) {
-        Set<SlimefunItemId> all = new HashSet<>(reach.reachableIds());
-        all.addAll(worldDrops);
-        return all;
+    private static Optional<SlimefunRecipe> preferredRecipe(RecipeRegistry recipes, SlimefunItemId id) {
+        Optional<SlimefunRecipe> crafted =
+                recipes.recipes().stream()
+                        .filter(r -> r.result().equals(id))
+                        .filter(r -> r.type() != RecipeType.NULL && !r.ingredients().isEmpty())
+                        .findFirst();
+        if (crafted.isPresent()) {
+            return crafted;
+        }
+        return recipes.recipes().stream().filter(r -> r.result().equals(id)).findFirst();
     }
 
     private static boolean recipeMatchesMatcher(SlimefunRecipe recipe, Set<SlimefunItemId> materialPool) {

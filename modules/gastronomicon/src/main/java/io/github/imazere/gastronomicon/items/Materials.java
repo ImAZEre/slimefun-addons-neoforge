@@ -44,12 +44,6 @@ public final class Materials {
                         RecipeIngredient.ofVanilla("minecraft:wheat", 2)));
         recipes.register(
                 SlimefunRecipe.ofIngredients(
-                        DOUGH,
-                        Machines.CULINARY_WORKBENCH_TYPE,
-                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.WHEAT_FLOUR),
-                        RecipeIngredient.ofVanilla("minecraft:glass_bottle")));
-        recipes.register(
-                SlimefunRecipe.ofIngredients(
                         YEAST,
                         RecipeType.ENHANCED_CRAFTING_TABLE,
                         RecipeIngredient.ofVanilla("minecraft:wheat"),

@@ -144,6 +144,7 @@ public final class Tools {
                         RecipeType.ENHANCED_CRAFTING_TABLE,
                         RecipeIngredient.ofSlimefun(STEEL_WIRE),
                         RecipeIngredient.ofSlimefun(STEEL_WIRE),
+                        RecipeIngredient.ofSlimefun(STEEL_WIRE),
                         RecipeIngredient.ofSlimefun(STEEL_WIRE)));
         recipes.register(
                 SlimefunRecipe.ofIngredients(

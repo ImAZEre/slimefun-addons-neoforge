@@ -78,15 +78,15 @@ class GastroMenuMatcherTest {
         MachineLocation loc = MachineLocation.of("overworld", 2, 64, 0);
         BlockMenu menu = api.menus().create(loc, Machines.ELECTRIC_KITCHEN);
         menu.set(17, LogicalItemStack.ofSlimefun(Foods.TOAST, 1));
-        menu.set(19, LogicalItemStack.ofVanilla("minecraft:cooked_chicken", 1));
+        menu.set(19, LogicalItemStack.ofVanilla("minecraft:bread", 1));
 
         assertTrue(
                 GastroFilteredMenuProcessing.findRecipe(
                                 api.recipes(),
-                                Machines.ELECTRIC_KITCHEN_TYPE,
+                                Machines.MULTI_STOVE_TYPE,
                                 menu,
                                 ElectricKitchenChefLogic.RECIPE_INPUT_SLOTS)
-                        .filter(r -> r.result().equals(Foods.CHICKEN_SOUP))
+                        .filter(r -> r.result().equals(Foods.TOAST))
                         .isPresent());
     }
 

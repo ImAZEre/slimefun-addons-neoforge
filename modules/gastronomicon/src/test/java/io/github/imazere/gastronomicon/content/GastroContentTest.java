@@ -28,8 +28,6 @@ import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
-import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
-import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class GastroContentTest {
@@ -123,7 +121,7 @@ class GastroContentTest {
             api.ticker().runTick();
         }
         assertTrue(behaviors.grainMill().crafted() >= 1);
-        assertEquals(Foods.BARLEY_FLOUR, menu.get(15).slimefunId().orElse(null));
+        assertEquals(Foods.BARLEY_FLOUR, menu.get(33).slimefunId().orElse(null));
     }
 
     @Test
@@ -133,13 +131,15 @@ class GastroContentTest {
 
         MachineLocation loc = MachineLocation.of("prototype", 1, 64, 0);
         var menu = api.menus().create(loc, Machines.MULTI_STOVE);
-        menu.set(11, LogicalItemStack.ofSlimefun(Materials.BREAD_LOAF, 1));
+        menu.set(11, LogicalItemStack.ofVanilla("minecraft:bread", 1));
+        io.github.imazere.gastronomicon.machines.MultiStoveTemperatureStore.cycle(loc);
+        io.github.imazere.gastronomicon.machines.MultiStoveTemperatureStore.cycle(loc);
         assertTrue(MenuProcessing.findRecipe(api.recipes(), Machines.MULTI_STOVE_TYPE, menu).isPresent());
         for (int i = 0; i < 20; i++) {
             api.ticker().runTick();
         }
         assertTrue(behaviors.multiStove().crafted() >= 1);
-        assertEquals(Foods.TOAST, menu.get(15).slimefunId().orElse(null));
+        assertEquals(Foods.TOAST, menu.get(33).slimefunId().orElse(null));
     }
 
     @Test

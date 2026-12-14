@@ -5,6 +5,7 @@ import io.github.imazere.gastronomicon.crops.CropGrowthTicker;
 import io.github.imazere.gastronomicon.guide.GastroGuide;
 import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Foods;
+import io.github.imazere.gastronomicon.items.GastroUpstreamRecipes;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Materials;
 import io.github.imazere.gastronomicon.items.GastroPerfectFoods;
@@ -50,6 +51,7 @@ public final class GastroContent {
         Materials.registerRecipes(api.recipes());
         Crops.registerRecipes(api.recipes());
         Tools.registerRecipes(api.recipes());
+        GastroUpstreamRecipes.register(api.recipes());
         Foods.registerRecipes(api.recipes());
         RemainingDishes.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());

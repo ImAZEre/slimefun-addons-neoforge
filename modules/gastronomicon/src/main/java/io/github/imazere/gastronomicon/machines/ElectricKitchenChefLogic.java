@@ -19,7 +19,7 @@ import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 /** Electric kitchen that follows a programmed chef android's gastro recipe. */
 public final class ElectricKitchenChefLogic implements TickingMachine {
     private static final int ANDROID_SLOT = 17;
-    public static final Set<Integer> RECIPE_INPUT_SLOTS = Set.of(10, 11, 12, 19, 20, 21);
+    public static final Set<Integer> RECIPE_INPUT_SLOTS = GastroWorkstationSlots.INGREDIENTS;
 
     private final EnergyNode energy;
     private final long energyPerTick;
@@ -85,7 +85,9 @@ public final class ElectricKitchenChefLogic implements TickingMachine {
         if (matched.isEmpty()) {
             return 1;
         }
-        if (MenuProcessing.consumeAndProduce(blockMenu, matched.get(), 1)) {
+        if (GastroRecipeMeta.hasRequiredTools(blockMenu, matched.get().result())
+                && MenuProcessing.consumeAndProduce(
+                        blockMenu, matched.get(), GastroRecipeMeta.outputAmount(matched.get().result()))) {
             crafted++;
         }
         return 1;

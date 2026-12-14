@@ -1,7 +1,6 @@
 package io.github.imazere.gastronomicon.items;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Set;
 
 import io.github.imazere.slimefun.api.item.ItemRegistry;
@@ -322,23 +321,5 @@ public final class Crops {
         recipes.register(new SlimefunRecipe(SHRIMP, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(CRAB, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(RAW_TURKEY, RecipeType.NULL, Collections.emptyList()));
-        registerMultiStoveCooking(recipes);
-    }
-
-    private static void registerMultiStoveCooking(RecipeRegistry recipes) {
-        registerCook(recipes, RAW_CHEVON, COOKED_CHEVON);
-        registerCook(recipes, RAW_SQUID, COOKED_SQUID);
-        registerCook(recipes, RAW_MACKEREL, COOKED_MACKEREL);
-        registerCook(recipes, RAW_EEL, COOKED_EEL);
-        registerCook(recipes, RAW_TROUT, COOKED_TROUT);
-        registerCook(recipes, RAW_BASS, COOKED_BASS);
-        registerCook(recipes, RAW_CARP, COOKED_CARP);
-        registerCook(recipes, RAW_PIKE, COOKED_PIKE);
-        registerCook(recipes, RAW_TUNA, COOKED_TUNA);
-        registerCook(recipes, RAW_TURKEY, COOKED_TURKEY);
-    }
-
-    private static void registerCook(RecipeRegistry recipes, SlimefunItemId raw, SlimefunItemId cooked) {
-        recipes.register(new SlimefunRecipe(cooked, Machines.MULTI_STOVE_TYPE, List.of(raw)));
     }
 }

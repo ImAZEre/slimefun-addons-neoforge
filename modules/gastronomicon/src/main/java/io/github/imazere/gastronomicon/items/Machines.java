@@ -173,6 +173,7 @@ public final class Machines {
                 RecipeIngredient.ofVanilla("minecraft:hopper"),
                 RecipeIngredient.ofVanilla("minecraft:iron_bars"),
                 RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT),
+                RecipeIngredient.ofVanilla("minecraft:iron_bars"),
                 RecipeIngredient.ofVanilla("minecraft:andesite_slab"));
     }
 
@@ -240,36 +241,40 @@ public final class Machines {
         return SlimefunRecipe.ofIngredients(
                 ELECTRIC_KITCHEN_III,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                RecipeIngredient.ofVanilla("minecraft:bricks"),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.POWER_CRYSTAL),
-                RecipeIngredient.ofVanilla("minecraft:bricks"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
+                RecipeIngredient.ofSlimefun(CHEF_ANDROID),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
                 RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
                 RecipeIngredient.ofSlimefun(ELECTRIC_KITCHEN_II),
                 RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT));
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE));
     }
 
     private static SlimefunRecipe fishingNetTierOneRecipe(SlimefunItemId result) {
-        return SlimefunRecipe.ofIngredients(result, RecipeType.ENHANCED_CRAFTING_TABLE, RecipeIngredient.ofSlimefun(Tools.STEEL_WIRE));
+        RecipeIngredient wire = RecipeIngredient.ofSlimefun(Tools.STEEL_WIRE);
+        return SlimefunRecipe.ofIngredients(
+                result,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                wire, wire, wire, wire, wire, wire, wire, wire, wire);
     }
 
     private static SlimefunRecipe fishingNetTierTwoRecipe() {
+        RecipeIngredient alloy = RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT);
         return SlimefunRecipe.ofIngredients(
                 FISHING_NET_II,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT),
-                RecipeIngredient.ofSlimefun(FISHING_NET_I),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT));
+                alloy, alloy, alloy, alloy,
+                RecipeIngredient.ofSlimefun(FISHING_NET_I));
     }
 
     private static SlimefunRecipe fishingNetTierThreeRecipe() {
+        RecipeIngredient alloy = RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT);
         return SlimefunRecipe.ofIngredients(
                 FISHING_NET_III,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT),
+                alloy, alloy, alloy, alloy, alloy, alloy, alloy, alloy,
                 RecipeIngredient.ofSlimefun(FISHING_NET_II));
     }
 

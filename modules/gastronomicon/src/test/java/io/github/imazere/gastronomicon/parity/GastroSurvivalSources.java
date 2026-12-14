@@ -17,6 +17,7 @@ public final class GastroSurvivalSources {
     public static Set<SlimefunItemId> forReachability() {
         Set<SlimefunItemId> sources = new HashSet<>(GastroWildHarvestCatalog.allWorldDropIds());
         sources.addAll(GastroObtainability.workstationSlimefunLoot());
+        sources.addAll(GastroObtainability.expandPlantHarvest(sources));
         for (Field field : GastroCrossAddonIds.class.getFields()) {
             if (!Modifier.isStatic(field.getModifiers()) || field.getType() != SlimefunItemId.class) {
                 continue;
