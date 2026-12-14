@@ -14,7 +14,14 @@ public final class FastMachinesListeners {
     private FastMachinesListeners() {}
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
-        listeners.onItemUse(UpstreamFastMachines.STACKED_ANCIENT_PEDESTAL, ctx -> StackedAncientPedestalLogic.onUse());
+        listeners.onItemUse(
+                UpstreamFastMachines.STACKED_ANCIENT_PEDESTAL,
+                ctx -> {
+                    if (!canUse(guide, ctx.playerId(), UpstreamFastMachines.STACKED_ANCIENT_PEDESTAL)) {
+                        return false;
+                    }
+                    return StackedAncientPedestalLogic.onUse();
+                });
 
         listeners.onBlockInteract(
                 Machines.FAST_CRUSHER, ctx -> !canUse(guide, ctx.playerId(), Machines.FAST_CRUSHER));

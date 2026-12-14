@@ -15,6 +15,7 @@ public final class FastMachinesGuide {
     public static final SlimefunItemId GROUP_MACHINES = id("guide_machines");
     public static final SlimefunItemId RESEARCH_BASICS = id("research_basics");
     public static final SlimefunItemId GROUP_UPSTREAM = id("guide_upstream");
+    public static final SlimefunItemId RESEARCH_MATERIALS = id("research_materials");
     public static final SlimefunItemId RESEARCH_UPSTREAM = id("research_upstream");
 
     private FastMachinesGuide() {}
@@ -41,10 +42,18 @@ public final class FastMachinesGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("FastMachines Basics")
                                 .cost(10)
+                                .unlock(Machines.FAST_CRUSHER)
+                                .build());
+
+        guide.researches()
+                .register(
+                        Research.builder(RESEARCH_MATERIALS)
+                                .displayName("Fast Machine Materials")
+                                .cost(4)
                                 .unlock(
-                                        Machines.FAST_CRUSHER,
+                                        UpstreamFastMachines.ETERNAL_FIRE,
                                         UpstreamFastMachines.FAST_CORE,
-                                        UpstreamFastMachines.ETERNAL_FIRE)
+                                        UpstreamFastMachines.STACKED_ANCIENT_PEDESTAL)
                                 .build());
 
         guide.itemGroups()
