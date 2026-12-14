@@ -49,9 +49,9 @@ public final class BetterNuclearGeneratorMenus {
                         .rows(6)
                         .inputSlots(19, 28, 37, 25, 34, 43)
                         .outputSlots(22, 40);
-        core.slot(4, MenuSlotRole.DECORATION); // status (machine-written; click-locked)
-        core.slot(30, MenuSlotRole.DECORATION); // coolant_status
-        core.slot(32, MenuSlotRole.DECORATION); // uran_status
+        core.slot(4, MenuSlotRole.OUTPUT); // status writable
+        core.slot(30, MenuSlotRole.OUTPUT); // coolant_status
+        core.slot(32, MenuSlotRole.OUTPUT); // uran_status
         menus.registerPreset(core.build());
 
         // Reactor Stop: graphite slots 12 + 14.
