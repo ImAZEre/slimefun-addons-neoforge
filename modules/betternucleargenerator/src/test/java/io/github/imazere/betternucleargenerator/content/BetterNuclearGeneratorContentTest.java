@@ -17,6 +17,7 @@ import io.github.imazere.betternucleargenerator.items.Machines;
 import io.github.imazere.betternucleargenerator.items.Materials;
 import io.github.imazere.betternucleargenerator.items.UpstreamReactor;
 import io.github.imazere.betternucleargenerator.listeners.BetterNuclearGeneratorListeners;
+import io.github.imazere.betternucleargenerator.machines.HeatSensorLogic;
 import io.github.imazere.betternucleargenerator.machines.ElectricConsumerLogic;
 import io.github.imazere.betternucleargenerator.machines.GeneratorLogic;
 import io.github.imazere.betternucleargenerator.machines.MachineBehaviors;
@@ -144,6 +145,39 @@ class BetterNuclearGeneratorContentTest {
     }
 
     @Test
+    void heatSensorOutputsRedstoneWhenCoreIsHot() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        BetterNuclearGeneratorContent.register(api, bridge());
+        MachineLocation coreLoc = MachineLocation.of("overworld", 70, 64, 70);
+        MachineLocation sensorLoc = MachineLocation.of("overworld", 71, 64, 70);
+        api.worldMachines()
+                .place(
+                        api.machineDefinitions().get(UpstreamReactor.REACTOR_CORE).orElseThrow(),
+                        coreLoc);
+        api.worldMachines()
+                .place(
+                        api.machineDefinitions().get(UpstreamReactor.HEAT_SENSOR).orElseThrow(),
+                        sensorLoc);
+        ReactorCoreLogic core =
+                (ReactorCoreLogic)
+                        api.worldMachines().get(coreLoc).orElseThrow().logic().orElseThrow();
+        HeatSensorLogic sensor =
+                (HeatSensorLogic)
+                        api.worldMachines().get(sensorLoc).orElseThrow().logic().orElseThrow();
+        core.setBuildComplete(true);
+        core.addUranium(8);
+        core.setCoolantPer(1);
+        core.setUranPer(8);
+        core.tick();
+        for (int i = 0; i < 25 && core.temperature() <= HeatSensorLogic.HEAT_THRESHOLD; i++) {
+            core.tick();
+        }
+        assertTrue(core.temperature() > HeatSensorLogic.HEAT_THRESHOLD);
+        sensor.tick();
+        assertEquals(15, sensor.redstoneOutput());
+    }
+
+    @Test
     void reactorCoreLeaksWhenStructureBrokenWhileRunning() {
         SlimefunApi api = SlimefunApi.createDefault();
         BetterNuclearGeneratorContent.register(api, bridge());
@@ -157,6 +191,7 @@ class BetterNuclearGeneratorContentTest {
                         api.worldMachines().get(coreLoc).orElseThrow().logic().orElseThrow();
         core.addUranium(4);
         core.addCoolant(8);
+        core.setBuildComplete(true);
         core.tick();
         assertTrue(core.running());
         core.setBuildComplete(false);
@@ -181,6 +216,7 @@ class BetterNuclearGeneratorContentTest {
         core.addUranium(8);
         core.setCoolantPer(1);
         core.setUranPer(8);
+        core.setBuildComplete(true);
         // No coolant → heat climbs +200/t while running
         core.tick();
         assertTrue(core.running());
