@@ -25,16 +25,16 @@ public final class ExoticListeners {
 
         listeners.onBlockInteract(
                 Tools.KITCHEN, ctx -> !canUse(guide, ctx.playerId(), Tools.KITCHEN));
-        listeners.onBlockInteract(Plants.GRAPE_BUSH, ctx -> true);
-        listeners.onBlockInteract(Plants.STRAWBERRY_BUSH, ctx -> true);
-        listeners.onBlockInteract(Plants.TOMATO_BUSH, ctx -> true);
-        listeners.onBlockInteract(Plants.COWBERRY_BUSH, ctx -> true);
-        listeners.onBlockInteract(
-                MagicalPlants.DIRT_PLANT,
-                ctx -> canUse(guide, ctx.playerId(), MagicalPlants.DIRT_PLANT));
-        listeners.onBlockInteract(
-                MagicalPlants.NETHERITE_PLANT,
-                ctx -> canUse(guide, ctx.playerId(), MagicalPlants.NETHERITE_PLANT));
+
+        for (SlimefunItemId bush : Plants.ALL_BUSHES) {
+            listeners.onBlockInteract(bush, ctx -> true);
+            listeners.onSlimefunBlockBreak(bush, ctx -> true);
+        }
+
+        for (SlimefunItemId plant : MagicalPlants.ALL_PLANTS) {
+            listeners.onBlockInteract(plant, ctx -> canUse(guide, ctx.playerId(), plant));
+            listeners.onSlimefunBlockBreak(plant, ctx -> true);
+        }
 
         // Sapling place / bonemeal-style interact — mirrors upstream PlantsListener grow path.
         for (SlimefunItemId sapling : Trees.ALL_SAPLINGS) {
@@ -42,9 +42,6 @@ public final class ExoticListeners {
             listeners.onBlockInteract(sapling, ctx -> true);
             listeners.onSlimefunBlockBreak(sapling, ctx -> true);
         }
-
-        listeners.onSlimefunBlockBreak(Plants.GRAPE_BUSH, ctx -> true);
-        listeners.onSlimefunBlockBreak(Plants.BLUEBERRY_BUSH, ctx -> true);
 
         // Fruit BoundBlocks — harvest / break claims for tree NBT fruit heads.
         for (SlimefunItemId fruit : Trees.ALL_FRUIT_BLOCKS) {

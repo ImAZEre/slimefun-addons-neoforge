@@ -19,6 +19,8 @@ import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Plants;
 import io.github.imazere.exoticgarden.items.Tools;
 import io.github.imazere.exoticgarden.items.Trees;
+import io.github.imazere.exoticgarden.food.ExoticFoodWiring;
+import io.github.imazere.exoticgarden.items.UpstreamExoticGarden;
 import io.github.imazere.exoticgarden.machines.BushGrowthLogic;
 import io.github.imazere.exoticgarden.machines.KitchenLogic;
 import io.github.imazere.exoticgarden.machines.PlantBehaviors;
@@ -70,6 +72,7 @@ class ExoticContentTest {
 
         assertEquals(ExoticContent.CATALOG_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(ExoticContent.CATALOG_ITEM_COUNT, bridge.size());
+        assertEquals(UpstreamExoticGarden.FILLABLE_FEATURE_COUNT, 224);
         assertTrue(api.recipes().getType(Foods.HARVEST_BUSH.id()).isPresent());
         assertTrue(api.recipes().getType(Foods.HARVEST_TREE.id()).isPresent());
         assertTrue(api.recipes().getType(Foods.BREAKING_GRASS.id()).isPresent());
@@ -198,7 +201,7 @@ class ExoticContentTest {
                 "tester",
                 true);
         assertTrue(api.listeners().dispatchItemUse(use));
-        assertTrue(api.foods().size() >= 50);
+        assertTrue(api.foods().size() >= ExoticFoodWiring.edibleIds().size());
         assertTrue(api.worldgen().plantCount() >= Plants.ALL_BUSHES.size() + 4);
         assertTrue(api.worldgen().structureCount() >= 9);
         var plantScan = new ExoticChunkPlantScan(api.worldgen());
