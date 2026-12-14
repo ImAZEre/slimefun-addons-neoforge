@@ -16,6 +16,9 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import io.github.imazere.galactifun.Galactifun;
 import io.github.imazere.galactifun.GalactifunRuntime;
 import io.github.imazere.galactifun.items.Machines;
+import io.github.imazere.galactifun.items.RocketsAndSuits;
+import io.github.imazere.galactifun.travel.GalLaunchPadFuelTank;
+import io.github.imazere.galactifun.travel.GalRocketFuelCatalog;
 import io.github.imazere.galactifun.travel.GalRocketLaunch;
 import io.github.imazere.galactifun.travel.GalRocketLaunchService;
 import io.github.imazere.galactifun.travel.GalRocketProfile;
@@ -102,18 +105,39 @@ public final class GalTravelGameEvents {
         if (!Machines.LAUNCH_PAD_CORE.equals(matched.get().definition().id())) {
             return;
         }
+        MatchedMultiblock pad = matched.get();
+        String padKey = GalLaunchPadFuelTank.padKey(
+                player.level().dimension().identifier().toString(),
+                pad.originX(),
+                pad.originY(),
+                pad.originZ());
         ItemStack held = event.getItemStack();
-        Optional<SlimefunItemId> rocketId = LogicalItemStackBridge.fromItemStack(held).slimefunId();
-        if (rocketId.isEmpty() || GalRocketProfile.forRocket(rocketId.get()).isEmpty()) {
+        Optional<SlimefunItemId> heldId = LogicalItemStackBridge.fromItemStack(held).slimefunId();
+        if (heldId.isPresent() && GalRocketFuelCatalog.isFuelItem(heldId.get())) {
+            var tank = runtime.launchPadFuel().tank(padKey);
+            int capacity =
+                    GalRocketProfile.forRocket(RocketsAndSuits.ROCKET_TIER_THREE)
+                            .map(GalRocketProfile::fuelCapacity)
+                            .orElse(500);
+            if (tank.tryAdd(heldId.get(), 1, capacity)) {
+                held.shrink(1);
+                event.setCanceled(true);
+            }
+            return;
+        }
+        Optional<SlimefunItemId> rocketId = heldId.filter(id -> GalRocketProfile.forRocket(id).isPresent());
+        if (rocketId.isEmpty()) {
             MultiblockInteraction interaction =
-                    new MultiblockInteraction(matched.get(), player.getUUID(), player.getScoreboardName(), true);
-            matched.get().definition().handler().onInteract(interaction);
+                    new MultiblockInteraction(pad, player.getUUID(), player.getScoreboardName(), true);
+            pad.definition().handler().onInteract(interaction);
             return;
         }
         GalRocketLaunchService launches = runtime.rocketLaunch();
         GalPlanet origin =
                 launches.planetForDimension(player.level().dimension().identifier().toString());
-        GalRocketLaunch launch = launches.planLaunch(player.getUUID(), origin, rocketId.get(), Optional.empty());
+        GalRocketLaunch launch =
+                launches.planLaunch(
+                        player.getUUID(), padKey, origin, rocketId.get(), Optional.empty());
         if (!launch.success()) {
             return;
         }
@@ -146,7 +170,6 @@ public final class GalTravelGameEvents {
                             targetLevel, player.getX(), player.getY(), player.getZ(), landed);
             targetLevel.addFreshEntity(drop);
         }
-        runtime.rocketFuel().setFuel(player.getUUID(), launch.fuelRemaining());
         BlockPos hatchPos = player.blockPosition();
         io.github.imazere.slimefun.api.machine.MachineLocation hatchLoc =
                 io.github.imazere.slimefun.api.machine.MachineLocation.of(

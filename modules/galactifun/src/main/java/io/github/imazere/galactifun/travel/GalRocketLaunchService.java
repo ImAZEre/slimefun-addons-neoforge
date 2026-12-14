@@ -11,15 +11,23 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 public final class GalRocketLaunchService {
     private final GalTravelState travel;
-    private final GalRocketFuelStore fuelStore;
+    private final GalLaunchPadFuelStore padFuel;
 
-    public GalRocketLaunchService(GalTravelState travel, GalRocketFuelStore fuelStore) {
+    public GalRocketLaunchService(GalTravelState travel, GalLaunchPadFuelStore padFuel) {
         this.travel = Objects.requireNonNull(travel, "travel");
-        this.fuelStore = Objects.requireNonNull(fuelStore, "fuelStore");
+        this.padFuel = Objects.requireNonNull(padFuel, "padFuel");
+    }
+
+    public GalLaunchPadFuelStore padFuel() {
+        return padFuel;
     }
 
     public GalRocketLaunch planLaunch(
-            UUID playerId, GalPlanet origin, SlimefunItemId rocketId, Optional<GalPlanet> destinationOverride) {
+            UUID playerId,
+            String launchPadKey,
+            GalPlanet origin,
+            SlimefunItemId rocketId,
+            Optional<GalPlanet> destinationOverride) {
         Optional<GalRocketProfile> profile = GalRocketProfile.forRocket(rocketId);
         if (profile.isEmpty()) {
             return GalRocketLaunch.failed("not_a_rocket");
@@ -35,25 +43,28 @@ public final class GalRocketLaunchService {
         if (destination.id().equals(origin.id())) {
             return GalRocketLaunch.failed("same_planet");
         }
+        GalLaunchPadFuelTank tank = padFuel.tank(launchPadKey);
+        int fuelAvailable = tank.fuel();
+        if (fuelAvailable <= 0 || tank.fuelType().isEmpty()) {
+            return GalRocketLaunch.failed("no_fuel");
+        }
+        SlimefunItemId fuelType = tank.fuelType().get();
+        Optional<Double> efficiency = GalRocketFuelCatalog.efficiency(rocketId, fuelType);
+        if (efficiency.isEmpty()) {
+            return GalRocketLaunch.failed("invalid_fuel_type");
+        }
         double distance = GalRocketFuelMath.distanceLightYears(origin, destination);
         GalRocketProfile rocket = profile.get();
-        int fuelAvailable = fuelStore.fuel(playerId);
-        if (fuelAvailable <= 0) {
-            fuelAvailable = rocket.fuelCapacity();
-            fuelStore.setFuel(playerId, fuelAvailable);
-        }
-        int required =
-                GalRocketFuelMath.fuelRequired(distance, rocket.defaultFuelEfficiency());
+        int required = GalRocketFuelMath.fuelRequired(distance, efficiency.get());
         if (required > fuelAvailable) {
             return GalRocketLaunch.failed("insufficient_fuel");
         }
-        double maxDistance =
-                GalRocketFuelMath.maxDistanceLightYears(fuelAvailable, rocket.defaultFuelEfficiency());
+        double maxDistance = GalRocketFuelMath.maxDistanceLightYears(fuelAvailable, efficiency.get());
         if (distance > maxDistance + 1e-12) {
             return GalRocketLaunch.failed("out_of_range");
         }
-        fuelStore.consume(playerId, required);
-        return GalRocketLaunch.ok(origin, destination, required, fuelStore.fuel(playerId));
+        int remaining = fuelAvailable - tank.consume(required);
+        return GalRocketLaunch.ok(origin, destination, required, remaining);
     }
 
     public GalPlanet planetForDimension(String dimensionId) {
