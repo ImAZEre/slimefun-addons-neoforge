@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import io.github.imazere.fluffymachines.FluffyMachines;
 import io.github.imazere.fluffymachines.items.Machines;
@@ -48,11 +48,15 @@ public final class FluffyToolGameEvents {
     private FluffyToolGameEvents() {}
 
     @SubscribeEvent
-    public static void onBreak(BlockEvent.BreakEvent event) {
-        if (Boolean.TRUE.equals(BREAKING.get()) || !(event.getLevel() instanceof ServerLevel serverLevel)) {
+    public static void onBreak(BreakBlockEvent event) {
+        if (Boolean.TRUE.equals(BREAKING.get()) || event.getLevel().isClientSide()) {
             return;
         }
-        if (!(event.getPlayer() instanceof ServerPlayer player)) {
+        if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        var player = event.getPlayer();
+        if (player == null) {
             return;
         }
         ItemStack tool = player.getMainHandItem();
