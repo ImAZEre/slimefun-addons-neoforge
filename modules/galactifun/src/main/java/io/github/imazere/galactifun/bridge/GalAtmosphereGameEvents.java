@@ -10,7 +10,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import io.github.imazere.galactifun.Galactifun;
 import io.github.imazere.galactifun.GalactifunRuntime;
 import io.github.imazere.galactifun.atmosphere.GalAtmosphereLogic;
+import io.github.imazere.galactifun.atmosphere.GalSuitOxygen;
 import io.github.imazere.galactifun.atmosphere.GalSuitStat;
+import io.github.imazere.galactifun.registry.GalModDataComponents;
 import io.github.imazere.galactifun.items.RocketsAndSuits;
 import io.github.imazere.galactifun.tools.GalToolBehaviors;
 import io.github.imazere.galactifun.universe.GalPlanet;
@@ -45,10 +47,12 @@ public final class GalAtmosphereGameEvents {
             boolean sealed =
                     runtime.protection().isOxygenBlock(dimensionId, pos)
                             || runtime.sealedAreas().isSealed(dimensionId, pos);
+            var suits = runtime.suits();
+            suits.setOxygen(player.getUUID(), GalSuitOxygen.readChestOxygen(player));
             GalAtmosphereLogic.TickResult result =
                     GalAtmosphereLogic.tickPlanet(
                             planet,
-                            runtime.suits(),
+                            suits,
                             runtime.protection(),
                             dimensionId,
                             pos,
@@ -61,35 +65,51 @@ public final class GalAtmosphereGameEvents {
             if (result.suffocating()) {
                 GalToolBehaviors.SUIT_OXYGEN_TICKS.incrementAndGet();
             }
+            GalSuitOxygen.writeChestOxygen(player, suits.oxygen(player.getUUID()));
+            if (!planet.atmosphere().requiresOxygenTank()) {
+                GalSuitOxygen.addChestOxygen(player, 40);
+            }
         }
     }
 
     private static void refreshSuitStats(GalactifunRuntime runtime, ServerPlayer player) {
-        int heat = 0;
-        int cold = 0;
-        int rad = 0;
-        if (wearing(player, RocketsAndSuits.SPACE_SUIT_HELMET.path())) {
-            heat += 1;
-            cold += 1;
-            rad += 1;
+        if (!wearingFullSuit(player)) {
+            runtime.suits().setProtection(player.getUUID(), GalSuitStat.HEAT, 0);
+            runtime.suits().setProtection(player.getUUID(), GalSuitStat.COLD, 0);
+            runtime.suits().setProtection(player.getUUID(), GalSuitStat.RADIATION, 0);
+            return;
         }
-        if (wearing(player, RocketsAndSuits.SPACE_SUIT_CHEST.path())) {
-            heat += 2;
-            cold += 2;
-            rad += 2;
+        readUpgradesFromChest(player, runtime);
+    }
+
+    private static boolean wearingFullSuit(ServerPlayer player) {
+        return wearing(player, RocketsAndSuits.SPACE_SUIT_HELMET.path())
+                && wearing(player, RocketsAndSuits.SPACE_SUIT_CHEST.path())
+                && wearing(player, RocketsAndSuits.SPACE_SUIT_PANTS.path())
+                && wearing(player, RocketsAndSuits.SPACE_SUIT_BOOTS.path());
+    }
+
+    private static void readUpgradesFromChest(ServerPlayer player, GalactifunRuntime runtime) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (!GalSuitOxygen.isSpaceSuitChest(chest)) {
+            return;
         }
-        if (wearing(player, RocketsAndSuits.SPACE_SUIT_PANTS.path())) {
-            heat += 1;
-            cold += 1;
-        }
-        if (wearing(player, RocketsAndSuits.SPACE_SUIT_BOOTS.path())) {
-            cold += 1;
-        }
-        var suits = runtime.suits();
-        var id = player.getUUID();
-        suits.setProtection(id, GalSuitStat.HEAT, heat);
-        suits.setProtection(id, GalSuitStat.COLD, cold);
-        suits.setProtection(id, GalSuitStat.RADIATION, rad);
+        GalSuitOxygen.ensureComponents(chest);
+        runtime.suits()
+                .setProtection(
+                        player.getUUID(),
+                        GalSuitStat.HEAT,
+                        chest.getOrDefault(GalModDataComponents.HEAT_UPGRADES.get(), 0));
+        runtime.suits()
+                .setProtection(
+                        player.getUUID(),
+                        GalSuitStat.COLD,
+                        chest.getOrDefault(GalModDataComponents.COLD_UPGRADES.get(), 0));
+        runtime.suits()
+                .setProtection(
+                        player.getUUID(),
+                        GalSuitStat.RADIATION,
+                        chest.getOrDefault(GalModDataComponents.RADIATION_UPGRADES.get(), 0));
     }
 
     private static boolean wearing(ServerPlayer player, String slimefunPath) {

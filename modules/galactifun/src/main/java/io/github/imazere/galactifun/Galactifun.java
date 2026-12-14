@@ -9,6 +9,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 
 import io.github.imazere.galactifun.content.GalactifunContent;
+import io.github.imazere.galactifun.registry.GalModDataComponents;
 import io.github.imazere.galactifun.machines.MachineBehaviors;
 import io.github.imazere.galactifun.registry.ModBlocks;
 import io.github.imazere.galactifun.registry.ModItems;
@@ -38,6 +39,7 @@ public class Galactifun {
 
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        GalModDataComponents.DATA_COMPONENTS.register(modEventBus);
 
         this.machineBehaviors = GalactifunContent.register(Slimefun.api(), itemBridge);
 

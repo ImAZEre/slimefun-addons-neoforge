@@ -34,6 +34,8 @@ public final class MachineBehaviors {
     public static final long AREA_MACHINE_CAPACITY = 4_096L;
 
     private final List<Object> behaviors = new ArrayList<>();
+    private GalAtmosphericHarvesterLogic atmosphericHarvester;
+    private GalOxygenFillerLogic oxygenFiller;
     private final Map<String, GalRecipeMachineLogic> recipeMachines = new LinkedHashMap<>();
     private final Map<String, GalMenuMachineLogic> menuMachines = new LinkedHashMap<>();
     private final Map<String, GalAreaProtectionLogic> areaMachines = new LinkedHashMap<>();
@@ -60,6 +62,14 @@ public final class MachineBehaviors {
 
     public GeneratorLogic generator(String key) {
         return generators.get(key);
+    }
+
+    public GalAtmosphericHarvesterLogic atmosphericHarvester() {
+        return atmosphericHarvester;
+    }
+
+    public GalOxygenFillerLogic oxygenFiller() {
+        return oxygenFiller;
     }
 
     public List<Object> behaviors() {
@@ -95,14 +105,7 @@ public final class MachineBehaviors {
                 30,
                 recipes,
                 Machines.ASSEMBLY_TABLE_TYPE);
-        pack.addRecipeMachine(
-                api,
-                Machines.ATMOSPHERIC_HARVESTER,
-                ATMOSPHERIC_HARVESTER_CAPACITY,
-                32L,
-                25,
-                recipes,
-                Machines.ATMOSPHERIC_HARVESTER_TYPE);
+        pack.addAtmosphericHarvester(api);
         pack.addRecipeMachine(
                 api,
                 Machines.CHEMICAL_REACTOR,
@@ -111,14 +114,7 @@ public final class MachineBehaviors {
                 25,
                 recipes,
                 Machines.CHEMICAL_REACTOR_TYPE);
-        pack.addRecipeMachine(
-                api,
-                Machines.OXYGEN_FILLER,
-                OXYGEN_COLLECTOR_CAPACITY,
-                48L,
-                20,
-                recipes,
-                Machines.OXYGEN_FILLER_TYPE);
+        pack.addOxygenFiller(api, recipes);
 
         pack.addMenuMachine(
                 api,
@@ -152,6 +148,46 @@ public final class MachineBehaviors {
         pack.addGenerator(api, Machines.FUSION_REACTOR, "fusion_reactor", FUSION_REACTOR_CAPACITY, 1024L);
 
         return pack;
+    }
+
+    private void addAtmosphericHarvester(SlimefunApi api) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, ATMOSPHERIC_HARVESTER_CAPACITY);
+        api.energy().addNode(node);
+        MachineLocation demo = MachineLocation.of("galactifun:mars@2,64,0");
+        atmosphericHarvester =
+                new GalAtmosphericHarvesterLogic(node, demo, () -> api.menus().get(demo));
+        api.ticker().register(atmosphericHarvester);
+        behaviors.add(atmosphericHarvester);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.ATMOSPHERIC_HARVESTER)
+                                .energy(EnergyNodeType.CONSUMER, ATMOSPHERIC_HARVESTER_CAPACITY)
+                                .logic(
+                                        ctx ->
+                                                new GalAtmosphericHarvesterLogic(
+                                                        requireEnergy(ctx),
+                                                        ctx.location(),
+                                                        () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addOxygenFiller(SlimefunApi api, RecipeRegistry recipes) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, OXYGEN_COLLECTOR_CAPACITY);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        oxygenFiller = new GalOxygenFillerLogic(node, () -> api.menus().get(demo));
+        api.ticker().register(oxygenFiller);
+        behaviors.add(oxygenFiller);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.OXYGEN_FILLER)
+                                .energy(EnergyNodeType.CONSUMER, OXYGEN_COLLECTOR_CAPACITY)
+                                .logic(
+                                        ctx ->
+                                                new GalOxygenFillerLogic(
+                                                        requireEnergy(ctx),
+                                                        () -> api.menus().get(ctx.location())))
+                                .build());
     }
 
     private void addOxygenCollector(SlimefunApi api, RecipeRegistry recipes) {

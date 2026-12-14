@@ -30,8 +30,10 @@ public final class GalAtmosphereLogic {
             boolean breathed = suits.consumeOxygen(playerId, ticksSinceLastBreath);
             if (!breathed) {
                 suffocating = true;
-                damage += 2;
+                damage += Math.max(2, ticksSinceLastBreath / 10.0);
             }
+        } else if (!atmosphere.requiresOxygenTank() && atmosphere.oxygenPercent() >= 16.0) {
+            suits.setOxygen(playerId, 0);
         }
 
         for (var entry : atmosphere.effects().entrySet()) {
