@@ -9,6 +9,7 @@ import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Materials;
 import io.github.imazere.gastronomicon.items.GastroPerfectFoods;
 import io.github.imazere.gastronomicon.items.RemainingDishes;
+import io.github.imazere.gastronomicon.items.GastroUpstreamDoughCrafts;
 import io.github.imazere.gastronomicon.items.GastroUpstreamStationRecipes;
 import io.github.imazere.gastronomicon.items.Tools;
 import java.util.Set;
@@ -53,6 +54,7 @@ public final class GastroContent {
         Tools.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
         GastroUpstreamStationRecipes.register(api.recipes());
+        GastroUpstreamDoughCrafts.register(api.recipes());
         Foods.registerRecipes(api.recipes());
         RemainingDishes.registerRecipes(api.recipes());
         GastroPerfectFoods.registerRecipes(api.recipes(), perfectItems);

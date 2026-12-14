@@ -1,0 +1,34 @@
+[
+  {
+    "id": "dough_wheat",
+    "result": "dough",
+    "type": "gastronomicon:culinary_workbench",
+    "kind": "simple",
+    "ingredients": ["minecraft:potion", "slimefun:wheat_flour"],
+    "temperature": "LOW"
+  },
+  {
+    "id": "dough_barley",
+    "result": "dough",
+    "type": "gastronomicon:culinary_workbench",
+    "kind": "shaped_collection",
+    "ingredients": ["gastronomicon:barley_flour", "minecraft:potion"],
+    "temperature": "LOW"
+  },
+  {
+    "id": "dough_rye",
+    "result": "dough",
+    "type": "gastronomicon:culinary_workbench",
+    "kind": "shaped_collection",
+    "ingredients": ["gastronomicon:rye_flour", "minecraft:potion"],
+    "temperature": "LOW"
+  },
+  {
+    "id": "dough_sorghum",
+    "result": "dough",
+    "type": "gastronomicon:culinary_workbench",
+    "kind": "shaped_collection",
+    "ingredients": ["gastronomicon:sorghum_flour", "minecraft:potion"],
+    "temperature": "LOW"
+  }
+]

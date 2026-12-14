@@ -30,6 +30,19 @@ class GastroItemSetupParityTest {
     }
 
     @Test
+    void upstreamDoughCraftsMatchItemSetup() {
+        SlimefunApi api = registerCatalog();
+        GastroItemSetupFidelity.DoughAuditResult audit = GastroItemSetupFidelity.auditDoughCraftRoster(api.recipes());
+        assertEquals(4, audit.matches(), () -> "missing dough crafts: " + audit.mismatches());
+        assertEquals(0, audit.mismatches().size());
+        assertTrue(
+                api.recipes()
+                                .byResult(io.github.imazere.gastronomicon.items.Materials.DOUGH)
+                                .size()
+                        >= 4);
+    }
+
+    @Test
     void upstreamCraftRosterMatchesItemSetup() {
         SlimefunApi api = registerCatalog();
         GastroItemSetupFidelity.AuditResult audit = GastroItemSetupFidelity.auditCraftRoster(
