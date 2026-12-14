@@ -23,7 +23,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  * (https://github.com/Slimefun-Addon-Community/ElectricSpawners).
  *
  * <p>IDs mirror ELECTRIC_SPAWNER_&lt;MOB&gt; as lowercase paths. Recipes use IngredientCatalog
- * Exact ElectricSpawner craft: plutonium, motors, vanilla spawner, blistering_ingot_3, large capacitor.
+ * Exact ElectricSpawner craft: upstream 3×3 ECT — plutonium, motors, mob spawn egg (typed core), blistering_ingot_3, large capacitor.
  */
 public final class UpstreamSpawners {
     public static final int ITEM_COUNT = 27;
@@ -84,15 +84,18 @@ public final class UpstreamSpawners {
         SlimefunItemId motor = catalogId(catalog, "electric_motor");
         SlimefunItemId blistering = catalogId(catalog, "blistering_ingot_3");
         SlimefunItemId largeCap = catalogId(catalog, "large_capacitor");
-        RecipeIngredient spawner = RecipeIngredient.ofVanilla("minecraft:spawner");
 
-        for (SlimefunItemId itemId : ALL) {
+        for (String mob : SpawnerEntityIds.configMobs()) {
+            SlimefunItemId itemId = forMob(mob);
+            RecipeIngredient mobCore = RecipeIngredient.ofVanilla(SpawnerEntityIds.spawnEggItemId(mob));
             recipes.register(SlimefunRecipe.ofIngredients(
                     itemId,
                     RecipeType.ENHANCED_CRAFTING_TABLE,
+                    RecipeIngredient.EMPTY_SLOT,
                     RecipeIngredient.ofSlimefun(plutonium),
+                    RecipeIngredient.EMPTY_SLOT,
                     RecipeIngredient.ofSlimefun(motor),
-                    spawner,
+                    mobCore,
                     RecipeIngredient.ofSlimefun(motor),
                     RecipeIngredient.ofSlimefun(blistering),
                     RecipeIngredient.ofSlimefun(largeCap),
