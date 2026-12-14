@@ -70,8 +70,13 @@ public final class UpstreamBaseItems {
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 RecipeIngredient.ofSlimefun(carbonado),
                 RecipeIngredient.ofSlimefun(carbonado),
+                RecipeIngredient.EMPTY_SLOT,
                 RecipeIngredient.ofSlimefun(carbonado),
-                RecipeIngredient.ofSlimefun(carbonado)));
+                RecipeIngredient.ofSlimefun(carbonado),
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT));
 
         recipes.register(SlimefunRecipe.ofIngredients(
                 FRAMED_URANIUM,
@@ -89,9 +94,15 @@ public final class UpstreamBaseItems {
         recipes.register(SlimefunRecipe.ofIngredients(
                 FIRE_CAKE,
                 RecipeType.MAGIC_WORKBENCH,
+                RecipeIngredient.EMPTY_SLOT,
                 RecipeIngredient.ofSlimefun(tinyUranium),
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
                 RecipeIngredient.ofVanilla("minecraft:cake"),
-                RecipeIngredient.ofVanilla("minecraft:flint_and_steel")));
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofVanilla("minecraft:flint_and_steel"),
+                RecipeIngredient.EMPTY_SLOT));
 
         recipes.register(SlimefunRecipe.ofIngredients(
                 COMMAND_HUB,
@@ -164,8 +175,12 @@ public final class UpstreamBaseItems {
                 RecipeIngredient.ofSlimefun(solar2),
                 RecipeIngredient.ofSlimefun(solar2),
                 RecipeIngredient.ofSlimefun(solar2),
+                RecipeIngredient.EMPTY_SLOT,
                 RecipeIngredient.ofSlimefun(BOOSTED_CARBONADO),
-                RecipeIngredient.ofSlimefun(powerCrystal)));
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofSlimefun(powerCrystal),
+                RecipeIngredient.EMPTY_SLOT));
     }
 
     private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {

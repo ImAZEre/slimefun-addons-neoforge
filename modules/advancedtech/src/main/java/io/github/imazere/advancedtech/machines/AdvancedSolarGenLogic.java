@@ -101,12 +101,17 @@ public final class AdvancedSolarGenLogic implements TickingMachine {
         return 1;
     }
 
-    /** Upstream {@code isDaytime}: storm/thunder forces night; otherwise world clock ticks. */
+    /** Upstream {@code AdvancedSolarGenLib#isDaytime}: dusk band 12300–23850 is night. */
     private boolean isDaytime() {
         if (world.isRaining() || world.isThundering()) {
             return false;
         }
-        return world.dayTime().map(ticks -> ticks < 12_000L).orElse(true);
+        return world.dayTime().map(AdvancedSolarGenLogic::isDaytimeTick).orElse(true);
+    }
+
+    public static boolean isDaytimeTick(long time) {
+        long ticks = Math.floorMod(time, 24_000L);
+        return ticks < 12_300L || ticks > 23_850L;
     }
 
     static boolean isOverworld(String dimension) {
