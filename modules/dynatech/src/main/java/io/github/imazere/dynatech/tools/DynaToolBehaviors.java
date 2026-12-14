@@ -7,6 +7,7 @@ import io.github.imazere.dynatech.guide.DynaResearchGating;
 import io.github.imazere.dynatech.items.Tools;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.guide.GuideBookSession;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
@@ -18,6 +19,7 @@ public final class DynaToolBehaviors {
     public static final AtomicInteger STIMULATOR_USES = new AtomicInteger();
     public static final AtomicInteger PICNIC_USES = new AtomicInteger();
     public static final AtomicInteger BAND_USES = new AtomicInteger();
+    public static final AtomicInteger RECIPE_BOOK_USES = new AtomicInteger();
 
     private DynaToolBehaviors() {}
 
@@ -28,6 +30,7 @@ public final class DynaToolBehaviors {
         listeners.onItemUse(Tools.ELECTRICAL_STIMULATOR, DynaToolBehaviors::onStimulator);
         listeners.onItemUse(Tools.ANGEL_GEM, DynaToolBehaviors::onAngelGem);
         listeners.onItemUse(Tools.INVENTORY_FILTER, ctx -> true);
+        listeners.onItemUse(Tools.RECIPE_BOOK, ctx -> onRecipeBook(guide, ctx));
         listeners.onItemUse(Tools.PICNIC_BASKET, DynaToolBehaviors::onPicnic);
         listeners.onItemUse(Tools.SOUL_BOUND_PICNIC_BASKET, DynaToolBehaviors::onPicnic);
         listeners.onItemUse(Tools.DIMENSIONAL_HOME, ctx -> true);
@@ -56,6 +59,12 @@ public final class DynaToolBehaviors {
 
     private static boolean onBand(ItemUseContext ctx) {
         BAND_USES.incrementAndGet();
+        return true;
+    }
+
+    private static boolean onRecipeBook(GuideIndex guide, ItemUseContext ctx) {
+        RECIPE_BOOK_USES.incrementAndGet();
+        new GuideBookSession(ctx.playerId(), guide, guide.progress()).openHome();
         return true;
     }
 

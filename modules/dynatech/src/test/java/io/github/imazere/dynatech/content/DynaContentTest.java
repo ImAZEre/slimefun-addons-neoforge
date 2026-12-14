@@ -199,6 +199,18 @@ class DynaContentTest {
     }
 
     @Test
+    void recipeBookOpensGuideHome() {
+        SlimefunApi api = createApi();
+        registerBehaviors(api);
+        int before = DynaToolBehaviors.RECIPE_BOOK_USES.get();
+        UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        assertTrue(
+                api.listeners()
+                        .dispatchItemUse(ItemUseContext.inAir(Tools.RECIPE_BOOK, player, "tester", true)));
+        assertEquals(before + 1, DynaToolBehaviors.RECIPE_BOOK_USES.get());
+    }
+
+    @Test
     void toolBehaviorsIncrementOnUse() {
         SlimefunApi api = createApi();
         registerBehaviors(api);
