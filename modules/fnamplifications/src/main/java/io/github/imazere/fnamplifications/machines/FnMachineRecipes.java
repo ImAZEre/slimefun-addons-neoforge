@@ -57,43 +57,22 @@ public final class FnMachineRecipes {
     }
 
     public static List<FnMachineRecipe> compressorRecipes(IngredientCatalog catalog) {
-        SlimefunItemId aluminum = catalogId(catalog, "aluminum_ingot");
-        List<FnMachineRecipe> list = new ArrayList<>();
-        list.add(recipe(
-                RecipeIngredient.ofSlimefun(aluminum, 4),
-                LogicalItemStack.ofVanilla("minecraft:iron_block", 1)));
-        list.add(recipe(
-                RecipeIngredient.ofVanilla("minecraft:cobblestone", 4),
-                LogicalItemStack.ofVanilla("minecraft:stone", 1)));
-        return list;
+        return FnUpstreamProcessingRecipes.compressorRecipes(catalog);
     }
 
     public static List<FnMachineRecipe> condenserRecipes(IngredientCatalog catalog) {
-        SlimefunItemId goldDust = catalogId(catalog, "gold_dust");
-        return List.of(recipe(
-                RecipeIngredient.ofSlimefun(goldDust, 1),
-                LogicalItemStack.ofVanilla("minecraft:gold_ingot", 1)));
+        return FnUpstreamProcessingRecipes.condenserRecipes(catalog);
     }
 
-    public static List<FnMachineRecipe> recyclerRecipes() {
-        return List.of(
-                recipe(
-                        RecipeIngredient.ofSlimefun(UpstreamFnMaterials.FN_MACHINERY_MACHINE_PART, 1),
-                        LogicalItemStack.ofSlimefun(UpstreamFnMaterials.FN_METAL_SCRAPS, 2)),
-                recipe(
-                        RecipeIngredient.ofSlimefun(UpstreamFnMaterials.FN_MACHINERY_GEAR_PART, 1),
-                        LogicalItemStack.ofSlimefun(UpstreamFnMaterials.FN_METAL_SCRAPS, 1)));
+    public static List<FnMachineRecipe> recyclerRecipes(IngredientCatalog catalog) {
+        return FnUpstreamProcessingRecipes.recyclerRecipes(catalog);
     }
 
     public static List<FnMachineRecipe> transformerRecipes(IngredientCatalog catalog) {
-        SlimefunItemId copper = catalogId(catalog, "copper_ingot");
-        SlimefunItemId zinc = catalogId(catalog, "zinc_ingot");
-        return List.of(recipe(
-                RecipeIngredient.ofSlimefun(copper, 1),
-                LogicalItemStack.ofSlimefun(zinc, 1)));
+        return FnUpstreamProcessingRecipes.transformerRecipes(catalog);
     }
 
-    public static List<FnMachineRecipe> downgraderRecipes() {
+    public static List<FnMachineRecipe> downgraderRecipes(IngredientCatalog catalog) {
         List<FnMachineRecipe> list = new ArrayList<>();
         list.add(recipe(
                 RecipeIngredient.ofSlimefun(UpstreamFnMaterials.FN_MACHINERY_HIGHTECH_MACHINE_BLOCK, 1),
@@ -110,8 +89,10 @@ public final class FnMachineRecipes {
                     RecipeIngredient.ofSlimefun(part, 1),
                     LogicalItemStack.ofSlimefun(UpstreamFnMaterials.FN_METAL_SCRAPS, 1)));
         }
+        list.addAll(FnUpstreamProcessingRecipes.slimefunDowngraderRecipes(catalog));
         return list;
     }
+
 
     public static List<FnMachineRecipe> menuRecipesForType(RecipeRegistry recipes, RecipeType type) {
         List<FnMachineRecipe> list = new ArrayList<>();

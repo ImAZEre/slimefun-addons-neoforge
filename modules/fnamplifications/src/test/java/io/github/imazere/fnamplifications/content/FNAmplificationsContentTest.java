@@ -87,7 +87,7 @@ class FNAmplificationsContentTest {
         SlimefunApi api = SlimefunApi.createDefault();
         MachineBehaviors behaviors = FNAmplificationsContent.register(api, bridge());
 
-        GeneratorLogic gen = behaviors.generator("fal_generator");
+        GeneratorLogic gen = (GeneratorLogic) behaviors.generator("fal_generator");
         long before = gen.energy().stored();
         assertTrue(api.ticker().runTick() >= 1);
         assertTrue(gen.energy().stored() > before);
