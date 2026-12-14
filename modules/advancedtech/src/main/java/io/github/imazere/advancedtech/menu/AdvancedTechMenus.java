@@ -33,13 +33,12 @@ public final class AdvancedTechMenus {
                         .outputSlots(14, 15, 16)
                         .build());
 
-        // Upstream command_hub openGUI — 9-slot "Active Devices" status panel.
-        // OUTPUT so CommandHubLogic can write status stacks (DECORATION forbids BlockMenu#set).
+        // Upstream command_hub openGUI — 9-slot "Active Devices" click-locked status panel.
         BlockMenuPreset.Builder hub = BlockMenuPreset.builder(UpstreamBaseItems.COMMAND_HUB)
                 .title("Active Devices")
                 .rows(1);
         for (int i = 0; i < 9; i++) {
-            hub.slot(i, MenuSlotRole.OUTPUT);
+            hub.slot(i, MenuSlotRole.STATUS);
         }
         menus.registerPreset(hub.build());
 

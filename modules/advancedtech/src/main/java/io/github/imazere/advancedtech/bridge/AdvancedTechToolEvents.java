@@ -15,6 +15,7 @@ import io.github.imazere.advancedtech.AdvancedTech;
 import io.github.imazere.advancedtech.tools.HandheldDiggerLogic;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
+import io.github.imazere.slimefun.bridge.world.SlimefunBlockBreakHooks;
 
 /**
  * World FX for handheld diggers — breaks the upstream area around the origin block.
@@ -48,10 +49,9 @@ public final class AdvancedTechToolEvents {
             for (HandheldDiggerLogic.Offset offset : HandheldDiggerLogic.offsets(id.get())) {
                 BlockPos at = origin.offset(offset.dx(), offset.dy(), offset.dz());
                 BlockState state = serverLevel.getBlockState(at);
-                if (state.isAir() || state.getDestroySpeed(serverLevel, at) < 0) {
+                if (!SlimefunBlockBreakHooks.tryBreakArea(serverLevel, at, player)) {
                     continue;
                 }
-                serverLevel.destroyBlock(at, true, player);
                 // Upstream ExplosiveTool* damages the tool once per broken block when enabled.
                 if (!stack.isEmpty()) {
                     stack.hurtAndBreak(1, serverLevel, player instanceof net.minecraft.server.level.ServerPlayer sp
