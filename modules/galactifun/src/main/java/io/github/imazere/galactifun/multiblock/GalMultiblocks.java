@@ -2,16 +2,21 @@ package io.github.imazere.galactifun.multiblock;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+import io.github.imazere.galactifun.GalactifunRuntime;
 import io.github.imazere.galactifun.items.Machines;
+import io.github.imazere.galactifun.items.RocketsAndSuits;
+import io.github.imazere.galactifun.tools.GalToolBehaviors;
+import io.github.imazere.galactifun.travel.GalRocketLaunch;
+import io.github.imazere.galactifun.travel.GalRocketProfile;
+import io.github.imazere.galactifun.universe.GalPlanet;
+import io.github.imazere.galactifun.universe.GalUniverse;
 import io.github.imazere.slimefun.api.multiblock.MultiblockDefinition;
 import io.github.imazere.slimefun.api.multiblock.MultiblockInteraction;
 import io.github.imazere.slimefun.api.multiblock.MultiblockPattern;
 import io.github.imazere.slimefun.api.multiblock.MultiblockRegistry;
 import io.github.imazere.slimefun.api.multiblock.StructureBlockMatcher;
 
-/**
- * Launch pad + stargate shells (structure parity; dimension travel uses logical interaction counters).
- */
+/** Launch pad rocket travel + stargate activation (world teleport bridged in {@code GalTravelGameEvents}). */
 public final class GalMultiblocks {
     public static final AtomicInteger LAUNCH_PAD_ACTIVATIONS = new AtomicInteger();
     public static final AtomicInteger STARGATE_TRAVELS = new AtomicInteger();
@@ -43,7 +48,30 @@ public final class GalMultiblocks {
 
     private static boolean onLaunchPad(MultiblockInteraction interaction) {
         LAUNCH_PAD_ACTIVATIONS.incrementAndGet();
-        return true;
+        GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
+        if (runtime == null) {
+            return true;
+        }
+        return interaction
+                .heldItemId()
+                .flatMap(
+                        rocket ->
+                                GalRocketProfile.forRocket(rocket).map(
+                                        profile -> {
+                                            GalPlanet origin = GalUniverse.EARTH;
+                                            GalRocketLaunch launch =
+                                                    runtime.rocketLaunch()
+                                                            .planLaunch(
+                                                                    interaction.playerId(),
+                                                                    origin,
+                                                                    rocket,
+                                                                    java.util.Optional.empty());
+                                            if (launch.success()) {
+                                                GalToolBehaviors.ROCKET_LAUNCHES.incrementAndGet();
+                                            }
+                                            return launch.success();
+                                        }))
+                .orElse(true);
     }
 
     private static void registerStargate(MultiblockRegistry multiblocks) {

@@ -1,0 +1,133 @@
+package io.github.imazere.galactifun.bridge;
+
+import java.util.Optional;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+
+import io.github.imazere.galactifun.Galactifun;
+import io.github.imazere.galactifun.GalactifunRuntime;
+import io.github.imazere.galactifun.items.Machines;
+import io.github.imazere.galactifun.travel.GalRocketLaunch;
+import io.github.imazere.galactifun.travel.GalRocketLaunchService;
+import io.github.imazere.galactifun.travel.GalRocketProfile;
+import io.github.imazere.galactifun.universe.GalPlanet;
+import io.github.imazere.slimefun.Slimefun;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.multiblock.MatchedMultiblock;
+import io.github.imazere.slimefun.api.multiblock.MultiblockInteraction;
+import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
+import io.github.imazere.slimefun.bridge.multiblock.LevelStructureWorldView;
+
+@EventBusSubscriber(modid = Galactifun.MOD_ID)
+public final class GalTravelGameEvents {
+    private GalTravelGameEvents() {}
+
+    @SubscribeEvent
+    public static void onPlanetSelect(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
+        if (runtime == null) {
+            return;
+        }
+        BlockPos pos = event.getPos();
+        LevelStructureWorldView view = new LevelStructureWorldView(event.getLevel());
+        Optional<String> blockId = view.blockIdAt(pos.getX(), pos.getY(), pos.getZ());
+        if (blockId.isEmpty()) {
+            return;
+        }
+        String id = blockId.get();
+        if (!Machines.PLANETARY_ANALYZER.path().equals(id) && !Machines.OBSERVATORY.path().equals(id)) {
+            return;
+        }
+        runtime.travel().cycleDestination(player.getUUID());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onLaunchPad(PlayerInteractEvent.RightClickBlock event) {
+        Level level = event.getLevel();
+        if (level.isClientSide() || event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
+        if (runtime == null) {
+            return;
+        }
+        BlockPos pos = event.getPos();
+        LevelStructureWorldView view = new LevelStructureWorldView(level);
+        Optional<String> triggerId = view.blockIdAt(pos.getX(), pos.getY(), pos.getZ());
+        if (triggerId.isEmpty()) {
+            return;
+        }
+        Optional<MatchedMultiblock> matched =
+                Slimefun.api()
+                        .multiblocks()
+                        .matchAt(view, pos.getX(), pos.getY(), pos.getZ(), triggerId.get());
+        if (matched.isEmpty() || !Machines.LAUNCH_PAD_CORE.equals(matched.get().definition().id())) {
+            return;
+        }
+        ItemStack held = event.getItemStack();
+        Optional<SlimefunItemId> rocketId = LogicalItemStackBridge.fromItemStack(held).slimefunId();
+        if (rocketId.isEmpty() || GalRocketProfile.forRocket(rocketId.get()).isEmpty()) {
+            MultiblockInteraction interaction =
+                    new MultiblockInteraction(matched.get(), player.getUUID(), player.getScoreboardName(), true);
+            matched.get().definition().handler().onInteract(interaction);
+            return;
+        }
+        GalRocketLaunchService launches = runtime.rocketLaunch();
+        GalPlanet origin =
+                launches.planetForDimension(player.level().dimension().identifier().toString());
+        GalRocketLaunch launch = launches.planLaunch(player.getUUID(), origin, rocketId.get(), Optional.empty());
+        if (!launch.success()) {
+            return;
+        }
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return;
+        }
+        ServerLevel targetLevel = server.getLevel(launch.destination().dimension());
+        if (targetLevel == null) {
+            return;
+        }
+        player.teleportTo(
+                targetLevel,
+                0.5,
+                Math.max(targetLevel.getMinY() + 80, 100),
+                0.5,
+                java.util.Set.of(),
+                player.getYRot(),
+                player.getXRot(),
+                false);
+        if (!held.isEmpty()) {
+            held.shrink(1);
+        }
+        ItemStack landed =
+                LogicalItemStackBridge.toItemStack(
+                        io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofSlimefun(rocketId.get(), 1));
+        if (!landed.isEmpty() && !player.getInventory().add(landed)) {
+            net.minecraft.world.entity.item.ItemEntity drop =
+                    new net.minecraft.world.entity.item.ItemEntity(
+                            targetLevel, player.getX(), player.getY(), player.getZ(), landed);
+            targetLevel.addFreshEntity(drop);
+        }
+        runtime.rocketFuel().setFuel(player.getUUID(), launch.fuelRemaining());
+        event.setCanceled(true);
+    }
+}
