@@ -9,9 +9,9 @@ import java.util.Set;
 import io.github.imazere.dynatech.bridge.DynaGameplayHooks;
 import io.github.imazere.dynatech.bridge.DynaPortableFluidEvents;
 import io.github.imazere.dynatech.bridge.DynaScoopGameEvents;
+import io.github.imazere.dynatech.bridge.DynaTesseractBinderGameEvents;
 import io.github.imazere.dynatech.bridge.DynaToolGameEvents;
 import io.github.imazere.dynatech.fluid.DynaFluidWiring;
-import io.github.imazere.dynatech.items.Tools;
 import io.github.imazere.dynatech.multiblock.WitherGolemMultiblock;
 import io.github.imazere.dynatech.tools.DynaToolBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -72,7 +72,7 @@ final class DynaMechanicsAudit {
             case "inventory_filter", "recipe_book", "dimensional_home", "auto_input_upgrade",
                     "auto_output_upgrade" ->
                     logicalToolDepth();
-            case "tesseract_binder" -> Depth.PARTIAL;
+            case "tesseract_binder" -> bridgeClassDepth(DynaTesseractBinderGameEvents.class);
             default -> Depth.MISSING;
         };
     }
@@ -93,7 +93,8 @@ final class DynaMechanicsAudit {
                 || bridge == DynaScoopGameEvents.class
                 || bridge == DynaPortableFluidEvents.class
                 || bridge == WitherGolemMultiblock.class
-                || bridge == DynaFluidWiring.class) {
+                || bridge == DynaFluidWiring.class
+                || bridge == DynaTesseractBinderGameEvents.class) {
             return Depth.FULL;
         }
         return Depth.PARTIAL;
@@ -115,6 +116,6 @@ final class DynaMechanicsAudit {
     }
 
     static Set<SlimefunItemId> counterOnlyWithoutNeoForge() {
-        return Set.of(Tools.TESSERACT_BINDER);
+        return Set.of();
     }
 }
