@@ -31,7 +31,7 @@ public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, FnMenuMachineLogic> menuMachines = new LinkedHashMap<>();
     private final Map<String, ProcessingConsumerLogic> processors = new LinkedHashMap<>();
-    private final Map<String, ElectricConsumerLogic> workers = new LinkedHashMap<>();
+    private final Map<String, FnBlockWorkerLogic> workers = new LinkedHashMap<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
     private final Map<String, FnMaterialGeneratorLogic> materialGenerators = new LinkedHashMap<>();
     private int nextPrototypeX;
@@ -44,7 +44,7 @@ public final class MachineBehaviors {
         return processors.get(key);
     }
 
-    public ElectricConsumerLogic worker(String key) {
+    public FnBlockWorkerLogic worker(String key) {
         return workers.get(key);
     }
 
@@ -91,7 +91,7 @@ public final class MachineBehaviors {
         if (proc != null) {
             return null;
         }
-        return workers.get(name);
+        return null;
     }
 
     /** @deprecated use {@link #generator(String)} */
@@ -356,7 +356,7 @@ public final class MachineBehaviors {
             int ticksPerCycle) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        ElectricConsumerLogic logic = new ElectricConsumerLogic(key, node, energyPerTick, ticksPerCycle);
+        FnBlockWorkerLogic logic = new FnBlockWorkerLogic(key, node, energyPerTick, ticksPerCycle, id);
         api.ticker().register(logic);
         workers.put(key, logic);
         behaviors.add(logic);
@@ -367,7 +367,12 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
-                                .logic(ctx -> new ElectricConsumerLogic(key, requireEnergy(ctx), ept, tpc))
+                                .logic(ctx -> {
+                                    FnBlockWorkerLogic placed =
+                                            new FnBlockWorkerLogic(key, requireEnergy(ctx), ept, tpc, id);
+                                    placed.bind(ctx.location());
+                                    return placed;
+                                })
                                 .build());
     }
 
