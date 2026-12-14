@@ -152,7 +152,7 @@ public final class UpstreamFnDeepen {
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_DISARM, "Fn Gem Disarm"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_DISARMOR, "Fn Gem Disarmor"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_DISRUPTED, "Fn Gem Disrupted"));
-        bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_DOWNGRADER, "Fn Gem Downgrader"));
+        bridge.registerBoundMachine(items, new SlimefunItem(FN_GEM_DOWNGRADER, "Fn Gem Downgrader"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_DOWNGRADE_DISPLAY_ITEM, "Fn Gem Downgrade Display Item"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_FINE_JASPER_CRAFTING, "Fn Gem Fine Jasper Crafting"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_FLAWLESS_UNBIND, "Fn Gem Flawless Unbind"));
@@ -174,7 +174,7 @@ public final class UpstreamFnDeepen {
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_THORN_AWAY, "Fn Gem Thorn Away"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_THUNDER, "Fn Gem Thunder"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_TRI_SWORD, "Fn Gem Tri Sword"));
-        bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_UPGRADER, "Fn Gem Upgrader"));
+        bridge.registerBoundMachine(items, new SlimefunItem(FN_GEM_UPGRADER, "Fn Gem Upgrader"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_GEM_UPGRADES_DISPLAY_ITEM, "Fn Gem Upgrades Display Item"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_MAGICAL_ITEMS_AGILITY_RUNE, "Fn Magical Items Agility Rune"));
         bridge.registerBoundItem(items, new SlimefunItem(FN_MAGICAL_ITEMS_CLOUD_RUNE, "Fn Magical Items Cloud Rune"));

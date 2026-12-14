@@ -51,7 +51,9 @@ class FNAmplificationsContentTest {
         assertTrue(api.ticker().size() >= 60);
         assertEquals(api.ticker().size(), api.energy().nodeCount());
         assertEquals(api.ticker().size(), behaviors.behaviors().size());
-        assertTrue(behaviors.menuMachineCount() >= 19);
+        assertTrue(behaviors.menuMachineCount() >= 21);
+        assertNotNull(behaviors.menuMachine(UpstreamFnDeepen.FN_GEM_UPGRADER.path()));
+        assertNotNull(behaviors.menuMachine(UpstreamFnDeepen.FN_GEM_DOWNGRADER.path()));
         assertTrue(behaviors.processorCount() >= 4);
         assertTrue(behaviors.generatorCount() >= 21);
         assertTrue(behaviors.materialGeneratorCount() >= 21);
