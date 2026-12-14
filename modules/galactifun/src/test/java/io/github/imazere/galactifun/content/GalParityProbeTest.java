@@ -1,7 +1,8 @@
 package io.github.imazere.galactifun.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class GalParityProbeTest {
     @Test
-    void recipesMatchAndFillableIdsAreObtainableExceptPr3MunpowderTree() {
+    void recipesMatchAndFillableIdsAreObtainable() {
         SlimefunApi api = SlimefunApi.createDefault();
         int core = api.recipes().size();
         GalactifunContent.register(api, bridge());
@@ -35,17 +36,16 @@ class GalParityProbeTest {
                 () -> "PARTIAL=" + result.partial() + " " + result.summary());
         assertEquals(
                 0,
-                result.unobtainableExcludingPr3().size(),
+                result.missing(),
                 () ->
-                        "fillable MISSING (excluding PR3 munpowder tree): "
-                                + result.unobtainableExcludingPr3()
-                                + " allUnobtainable="
+                        "fillable MISSING: "
                                 + result.unobtainable()
                                 + " "
                                 + result.summary());
-        assertTrue(
-                GalParityProbe.PR3_MUNPOWDER_TREE.containsAll(result.unobtainable()),
-                () -> "unexpected unobtainable outside PR3 tree: " + result.unobtainable());
+        assertEquals(
+                List.of(),
+                result.unobtainable(),
+                () -> "unobtainable=" + result.unobtainable() + " " + result.summary());
     }
 
     private static MinecraftItemBridge bridge() {

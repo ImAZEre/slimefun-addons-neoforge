@@ -15,22 +15,6 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 
 /** BFS survival reachability for galactifun recipes. */
 public final class GalRecipeReachability {
-    private static final Set<String> VANILLA_STARTERS =
-            Set.of(
-                    "minecraft:redstone_block",
-                    "minecraft:diamond_block",
-                    "minecraft:lapis_block",
-                    "minecraft:glowstone",
-                    "minecraft:creeper_head",
-                    "minecraft:iron_block",
-                    "minecraft:obsidian",
-                    "minecraft:ender_pearl",
-                    "minecraft:lava_bucket",
-                    "minecraft:iron_trapdoor",
-                    "minecraft:prismarine_crystals",
-                    "minecraft:sticky_piston",
-                    "minecraft:observer");
-
     private GalRecipeReachability() {}
 
     public static ReachabilityResult analyze(SlimefunApi api, Set<SlimefunItemId> seeds) {
@@ -65,16 +49,30 @@ public final class GalRecipeReachability {
             }
             offered.add(stack);
         }
+        return recipeMatches(recipe, offered);
+    }
+
+    static boolean recipeMatches(SlimefunRecipe recipe, List<LogicalItemStack> offered) {
+        if (recipe.ingredients().size() == 9) {
+            return RecipeMatcher.matchesShaped(recipe, offered);
+        }
         return RecipeMatcher.matchesShapeless(recipe, offered);
     }
 
-    private static LogicalItemStack stackForIngredient(RecipeIngredient ingredient, Set<SlimefunItemId> reachable) {
+    static LogicalItemStack stackForIngredient(RecipeIngredient ingredient, Set<SlimefunItemId> reachable) {
+        if (ingredient.isEmptySlot()) {
+            return LogicalItemStack.EMPTY;
+        }
         var slimefun = ingredient.slimefunId();
-        if (slimefun.isPresent() && reachable.contains(slimefun.get())) {
-            return LogicalItemStack.ofSlimefun(slimefun.get(), ingredient.count());
+        if (slimefun.isPresent()) {
+            SlimefunItemId id = slimefun.get();
+            if ("minecraft".equals(id.namespace()) || "slimefun".equals(id.namespace()) || reachable.contains(id)) {
+                return LogicalItemStack.ofSlimefun(id, ingredient.count());
+            }
+            return null;
         }
         var vanilla = ingredient.vanillaItemId();
-        if (vanilla.isPresent() && VANILLA_STARTERS.contains(vanilla.get())) {
+        if (vanilla.isPresent()) {
             return LogicalItemStack.ofVanilla(vanilla.get(), ingredient.count());
         }
         return null;

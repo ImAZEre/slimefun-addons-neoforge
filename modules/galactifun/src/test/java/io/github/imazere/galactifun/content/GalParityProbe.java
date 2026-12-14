@@ -14,6 +14,7 @@ import io.github.imazere.galactifun.items.RocketsAndSuits;
 import io.github.imazere.galactifun.machines.GalMachineRecipe;
 import io.github.imazere.galactifun.machines.GalMachineRecipes;
 import io.github.imazere.galactifun.universe.GalPlanetGases;
+import io.github.imazere.galactifun.world.GalAlienCatalog;
 import io.github.imazere.galactifun.world.GalWorldMaterialMappings;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
@@ -101,6 +102,7 @@ public final class GalParityProbe {
 
         Set<SlimefunItemId> have = new LinkedHashSet<>();
         seedWorldSources(have);
+        have.addAll(GalAlienCatalog.survivalDropIds());
         have.add(Relics.BROKEN_SOLAR_PANEL_RELIC);
         have.add(Relics.FALLEN_SATELLITE_RELIC);
 

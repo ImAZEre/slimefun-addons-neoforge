@@ -10,10 +10,8 @@ import io.github.imazere.galactifun.Galactifun;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
-import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
-import io.github.imazere.slimefun.api.recipe.RecipeMatcher;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -87,39 +85,35 @@ public final class GalParityAnalyzer {
         }
         List<LogicalItemStack> offered = new ArrayList<>();
         for (RecipeIngredient ingredient : recipe.ingredients()) {
-            LogicalItemStack stack = stackFor(ingredient, materialPool);
+            LogicalItemStack stack = GalRecipeReachability.stackForIngredient(ingredient, materialPool);
             if (stack == null) {
                 return false;
             }
             offered.add(stack);
         }
-        return RecipeMatcher.matchesShapeless(recipe, offered);
+        return GalRecipeReachability.recipeMatches(recipe, offered);
     }
 
     private static boolean ingredientsReachable(SlimefunRecipe recipe, Set<SlimefunItemId> pool) {
         for (RecipeIngredient ingredient : recipe.ingredients()) {
-            if (ingredient.slimefunId().filter(pool::contains).isEmpty()
-                    && ingredient.vanillaItemId().isEmpty()) {
+            if (ingredient.isEmptySlot()) {
+                continue;
+            }
+            if (ingredient.vanillaItemId().isPresent()) {
+                continue;
+            }
+            Optional<SlimefunItemId> id = ingredient.slimefunId();
+            if (id.isEmpty()) {
                 return false;
             }
-            if (ingredient.slimefunId().isPresent() && !pool.contains(ingredient.slimefunId().get())) {
+            if ("minecraft".equals(id.get().namespace()) || "slimefun".equals(id.get().namespace())) {
+                continue;
+            }
+            if (!pool.contains(id.get())) {
                 return false;
             }
         }
         return true;
-    }
-
-    private static LogicalItemStack stackFor(RecipeIngredient ingredient, Set<SlimefunItemId> pool) {
-        return ingredient
-                .slimefunId()
-                .filter(pool::contains)
-                .map(id -> LogicalItemStack.ofSlimefun(id, ingredient.count()))
-                .orElseGet(
-                        () ->
-                                ingredient
-                                        .vanillaItemId()
-                                        .map(v -> LogicalItemStack.ofVanilla(v, ingredient.count()))
-                                        .orElse(null));
     }
 
     public record ParitySnapshot(
