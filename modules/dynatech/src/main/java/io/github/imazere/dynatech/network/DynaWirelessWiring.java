@@ -183,6 +183,19 @@ public final class DynaWirelessWiring {
                 network, energyChannel.id(), directed(energyPoint.id(), energyBank.id(), amount));
     }
 
+    /** Pushes caller-owned units into the wireless charger endpoint buffer. */
+    public long depositCharger(long amount) {
+        if (amount <= 0) {
+            return 0L;
+        }
+        return buffer(charger.id()).addAndGet(amount);
+    }
+
+    /** Attempts an energy-point → energy-bank pull (used by {@link io.github.imazere.dynatech.machines.WirelessTickLogic}). */
+    public long distributeEnergyTick(long amount) {
+        return transferEnergy(amount);
+    }
+
     /** Moves caller-owned item units across the item channel (input → output). */
     public long transferItems(long amount) {
         buffer(itemInput.id()).addAndGet(amount);

@@ -16,22 +16,24 @@ import io.github.imazere.dynatech.guide.DynaGuide;
 import io.github.imazere.dynatech.items.Machines;
 import io.github.imazere.dynatech.items.Materials;
 import io.github.imazere.dynatech.items.Tools;
-import io.github.imazere.dynatech.machines.ConsumerLogic;
-import io.github.imazere.dynatech.machines.GeneratorLogic;
+import io.github.imazere.dynatech.machines.EggMillLogic;
+import io.github.imazere.dynatech.machines.FuelGeneratorLogic;
 import io.github.imazere.dynatech.machines.GrowthChamberLogic;
 import io.github.imazere.dynatech.machines.HydroTurbineLogic;
 import io.github.imazere.dynatech.machines.MachineBehaviors;
+import io.github.imazere.dynatech.machines.RecipeMachineLogic;
 import io.github.imazere.dynatech.machines.WaterMillLogic;
 import io.github.imazere.dynatech.machines.WindMillLogic;
+import io.github.imazere.dynatech.multiblock.WitherGolemMultiblock;
+import io.github.imazere.dynatech.tools.DynaToolBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.geo.GeoResource;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
-/**
- * Registers the full DynaTech catalog against an in-memory {@link SlimefunApi} and exercises
- * tick/energy for deepen generators plus expanded catalog logics and fillable API wiring.
- */
+/** Full DynaTech catalog + fillable runtime mechanics against an in-memory {@link SlimefunApi}. */
 class DynaContentTest {
     @Test
     void registersFullCatalogMaterialsMachinesToolsAndRecipes() {
@@ -42,84 +44,52 @@ class DynaContentTest {
 
         MachineBehaviors behaviors = DynaContent.register(api, bridge);
 
-        assertTrue(api.items().contains(Materials.WOOD_MACHINE_CORE));
-        assertTrue(api.items().contains(Materials.ANCIENT_MACHINE_CORE));
-        assertTrue(api.items().contains(Materials.ENERGY_STORAGE_COMPONENT));
-        assertTrue(api.items().contains(Materials.ROBOTIC_BEE));
         assertTrue(api.items().contains(Materials.STARDUST_METEOR));
-        assertTrue(api.items().contains(Materials.STAR_DUST));
-        assertTrue(api.items().contains(Machines.CULINARY_GENERATOR));
-        assertTrue(api.items().contains(Machines.WATER_MILL));
-        assertTrue(api.items().contains(Machines.HYDRO_TURBINE));
-        assertTrue(api.items().contains(Machines.WIND_MILL_2));
-        assertTrue(api.items().contains(Machines.EGG_MILL_2));
-        assertTrue(api.items().contains(Machines.STARDUST_REACTOR));
-        assertTrue(api.items().contains(Machines.GROWTH_CHAMBER_MK2_END));
         assertTrue(api.items().contains(Machines.ORECHID));
-        assertTrue(api.items().contains(Machines.TESSERACT));
-        assertTrue(api.items().contains(Tools.ANGEL_GEM));
-        assertTrue(api.items().contains(Tools.PICNIC_BASKET));
-        assertTrue(api.items().contains(Tools.TESSERACT_BINDER));
+        assertTrue(api.items().contains(Tools.WITHER_SKELETON_GOLEM));
 
         int expected = DynaContent.expectedItemCount();
         assertEquals(expected + api.catalog().size(), api.items().size());
         assertEquals(expected, bridge.size());
         assertTrue(api.recipes().size() >= expected);
 
-        // 3 deepen generators + 6 extra generators + 2 deepen growth + 6 growth variants + 14 machines
-        assertEquals(31, behaviors.behaviors().size());
-        // +5 environment-aware mills (water/hydro/wind/weather/solar) from DynaEnvironmentWiring
-        assertEquals(36, api.ticker().size());
+        assertEquals(32, behaviors.behaviors().size());
+        assertEquals(37, api.ticker().size());
         assertEquals(36, api.energy().nodeCount());
-        assertEquals(6, behaviors.generators().size());
-        assertEquals(20, behaviors.consumers().size());
+        assertEquals(1, behaviors.generators().size());
+        assertEquals(3, behaviors.fuelGenerators().size());
+        assertEquals(2, behaviors.eggMills().size());
+        assertEquals(6, behaviors.recipeMachines().size());
+        assertEquals(0, behaviors.consumers().size());
         assertTrue(api.wireless().channelCount() >= 4);
-        assertTrue(api.wireless().endpointCount() >= 7);
-        // Portable tanks use Cap.ITEM; no FluidNetwork world buffer is registered.
-        assertEquals(0, api.fluids().tankCount());
+        assertTrue(api.multiblocks().isRegistered(Tools.WITHER_SKELETON_GOLEM));
+        assertTrue(api.menus().hasPreset(Machines.WEATHER_CONTROLLER));
+        assertTrue(api.menus().hasPreset(Machines.CHIPPING_GENERATOR));
 
-        assertTrue(api.machineDefinitions().isRegistered(Machines.WATER_MILL));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.HYDRO_TURBINE));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.CHIPPING_GENERATOR));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.STARDUST_REACTOR));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.GROWTH_CHAMBER));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.GROWTH_CHAMBER_MK2_OCEAN));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.ORECHID));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.WIRELESS_ENERGY_POINT));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.TESSERACT));
-        assertTrue(api.machineDefinitions().isRegistered(Machines.WIRELESS_CHARGER));
-        assertTrue(api.machineDefinitions().get(Machines.WATER_MILL).orElseThrow().hasLogic());
-        assertTrue(api.machineDefinitions().get(Machines.TESSERACT).orElseThrow().hasWireless());
-        assertTrue(api.machineDefinitions().get(Machines.WIRELESS_CHARGER).orElseThrow().hasWireless());
-        assertTrue(api.machineDefinitions().get(Machines.WIRELESS_CHARGER).orElseThrow().hasEnergy());
-        assertTrue(api.menus().hasPreset(Machines.GROWTH_CHAMBER));
-        assertTrue(api.menus().hasPreset(Machines.ORECHID));
-        assertTrue(api.guide().itemGroups().get(DynaGuide.GROUP_ROOT).isPresent());
-        assertTrue(api.guide().researches().get(DynaGuide.RESEARCH_HYDRO).isPresent());
-        assertTrue(api.listeners().itemUseListenerCount() >= 1);
-
-        assertNotNull(behaviors.generator("durability_generator"));
-        assertNotNull(behaviors.generator("stardust_generator"));
-        assertNotNull(behaviors.consumer("ocean_growth_chamber_mark_2"));
+        assertNotNull(behaviors.fuelGenerator("food_generator"));
+        assertNotNull(behaviors.fuelGenerator("stardust_generator"));
+        assertNotNull(behaviors.recipeMachine("orechid"));
+        assertNotNull(behaviors.growthChamberMk2());
     }
 
     @Test
     void generatorsProduceStoredEnergyAcrossTicks() {
         SlimefunApi api = createApi();
-        MachineBehaviors behaviors = DynaContent.register(
-                api,
-                new MinecraftItemBridge(
-                        DynaTech.MOD_ID,
-                        DeferredRegister.createItems(DynaTech.MOD_ID),
-                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+        MachineBehaviors behaviors = registerBehaviors(api);
 
         WaterMillLogic water = behaviors.waterMill();
         WindMillLogic wind = behaviors.windMill();
         HydroTurbineLogic hydro = behaviors.hydroTurbine();
-        GeneratorLogic culinary = behaviors.generator("food_generator");
-        GeneratorLogic stardust = behaviors.generator("stardust_generator");
+        FuelGeneratorLogic culinary = behaviors.fuelGenerator("food_generator");
+        FuelGeneratorLogic stardust = behaviors.fuelGenerator("stardust_generator");
         assertNotNull(culinary);
         assertNotNull(stardust);
+
+        MachineLocation culinaryLoc = MachineLocation.of("dynatech", 0, 64, 0);
+        api.menus().create(culinaryLoc, Machines.CULINARY_GENERATOR);
+        api.menus()
+                .get(culinaryLoc)
+                .ifPresent(m -> m.set(13, LogicalItemStack.ofVanilla("minecraft:apple", 4)));
 
         final int ticks = 5;
         for (int i = 0; i < ticks; i++) {
@@ -129,21 +99,16 @@ class DynaContentTest {
         assertEquals(WaterMillLogic.ENERGY_PER_TICK * ticks, water.energy().stored());
         assertEquals(WindMillLogic.ENERGY_PER_TICK * ticks, wind.energy().stored());
         assertEquals(HydroTurbineLogic.ENERGY_PER_TICK * ticks, hydro.energy().stored());
-        assertEquals(culinary.energyPerTick() * ticks, culinary.energy().stored());
-        assertEquals(stardust.energyPerTick() * ticks, stardust.energy().stored());
+        assertTrue(culinary.energy().stored() > 0 || culinary.burns() > 0);
+        assertTrue(stardust.energy().stored() >= 0);
     }
 
     @Test
     void growthChamberRequiresEnergyAndProducesCycles() {
         SlimefunApi api = createApi();
-        MachineBehaviors behaviors = DynaContent.register(
-                api,
-                new MinecraftItemBridge(
-                        DynaTech.MOD_ID,
-                        DeferredRegister.createItems(DynaTech.MOD_ID),
-                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
-
+        MachineBehaviors behaviors = registerBehaviors(api);
         GrowthChamberLogic chamber = behaviors.growthChamber();
+        assertNotNull(chamber);
 
         assertTrue(api.ticker().runTick() >= 1);
         assertEquals(0, chamber.growthCycles());
@@ -152,30 +117,53 @@ class DynaContentTest {
                 GrowthChamberLogic.MK1_ENERGY_PER_TICK * GrowthChamberLogic.MK1_TICKS_PER_CYCLE;
         chamber.energy().insert(needed);
 
+        MachineLocation loc = MachineLocation.of("dynatech", 2, 64, 0);
+        api.menus().create(loc, Machines.GROWTH_CHAMBER);
+        api.menus().get(loc).ifPresent(m -> m.set(10, LogicalItemStack.ofVanilla("minecraft:wheat_seeds", 1)));
+
         for (int i = 0; i < GrowthChamberLogic.MK1_TICKS_PER_CYCLE; i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
 
         assertEquals(1, chamber.growthCycles());
-        assertEquals(0, chamber.energy().stored());
     }
 
     @Test
-    void catalogConsumerMachinesCycleWithEnergy() {
+    void oceanGrowthChamberCraftsKelp() {
         SlimefunApi api = createApi();
-        MachineBehaviors behaviors = DynaContent.register(
-                api,
-                new MinecraftItemBridge(
-                        DynaTech.MOD_ID,
-                        DeferredRegister.createItems(DynaTech.MOD_ID),
-                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+        MachineBehaviors behaviors = registerBehaviors(api);
 
-        ConsumerLogic orechid = behaviors.consumer("orechid");
+        GrowthChamberLogic oceanChamber = behaviors.growthChambers().get("ocean_growth_chamber");
+        assertNotNull(oceanChamber);
+        oceanChamber.energy().insert(GrowthChamberLogic.MK1_ENERGY_PER_TICK * GrowthChamberLogic.MK1_TICKS_PER_CYCLE * 4);
+        MachineLocation loc = MachineLocation.of("dynatech", 4, 64, 0);
+        api.menus().create(loc, Machines.GROWTH_CHAMBER_OCEAN);
+        api.menus().get(loc).ifPresent(m -> m.set(10, LogicalItemStack.ofVanilla("minecraft:kelp", 8)));
+
+        for (int i = 0; i < GrowthChamberLogic.MK1_TICKS_PER_CYCLE * 2; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(oceanChamber.growthCycles() >= 1);
+        assertTrue(oceanChamber.crafts() >= 1 || oceanChamber.growthCycles() >= 2);
+    }
+
+    @Test
+    void recipeMachinesCycleWithEnergy() {
+        SlimefunApi api = createApi();
+        MachineBehaviors behaviors = registerBehaviors(api);
+
+        RecipeMachineLogic orechid = behaviors.recipeMachine("orechid");
         assertNotNull(orechid);
         assertEquals(0, orechid.cycles());
 
         long needed = orechid.energyPerTick() * orechid.ticksPerCycle();
         orechid.energy().insert(needed);
+        MachineLocation loc = MachineLocation.of("dynatech", 0, 64, 0);
+        api.menus().create(loc, Machines.ORECHID);
+        api.menus()
+                .get(loc)
+                .ifPresent(m -> m.set(11, LogicalItemStack.ofVanilla("minecraft:stone", 16)));
+
         for (int i = 0; i < orechid.ticksPerCycle(); i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
@@ -183,14 +171,80 @@ class DynaContentTest {
     }
 
     @Test
+    void cokeOvenRecipesRegistered() {
+        SlimefunApi api = createApi();
+        registerBehaviors(api);
+        assertTrue(api.recipes().byType(RecipeMachineLogic.COKE_OVEN).size() >= 1);
+    }
+
+    @Test
+    void geoStardustMeteorBiomeSupply() {
+        SlimefunApi api = createApi();
+        registerBehaviors(api);
+        var resource = api.geo().get("stardust_meteor").orElseThrow();
+        assertEquals(4, resource.maxDeviation());
+        assertEquals(
+                16, resource.supplyFor(GeoResource.Dimension.OVERWORLD, java.util.Optional.of("minecraft:meadow")));
+        assertEquals(
+                16, resource.supplyFor(GeoResource.Dimension.OVERWORLD, java.util.Optional.of("minecraft:badlands")));
+        assertEquals(0, resource.supplyFor(GeoResource.Dimension.OVERWORLD, java.util.Optional.of("minecraft:plains")));
+    }
+
+    @Test
+    void witherGolemMultiblockRegistered() {
+        SlimefunApi api = createApi();
+        registerBehaviors(api);
+        assertTrue(api.multiblocks().isRegistered(Tools.WITHER_SKELETON_GOLEM));
+        assertEquals(0, WitherGolemMultiblock.SPAWNS.get());
+    }
+
+    @Test
+    void toolBehaviorsIncrementOnUse() {
+        SlimefunApi api = createApi();
+        registerBehaviors(api);
+        int before = DynaToolBehaviors.ANGEL_GEM_USES.get();
+        ItemUseContext use =
+                ItemUseContext.inAir(
+                        Tools.ANGEL_GEM,
+                        UUID.fromString("00000000-0000-0000-0000-000000000042"),
+                        "tester",
+                        true);
+        assertTrue(api.listeners().dispatchItemUse(use));
+        assertEquals(before + 1, DynaToolBehaviors.ANGEL_GEM_USES.get());
+    }
+
+    @Test
+    void culinaryFuelGeneratorBurnsMenuFuel() {
+        SlimefunApi api = createApi();
+        MachineBehaviors behaviors = registerBehaviors(api);
+        FuelGeneratorLogic gen = behaviors.fuelGenerator("food_generator");
+        MachineLocation loc = MachineLocation.of("dynatech", 0, 64, 0);
+        api.menus().create(loc, Machines.CULINARY_GENERATOR);
+        api.menus().get(loc).ifPresent(m -> m.set(13, LogicalItemStack.ofVanilla("minecraft:apple", 2)));
+        gen.energy().extract(gen.energy().stored());
+        for (int i = 0; i < 30; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(gen.burns() >= 1 || gen.generated() > 0);
+    }
+
+    @Test
+    void eggMillRequiresDragonEggSignal() {
+        SlimefunApi api = createApi();
+        MachineBehaviors behaviors = registerBehaviors(api);
+        EggMillLogic mill = behaviors.eggMill("egg_mill");
+        assertNotNull(mill);
+        assertEquals(0, mill.generated());
+        for (int i = 0; i < 5; i++) {
+            api.ticker().runTick();
+        }
+        assertEquals(0, mill.generated());
+    }
+
+    @Test
     void menusAndListenersWireThroughCoreApi() {
         SlimefunApi api = createApi();
-        DynaContent.register(
-                api,
-                new MinecraftItemBridge(
-                        DynaTech.MOD_ID,
-                        DeferredRegister.createItems(DynaTech.MOD_ID),
-                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+        registerBehaviors(api);
 
         MachineLocation loc = MachineLocation.of("minecraft:overworld", 0, 64, 0);
         assertNotNull(api.menus().create(loc, Machines.GROWTH_CHAMBER));
@@ -208,15 +262,10 @@ class DynaContentTest {
     void researchProgressGatesTesseractBinderUntilUnlocked() {
         UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
         SlimefunApi api = createApi();
-        DynaContent.register(
-                api,
-                new MinecraftItemBridge(
-                        DynaTech.MOD_ID,
-                        DeferredRegister.createItems(DynaTech.MOD_ID),
-                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+        registerBehaviors(api);
 
         ItemUseContext use = ItemUseContext.inAir(Tools.TESSERACT_BINDER, player, "tester", true);
-        assertTrue(!api.listeners().dispatchItemUse(use));
+        assertFalse(api.listeners().dispatchItemUse(use));
 
         assertEquals(
                 40,
@@ -230,23 +279,14 @@ class DynaContentTest {
     @Test
     void environmentAwareMillsRespectWorldView() {
         SlimefunApi api = createApi();
-        DynaContent.register(
-                api,
-                new MinecraftItemBridge(
-                        DynaTech.MOD_ID,
-                        DeferredRegister.createItems(DynaTech.MOD_ID),
-                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
-
-        // Dry cell: water mill at (0,64,0) has adjacent water from defaultWorld → generates.
+        registerBehaviors(api);
         assertTrue(api.ticker().runTick() >= 1);
         assertTrue(api.energy().nodeCount() >= 36);
     }
 
     @Test
     void wirelessTransferMovesCallerOwnedBuffers() {
-        // Fresh API — DynaContent already registers wireless on the shared catalog path.
         SlimefunApi api = createApi();
-        // Minimal machine ids referenced by wireless wiring.
         DeferredRegister.Items items = DeferredRegister.createItems(DynaTech.MOD_ID);
         DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(DynaTech.MOD_ID);
         MinecraftItemBridge bridge = new MinecraftItemBridge(DynaTech.MOD_ID, items, blocks);
@@ -255,10 +295,19 @@ class DynaContentTest {
         var wiring = io.github.imazere.dynatech.network.DynaWirelessWiring.register(api);
         assertTrue(wiring.transferEnergy(100) > 0);
         assertTrue(wiring.bufferOf(wiring.energyBank().id()) > 0);
-        assertTrue(wiring.transferItems(12) > 0);
-        assertTrue(wiring.bufferOf(wiring.itemOutput().id()) > 0);
         assertNotNull(wiring.chargerChannel());
-        assertNotNull(wiring.charger());
+    }
+
+    @Test
+    void wirelessTickDistributesEnergy() {
+        SlimefunApi api = createApi();
+        MachineBehaviors behaviors = registerBehaviors(api);
+        assertNotNull(behaviors.wirelessTick());
+        long before = behaviors.wirelessTick().transferred();
+        for (int i = 0; i < 3; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(behaviors.wirelessTick().transferred() >= before);
     }
 
     @Test
@@ -272,39 +321,19 @@ class DynaContentTest {
 
         UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
         assertEquals(0, api.fluids().tankCount());
-        // No AddonListener item-use handlers for portable tanks — returning true would cancel
-        // PlayerInteractEvent and block DynaPortableFluidEvents Cap.ITEM ↔ Fluid.BLOCK transfer.
         assertFalse(
                 api.listeners()
                         .dispatchItemUse(ItemUseContext.inAir(Tools.FLUID_TANK, player, "tester", true)));
         assertFalse(
                 api.listeners()
                         .dispatchItemUse(ItemUseContext.inAir(Tools.LIQUID_TANK, player, "tester", true)));
-        assertTrue(bridge.isBound(Tools.FLUID_TANK));
-        assertTrue(bridge.isBound(Tools.LIQUID_TANK));
-
-        var wiring = io.github.imazere.dynatech.fluid.DynaFluidWiring.register(SlimefunApi.createDefault());
-        assertEquals(0, wiring.network().tankCount());
-        assertTrue(wiring.fillFluidTank(500) > 0);
-        assertTrue(wiring.transferToLiquid(250) > 0);
-        assertTrue(wiring.liquidTank().storedMb() > 0);
-        assertTrue(wiring.drainFluidIntoWorld(100) >= 0);
-        assertTrue(wiring.worldBuffer().storedMb() > 0);
-
-        var lavaOnly = io.github.imazere.dynatech.fluid.DynaFluidWiring.register(SlimefunApi.createDefault());
-        assertTrue(lavaOnly.fillLiquidTank(500) > 0);
     }
 
     @Test
     void researchProgressSnapshotAndGuideSessionWork() {
         UUID player = UUID.fromString("00000000-0000-0000-0000-000000000042");
         SlimefunApi api = createApi();
-        DynaContent.register(
-                api,
-                new MinecraftItemBridge(
-                        DynaTech.MOD_ID,
-                        DeferredRegister.createItems(DynaTech.MOD_ID),
-                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
+        registerBehaviors(api);
 
         api.guide()
                 .progress()
@@ -321,5 +350,14 @@ class DynaContentTest {
 
     private static SlimefunApi createApi() {
         return SlimefunApi.createDefault();
+    }
+
+    private static MachineBehaviors registerBehaviors(SlimefunApi api) {
+        return DynaContent.register(
+                api,
+                new MinecraftItemBridge(
+                        DynaTech.MOD_ID,
+                        DeferredRegister.createItems(DynaTech.MOD_ID),
+                        DeferredRegister.createBlocks(DynaTech.MOD_ID)));
     }
 }

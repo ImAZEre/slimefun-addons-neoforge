@@ -2,7 +2,7 @@ package io.github.imazere.dynatech.listeners;
 
 import io.github.imazere.dynatech.guide.DynaResearchGating;
 import io.github.imazere.dynatech.items.Machines;
-import io.github.imazere.dynatech.items.Tools;
+import io.github.imazere.dynatech.tools.DynaToolBehaviors;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 
@@ -16,17 +16,7 @@ public final class DynaListeners {
     private DynaListeners() {}
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
-        listeners.onItemUse(Tools.ELECTRICAL_STIMULATOR, ctx -> true);
-        listeners.onItemUse(Tools.ANGEL_GEM, ctx -> true);
-        listeners.onItemUse(Tools.INVENTORY_FILTER, ctx -> true);
-        listeners.onItemUse(Tools.PICNIC_BASKET, ctx -> true);
-        listeners.onItemUse(Tools.SOUL_BOUND_PICNIC_BASKET, ctx -> true);
-        listeners.onItemUse(Tools.DIMENSIONAL_HOME, ctx -> true);
-        listeners.onItemUse(Tools.ITEM_BAND_HASTE, ctx -> true);
-        listeners.onItemUse(Tools.ITEM_BAND_HEALTH, ctx -> true);
-        listeners.onItemUse(
-                Tools.TESSERACT_BINDER,
-                ctx -> DynaResearchGating.canUse(guide, ctx.playerId(), Tools.TESSERACT_BINDER));
+        DynaToolBehaviors.register(listeners, guide);
 
         listeners.onBlockInteract(
                 Machines.GROWTH_CHAMBER,

@@ -3,6 +3,7 @@ package io.github.imazere.dynatech.menu;
 import io.github.imazere.dynatech.items.Machines;
 import io.github.imazere.slimefun.api.inventory.BlockMenuPreset;
 import io.github.imazere.slimefun.api.inventory.BlockMenuRegistry;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 /** BlockMenu presets for key DynaTech machines. */
 public final class DynaMenus {
@@ -23,6 +24,12 @@ public final class DynaMenus {
                         .inputSlots(10, 11, 12)
                         .outputSlots(14, 15, 16)
                         .build());
+        registerGrowthPreset(menus, Machines.GROWTH_CHAMBER_OCEAN, "Ocean Growth Chamber");
+        registerGrowthPreset(menus, Machines.GROWTH_CHAMBER_NETHER, "Nether Growth Chamber");
+        registerGrowthPreset(menus, Machines.GROWTH_CHAMBER_END, "End Growth Chamber");
+        registerGrowthPreset(menus, Machines.GROWTH_CHAMBER_MK2_OCEAN, "Ocean Growth Chamber MK2");
+        registerGrowthPreset(menus, Machines.GROWTH_CHAMBER_MK2_NETHER, "Nether Growth Chamber MK2");
+        registerGrowthPreset(menus, Machines.GROWTH_CHAMBER_MK2_END, "End Growth Chamber MK2");
         menus.registerPreset(
                 BlockMenuPreset.builder(Machines.MATERIAL_HIVE)
                         .title("Material Hive")
@@ -78,6 +85,50 @@ public final class DynaMenus {
                         .inputSlots(13)
                         .build());
         menus.registerPreset(
+                BlockMenuPreset.builder(Machines.CHIPPING_GENERATOR)
+                        .title("Chipping Generator")
+                        .rows(3)
+                        .inputSlots(13)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.STARDUST_REACTOR)
+                        .title("Stardust Reactor")
+                        .rows(3)
+                        .inputSlots(13)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.EGG_MILL)
+                        .title("Dragon Egg Mill")
+                        .rows(3)
+                        .inputSlots(13)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.EGG_MILL_2)
+                        .title("Dragon Egg Turbine")
+                        .rows(3)
+                        .inputSlots(13)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.WEATHER_CONTROLLER)
+                        .title("Weather Controller")
+                        .rows(3)
+                        .inputSlots(4)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.BANDAID_MANAGER)
+                        .title("Item Band Manager")
+                        .rows(3)
+                        .inputSlots(10, 11)
+                        .outputSlots(14, 15)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.SEED_PLUCKER)
+                        .title("Seed Plucker")
+                        .rows(3)
+                        .inputSlots(11)
+                        .outputSlots(15)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.WATER_MILL)
                         .title("Water Mill")
                         .rows(3)
@@ -86,6 +137,17 @@ public final class DynaMenus {
                 BlockMenuPreset.builder(Machines.HYDRO_TURBINE)
                         .title("Hydro Turbine")
                         .rows(3)
+                        .build());
+    }
+
+    private static void registerGrowthPreset(
+            BlockMenuRegistry menus, SlimefunItemId id, String title) {
+        menus.registerPreset(
+                BlockMenuPreset.builder(id)
+                        .title(title)
+                        .rows(3)
+                        .inputSlots(10, 11)
+                        .outputSlots(14, 15, 16)
                         .build());
     }
 }
