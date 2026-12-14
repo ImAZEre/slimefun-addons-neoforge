@@ -47,6 +47,16 @@ public final class GastroFoodWiring {
             if (id.path().contains("glowing")) {
                 builder.effect(FoodEffect.of("minecraft:glowing", 200, 0));
             }
+            if (id.path().contains("beer") || id.path().contains("wine") || id.path().contains("cider")) {
+                builder.effect(FoodEffect.of("minecraft:nausea", 100, 0));
+            }
+            if (id.path().contains("enchanted_golden_carrot")) {
+                builder.effect(FoodEffect.of("minecraft:regeneration", 400, 1));
+                builder.effect(FoodEffect.of("minecraft:absorption", 2400, 0));
+            }
+            if (id.path().contains("chorus")) {
+                builder.effect(FoodEffect.of("minecraft:levitation", 60, 0));
+            }
             foods.register(builder.build());
             count++;
         }

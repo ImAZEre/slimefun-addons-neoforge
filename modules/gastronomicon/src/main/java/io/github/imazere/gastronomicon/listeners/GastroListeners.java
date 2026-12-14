@@ -9,9 +9,8 @@ import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 /**
- * Registers item-use / block-interact listeners for Gastronomicon tools and machines.
- *
- * <p>Kitchen / harvest researches are gated through {@code guide().progress()}.
+ * Research gates for machine GUIs. Gameplay for food, harvest, and planting lives in
+ * {@link io.github.imazere.gastronomicon.bridge.GastroGameEvents}.
  */
 public final class GastroListeners {
     private GastroListeners() {}
@@ -19,31 +18,31 @@ public final class GastroListeners {
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
         listeners.onItemUse(
                 Tools.CHEFS_HAT, ctx -> canUse(guide, ctx.playerId(), Tools.CHEFS_HAT));
-        listeners.onItemUse(Tools.ROLLING_PIN, ctx -> true);
-        listeners.onItemUse(Tools.BLENDER, ctx -> true);
-        listeners.onItemUse(Tools.MORTAR_AND_PESTLE, ctx -> true);
-        listeners.onItemUse(Tools.PEELER, ctx -> true);
-        listeners.onItemUse(Tools.WHISK, ctx -> true);
-        listeners.onItemUse(Tools.BAKING_TRAY, ctx -> true);
-        listeners.onItemUse(Tools.FRYING_PAN, ctx -> true);
-
-        listeners.onToolBreak(
-                Tools.WOODEN_SICKLE, ctx -> canUse(guide, ctx.playerId(), Tools.WOODEN_SICKLE));
-        listeners.onToolBreak(
-                Tools.STEEL_SICKLE, ctx -> canUse(guide, ctx.playerId(), Tools.STEEL_SICKLE));
-        listeners.onToolBreak(Tools.REINFORCED_SICKLE, ctx -> true);
 
         listeners.onBlockInteract(
                 Machines.ELECTRIC_STOVE,
                 ctx -> !canUse(guide, ctx.playerId(), Machines.ELECTRIC_STOVE));
-        listeners.onBlockInteract(Machines.FERMENTER, ctx -> false);
-        listeners.onBlockInteract(Machines.GRAIN_MILL, ctx -> false);
+        listeners.onBlockInteract(
+                Machines.FERMENTER,
+                ctx -> !canUse(guide, ctx.playerId(), Machines.FERMENTER));
+        listeners.onBlockInteract(
+                Machines.GRAIN_MILL,
+                ctx -> !canUse(guide, ctx.playerId(), Machines.GRAIN_MILL));
         listeners.onBlockInteract(
                 Machines.ELECTRIC_KITCHEN,
                 ctx -> !canUse(guide, ctx.playerId(), Machines.ELECTRIC_KITCHEN));
-        listeners.onBlockInteract(Machines.CULINARY_WORKBENCH, ctx -> false);
-        listeners.onBlockInteract(Machines.REFRIGERATOR, ctx -> false);
-        listeners.onBlockInteract(Machines.MULTI_STOVE, ctx -> true);
+        listeners.onBlockInteract(
+                Machines.CULINARY_WORKBENCH,
+                ctx -> !canUse(guide, ctx.playerId(), Machines.CULINARY_WORKBENCH));
+        listeners.onBlockInteract(
+                Machines.REFRIGERATOR,
+                ctx -> !canUse(guide, ctx.playerId(), Machines.REFRIGERATOR));
+        listeners.onBlockInteract(
+                Machines.FISHING_NET,
+                ctx -> !canUse(guide, ctx.playerId(), Machines.FISHING_NET));
+        listeners.onBlockInteract(
+                Machines.HUNTING_TRAP,
+                ctx -> !canUse(guide, ctx.playerId(), Machines.HUNTING_TRAP));
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {

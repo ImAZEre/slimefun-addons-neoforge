@@ -51,5 +51,59 @@ public final class GastroMenus {
                         .inputSlots(10, 11, 12, 13, 14, 15, 16)
                         .outputSlots(19, 20, 21, 22, 23, 24, 25)
                         .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.MULTI_STOVE)
+                        .title("Multi-Stove")
+                        .rows(3)
+                        .inputSlots(11)
+                        .outputSlots(15)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.LARGE_FERMENTER)
+                        .title("Large Fermenter")
+                        .rows(3)
+                        .inputSlots(10, 11)
+                        .outputSlots(15)
+                        .build());
+        menus.registerPreset(workstationPreset(Machines.ELECTRIC_KITCHEN_I, "Electric Kitchen"));
+        menus.registerPreset(workstationPreset(Machines.ELECTRIC_KITCHEN_II, "Electric Kitchen II"));
+        menus.registerPreset(workstationPreset(Machines.ELECTRIC_KITCHEN_III, "Electric Kitchen III"));
+        menus.registerPreset(workstationPreset(Machines.MILL, "Grain Mill"));
+        menus.registerPreset(fishingNetPreset(Machines.FISHING_NET, "Fishing Net"));
+        menus.registerPreset(fishingNetPreset(Machines.FISHING_NET_I, "Fishing Net"));
+        menus.registerPreset(fishingNetPreset(Machines.FISHING_NET_II, "Fishing Net II"));
+        menus.registerPreset(fishingNetPreset(Machines.FISHING_NET_III, "Fishing Net III"));
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.HUNTING_TRAP)
+                        .title("Hunting Trap")
+                        .rows(3)
+                        .outputSlots(13, 14, 15)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.CHEF_ANDROID)
+                        .title("Chef Android")
+                        .rows(4)
+                        .inputSlots(10, 11, 12, 19, 20, 21)
+                        .outputSlots(15, 16, 24, 25)
+                        .build());
+    }
+
+    private static BlockMenuPreset workstationPreset(
+            io.github.imazere.slimefun.api.item.SlimefunItemId id, String title) {
+        return BlockMenuPreset.builder(id)
+                .title(title)
+                .rows(4)
+                .inputSlots(10, 11, 12, 19, 20, 21)
+                .outputSlots(15, 16, 24, 25)
+                .build();
+    }
+
+    private static BlockMenuPreset fishingNetPreset(
+            io.github.imazere.slimefun.api.item.SlimefunItemId id, String title) {
+        return BlockMenuPreset.builder(id)
+                .title(title)
+                .rows(3)
+                .outputSlots(4, 5, 6, 7, 8, 13, 14, 15, 16, 17, 22, 23, 24, 25, 26)
+                .build();
     }
 }

@@ -1,0 +1,205 @@
+package io.github.imazere.gastronomicon.bridge;
+
+import java.util.Optional;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+import io.github.imazere.gastronomicon.Gastronomicon;
+import io.github.imazere.gastronomicon.items.Crops;
+import io.github.imazere.gastronomicon.items.Tools;
+import io.github.imazere.slimefun.Slimefun;
+import io.github.imazere.slimefun.api.food.FoodComponent;
+import io.github.imazere.slimefun.api.food.FoodEffect;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
+import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
+
+/** In-world food eat, crop harvest, and seed planting (not logical-only listeners). */
+@EventBusSubscriber(modid = Gastronomicon.MOD_ID)
+public final class GastroGameEvents {
+    private GastroGameEvents() {}
+
+    @SubscribeEvent
+    public static void onEatItem(PlayerInteractEvent.RightClickItem event) {
+        Level level = event.getLevel();
+        if (level.isClientSide()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        Optional<SlimefunItemId> id = slimefunId(stack);
+        if (id.isEmpty()) {
+            return;
+        }
+        Optional<FoodComponent> food = Slimefun.api().foods().get(id.get());
+        if (food.isEmpty()) {
+            return;
+        }
+        if (!player.getFoodData().needsFood() && !food.get().alwaysEdible()) {
+            return;
+        }
+        applyFood(player, food.get());
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+        player.playSound(SoundEvents.PLAYER_BURP, 1.0f, player.getRandom().nextFloat() * 0.1f + 0.9f);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        Level level = event.getLevel();
+        if (level.isClientSide() || !(level instanceof ServerLevel server)) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        Optional<SlimefunItemId> held = slimefunId(stack);
+        if (held.isEmpty()) {
+            return;
+        }
+        BlockPos pos = event.getPos();
+        BlockState clicked = level.getBlockState(pos);
+        BlockPos target = clicked.is(Blocks.FARMLAND) ? pos.above() : pos;
+
+        if (isSeed(held.get())) {
+            if (!level.getBlockState(target).isAir() || !level.getBlockState(target.below()).is(Blocks.FARMLAND)) {
+                return;
+            }
+            SlimefunItemId plant = cropBlockForSeed(held.get());
+            if (plant == null) {
+                return;
+            }
+            if (!placeSlimefunBlock(server, target, plant)) {
+                return;
+            }
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
+            }
+            event.setCanceled(true);
+            return;
+        }
+
+        Optional<SlimefunItemId> blockSf = slimefunIdFromBlock(clicked);
+        if (isSickle(held.get()) && blockSf.filter(Crops.WORLDGEN_PLANT_BLOCKS::contains).isPresent()) {
+            harvestCrop(server, player, pos, blockSf.get());
+            event.setCanceled(true);
+        }
+    }
+
+    private static void harvestCrop(ServerLevel level, ServerPlayer player, BlockPos pos, SlimefunItemId crop) {
+        dropSlimefunStack(level, pos, crop, 1 + level.getRandom().nextInt(2));
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        if (!player.getAbilities().instabuild) {
+            player.getMainHandItem()
+                    .hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        }
+    }
+
+    private static void applyFood(Player player, FoodComponent component) {
+        FoodData data = player.getFoodData();
+        data.setFoodLevel(Mth.clamp(data.getFoodLevel() + component.nutrition(), 0, 20));
+        data.setSaturation(
+                Mth.clamp(data.getSaturationLevel() + component.saturation(), 0.0F, data.getFoodLevel()));
+        for (FoodEffect effect : component.effects()) {
+            if (player.getRandom().nextFloat() > effect.chance()) {
+                continue;
+            }
+            Optional<Holder.Reference<MobEffect>> holder =
+                    BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(effect.potionId()));
+            holder.ifPresent(
+                    h -> player.addEffect(new MobEffectInstance(h, effect.durationTicks(), effect.amplifier())));
+        }
+    }
+
+    private static void dropSlimefunStack(ServerLevel level, BlockPos pos, SlimefunItemId id, int count) {
+        ItemStack drop = LogicalItemStackBridge.toItemStack(LogicalItemStack.ofSlimefun(id, count));
+        if (drop.isEmpty()) {
+            return;
+        }
+        Vec3 at = Vec3.atBottomCenterOf(pos);
+        level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, drop));
+    }
+
+    private static boolean placeSlimefunBlock(ServerLevel level, BlockPos pos, SlimefunItemId plant) {
+        ItemStack stack = LogicalItemStackBridge.toItemStack(LogicalItemStack.ofSlimefun(plant, 1));
+        if (!(stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem)) {
+            return false;
+        }
+        BlockState state = blockItem.getBlock().defaultBlockState();
+        if (!state.canSurvive(level, pos)) {
+            return false;
+        }
+        return level.setBlock(pos, state, 3);
+    }
+
+    private static boolean isSeed(SlimefunItemId id) {
+        String path = id.path();
+        return path.endsWith("_seeds") || path.endsWith("_sapling") || path.endsWith("_pit");
+    }
+
+    private static SlimefunItemId cropBlockForSeed(SlimefunItemId seed) {
+        String path = seed.path();
+        if (path.endsWith("_seeds")) {
+            return new SlimefunItemId(seed.namespace(), path.substring(0, path.length() - "_seeds".length()));
+        }
+        if (path.endsWith("_sapling")) {
+            return new SlimefunItemId(seed.namespace(), path.substring(0, path.length() - "_sapling".length()));
+        }
+        if (path.equals(Crops.AVOCADO_PIT.path())) {
+            return Crops.AVOCADO;
+        }
+        return null;
+    }
+
+    private static boolean isSickle(SlimefunItemId id) {
+        return id.equals(Tools.WOODEN_SICKLE) || id.equals(Tools.STEEL_SICKLE) || id.equals(Tools.REINFORCED_SICKLE);
+    }
+
+    private static Optional<SlimefunItemId> slimefunId(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+        return LogicalItemStackBridge.fromItemStack(stack).slimefunId();
+    }
+
+    private static Optional<SlimefunItemId> slimefunIdFromBlock(BlockState state) {
+        if (state.isAir()) {
+            return Optional.empty();
+        }
+        Identifier key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        SlimefunItemId candidate = new SlimefunItemId(key.getNamespace(), key.getPath());
+        try {
+            if (Gastronomicon.getInstance().itemBridge().isBound(candidate)) {
+                return Optional.of(candidate);
+            }
+        } catch (IllegalStateException ignored) {
+            return Optional.empty();
+        }
+        return Optional.empty();
+    }
+}
