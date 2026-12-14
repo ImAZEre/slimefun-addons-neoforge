@@ -201,10 +201,4 @@ public final class GalAlienChunkGenerator extends ChunkGenerator {
         return profile().averageHeight();
     }
 
-    public static Optional<String> generatorTypeFromDimensionJson(String generatorType) {
-        if ("galactifun:alien".equals(generatorType)) {
-            return Optional.of("galactifun:alien");
-        }
-        return Optional.empty();
-    }
 }
