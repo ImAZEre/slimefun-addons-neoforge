@@ -2,11 +2,13 @@ package io.github.imazere.gastronomicon.crops;
 
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 
-/** Advances planted gastro crop maturity on the global Slimefun ticker. */
+/**
+ * Logical ticker kept for registration; real growth is {@link GastroCropGrowthGameEvents} with a
+ * light check.
+ */
 public final class CropGrowthTicker implements TickingMachine {
     @Override
     public int tick() {
-        CropGrowthTracker.tickGrowth();
-        return 1;
+        return 0;
     }
 }
