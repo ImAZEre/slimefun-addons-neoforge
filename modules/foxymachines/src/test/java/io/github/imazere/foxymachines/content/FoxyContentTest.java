@@ -18,13 +18,16 @@ import io.github.imazere.foxymachines.items.Gear;
 import io.github.imazere.foxymachines.items.Machines;
 import io.github.imazere.foxymachines.items.Materials;
 import io.github.imazere.foxymachines.items.Tools;
+import io.github.imazere.foxymachines.items.UpstreamFoxyMachines;
 import io.github.imazere.foxymachines.listeners.FoxyListeners;
 import io.github.imazere.foxymachines.machines.ElectricFurnaceLogic;
-import io.github.imazere.foxymachines.machines.ElectricGoldRefineryLogic;
+import io.github.imazere.foxymachines.machines.FoxyMenuMachineLogic;
 import io.github.imazere.foxymachines.machines.ImprovementChamberLogic;
-import io.github.imazere.foxymachines.machines.ImprovementForgeLogic;
 import io.github.imazere.foxymachines.machines.MachineBehaviors;
 import io.github.imazere.foxymachines.machines.PotionMixerLogic;
+import io.github.imazere.foxymachines.machines.ImprovementForgeLogic;
+import io.github.imazere.foxymachines.machines.ElectricGoldRefineryLogic;
+import io.github.imazere.foxymachines.tools.FoxyToolBehaviors;
 import io.github.imazere.foxymachines.multiblock.SacrificialAltarRitual;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.BlockInteractContext;
@@ -33,7 +36,9 @@ import io.github.imazere.slimefun.api.combat.DamageType;
 import io.github.imazere.slimefun.api.event.BlockBreakContext;
 import io.github.imazere.slimefun.api.event.BlockInteractContext;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.multiblock.MatchedMultiblock;
 import io.github.imazere.slimefun.api.multiblock.MultiblockInteraction;
@@ -64,6 +69,7 @@ class FoxyContentTest {
         assertEquals(5, api.ticker().size());
         assertEquals(5, api.energy().nodeCount());
         assertEquals(5, behaviors.behaviors().size());
+        assertEquals(UpstreamFoxyMachines.ITEM_COUNT, UpstreamFoxyMachines.ALL.length);
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.ELECTRIC_FURNACE));
         assertTrue(api.machineDefinitions().isRegistered(Machines.IMPROVEMENT_CHAMBER));
@@ -78,7 +84,8 @@ class FoxyContentTest {
                         .isRegistered(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE));
         assertTrue(
                 api.machineDefinitions().isRegistered(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS));
-        assertEquals(10, api.machineDefinitions().size());
+        assertTrue(api.machineDefinitions().isRegistered(Machines.CHUNK_LOADER));
+        assertEquals(11, api.machineDefinitions().size());
         assertTrue(api.wireless().channelCount() >= 1);
         assertTrue(api.menus().hasPreset(Machines.ELECTRIC_FURNACE));
         assertTrue(api.menus().hasPreset(Machines.IMPROVEMENT_FORGE));
@@ -253,37 +260,72 @@ class FoxyContentTest {
     @Test
     void improvementForgeRequiresEnergyAndProduces() {
         SlimefunApi api = SlimefunApi.createDefault();
-        ImprovementForgeLogic logic = FoxyContent.register(api, bridge()).improvementForge();
-        long needed = ImprovementForgeLogic.ENERGY_PER_TICK * ImprovementForgeLogic.TICKS_PER_FORGE;
+        FoxyMenuMachineLogic logic = FoxyContent.register(api, bridge()).improvementForge();
+        MachineLocation loc = MachineLocation.of("foxymachines:prototype", 0, 64, 0);
+        BlockMenu menu = api.menus().create(loc, Machines.IMPROVEMENT_FORGE);
+        menu.set(10, LogicalItemStack.ofSlimefun(Materials.IMPROVEMENT_CORE, 1));
+        menu.set(11, LogicalItemStack.ofSlimefun(Gear.HELMET_FRAME, 1));
+        long needed = logic.energy().capacity();
         logic.energy().insert(needed);
-        for (int i = 0; i < ImprovementForgeLogic.TICKS_PER_FORGE; i++) {
+        for (int i = 0; i < 25; i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
-        assertEquals(1, logic.forgeCycles());
+        assertTrue(logic.crafted() >= 1);
     }
 
     @Test
     void electricGoldRefineryRequiresEnergyAndProduces() {
         SlimefunApi api = SlimefunApi.createDefault();
-        ElectricGoldRefineryLogic logic = FoxyContent.register(api, bridge()).electricGoldRefinery();
-        long needed = ElectricGoldRefineryLogic.ENERGY_PER_TICK * ElectricGoldRefineryLogic.TICKS_PER_REFINE;
-        logic.energy().insert(needed);
-        for (int i = 0; i < ElectricGoldRefineryLogic.TICKS_PER_REFINE; i++) {
+        FoxyMenuMachineLogic logic = FoxyContent.register(api, bridge()).electricGoldRefinery();
+        MachineLocation loc = MachineLocation.of("foxymachines:prototype", 1, 64, 0);
+        BlockMenu menu = api.menus().create(loc, Machines.ELECTRIC_GOLD_REFINERY);
+        menu.set(11, LogicalItemStack.ofVanilla("minecraft:gold_nugget", 9));
+        logic.energy().insert(logic.energy().capacity());
+        for (int i = 0; i < 12; i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
-        assertEquals(1, logic.refineCycles());
+        assertTrue(logic.crafted() >= 1);
     }
 
     @Test
     void potionMixerRequiresEnergyAndProduces() {
         SlimefunApi api = SlimefunApi.createDefault();
-        PotionMixerLogic logic = FoxyContent.register(api, bridge()).potionMixer();
-        long needed = PotionMixerLogic.ENERGY_PER_TICK * PotionMixerLogic.TICKS_PER_MIX;
-        logic.energy().insert(needed);
-        for (int i = 0; i < PotionMixerLogic.TICKS_PER_MIX; i++) {
+        FoxyMenuMachineLogic logic = FoxyContent.register(api, bridge()).potionMixer();
+        MachineLocation loc = MachineLocation.of("foxymachines:prototype", 2, 64, 0);
+        BlockMenu menu = api.menus().create(loc, Machines.POTION_MIXER);
+        menu.set(10, LogicalItemStack.ofSlimefun(Materials.PIXIE_QUEEN_HEART, 1));
+        logic.energy().insert(logic.energy().capacity());
+        for (int i = 0; i < 12; i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
-        assertEquals(1, logic.mixCycles());
+        assertTrue(logic.crafted() >= 1);
+    }
+
+    @Test
+    void toolBehaviorsRecordStaffAndRailUse() {
+        FoxyToolBehaviors.STAFF_USES.set(0);
+        FoxyToolBehaviors.RAIL_BOOSTS.set(0);
+        SlimefunApi api = SlimefunApi.createDefault();
+        FoxyContent.register(api, bridge());
+        UUID player = playerUuid();
+        assertTrue(
+                api.listeners()
+                        .dispatchItemUse(
+                                ItemUseContext.inAir(Tools.ELECTRIC_WIND_STAFF, player, "tester", true)));
+        assertEquals(1, FoxyToolBehaviors.STAFF_USES.get());
+        assertTrue(
+                api.listeners()
+                        .dispatchBlockInteract(
+                                new BlockInteractContext(
+                                        Machines.BOOSTED_RAIL,
+                                        player,
+                                        "tester",
+                                        9,
+                                        64,
+                                        9,
+                                        true,
+                                        null)));
+        assertEquals(1, FoxyToolBehaviors.RAIL_BOOSTS.get());
     }
 
     @Test

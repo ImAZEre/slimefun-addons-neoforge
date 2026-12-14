@@ -2,13 +2,18 @@ package io.github.imazere.foxymachines.machines;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import io.github.imazere.foxymachines.items.Machines;
+import io.github.imazere.foxymachines.items.UpstreamFoxyMachines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 
 /** Wires FoxyMachines logics + {@link MachineDefinition}s (dual prototype + place→BE). */
@@ -20,11 +25,10 @@ public final class MachineBehaviors {
     public static final long POTION_MIXER_CAPACITY = 6_000L;
 
     private final List<Object> behaviors = new ArrayList<>();
+    private final Map<String, FoxyMenuMachineLogic> menuMachines = new LinkedHashMap<>();
     private ElectricFurnaceLogic electricFurnace;
     private ImprovementChamberLogic improvementChamber;
-    private ImprovementForgeLogic improvementForge;
-    private ElectricGoldRefineryLogic electricGoldRefinery;
-    private PotionMixerLogic potionMixer;
+    private int nextPrototypeX;
 
     public ElectricFurnaceLogic electricFurnace() {
         return electricFurnace;
@@ -34,16 +38,16 @@ public final class MachineBehaviors {
         return improvementChamber;
     }
 
-    public ImprovementForgeLogic improvementForge() {
-        return improvementForge;
+    public FoxyMenuMachineLogic improvementForge() {
+        return menuMachines.get(Machines.IMPROVEMENT_FORGE.path());
     }
 
-    public ElectricGoldRefineryLogic electricGoldRefinery() {
-        return electricGoldRefinery;
+    public FoxyMenuMachineLogic electricGoldRefinery() {
+        return menuMachines.get(Machines.ELECTRIC_GOLD_REFINERY.path());
     }
 
-    public PotionMixerLogic potionMixer() {
-        return potionMixer;
+    public FoxyMenuMachineLogic potionMixer() {
+        return menuMachines.get(Machines.POTION_MIXER.path());
     }
 
     public List<Object> behaviors() {
@@ -53,72 +57,35 @@ public final class MachineBehaviors {
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
 
-        EnergyNode electricFurnaceNode =
-                EnergyNode.create(EnergyNodeType.CONSUMER, ELECTRIC_FURNACE_CAPACITY);
-        api.energy().addNode(electricFurnaceNode);
-        pack.electricFurnace = new ElectricFurnaceLogic(electricFurnaceNode);
-        api.ticker().register(pack.electricFurnace);
-        pack.behaviors.add(pack.electricFurnace);
+        pack.registerPortSliceConsumers(api);
+        pack.addMenuMachine(
+                api,
+                UpstreamFoxyMachines.IMPROVEMENT_FORGE,
+                IMPROVEMENT_FORGE_CAPACITY,
+                ImprovementForgeLogic.ENERGY_PER_TICK,
+                ImprovementForgeLogic.TICKS_PER_FORGE,
+                FoxyMachineRecipes.improvementForgeRecipes());
+        pack.addMenuMachine(
+                api,
+                UpstreamFoxyMachines.ELECTRIC_GOLD_REFINERY,
+                ELECTRIC_GOLD_REFINERY_CAPACITY,
+                ElectricGoldRefineryLogic.ENERGY_PER_TICK,
+                ElectricGoldRefineryLogic.TICKS_PER_REFINE,
+                FoxyMachineRecipes.electricGoldRefineryRecipes(api.catalog()));
+        pack.addMenuMachine(
+                api,
+                UpstreamFoxyMachines.POTION_MIXER,
+                POTION_MIXER_CAPACITY,
+                PotionMixerLogic.ENERGY_PER_TICK,
+                PotionMixerLogic.TICKS_PER_MIX,
+                FoxyMachineRecipes.potionMixerRecipes());
+
         api.machineDefinitions()
                 .register(
-                        MachineDefinition.builder(Machines.ELECTRIC_FURNACE)
-                                .energy(EnergyNodeType.CONSUMER, ELECTRIC_FURNACE_CAPACITY)
-                                .logic(ctx -> new ElectricFurnaceLogic(requireEnergy(ctx)))
+                        MachineDefinition.builder(Machines.CHUNK_LOADER)
+                                .logic(ctx -> () -> 0)
                                 .build());
 
-        EnergyNode improvementChamberNode =
-                EnergyNode.create(EnergyNodeType.CONSUMER, IMPROVEMENT_CHAMBER_CAPACITY);
-        api.energy().addNode(improvementChamberNode);
-        pack.improvementChamber = new ImprovementChamberLogic(improvementChamberNode);
-        api.ticker().register(pack.improvementChamber);
-        pack.behaviors.add(pack.improvementChamber);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.IMPROVEMENT_CHAMBER)
-                                .energy(EnergyNodeType.CONSUMER, IMPROVEMENT_CHAMBER_CAPACITY)
-                                .logic(ctx -> new ImprovementChamberLogic(requireEnergy(ctx)))
-                                .build());
-
-        EnergyNode improvementForgeNode =
-                EnergyNode.create(EnergyNodeType.CONSUMER, IMPROVEMENT_FORGE_CAPACITY);
-        api.energy().addNode(improvementForgeNode);
-        pack.improvementForge = new ImprovementForgeLogic(improvementForgeNode);
-        api.ticker().register(pack.improvementForge);
-        pack.behaviors.add(pack.improvementForge);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.IMPROVEMENT_FORGE)
-                                .energy(EnergyNodeType.CONSUMER, IMPROVEMENT_FORGE_CAPACITY)
-                                .logic(ctx -> new ImprovementForgeLogic(requireEnergy(ctx)))
-                                .build());
-
-        EnergyNode goldRefineryNode =
-                EnergyNode.create(EnergyNodeType.CONSUMER, ELECTRIC_GOLD_REFINERY_CAPACITY);
-        api.energy().addNode(goldRefineryNode);
-        pack.electricGoldRefinery = new ElectricGoldRefineryLogic(goldRefineryNode);
-        api.ticker().register(pack.electricGoldRefinery);
-        pack.behaviors.add(pack.electricGoldRefinery);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.ELECTRIC_GOLD_REFINERY)
-                                .energy(EnergyNodeType.CONSUMER, ELECTRIC_GOLD_REFINERY_CAPACITY)
-                                .logic(ctx -> new ElectricGoldRefineryLogic(requireEnergy(ctx)))
-                                .build());
-
-        EnergyNode potionMixerNode = EnergyNode.create(EnergyNodeType.CONSUMER, POTION_MIXER_CAPACITY);
-        api.energy().addNode(potionMixerNode);
-        pack.potionMixer = new PotionMixerLogic(potionMixerNode);
-        api.ticker().register(pack.potionMixer);
-        pack.behaviors.add(pack.potionMixer);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.POTION_MIXER)
-                                .energy(EnergyNodeType.CONSUMER, POTION_MIXER_CAPACITY)
-                                .logic(ctx -> new PotionMixerLogic(requireEnergy(ctx)))
-                                .build());
-
-        // Sacrificial mat + ring-brick pedestals: inventory via BlockMenu presets; MD attaches
-        // place→BE tracker (idle ticker) so menus/ItemHandlers stay world-bound.
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(Machines.SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE)
@@ -131,6 +98,78 @@ public final class MachineBehaviors {
                                 .build());
 
         return pack;
+    }
+
+    private void registerPortSliceConsumers(SlimefunApi api) {
+        EnergyNode electricFurnaceNode =
+                EnergyNode.create(EnergyNodeType.CONSUMER, ELECTRIC_FURNACE_CAPACITY);
+        api.energy().addNode(electricFurnaceNode);
+        electricFurnace = new ElectricFurnaceLogic(electricFurnaceNode);
+        api.ticker().register(electricFurnace);
+        behaviors.add(electricFurnace);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.ELECTRIC_FURNACE)
+                                .energy(EnergyNodeType.CONSUMER, ELECTRIC_FURNACE_CAPACITY)
+                                .logic(ctx -> new ElectricFurnaceLogic(requireEnergy(ctx)))
+                                .build());
+
+        EnergyNode improvementChamberNode =
+                EnergyNode.create(EnergyNodeType.CONSUMER, IMPROVEMENT_CHAMBER_CAPACITY);
+        api.energy().addNode(improvementChamberNode);
+        improvementChamber = new ImprovementChamberLogic(improvementChamberNode);
+        api.ticker().register(improvementChamber);
+        behaviors.add(improvementChamber);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.IMPROVEMENT_CHAMBER)
+                                .energy(EnergyNodeType.CONSUMER, IMPROVEMENT_CHAMBER_CAPACITY)
+                                .logic(ctx -> new ImprovementChamberLogic(requireEnergy(ctx)))
+                                .build());
+    }
+
+    private void addMenuMachine(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            List<FoxyMachineRecipe> recipes) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        FoxyMenuMachineLogic logic =
+                new FoxyMenuMachineLogic(
+                        id.path(),
+                        node,
+                        energyPerTick,
+                        ticksPerCycle,
+                        recipes,
+                        () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        menuMachines.put(id.path(), logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final List<FoxyMachineRecipe> recipeList = recipes;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new FoxyMenuMachineLogic(
+                                                id.path(),
+                                                requireEnergy(ctx),
+                                                ept,
+                                                tpc,
+                                                recipeList,
+                                                () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private MachineLocation nextPrototype() {
+        return MachineLocation.of("foxymachines:prototype", nextPrototypeX++, 64, 0);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
