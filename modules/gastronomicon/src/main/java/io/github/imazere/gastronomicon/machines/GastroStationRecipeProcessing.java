@@ -4,8 +4,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
+import io.github.imazere.gastronomicon.food.GastroPerfectCrafts;
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -44,9 +46,17 @@ public final class GastroStationRecipeProcessing {
         if (!GastroStationContainers.hasRequiredContainer(menu, containerSlots, recipe.result())) {
             return false;
         }
-        if (!MenuProcessing.consumeAndProduce(menu, recipe, amount)) {
+        SlimefunItemId result =
+                GastroPerfectCrafts.resolveCraftResult(recipe.result(), GastroStationCrafterContext.current());
+        SlimefunRecipe adjusted =
+                result.equals(recipe.result()) ? recipe : new SlimefunRecipe(result, recipe.type(), recipe.inputs());
+        if (!MenuProcessing.consumeAndProduce(menu, adjusted, amount)) {
             return false;
         }
-        return GastroStationContainers.consumeContainer(menu, containerSlots, recipe.result());
+        if (!GastroStationContainers.consumeContainer(menu, containerSlots, recipe.result())) {
+            return false;
+        }
+        GastroPerfectCrafts.recordSuccessfulCraft(GastroStationCrafterContext.current(), result);
+        return true;
     }
 }

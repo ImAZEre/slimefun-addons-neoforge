@@ -15,8 +15,15 @@ public final class GastroProficiency {
     private GastroProficiency() {}
 
     public static void recordEat(UUID playerId, SlimefunItemId food) {
-        String key = key(playerId, food);
-        SCORES.merge(key, 1, Integer::sum);
+        bump(playerId, food);
+    }
+
+    public static void recordCraft(UUID playerId, SlimefunItemId food) {
+        bump(playerId, food);
+    }
+
+    private static void bump(UUID playerId, SlimefunItemId food) {
+        SCORES.merge(key(playerId, food), 1, Integer::sum);
     }
 
     public static int score(UUID playerId, SlimefunItemId food) {
@@ -33,5 +40,10 @@ public final class GastroProficiency {
 
     private static String key(UUID playerId, SlimefunItemId food) {
         return playerId + "|" + food.namespace() + ":" + food.path();
+    }
+
+    /** Clears in-memory scores (unit tests only). */
+    public static void resetForTests() {
+        SCORES.clear();
     }
 }

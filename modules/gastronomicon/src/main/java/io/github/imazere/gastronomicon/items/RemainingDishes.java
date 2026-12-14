@@ -120,7 +120,7 @@ public final class RemainingDishes {
     private RemainingDishes() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
-        bridge.registerBoundItem(items, GastroIds.item(RICE, "Rice"));
+        bridge.registerBoundBlock(items, GastroIds.item(RICE, "Rice"));
         bridge.registerBoundItem(items, GastroIds.item(COOKED_RICE, "Cooked Rice"));
         bridge.registerBoundItem(items, GastroIds.item(CHOCOLATE_TRUFFLE, "Chocolate Truffle"));
         bridge.registerBoundItem(items, GastroIds.item(ENCHANTED_GLISTERING_MELON_SLICE, "Enchanted Glistering Melon Slice"));
