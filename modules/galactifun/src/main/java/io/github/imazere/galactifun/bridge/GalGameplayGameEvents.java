@@ -19,6 +19,7 @@ import io.github.imazere.galactifun.items.Gases;
 import io.github.imazere.galactifun.items.Machines;
 import io.github.imazere.galactifun.machines.GalAreaProtectionLogic;
 import io.github.imazere.galactifun.machines.GalAreaProtectionProfile;
+import io.github.imazere.galactifun.universe.GalAtmosphericEffect;
 import io.github.imazere.galactifun.travel.GalStargateAssembly;
 import io.github.imazere.galactifun.travel.GalStargateNetwork;
 import io.github.imazere.slimefun.Slimefun;
@@ -46,7 +47,7 @@ public final class GalGameplayGameEvents {
         }
     }
 
-    private static void refreshAreaProtections(
+    static void refreshAreaProtections(
             net.minecraft.server.MinecraftServer server, GalactifunRuntime runtime) {
         runtime.protection().clear();
         runtime.sealedAreas().clear();
@@ -63,6 +64,33 @@ public final class GalGameplayGameEvents {
             }
             GalAreaProtectionProfile.forKey(area.key())
                     .ifPresent(profile -> applyProfile(server, runtime, placed, area, profile));
+        }
+        applyForcefieldColumns(server, runtime);
+    }
+
+    private static void applyForcefieldColumns(
+            net.minecraft.server.MinecraftServer server, GalactifunRuntime runtime) {
+        java.util.Map<GalAtmosphericEffect, Integer> mitigation =
+                java.util.Map.of(
+                        GalAtmosphericEffect.HEAT, 5,
+                        GalAtmosphericEffect.COLD, 5,
+                        GalAtmosphericEffect.RADIATION, 5);
+        for (PlacedMachine placed : Slimefun.api().worldMachines().all()) {
+            if (!Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR.equals(placed.itemId())) {
+                continue;
+            }
+            MachineLocation loc = placed.location();
+            if (loc.dimension().isEmpty() || loc.x().isEmpty() || loc.y().isEmpty() || loc.z().isEmpty()) {
+                continue;
+            }
+            BlockPos origin = new BlockPos(loc.x().getAsInt(), loc.y().getAsInt(), loc.z().getAsInt());
+            if (!runtime.forcefields().isActive(origin)) {
+                continue;
+            }
+            String dimensionId = loc.dimension().get();
+            for (BlockPos light : runtime.forcefields().lights(origin)) {
+                runtime.protection().apply(dimensionId, light, 0, mitigation, true);
+            }
         }
     }
 

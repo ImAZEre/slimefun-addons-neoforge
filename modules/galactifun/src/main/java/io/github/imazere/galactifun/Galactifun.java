@@ -7,7 +7,9 @@ import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 
+import io.github.imazere.galactifun.bridge.GalactifunCommands;
 import io.github.imazere.galactifun.content.GalactifunContent;
 import io.github.imazere.galactifun.registry.GalModDataComponents;
 import io.github.imazere.galactifun.machines.MachineBehaviors;
@@ -42,6 +44,7 @@ public class Galactifun {
         GalModDataComponents.DATA_COMPONENTS.register(modEventBus);
 
         this.machineBehaviors = GalactifunContent.register(Slimefun.api(), itemBridge);
+        NeoForge.EVENT_BUS.addListener(GalactifunCommands::onRegisterCommands);
 
         LOGGER.info(
                 "Galactifun first slice loaded (slimefun items={}, gf bindings={}, tickers={})",

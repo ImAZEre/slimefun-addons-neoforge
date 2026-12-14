@@ -60,5 +60,11 @@ public final class GalProtectionManager {
         return oxygenBlocks.containsKey(new ProtectedPos(dimensionId, pos));
     }
 
+    public Map<GalAtmosphericEffect, Integer> effectsAt(String dimensionId, BlockPos pos) {
+        EnumMap<GalAtmosphericEffect, Integer> map =
+                protections.get(new ProtectedPos(dimensionId, pos));
+        return map == null ? Map.of() : Map.copyOf(map);
+    }
+
     private record ProtectedPos(String dimension, BlockPos pos) {}
 }
