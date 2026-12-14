@@ -53,8 +53,11 @@ public final class GastroParityAnalyzer {
                 survivalOk = obtainable.contains(GastroPerfectFoods.baseId(id));
                 matcherOk = true;
             } else if (recipe.isPresent() && recipe.get().type() == RecipeType.NULL) {
+                // Upstream NULL = wild harvest, traps, fishing nets, or planting — not shapeless crafts.
                 survivalOk = obtainable.contains(id);
                 matcherOk = true;
+            } else if (recipe.isPresent() && !recipe.get().ingredients().isEmpty()) {
+                survivalOk = survivalOk && ingredientsReachableFromOffered(recipe.get(), reachable(reach, worldDrops));
             }
 
             if (!survivalOk) {
