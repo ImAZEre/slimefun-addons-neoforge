@@ -23,9 +23,22 @@ public final class GastroWorkstationIds {
                     Machines.LARGE_FERMENTER,
                     Machines.CHEF_ANDROID_TRAINER);
 
+    private static final Set<SlimefunItemId> PASSIVE_COLLECT =
+            Set.of(
+                    Machines.HUNTING_TRAP,
+                    Machines.FISHING_NET,
+                    Machines.FISHING_NET_I,
+                    Machines.FISHING_NET_II,
+                    Machines.FISHING_NET_III,
+                    io.github.imazere.gastronomicon.items.Tools.CRAB_TRAP);
+
     private GastroWorkstationIds() {}
 
     public static boolean isStation(SlimefunItemId id) {
         return STATIONS.contains(id);
+    }
+
+    public static boolean isPassiveCollect(SlimefunItemId id) {
+        return PASSIVE_COLLECT.contains(id);
     }
 }

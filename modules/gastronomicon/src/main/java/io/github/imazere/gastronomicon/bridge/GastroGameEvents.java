@@ -38,6 +38,7 @@ import io.github.imazere.gastronomicon.food.GastroUpstreamFoodEffects;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Tools;
 import io.github.imazere.gastronomicon.machines.GastroStationCrafterStore;
+import io.github.imazere.gastronomicon.machines.GastroTrapCollect;
 import io.github.imazere.gastronomicon.machines.GastroWorkstationIds;
 import io.github.imazere.gastronomicon.machines.MultiStoveTemperatureStore;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
@@ -107,6 +108,17 @@ public final class GastroGameEvents {
         ItemStack stack = event.getItemStack();
         Optional<SlimefunItemId> held = slimefunId(stack);
         if (held.isEmpty()) {
+            blockSf.filter(GastroWorkstationIds::isPassiveCollect)
+                    .ifPresent(
+                            id -> Slimefun.api()
+                                    .menus()
+                                    .get(machineLoc)
+                                    .ifPresent(
+                                            menu -> {
+                                                if (GastroTrapCollect.collectToPlayer(player, menu) > 0) {
+                                                    event.setCanceled(true);
+                                                }
+                                            }));
             return;
         }
         if (GastroCropCatalog.isCropProductOnly(held.get())) {

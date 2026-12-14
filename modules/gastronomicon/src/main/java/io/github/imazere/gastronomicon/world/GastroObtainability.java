@@ -39,6 +39,7 @@ public final class GastroObtainability {
         for (LogicalItemStack stack : GastroMachineRecipes.huntingTrapLoot()) {
             stack.slimefunId().ifPresent(ids::add);
         }
+        ids.add(io.github.imazere.gastronomicon.items.Crops.CRAB);
         return Set.copyOf(ids);
     }
 }

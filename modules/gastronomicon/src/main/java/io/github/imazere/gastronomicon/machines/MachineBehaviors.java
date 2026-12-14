@@ -12,13 +12,16 @@ import java.util.function.Predicate;
 import java.util.Set;
 
 import io.github.imazere.gastronomicon.items.Machines;
+import io.github.imazere.gastronomicon.items.Tools;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 
@@ -121,16 +124,26 @@ public final class MachineBehaviors {
         pack.addFishingNet(api, Machines.FISHING_NET_II, FISHING_NET_CAPACITY, 12L, 24, 2);
         pack.addFishingNet(api, Machines.FISHING_NET_III, FISHING_NET_CAPACITY, 16L, 16, 4);
 
-        pack.addPassiveProducer(
+        pack.addBiomeTrap(
                 api,
                 Machines.HUNTING_TRAP,
                 TRAP_CAPACITY,
                 0L,
                 60,
                 1,
-                GastroMachineRecipes.huntingTrapLoot(),
+                GastroTrapLoot::rollHunting,
                 loc -> true,
                 ctx -> loc -> true);
+        pack.addBiomeTrap(
+                api,
+                Tools.CRAB_TRAP,
+                TRAP_CAPACITY,
+                0L,
+                48,
+                1,
+                GastroTrapLoot::rollCrab,
+                loc -> FishingNetPlacement.canProduce(loc, Optional.empty()),
+                ctx -> loc -> FishingNetPlacement.canProduce(loc, ctx.environment()));
 
         pack.addChefKitchen(
                 api,
@@ -344,6 +357,62 @@ public final class MachineBehaviors {
             return GastroStationToolSlots.WORKBENCH;
         }
         return Set.of();
+    }
+
+    private void addBiomeTrap(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            int batchCount,
+            java.util.function.BiFunction<
+                            MachineLocation, java.util.Optional<WorldEnvironmentView>, LogicalItemStack>
+                    roll,
+            java.util.function.Predicate<MachineLocation> prototypeGate,
+            java.util.function.Function<PlacedMachineContext, java.util.function.Predicate<MachineLocation>>
+                    placedGateFactory) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        GastroBiomePassiveProducerLogic logic =
+                new GastroBiomePassiveProducerLogic(
+                        node,
+                        energyPerTick,
+                        ticksPerCycle,
+                        batchCount,
+                        roll,
+                        java.util.Optional.empty(),
+                        () -> api.menus().get(demo),
+                        () -> demo,
+                        prototypeGate);
+        api.ticker().register(logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final int batch = batchCount;
+        final var roller = roll;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx -> {
+                                            java.util.function.Predicate<MachineLocation> gate =
+                                                    placedGateFactory.apply(ctx);
+                                            return new GastroBiomePassiveProducerLogic(
+                                                    requireEnergy(ctx),
+                                                    ept,
+                                                    tpc,
+                                                    batch,
+                                                    roller,
+                                                    ctx.environment(),
+                                                    () -> api.menus().get(ctx.location()),
+                                                    ctx::location,
+                                                    gate);
+                                        })
+                                .build());
     }
 
     private void addPassiveProducer(
