@@ -60,4 +60,10 @@ public final class SpawnerEntityIds {
     public static String logicKey(String mobKey) {
         return "electric_spawner_" + mobKey.toLowerCase(Locale.ROOT);
     }
+
+    /** Vanilla spawn egg id matching {@link #entityId(String)} for shaped ECT crafts. */
+    public static String spawnEggItemId(String mobKey) {
+        String path = entityId(mobKey).substring("minecraft:".length());
+        return "minecraft:" + path + "_spawn_egg";
+    }
 }
