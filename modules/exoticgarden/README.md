@@ -29,7 +29,7 @@ Registration goes through core `SlimefunApi` + a module-local `MinecraftItemBrid
 - `SaplingGrowthLogic` ×11 saplings + `MachineDefinition` place→BE factories
 - Item-use / block-interact / break listeners for all saplings
 - Structure NBT packs under `data/exoticgarden/structure/trees/` converted from upstream GPL `*_TREE.schematic` (paste via schematicId)
-- Tree fruits register as **BoundBlock** and are embedded in tree NBT palettes (`exoticgarden:<fruit>`); ARR player-head skins remain pack residual
+- Tree fruits register as **BoundBlock** and are embedded in tree NBT palettes (`exoticgarden:<fruit>`); pack placeholders on `main` cover blockstates (published v0.1.0 zip still purple/black until v0.1.1+)
 
 ### Explicit TODOs (need new core / world APIs)
 
