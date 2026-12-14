@@ -103,8 +103,8 @@ public final class Machines {
         recipes.register(culinaryWorkbenchRecipe(CULINARY_WORKBENCH));
         recipes.register(electricStoveRecipe());
         recipes.register(fermenterRecipe());
-        recipes.register(millRecipe(GRAIN_MILL));
-        recipes.register(millRecipe(MILL));
+        millRecipe(recipes, GRAIN_MILL);
+        millRecipe(recipes, MILL);
         recipes.register(refrigeratorRecipe());
         recipes.register(multiStoveRecipe());
         recipes.register(electricKitchenTierOneRecipe(ELECTRIC_KITCHEN));
@@ -116,7 +116,7 @@ public final class Machines {
         recipes.register(fishingNetTierTwoRecipe());
         recipes.register(fishingNetTierThreeRecipe());
         recipes.register(huntingTrapRecipe());
-        recipes.register(chefAndroidRecipe());
+        registerChefAndroidCraft(recipes);
         recipes.register(chefAndroidTrainerRecipe());
         recipes.register(largeFermenterRecipe());
     }
@@ -166,14 +166,19 @@ public final class Machines {
                 RecipeIngredient.ofVanilla("minecraft:oak_fence"));
     }
 
-    private static SlimefunRecipe millRecipe(SlimefunItemId result) {
-        return SlimefunRecipe.ofIngredients(
+    private static void millRecipe(RecipeRegistry recipes, SlimefunItemId result) {
+        GastroCraftGrid.registerEct(
+                recipes,
                 result,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
+                null,
                 RecipeIngredient.ofVanilla("minecraft:hopper"),
+                null,
                 RecipeIngredient.ofVanilla("minecraft:iron_bars"),
                 RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT),
-                RecipeIngredient.ofVanilla("minecraft:andesite_slab"));
+                RecipeIngredient.ofVanilla("minecraft:iron_bars"),
+                null,
+                RecipeIngredient.ofVanilla("minecraft:andesite_slab"),
+                null);
     }
 
     private static SlimefunRecipe refrigeratorRecipe() {
@@ -240,37 +245,59 @@ public final class Machines {
         return SlimefunRecipe.ofIngredients(
                 ELECTRIC_KITCHEN_III,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                RecipeIngredient.ofVanilla("minecraft:bricks"),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.POWER_CRYSTAL),
-                RecipeIngredient.ofVanilla("minecraft:bricks"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
+                RecipeIngredient.ofSlimefun(CHEF_ANDROID),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
                 RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
                 RecipeIngredient.ofSlimefun(ELECTRIC_KITCHEN_II),
                 RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT));
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE));
     }
 
     private static SlimefunRecipe fishingNetTierOneRecipe(SlimefunItemId result) {
-        return SlimefunRecipe.ofIngredients(result, RecipeType.ENHANCED_CRAFTING_TABLE, RecipeIngredient.ofSlimefun(Tools.STEEL_WIRE));
+        RecipeIngredient wire = RecipeIngredient.ofSlimefun(Tools.STEEL_WIRE);
+        return SlimefunRecipe.ofIngredients(
+                result,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                wire,
+                wire,
+                wire,
+                wire,
+                wire,
+                wire,
+                wire,
+                wire,
+                wire);
     }
 
     private static SlimefunRecipe fishingNetTierTwoRecipe() {
+        RecipeIngredient alloy = RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT);
         return SlimefunRecipe.ofIngredients(
                 FISHING_NET_II,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT),
+                alloy,
+                alloy,
                 RecipeIngredient.ofSlimefun(FISHING_NET_I),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT));
+                alloy,
+                alloy);
     }
 
     private static SlimefunRecipe fishingNetTierThreeRecipe() {
+        RecipeIngredient alloy = RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT);
         return SlimefunRecipe.ofIngredients(
                 FISHING_NET_III,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT),
-                RecipeIngredient.ofSlimefun(FISHING_NET_II));
+                alloy,
+                alloy,
+                alloy,
+                alloy,
+                RecipeIngredient.ofSlimefun(FISHING_NET_II),
+                alloy,
+                alloy,
+                alloy,
+                alloy);
     }
 
     private static SlimefunRecipe huntingTrapRecipe() {
@@ -286,15 +313,19 @@ public final class Machines {
                 RecipeIngredient.ofSlimefun(Tools.STEEL_SPRING));
     }
 
-    private static SlimefunRecipe chefAndroidRecipe() {
-        return SlimefunRecipe.ofIngredients(
+    private static void registerChefAndroidCraft(RecipeRegistry recipes) {
+        GastroCraftGrid.registerEct(
+                recipes,
                 CHEF_ANDROID,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
+                null,
                 RecipeIngredient.ofSlimefun(Tools.CHEFS_HAT),
+                null,
                 RecipeIngredient.ofSlimefun(Materials.KITCHEN_KNIFE),
                 RecipeIngredient.ofSlimefun(GastroCrossAddonIds.PROGRAMMABLE_ANDROID_2),
                 RecipeIngredient.ofSlimefun(Tools.ROLLING_PIN),
-                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR));
+                null,
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
+                null);
     }
 
     private static SlimefunRecipe chefAndroidTrainerRecipe() {

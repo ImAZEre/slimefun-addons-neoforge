@@ -60,9 +60,11 @@ public final class GastroParityAnalyzer {
                 survivalOk = survivalOk && ingredientsReachableFromOffered(recipe.get(), reachable(reach, worldDrops));
             }
 
+            boolean itemSetupOk = upstreamItemSetupOk(id, recipe);
+
             if (!survivalOk) {
                 missing.add(id);
-            } else if (!matcherOk) {
+            } else if (!matcherOk || !itemSetupOk) {
                 partial.add(id);
             } else {
                 full++;
@@ -70,6 +72,18 @@ public final class GastroParityAnalyzer {
         }
 
         return new ParitySnapshot(full, partial.size(), missing.size(), partial, missing);
+    }
+
+    private static boolean upstreamItemSetupOk(SlimefunItemId id, Optional<SlimefunRecipe> recipe) {
+        if (GastroPerfectFoods.isPerfect(id)) {
+            return true;
+        }
+        Optional<GastroUpstreamCraftCatalog.CraftExpectation> expectation =
+                GastroUpstreamCraftCatalog.forPortId(id);
+        if (expectation.isEmpty()) {
+            return true;
+        }
+        return recipe.filter(r -> GastroItemSetupFidelity.matchesUpstream(r, expectation.get())).isPresent();
     }
 
     private static Set<SlimefunItemId> reachable(

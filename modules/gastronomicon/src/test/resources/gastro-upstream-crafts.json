@@ -1,0 +1,497 @@
+[
+  {
+    "result": "baking_tray",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      null,
+      null,
+      "slimefun:steel_ingot",
+      "slimefun:steel_plate",
+      "slimefun:steel_ingot",
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "result": "blender",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "slimefun:electric_motor",
+      null,
+      null,
+      "minecraft:iron_bars",
+      null,
+      null,
+      "minecraft:bucket",
+      null
+    ]
+  },
+  {
+    "result": "chef_android",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "gastronomicon:chefs_hat",
+      null,
+      "gastronomicon:kitchen_knife",
+      "slimefun:programmable_android_2",
+      "gastronomicon:rolling_pin",
+      null,
+      "slimefun:electric_motor",
+      null
+    ]
+  },
+  {
+    "result": "chef_android_trainer",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "minecraft:oak_planks",
+      "slimefun:cargo_motor",
+      "minecraft:oak_planks",
+      "minecraft:oak_planks",
+      "slimefun:medium_capacitor",
+      "minecraft:oak_planks"
+    ]
+  },
+  {
+    "result": "chefs_hat",
+    "type": "slimefun:armor_forge",
+    "grid": [
+      "slimefun:cloth",
+      "slimefun:cloth",
+      "slimefun:cloth",
+      "slimefun:cloth",
+      "slimefun:cloth",
+      "slimefun:cloth",
+      "slimefun:cloth",
+      null,
+      "slimefun:cloth"
+    ]
+  },
+  {
+    "result": "crab_trap",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "minecraft:stick",
+      "minecraft:stick",
+      "minecraft:stick",
+      "minecraft:stick",
+      "gastronomicon:steel_wire",
+      "minecraft:stick",
+      "minecraft:oak_slab",
+      "minecraft:oak_slab",
+      "minecraft:oak_slab"
+    ]
+  },
+  {
+    "result": "culinary_workbench",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "minecraft:polished_granite",
+      "minecraft:polished_granite",
+      "minecraft:polished_granite",
+      "minecraft:barrel",
+      "minecraft:crafting_table",
+      "minecraft:barrel",
+      "minecraft:iron_block",
+      "minecraft:dispenser",
+      "minecraft:iron_block"
+    ]
+  },
+  {
+    "result": "distillation_chamber",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      null,
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate"
+    ]
+  },
+  {
+    "result": "electric_kitchen_i",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "gastronomicon:culinary_workbench",
+      "slimefun:carbonado_edged_capacitor",
+      "gastronomicon:multi_stove",
+      "gastronomicon:refrigerator",
+      "gastronomicon:mill",
+      "gastronomicon:fermenter",
+      "slimefun:blistering_ingot_3",
+      "slimefun:cargo_motor",
+      "slimefun:blistering_ingot_3"
+    ]
+  },
+  {
+    "result": "electric_kitchen_ii",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "minecraft:bricks",
+      "slimefun:power_crystal",
+      "minecraft:bricks",
+      "slimefun:electric_motor",
+      "gastronomicon:electric_kitchen_i",
+      "slimefun:electric_motor",
+      "slimefun:damascus_steel_ingot",
+      "slimefun:heating_coil",
+      "slimefun:damascus_steel_ingot"
+    ]
+  },
+  {
+    "result": "electric_kitchen_iii",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "slimefun:reinforced_plate",
+      "gastronomicon:chef_android",
+      "slimefun:reinforced_plate",
+      "slimefun:electric_motor",
+      "gastronomicon:electric_kitchen_ii",
+      "slimefun:electric_motor",
+      "slimefun:reinforced_plate",
+      "slimefun:reinforced_plate",
+      "slimefun:reinforced_plate"
+    ]
+  },
+  {
+    "result": "fermenter",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "minecraft:oak_fence",
+      "minecraft:oak_slab",
+      "minecraft:oak_fence",
+      "minecraft:oak_fence",
+      "minecraft:barrel",
+      "minecraft:oak_fence",
+      "minecraft:oak_fence",
+      "minecraft:barrel",
+      "minecraft:oak_fence"
+    ]
+  },
+  {
+    "result": "fishing_net_i",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "gastronomicon:steel_wire",
+      "gastronomicon:steel_wire",
+      "gastronomicon:steel_wire",
+      "gastronomicon:steel_wire",
+      "gastronomicon:steel_wire",
+      "gastronomicon:steel_wire",
+      "gastronomicon:steel_wire",
+      "gastronomicon:steel_wire",
+      "gastronomicon:steel_wire"
+    ]
+  },
+  {
+    "result": "fishing_net_ii",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "slimefun:reinforced_alloy_ingot",
+      null,
+      "slimefun:reinforced_alloy_ingot",
+      "gastronomicon:fishing_net_i",
+      "slimefun:reinforced_alloy_ingot",
+      null,
+      "slimefun:reinforced_alloy_ingot",
+      null
+    ]
+  },
+  {
+    "result": "fishing_net_iii",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "slimefun:reinforced_alloy_ingot",
+      "slimefun:reinforced_alloy_ingot",
+      "slimefun:reinforced_alloy_ingot",
+      "slimefun:reinforced_alloy_ingot",
+      "gastronomicon:fishing_net_ii",
+      "slimefun:reinforced_alloy_ingot",
+      "slimefun:reinforced_alloy_ingot",
+      "slimefun:reinforced_alloy_ingot",
+      "slimefun:reinforced_alloy_ingot"
+    ]
+  },
+  {
+    "result": "frying_pan",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      null,
+      null,
+      "slimefun:steel_ingot",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "result": "hunting_trap",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "slimefun:steel_ingot",
+      null,
+      "slimefun:steel_ingot",
+      "minecraft:heavy_weighted_pressure_plate",
+      "slimefun:steel_ingot",
+      "gastronomicon:steel_spring",
+      "gastronomicon:steel_spring",
+      "gastronomicon:steel_spring"
+    ]
+  },
+  {
+    "result": "kitchen_knife",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      null,
+      null,
+      null,
+      "slimefun:steel_ingot",
+      null,
+      null,
+      "minecraft:stick",
+      null
+    ]
+  },
+  {
+    "result": "large_fermenter",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "slimefun:steel_plate",
+      "minecraft:oak_slab",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "gastronomicon:fermenter",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "gastronomicon:fermenter",
+      "slimefun:steel_plate"
+    ]
+  },
+  {
+    "result": "mill",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "minecraft:hopper",
+      null,
+      "minecraft:iron_bars",
+      "slimefun:damascus_steel_ingot",
+      "minecraft:iron_bars",
+      null,
+      "minecraft:andesite_slab",
+      null
+    ]
+  },
+  {
+    "result": "mortar_and_pestle",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      null,
+      null,
+      null,
+      "slimefun:steel_ingot",
+      null,
+      null,
+      "minecraft:bowl",
+      null
+    ]
+  },
+  {
+    "result": "multi_stove",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "minecraft:heavy_weighted_pressure_plate",
+      "minecraft:heavy_weighted_pressure_plate",
+      "minecraft:heavy_weighted_pressure_plate",
+      "slimefun:heating_coil",
+      "minecraft:blast_furnace",
+      "slimefun:heating_coil",
+      "slimefun:heating_coil",
+      "slimefun:small_capacitor",
+      "slimefun:heating_coil"
+    ]
+  },
+  {
+    "result": "peeler",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "minecraft:iron_nugget",
+      null,
+      null,
+      "minecraft:iron_nugget",
+      null,
+      null,
+      "minecraft:stick",
+      null
+    ]
+  },
+  {
+    "result": "refridgerator",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "slimefun:steel_ingot",
+      "slimefun:steel_ingot",
+      "slimefun:steel_ingot",
+      "slimefun:cooling_unit",
+      "minecraft:iron_trapdoor",
+      "slimefun:cooling_unit",
+      "slimefun:steel_ingot",
+      "slimefun:small_capacitor",
+      "slimefun:steel_ingot"
+    ]
+  },
+  {
+    "result": "reinforced_sickle",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "slimefun:reinforced_plate",
+      "slimefun:reinforced_plate",
+      null,
+      "minecraft:stick",
+      null,
+      "minecraft:stick",
+      null,
+      null
+    ]
+  },
+  {
+    "result": "rolling_pin",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      null,
+      null,
+      "minecraft:stick",
+      "minecraft:stick",
+      "minecraft:stick",
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "result": "steel_bowl",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      null,
+      null,
+      "slimefun:steel_ingot",
+      null,
+      "slimefun:steel_ingot",
+      null,
+      "slimefun:steel_ingot",
+      null
+    ]
+  },
+  {
+    "result": "steel_pot",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      "slimefun:steel_ingot",
+      null,
+      "slimefun:steel_ingot",
+      "slimefun:steel_plate",
+      null,
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      "slimefun:steel_plate"
+    ]
+  },
+  {
+    "result": "steel_sickle",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "slimefun:steel_plate",
+      "slimefun:steel_plate",
+      null,
+      "minecraft:stick",
+      null,
+      "minecraft:stick",
+      null,
+      null
+    ]
+  },
+  {
+    "result": "steel_spring",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "gastronomicon:steel_wire",
+      null,
+      "gastronomicon:steel_wire",
+      null,
+      "gastronomicon:steel_wire",
+      null,
+      "gastronomicon:steel_wire",
+      null
+    ]
+  },
+  {
+    "result": "steel_wire",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      null,
+      null,
+      "slimefun:steel_ingot",
+      "slimefun:steel_ingot",
+      "slimefun:steel_ingot",
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "result": "whisk",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "gastronomicon:steel_wire",
+      null,
+      null,
+      "gastronomicon:steel_wire",
+      null,
+      null,
+      "minecraft:stick",
+      null
+    ]
+  },
+  {
+    "result": "wooden_sickle",
+    "type": "slimefun:enhanced_crafting_table",
+    "grid": [
+      null,
+      "minecraft:oak_planks",
+      "minecraft:oak_planks",
+      null,
+      "minecraft:stick",
+      null,
+      "minecraft:stick",
+      null,
+      null
+    ]
+  }
+]
