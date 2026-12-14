@@ -7,6 +7,7 @@ import io.github.imazere.dynatech.DynaTech;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -107,8 +108,14 @@ public final class Tools {
                 TESSERACT_BINDER,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.TESSERACTING_OBJ)));
-        recipes.register(new SlimefunRecipe(
-                WITHER_SKELETON_GOLEM, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        WITHER_SKELETON_GOLEM,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        List.of(
+                                RecipeIngredient.ofVanilla("minecraft:carved_pumpkin"),
+                                RecipeIngredient.ofVanilla("minecraft:polished_blackstone"),
+                                RecipeIngredient.ofVanilla("minecraft:polished_blackstone"))));
     }
 
     public static int catalogSize() { return 15; }
