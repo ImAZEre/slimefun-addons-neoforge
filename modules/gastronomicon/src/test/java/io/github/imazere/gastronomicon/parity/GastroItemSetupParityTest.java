@@ -15,6 +15,17 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 /** Upstream ItemSetup ECT craft roster must match port station + ingredient multisets. */
 class GastroItemSetupParityTest {
     @Test
+    void upstreamStationRosterMatchesItemSetup() {
+        SlimefunApi api = registerCatalog();
+        GastroItemSetupFidelity.AuditResult audit = GastroItemSetupFidelity.auditStationRoster(
+                GastroParityAnalyzer.allGastroItems(api), GastroItemSetupFidelity.fromRegistry(api.recipes()));
+        assertEquals(
+                0,
+                audit.mismatches().size(),
+                () -> "ItemSetup station mismatches (" + audit.mismatches().size() + "): " + audit.mismatches());
+    }
+
+    @Test
     void upstreamCraftRosterMatchesItemSetup() {
         SlimefunApi api = registerCatalog();
         GastroItemSetupFidelity.AuditResult audit = GastroItemSetupFidelity.auditCraftRoster(

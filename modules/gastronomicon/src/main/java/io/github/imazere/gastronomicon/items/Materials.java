@@ -37,44 +37,44 @@ public final class Materials {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(
+        GastroRecipeRegistration.register(recipes, 
                 SlimefunRecipe.ofIngredients(
                         FLOUR,
                         RecipeType.GRIND_STONE,
                         RecipeIngredient.ofVanilla("minecraft:wheat", 2)));
-        recipes.register(
+        GastroRecipeRegistration.register(recipes, 
                 SlimefunRecipe.ofIngredients(
                         DOUGH,
                         Machines.CULINARY_WORKBENCH_TYPE,
                         RecipeIngredient.ofSlimefun(GastroCrossAddonIds.WHEAT_FLOUR),
                         RecipeIngredient.ofVanilla("minecraft:glass_bottle")));
-        recipes.register(
+        GastroRecipeRegistration.register(recipes, 
                 SlimefunRecipe.ofIngredients(
                         YEAST,
                         RecipeType.ENHANCED_CRAFTING_TABLE,
                         RecipeIngredient.ofVanilla("minecraft:wheat"),
                         RecipeIngredient.ofVanilla("minecraft:sugar"),
                         RecipeIngredient.ofVanilla("minecraft:glass_bottle")));
-        recipes.register(
+        GastroRecipeRegistration.register(recipes, 
                 SlimefunRecipe.ofIngredients(
                         BUTTER,
                         RecipeType.ENHANCED_CRAFTING_TABLE,
                         RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
-        recipes.register(
+        GastroRecipeRegistration.register(recipes, 
                 SlimefunRecipe.ofIngredients(
                         CHEESE,
                         RecipeType.ENHANCED_CRAFTING_TABLE,
                         RecipeIngredient.ofSlimefun(GastroCrossAddonIds.BUTTER)));
-        recipes.register(
+        GastroRecipeRegistration.register(recipes, 
                 SlimefunRecipe.ofIngredients(TOMATO, RecipeType.ENHANCED_CRAFTING_TABLE, RecipeIngredient.ofSlimefun(GastroCrossAddonIds.EG_TOMATO)));
-        recipes.register(
+        GastroRecipeRegistration.register(recipes, 
                 SlimefunRecipe.ofIngredients(
                         KITCHEN_KNIFE,
                         RecipeType.ENHANCED_CRAFTING_TABLE,
                         RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
                         RecipeIngredient.ofVanilla("minecraft:stick")));
-        recipes.register(
+        GastroRecipeRegistration.register(recipes, 
                 new SlimefunRecipe(BREAD_LOAF, Machines.ELECTRIC_STOVE_TYPE, List.of(DOUGH, YEAST)));
-        recipes.register(new SlimefunRecipe(FERMENTED_MASH, Machines.FERMENTER_TYPE, List.of(FLOUR, YEAST)));
+        GastroRecipeRegistration.register(recipes, new SlimefunRecipe(FERMENTED_MASH, Machines.FERMENTER_TYPE, List.of(FLOUR, YEAST)));
     }
 }
