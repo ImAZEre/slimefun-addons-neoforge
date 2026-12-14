@@ -1,6 +1,7 @@
 package io.github.imazere.fnamplifications.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -108,10 +109,13 @@ class FNAmplificationsContentTest {
         assertTrue(dirtGen.cycles() >= 1);
 
         UUID player = UUID.randomUUID();
-        assertTrue(api.listeners()
+        assertFalse(api.listeners()
                 .dispatchItemUse(ItemUseContext.inAir(
                         UpstreamFnResidual.FN_STAFF_TP, player, "tester", true)));
-        assertTrue(FnToolBehaviors.STAFF_USES.get() >= 1);
+        assertTrue(api.listeners()
+                .dispatchItemUse(ItemUseContext.inAir(
+                        UpstreamFnDeepen.FN_GEM_LIFESTEAL, player, "tester", true)));
+        assertTrue(FnToolBehaviors.GEM_USES.get() >= 1);
     }
 
     private static MinecraftItemBridge bridge() {

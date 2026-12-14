@@ -10,6 +10,7 @@ import net.neoforged.fml.common.Mod;
 
 import io.github.imazere.fnamplifications.content.FNAmplificationsContent;
 import io.github.imazere.fnamplifications.machines.MachineBehaviors;
+import io.github.imazere.fnamplifications.registry.FnModDataComponents;
 import io.github.imazere.fnamplifications.registry.ModBlocks;
 import io.github.imazere.fnamplifications.registry.ModItems;
 import io.github.imazere.slimefun.Slimefun;
@@ -38,6 +39,7 @@ public class FNAmplifications {
 
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        FnModDataComponents.DATA_COMPONENTS.register(modEventBus);
 
         this.machineBehaviors = FNAmplificationsContent.register(Slimefun.api(), itemBridge);
 

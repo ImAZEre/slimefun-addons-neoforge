@@ -37,9 +37,7 @@ public final class FnToolBehaviors {
         Objects.requireNonNull(listeners, "listeners");
         Objects.requireNonNull(guide, "guide");
 
-        for (SlimefunItemId staff : UpstreamFnResidual.allStaffIds()) {
-            listeners.onItemUse(staff, ctx -> registerStaff(guide, ctx));
-        }
+        // Staff casts are handled in {@link io.github.imazere.fnamplifications.bridge.FnStaffGameEvents}.
         for (SlimefunItemId quiver : UpstreamFnResidual.allQuiverIds()) {
             listeners.onItemUse(quiver, ctx -> registerQuiver(guide, ctx));
         }
@@ -86,13 +84,6 @@ public final class FnToolBehaviors {
         listeners.onBlockInteract(UpstreamFnResidual.FMG_GENERATOR_MULTIBLOCK, ctx -> true);
     }
 
-    private static boolean registerStaff(GuideIndex guide, ItemUseContext ctx) {
-        if (!canUse(guide, ctx.playerId(), ctx.itemId())) {
-            return false;
-        }
-        STAFF_USES.incrementAndGet();
-        return true;
-    }
 
     private static boolean registerQuiver(GuideIndex guide, ItemUseContext ctx) {
         if (!canUse(guide, ctx.playerId(), ctx.itemId())) {
