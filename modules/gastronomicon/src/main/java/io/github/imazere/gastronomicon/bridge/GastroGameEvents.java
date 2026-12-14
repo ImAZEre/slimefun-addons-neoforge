@@ -25,7 +25,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
-import io.github.imazere.gastronomicon.food.GastroUpstreamFoodEffects;
+import io.github.imazere.gastronomicon.crops.CropGrowthTracker;
 import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Tools;
@@ -109,6 +109,8 @@ public final class GastroGameEvents {
             if (!placeSlimefunBlock(server, target, plant)) {
                 return;
             }
+            CropGrowthTracker.registerPlanted(
+                    MachineLocation.of(level.dimension().identifier().toString(), target.getX(), target.getY(), target.getZ()));
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
@@ -123,7 +125,14 @@ public final class GastroGameEvents {
     }
 
     private static void harvestCrop(ServerLevel level, ServerPlayer player, BlockPos pos, SlimefunItemId crop) {
-        dropSlimefunStack(level, pos, crop, 1 + level.getRandom().nextInt(2));
+        MachineLocation plant =
+                MachineLocation.of(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
+        if (CropGrowthTracker.isMature(plant)) {
+            dropSlimefunStack(level, pos, crop, 1 + level.getRandom().nextInt(2));
+        } else {
+            dropSlimefunStack(level, pos, crop, 1);
+        }
+        CropGrowthTracker.clear(plant);
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         if (!player.getAbilities().instabuild) {
             player.getMainHandItem()
