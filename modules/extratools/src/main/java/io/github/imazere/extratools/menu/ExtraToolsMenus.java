@@ -66,5 +66,5 @@ public final class ExtraToolsMenus {
                         .inputSlots(10, 11, 12)
                         .outputSlots(14, 15, 16)
                         .build());
-}
+    }
 }

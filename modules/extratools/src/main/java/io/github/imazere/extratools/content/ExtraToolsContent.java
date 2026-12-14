@@ -5,7 +5,9 @@ import io.github.imazere.extratools.items.Machines;
 import io.github.imazere.extratools.items.Materials;
 import io.github.imazere.extratools.items.UpstreamMachines;
 import io.github.imazere.extratools.listeners.ExtraToolsListeners;
+import io.github.imazere.extratools.machines.ExtraToolsMachineRecipes;
 import io.github.imazere.extratools.machines.MachineBehaviors;
+import io.github.imazere.extratools.tools.ExtraToolsToolBehaviors;
 import io.github.imazere.extratools.menu.ExtraToolsMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
@@ -19,6 +21,7 @@ public final class ExtraToolsContent {
 
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
         Machines.registerTypes(api.recipes());
+        ExtraToolsMachineRecipes.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
         UpstreamMachines.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
@@ -29,6 +32,7 @@ public final class ExtraToolsContent {
         ExtraToolsMenus.register(api.menus());
         ExtraToolsGuide.register(api.guide());
         ExtraToolsListeners.register(api.listeners(), api.guide());
+        ExtraToolsToolBehaviors.register(api.listeners(), api.guide(), api.catalog());
 
         return MachineBehaviors.register(api);
     }
