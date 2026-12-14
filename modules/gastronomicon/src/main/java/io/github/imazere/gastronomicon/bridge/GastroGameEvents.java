@@ -84,11 +84,6 @@ public final class GastroGameEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        ItemStack stack = event.getItemStack();
-        Optional<SlimefunItemId> held = slimefunId(stack);
-        if (held.isEmpty()) {
-            return;
-        }
         BlockPos pos = event.getPos();
         BlockState clicked = level.getBlockState(pos);
         Optional<SlimefunItemId> blockSf = slimefunIdFromBlock(clicked);
@@ -97,6 +92,11 @@ public final class GastroGameEvents {
             MachineLocation stove = MachineLocation.of(dimension, pos.getX(), pos.getY(), pos.getZ());
             MultiStoveTemperatureStore.cycle(stove);
             event.setCanceled(true);
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        Optional<SlimefunItemId> held = slimefunId(stack);
+        if (held.isEmpty()) {
             return;
         }
         BlockPos target = clicked.is(Blocks.FARMLAND) ? pos.above() : pos;

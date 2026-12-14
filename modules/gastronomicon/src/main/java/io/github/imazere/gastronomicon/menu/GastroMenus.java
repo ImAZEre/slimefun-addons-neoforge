@@ -14,7 +14,7 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.ELECTRIC_STOVE)
                         .title("Electric Stove")
                         .rows(3)
-                        .inputSlots(11)
+                        .inputSlots(10, 11)
                         .outputSlots(15)
                         .build());
         menus.registerPreset(
@@ -35,7 +35,8 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.ELECTRIC_KITCHEN)
                         .title("Electric Kitchen")
                         .rows(4)
-                        .inputSlots(10, 11, 12, 17, 19, 20, 21)
+                        .slot(17, MenuSlotRole.BOTH)
+                        .inputSlots(10, 11, 12, 19, 20, 21)
                         .outputSlots(15, 16, 24, 25)
                         .build());
         menus.registerPreset(
@@ -57,7 +58,7 @@ public final class GastroMenus {
                         .title("Multi-Stove")
                         .rows(3)
                         .slot(10, MenuSlotRole.BOTH)
-                        .inputSlots(11)
+                        .inputSlots(11, 12)
                         .outputSlots(15)
                         .build());
         menus.registerPreset(
@@ -85,6 +86,7 @@ public final class GastroMenus {
                 BlockMenuPreset.builder(Machines.CHEF_ANDROID)
                         .title("Chef Android")
                         .rows(4)
+                        .slot(17, MenuSlotRole.BOTH)
                         .inputSlots(10, 11, 12, 19, 20, 21)
                         .outputSlots(15, 16, 24, 25)
                         .build());
@@ -102,7 +104,8 @@ public final class GastroMenus {
         return BlockMenuPreset.builder(id)
                 .title(title)
                 .rows(4)
-                .inputSlots(10, 11, 12, 17, 19, 20, 21)
+                .slot(17, MenuSlotRole.BOTH)
+                .inputSlots(10, 11, 12, 19, 20, 21)
                 .outputSlots(15, 16, 24, 25)
                 .build();
     }
