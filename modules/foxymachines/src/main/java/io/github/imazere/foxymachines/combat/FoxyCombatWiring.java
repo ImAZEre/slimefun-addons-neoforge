@@ -14,6 +14,9 @@ public final class FoxyCombatWiring {
         Objects.requireNonNull(api, "api");
         CombatRegistry combat = api.combat();
         combat.onToolDamage(Gear.CURSED_SWORD, (ctx, amount) -> amount * 1.25f);
+        combat.onToolDamage(Gear.CELESTIAL_SWORD, (ctx, amount) -> amount * 1.35f);
         combat.onToolDamage(Gear.ELUCIDATOR, (ctx, amount) -> amount * 1.5f);
+        combat.onToolDamage(Gear.ACRI_ARCUM, (ctx, amount) -> amount * 1.2f);
+        combat.onToolDamage(Gear.HEALING_BOW, (ctx, amount) -> amount * 0.5f);
     }
 }
