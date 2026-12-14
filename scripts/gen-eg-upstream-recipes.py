@@ -243,22 +243,7 @@ lines = [
     "",
     "    public static void registerAll(RecipeRegistry recipes, IngredientCatalog catalog) {",
 ]
-grass_grid = (
-    "RecipeIngredient.EMPTY_SLOT",
-    "RecipeIngredient.EMPTY_SLOT",
-    "RecipeIngredient.EMPTY_SLOT",
-    "RecipeIngredient.EMPTY_SLOT",
-    'RecipeIngredient.ofVanilla("minecraft:short_grass")',
-    "RecipeIngredient.EMPTY_SLOT",
-    "RecipeIngredient.EMPTY_SLOT",
-    "RecipeIngredient.EMPTY_SLOT",
-    "RecipeIngredient.EMPTY_SLOT",
-)
-for const, (cls, path) in sorted(port_map.items(), key=lambda x: x[1][1]):
-    if path.endswith("_bush") or path.endswith("_sapling"):
-        res_ref = f"{cls}.{const}"
-        lines.append(f"        recipes.register(SlimefunRecipe.ofIngredients({res_ref}, Foods.BREAKING_GRASS,")
-        lines.append("                " + ",\n                ".join(grass_grid) + "));")
+# Breaking-grass bush/sapling grids live in EgBreakingGrassRecipes (matcher-distinct slots).
 
 for res_ref, rtype_java, ings in sorted(unique, key=lambda x: (x[1], x[0])):
     lines.append(f"        recipes.register(SlimefunRecipe.ofIngredients({res_ref}, {rtype_java},")

@@ -4,6 +4,7 @@ import io.github.imazere.exoticgarden.guide.ExoticGuide;
 import io.github.imazere.exoticgarden.items.Foods;
 import io.github.imazere.exoticgarden.items.MagicalPlants;
 import io.github.imazere.exoticgarden.items.Plants;
+import io.github.imazere.exoticgarden.items.EgBreakingGrassRecipes;
 import io.github.imazere.exoticgarden.items.EgUpstreamRecipeExtras;
 import io.github.imazere.exoticgarden.items.EgUpstreamRecipes;
 import io.github.imazere.exoticgarden.items.Tools;
@@ -38,6 +39,7 @@ public final class ExoticContent {
         MagicalPlants.registerRecipes(api.recipes());
         Foods.registerRecipes(api.recipes());
         Tools.registerRecipes(api.recipes());
+        EgBreakingGrassRecipes.registerAll(api.recipes());
         EgUpstreamRecipes.registerAll(api.recipes(), api.catalog());
         EgUpstreamRecipeExtras.register(api.recipes(), api.catalog());
 
