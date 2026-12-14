@@ -84,6 +84,10 @@ public final class AutoRecipePullLogic implements TickingMachine {
         return catalogPulls;
     }
 
+    public MachineLocation location() {
+        return location;
+    }
+
     public int progress() {
         return progress;
     }
