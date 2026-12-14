@@ -104,43 +104,24 @@ public final class MagicalPlants {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(DIRT_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(DIRT_ESSENCE, Foods.HARVEST_BUSH, List.of(DIRT_PLANT)));
-        recipes.register(new SlimefunRecipe(COAL_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(COAL_ESSENCE, Foods.HARVEST_BUSH, List.of(COAL_PLANT)));
-        recipes.register(new SlimefunRecipe(IRON_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(IRON_ESSENCE, Foods.HARVEST_BUSH, List.of(IRON_PLANT)));
-        recipes.register(new SlimefunRecipe(GOLD_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(GOLD_ESSENCE, Foods.HARVEST_BUSH, List.of(GOLD_PLANT)));
-        recipes.register(new SlimefunRecipe(COPPER_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(COPPER_ESSENCE, Foods.HARVEST_BUSH, List.of(COPPER_PLANT)));
-        recipes.register(new SlimefunRecipe(ALUMINUM_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(ALUMINUM_ESSENCE, Foods.HARVEST_BUSH, List.of(ALUMINUM_PLANT)));
-        recipes.register(new SlimefunRecipe(TIN_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(TIN_ESSENCE, Foods.HARVEST_BUSH, List.of(TIN_PLANT)));
-        recipes.register(new SlimefunRecipe(SILVER_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(SILVER_ESSENCE, Foods.HARVEST_BUSH, List.of(SILVER_PLANT)));
-        recipes.register(new SlimefunRecipe(LEAD_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(LEAD_ESSENCE, Foods.HARVEST_BUSH, List.of(LEAD_PLANT)));
-        recipes.register(new SlimefunRecipe(REDSTONE_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(REDSTONE_ESSENCE, Foods.HARVEST_BUSH, List.of(REDSTONE_PLANT)));
-        recipes.register(new SlimefunRecipe(LAPIS_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(LAPIS_ESSENCE, Foods.HARVEST_BUSH, List.of(LAPIS_PLANT)));
-        recipes.register(new SlimefunRecipe(ENDER_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(ENDER_ESSENCE, Foods.HARVEST_BUSH, List.of(ENDER_PLANT)));
-        recipes.register(new SlimefunRecipe(QUARTZ_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(QUARTZ_ESSENCE, Foods.HARVEST_BUSH, List.of(QUARTZ_PLANT)));
-        recipes.register(new SlimefunRecipe(DIAMOND_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(DIAMOND_ESSENCE, Foods.HARVEST_BUSH, List.of(DIAMOND_PLANT)));
-        recipes.register(new SlimefunRecipe(EMERALD_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(EMERALD_ESSENCE, Foods.HARVEST_BUSH, List.of(EMERALD_PLANT)));
-        recipes.register(new SlimefunRecipe(NETHERITE_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(NETHERITE_ESSENCE, Foods.HARVEST_BUSH, List.of(NETHERITE_PLANT)));
-        recipes.register(new SlimefunRecipe(GLOWSTONE_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(GLOWSTONE_ESSENCE, Foods.HARVEST_BUSH, List.of(GLOWSTONE_PLANT)));
-        recipes.register(new SlimefunRecipe(OBSIDIAN_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(OBSIDIAN_ESSENCE, Foods.HARVEST_BUSH, List.of(OBSIDIAN_PLANT)));
-        recipes.register(new SlimefunRecipe(SLIME_PLANT, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(SLIME_ESSENCE, Foods.HARVEST_BUSH, List.of(SLIME_PLANT)));
     }
 }
