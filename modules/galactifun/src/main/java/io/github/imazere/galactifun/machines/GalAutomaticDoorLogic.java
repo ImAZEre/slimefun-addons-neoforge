@@ -55,7 +55,7 @@ public final class GalAutomaticDoorLogic implements TickingMachine {
         BlockPos origin = machinePos();
         boolean playerNear =
                 level.players().stream().anyMatch(p -> p.blockPosition().closerThan(origin, PLAYER_RANGE));
-        Direction facing = Direction.EAST;
+        Direction facing = runtime.facing().get(location);
         if (active) {
             if (playerNear) {
                 retract(level, origin, facing, blockMenu.get(), runtime);

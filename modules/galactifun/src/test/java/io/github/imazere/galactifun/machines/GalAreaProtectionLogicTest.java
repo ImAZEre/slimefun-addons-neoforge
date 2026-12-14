@@ -23,4 +23,15 @@ class GalAreaProtectionLogicTest {
         logic.tick();
         assertFalse(logic.powered());
     }
+
+    @Test
+    void disabledStopsDrawingPower() {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, 48L);
+        GalAreaProtectionLogic logic = new GalAreaProtectionLogic("cooling_unit_1", node, 24L, 1);
+        node.insert(48L);
+        logic.setEnabled(false);
+        logic.tick();
+        assertFalse(logic.powered());
+        assertTrue(node.stored() >= 48L);
+    }
 }

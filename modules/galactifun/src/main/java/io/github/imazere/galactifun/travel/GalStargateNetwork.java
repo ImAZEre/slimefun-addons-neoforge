@@ -3,6 +3,7 @@ package io.github.imazere.galactifun.travel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -14,6 +15,8 @@ public final class GalStargateNetwork {
 
     private final ConcurrentHashMap<String, List<Endpoint>> endpoints = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, String> playerAddress = new ConcurrentHashMap<>();
+    private final Set<String> lockedPortals = ConcurrentHashMap.newKeySet();
+    private final ConcurrentHashMap<String, String> destinationByAddress = new ConcurrentHashMap<>();
 
     public void cycleAddress(UUID playerId) {
         List<String> keys = new ArrayList<>(endpoints.keySet());
@@ -50,6 +53,30 @@ public final class GalStargateNetwork {
         if (list.size() > 8) {
             list.removeFirst();
         }
+    }
+
+    public void setDestination(String fromAddress, String destAddress) {
+        destinationByAddress.put(fromAddress, destAddress);
+    }
+
+    public Optional<String> destination(String fromAddress) {
+        return Optional.ofNullable(destinationByAddress.get(fromAddress));
+    }
+
+    public void lockPortals(String dimensionId, Iterable<BlockPos> positions, boolean lock) {
+        for (BlockPos pos : positions) {
+            String key = dimensionId + "@" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
+            if (lock) {
+                lockedPortals.add(key);
+            } else {
+                lockedPortals.remove(key);
+            }
+        }
+    }
+
+    public boolean isLocked(String dimensionId, BlockPos pos) {
+        return lockedPortals.contains(
+                dimensionId + "@" + pos.getX() + "," + pos.getY() + "," + pos.getZ());
     }
 
     public Optional<Endpoint> travelTarget(

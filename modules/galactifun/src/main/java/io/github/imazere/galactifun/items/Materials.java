@@ -126,24 +126,61 @@ public final class Materials {
 
     public static void registerRecipes(RecipeRegistry recipes, IngredientCatalog catalog) {
         GalMaterialsRecipes.register(recipes, catalog);
-        recipes.register(new SlimefunRecipe(
+        SlimefunItemId steelIngot = catalogId(catalog, "steel_ingot");
+        recipes.register(SlimefunRecipe.ofIngredients(
                 REINFORCED_CHANNEL,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(HEAVY_DUTY_SHEET, HEAVY_DUTY_SHEET)));
-        recipes.register(new SlimefunRecipe(
-                NOZZLE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(REINFORCED_CHANNEL)));
-        recipes.register(new SlimefunRecipe(
+                sf(ALUMINUM_COMPOSITE_SHEET),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(ALUMINUM_COMPOSITE_SHEET),
+                sf(ALUMINUM_COMPOSITE_SHEET),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(ALUMINUM_COMPOSITE_SHEET),
+                sf(ALUMINUM_COMPOSITE_SHEET),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(ALUMINUM_COMPOSITE_SHEET)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                NOZZLE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(steelIngot),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(steelIngot),
+                sf(steelIngot),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(steelIngot),
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofVanilla("minecraft:iron_trapdoor"),
+                RecipeIngredient.EMPTY_SLOT));
+        recipes.register(SlimefunRecipe.ofIngredients(
                 FUEL_TANK,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(HEAVY_DUTY_SHEET, REINFORCED_CHANNEL)));
+                sf(HEAVY_DUTY_SHEET),
+                sf(HEAVY_DUTY_SHEET),
+                sf(HEAVY_DUTY_SHEET),
+                sf(HEAVY_DUTY_SHEET),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(HEAVY_DUTY_SHEET),
+                sf(HEAVY_DUTY_SHEET),
+                sf(HEAVY_DUTY_SHEET),
+                sf(HEAVY_DUTY_SHEET)));
         recipes.register(new SlimefunRecipe(
                 NOSE_CONE,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(HEAVY_DUTY_SHEET, DIAMOND_CIRCUIT)));
         recipes.register(new SlimefunRecipe(
                 OXYGEN_CANISTER, Machines.OXYGEN_COLLECTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(
-                FAN_BLADE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(REINFORCED_CHANNEL)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAN_BLADE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.EMPTY_SLOT,
+                sf(steelIngot),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(steelIngot),
+                sf(steelIngot),
+                sf(steelIngot),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(steelIngot),
+                RecipeIngredient.EMPTY_SLOT));
         recipes.register(new SlimefunRecipe(
                 AIR_FILTER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(GOLD_FOIL)));
         recipes.register(new SlimefunRecipe(
@@ -166,8 +203,18 @@ public final class Materials {
                 LIFE_SUPPORT_MODULE,
                 Machines.ASSEMBLY_TABLE_TYPE,
                 List.of(ADVANCED_PROCESSING_UNIT, OXYGEN_REGENERATOR)));
-        recipes.register(new SlimefunRecipe(
-                FUEL_TANK_2, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(ULTRA_DUTY_SHEET)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FUEL_TANK_2,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(ULTRA_DUTY_SHEET),
+                sf(ULTRA_DUTY_SHEET),
+                sf(ULTRA_DUTY_SHEET),
+                sf(ULTRA_DUTY_SHEET),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(ULTRA_DUTY_SHEET),
+                sf(ULTRA_DUTY_SHEET),
+                sf(ULTRA_DUTY_SHEET),
+                sf(ULTRA_DUTY_SHEET)));
         recipes.register(new SlimefunRecipe(
                 ROCKET_ENGINE, Machines.ASSEMBLY_TABLE_TYPE, List.of(DIAMOND_CIRCUIT, NOZZLE)));
         recipes.register(new SlimefunRecipe(
@@ -218,6 +265,17 @@ public final class Materials {
         return new SlimefunItemId(Galactifun.MOD_ID, path);
     }
 
+
+    private static RecipeIngredient sf(SlimefunItemId id) {
+        return RecipeIngredient.ofSlimefun(id);
+    }
+
+    private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
+        SlimefunItemId id = SlimefunItemId.parse("slimefun:" + path);
+        return catalog.get(id)
+                .orElseThrow(() -> new IllegalStateException("missing catalog ingredient: " + id))
+                .id();
+    }
     private static List<SlimefunItemId> nineOf(SlimefunItemId mat) {
         return List.of(mat, mat, mat, mat, mat, mat, mat, mat, mat);
     }

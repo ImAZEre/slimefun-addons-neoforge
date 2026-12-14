@@ -3,6 +3,8 @@ package io.github.imazere.galactifun.machines;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import io.github.imazere.galactifun.GalactifunRuntime;
+import io.github.imazere.galactifun.atmosphere.GalSuitUpgradePersist;
 import io.github.imazere.galactifun.items.RocketsAndSuits;
 import io.github.imazere.galactifun.registry.GalModDataComponents;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
@@ -11,22 +13,38 @@ import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.inventory.MenuSlotRole;
 import io.github.imazere.slimefun.api.inventory.MenuSlotSpec;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 
-/** Applies heat/cold/radiation upgrades to space suit chestplates (upstream SpaceSuitUpgrader). */
+/** Applies heat/cold/radiation upgrades to any space-suit piece (upstream SpaceSuitUpgrader). */
 public final class GalSpaceSuitUpgraderLogic implements TickingMachine {
-    private static final long ENERGY_PER_TICK = 128L;
-    private static final int TICKS_PER_UPGRADE = 5;
+    public static final long ENERGY_PER_TICK = 200L;
+    public static final long CAPACITY = 400L;
+    public static final int TICKS_PER_UPGRADE = 5;
+    public static final int ENERGY_INTERVAL = 10;
 
     private final EnergyNode energy;
     private final Supplier<Optional<BlockMenu>> menu;
+    private final MachineLocation location;
+    private final int energyInterval;
+    private int cadence;
     private int progress;
     private int upgrades;
 
     public GalSpaceSuitUpgraderLogic(EnergyNode energy, Supplier<Optional<BlockMenu>> menu) {
+        this(energy, menu, null, 1);
+    }
+
+    public GalSpaceSuitUpgraderLogic(
+            EnergyNode energy,
+            Supplier<Optional<BlockMenu>> menu,
+            MachineLocation location,
+            int energyInterval) {
         this.energy = energy;
         this.menu = menu;
+        this.location = location;
+        this.energyInterval = Math.max(1, energyInterval);
     }
 
     public int upgrades() {
@@ -39,6 +57,11 @@ public final class GalSpaceSuitUpgraderLogic implements TickingMachine {
         if (blockMenu.isEmpty()) {
             return 0;
         }
+        cadence++;
+        if (cadence < energyInterval) {
+            return 1;
+        }
+        cadence = 0;
         if (energy.extract(ENERGY_PER_TICK) < ENERGY_PER_TICK) {
             return 0;
         }
@@ -55,41 +78,63 @@ public final class GalSpaceSuitUpgraderLogic implements TickingMachine {
     }
 
     private boolean tryUpgrade(BlockMenu menu) {
-        Optional<LogicalItemStack> chest = input(menu, RocketsAndSuits.SPACE_SUIT_CHEST);
+        Optional<SuitSlot> suit = findSuit(menu);
         Optional<Upgrade> upgrade = findUpgrade(menu);
-        if (chest.isEmpty() || upgrade.isEmpty()) {
+        if (suit.isEmpty() || upgrade.isEmpty()) {
             return false;
         }
-        var stack = LogicalItemStackBridge.toItemStack(chest.get());
-        int current = readUpgrade(stack, upgrade.get().type());
-        int max = maxFor(upgrade.get().type());
-        if (current >= max) {
+        var stack = LogicalItemStackBridge.toItemStack(suit.get().stack());
+        int heat = readUpgrade(stack, UpgradeType.HEAT);
+        int cold = readUpgrade(stack, UpgradeType.COLD);
+        int rad = readUpgrade(stack, UpgradeType.RADIATION);
+        int total = heat + cold + rad;
+        if (total >= maxUpgrades(suit.get().id())) {
             return false;
         }
         if (!takeOne(menu, upgrade.get().id())) {
             return false;
         }
-        writeUpgrade(stack, upgrade.get().type(), current + 1);
-        writeInput(menu, RocketsAndSuits.SPACE_SUIT_CHEST, LogicalItemStackBridge.fromItemStack(stack));
+        int next = readUpgrade(stack, upgrade.get().type()) + 1;
+        writeUpgrade(stack, upgrade.get().type(), next);
+        GalSuitUpgradePersist.Stats stats =
+                new GalSuitUpgradePersist.Stats(
+                        readUpgrade(stack, UpgradeType.HEAT),
+                        readUpgrade(stack, UpgradeType.COLD),
+                        readUpgrade(stack, UpgradeType.RADIATION));
+        menu.set(suit.get().slot(), LogicalItemStackBridge.fromItemStack(stack));
+        GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
+        if (runtime != null && location != null) {
+            runtime.suitUpgrades().remember(location, suit.get().slot(), stats);
+        }
         return true;
     }
 
-    private static int maxFor(UpgradeType type) {
-        return switch (type) {
-            case HEAT -> 3;
-            case COLD -> 3;
-            case RADIATION -> 2;
-        };
+    private static int maxUpgrades(SlimefunItemId id) {
+        if (id.equals(RocketsAndSuits.SPACE_SUIT_PANTS) || id.equals(RocketsAndSuits.SPACE_SUIT_BOOTS)) {
+            return 2;
+        }
+        return 3;
     }
 
-    private static Optional<LogicalItemStack> input(BlockMenu menu, SlimefunItemId id) {
+    private static Optional<SuitSlot> findSuit(BlockMenu menu) {
         for (int slot : new int[] {10, 11}) {
             LogicalItemStack stack = menu.get(slot);
-            if (stack.slimefunId().map(sid -> sid.equals(id)).orElse(false)) {
-                return Optional.of(stack);
+            Optional<SlimefunItemId> id = stack.slimefunId();
+            if (id.isEmpty()) {
+                continue;
+            }
+            if (isSuit(id.get())) {
+                return Optional.of(new SuitSlot(slot, id.get(), stack));
             }
         }
         return Optional.empty();
+    }
+
+    private static boolean isSuit(SlimefunItemId id) {
+        return id.equals(RocketsAndSuits.SPACE_SUIT_HELMET)
+                || id.equals(RocketsAndSuits.SPACE_SUIT_CHEST)
+                || id.equals(RocketsAndSuits.SPACE_SUIT_PANTS)
+                || id.equals(RocketsAndSuits.SPACE_SUIT_BOOTS);
     }
 
     private static Optional<Upgrade> findUpgrade(BlockMenu menu) {
@@ -129,16 +174,6 @@ public final class GalSpaceSuitUpgraderLogic implements TickingMachine {
         return false;
     }
 
-    private static void writeInput(BlockMenu menu, SlimefunItemId id, LogicalItemStack value) {
-        for (int slot : new int[] {10, 11}) {
-            LogicalItemStack stack = menu.get(slot);
-            if (stack.slimefunId().map(sid -> sid.equals(id)).orElse(false)) {
-                menu.set(slot, value);
-                return;
-            }
-        }
-    }
-
     private static int readUpgrade(net.minecraft.world.item.ItemStack stack, UpgradeType type) {
         return switch (type) {
             case HEAT -> stack.getOrDefault(GalModDataComponents.HEAT_UPGRADES.get(), 0);
@@ -162,4 +197,6 @@ public final class GalSpaceSuitUpgraderLogic implements TickingMachine {
     }
 
     private record Upgrade(SlimefunItemId id, UpgradeType type) {}
+
+    private record SuitSlot(int slot, SlimefunItemId id, LogicalItemStack stack) {}
 }

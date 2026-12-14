@@ -1,7 +1,9 @@
 package io.github.imazere.galactifun.universe;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 import io.github.imazere.galactifun.items.Gases;
@@ -22,10 +24,26 @@ public final class GalPlanetGases {
             return Optional.empty();
         }
         double pressure = planet.atmosphere().pressure();
-        if (pressure <= 0 && ThreadLocalRandom.current().nextDouble() > pressure) {
+        if (pressure <= 0) {
             return Optional.empty();
         }
         return Optional.of(pool.get(ThreadLocalRandom.current().nextInt(pool.size())));
+    }
+
+    public static Set<SlimefunItemId> harvestableIds() {
+        Set<SlimefunItemId> ids = new LinkedHashSet<>();
+        addIfHarvestable(ids, GalUniverse.EARTH);
+        for (GalPlanet planet : GalUniverse.travelDestinations()) {
+            addIfHarvestable(ids, planet);
+        }
+        return Set.copyOf(ids);
+    }
+
+    private static void addIfHarvestable(Set<SlimefunItemId> ids, GalPlanet planet) {
+        if (planet.atmosphere().pressure() <= 0) {
+            return;
+        }
+        ids.addAll(poolFor(planet));
     }
 
     private static List<SlimefunItemId> poolFor(GalPlanet planet) {

@@ -51,6 +51,24 @@ public final class GalProtectionManager {
         }
     }
 
+    public void applyBlocks(
+            String dimensionId,
+            Iterable<BlockPos> positions,
+            Map<GalAtmosphericEffect, Integer> levels,
+            boolean sealsOxygen) {
+        for (BlockPos pos : positions) {
+            ProtectedPos key = new ProtectedPos(dimensionId, pos);
+            if (sealsOxygen) {
+                oxygenBlocks.put(key, true);
+            }
+            for (var entry : levels.entrySet()) {
+                protections
+                        .computeIfAbsent(key, ignored -> new EnumMap<>(GalAtmosphericEffect.class))
+                        .merge(entry.getKey(), entry.getValue(), Integer::sum);
+            }
+        }
+    }
+
     public int protectionAt(String dimensionId, BlockPos pos, GalAtmosphericEffect effect) {
         EnumMap<GalAtmosphericEffect, Integer> map = protections.get(new ProtectedPos(dimensionId, pos));
         return map == null ? 0 : map.getOrDefault(effect, 0);

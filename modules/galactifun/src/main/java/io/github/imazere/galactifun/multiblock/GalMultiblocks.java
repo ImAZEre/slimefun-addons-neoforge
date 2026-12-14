@@ -3,13 +3,14 @@ package io.github.imazere.galactifun.multiblock;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import io.github.imazere.galactifun.items.Machines;
+import io.github.imazere.galactifun.travel.GalStargateAssembly;
 import io.github.imazere.slimefun.api.multiblock.MultiblockDefinition;
 import io.github.imazere.slimefun.api.multiblock.MultiblockInteraction;
 import io.github.imazere.slimefun.api.multiblock.MultiblockPattern;
 import io.github.imazere.slimefun.api.multiblock.MultiblockRegistry;
 import io.github.imazere.slimefun.api.multiblock.StructureBlockMatcher;
 
-/** Launch pad rocket travel + stargate activation (world teleport bridged in {@code GalTravelGameEvents}). */
+/** Launch pad rocket travel + 15-ring YZ stargate. */
 public final class GalMultiblocks {
     public static final AtomicInteger LAUNCH_PAD_ACTIVATIONS = new AtomicInteger();
     public static final AtomicInteger STARGATE_TRAVELS = new AtomicInteger();
@@ -49,19 +50,17 @@ public final class GalMultiblocks {
     }
 
     private static void registerStargate(MultiblockRegistry multiblocks) {
-        MultiblockPattern pattern =
+        var builder =
                 MultiblockPattern.builder()
                         .origin(StructureBlockMatcher.slimefun(Machines.STARGATE_CONTROLLER))
-                        .at(0, 0, -1, StructureBlockMatcher.slimefun(Machines.STARGATE_RING))
-                        .at(0, 0, 1, StructureBlockMatcher.slimefun(Machines.STARGATE_RING))
-                        .at(-1, 0, 0, StructureBlockMatcher.slimefun(Machines.STARGATE_RING))
-                        .at(1, 0, 0, StructureBlockMatcher.slimefun(Machines.STARGATE_RING))
-                        .rotatable(true)
-                        .build();
+                        .rotatable(false);
+        for (int[] offset : GalStargateAssembly.RING_OFFSETS) {
+            builder.at(0, offset[0], offset[1], StructureBlockMatcher.slimefun(Machines.STARGATE_RING));
+        }
         multiblocks.register(
                 MultiblockDefinition.builder(Machines.STARGATE_CONTROLLER)
                         .displayName("Stargate")
-                        .pattern(pattern)
+                        .pattern(builder.build())
                         .handler(GalMultiblocks::onStargate)
                         .build());
     }

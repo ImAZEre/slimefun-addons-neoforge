@@ -201,18 +201,11 @@ public final class GalTravelGameEvents {
                             targetLevel, player.getX(), player.getY(), player.getZ(), landed);
             targetLevel.addFreshEntity(drop);
         }
-        if (!GalLandingPositions.isSolidSurface(targetLevel, player.blockPosition())) {
-            io.github.imazere.slimefun.api.machine.MachineLocation hatchLoc =
-                    io.github.imazere.slimefun.api.machine.MachineLocation.of(
-                            targetLevel.dimension().identifier().toString(),
-                            player.blockPosition().getX(),
-                            player.blockPosition().getY() - 1,
-                            player.blockPosition().getZ());
-            io.github.imazere.slimefun.bridge.machine.WorldMachineActionHooks.placeBlock(
-                    hatchLoc,
-                    io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofSlimefun(
-                            Machines.LANDING_HATCH, 1));
-        }
+        runtime.knowledge()
+                .grant(
+                        player.getUUID(),
+                        launch.destination().id(),
+                        io.github.imazere.galactifun.universe.GalKnowledgeLevel.BASIC);
         event.setCanceled(true);
     }
 }

@@ -129,10 +129,30 @@ public final class Machines {
 
         recipes.register(new SlimefunRecipe(ASSEMBLY_TABLE, RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.HEAVY_DUTY_SHEET, Materials.DIAMOND_CIRCUIT, Materials.HEAVY_DUTY_SHEET)));
-        recipes.register(new SlimefunRecipe(CIRCUIT_PRESS, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.HEAVY_DUTY_SHEET, Materials.REDSTONE_CIRCUIT)));
-        recipes.register(new SlimefunRecipe(OXYGEN_COLLECTOR, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.HEAVY_DUTY_SHEET, Materials.REINFORCED_CHANNEL)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                CIRCUIT_PRESS,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(heatingCoil),
+                RecipeIngredient.ofVanilla("minecraft:piston"),
+                sf(heatingCoil),
+                sf(Materials.ALUMINUM_COMPOSITE_SHEET),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(Materials.ALUMINUM_COMPOSITE_SHEET),
+                sf(heatingCoil),
+                RecipeIngredient.ofVanilla("minecraft:piston"),
+                sf(heatingCoil)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                OXYGEN_COLLECTOR,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                sf(Materials.HEAVY_DUTY_SHEET),
+                sf(Materials.HEAVY_DUTY_SHEET),
+                sf(Materials.HEAVY_DUTY_SHEET),
+                sf(Materials.REINFORCED_CHANNEL),
+                RecipeIngredient.EMPTY_SLOT,
+                sf(Materials.REINFORCED_CHANNEL),
+                sf(Materials.HEAVY_DUTY_SHEET),
+                sf(Materials.HEAVY_DUTY_SHEET),
+                sf(Materials.HEAVY_DUTY_SHEET)));
         recipes.register(new SlimefunRecipe(DIAMOND_ANVIL, RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.SPACE_GRADE_PLATE, Materials.DIAMOND_ANVIL_CELL)));
         recipes.register(SlimefunRecipe.ofIngredients(

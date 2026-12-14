@@ -141,18 +141,20 @@ public final class MachineBehaviors {
                 15,
                 GalMachineRecipes.salvagerRecipes(api.catalog()));
 
-        pack.addAreaMachine(api, Machines.COOLING_UNIT_1, "cooling_unit_1", 24L, 40);
-        pack.addAreaMachine(api, Machines.COOLING_UNIT_2, "cooling_unit_2", 32L, 35);
-        pack.addAreaMachine(api, Machines.COOLING_UNIT_3, "cooling_unit_3", 48L, 30);
-        pack.addAreaMachine(api, Machines.SPACE_HEATER_1, "space_heater_1", 24L, 40);
-        pack.addAreaMachine(api, Machines.SPACE_HEATER_2, "space_heater_2", 32L, 35);
-        pack.addAreaMachine(api, Machines.SPACE_HEATER_3, "space_heater_3", 48L, 30);
-        pack.addAreaMachine(api, Machines.ION_DISPERSER_1, "ion_disperser_1", 32L, 35);
-        pack.addAreaMachine(api, Machines.ION_DISPERSER_2, "ion_disperser_2", 48L, 30);
-        pack.addAreaMachine(api, Machines.OXYGEN_SEALER, "oxygen_sealer", 32L, 35);
-        pack.addAreaMachine(api, Machines.SUPER_FAN, "super_fan", 16L, 20);
-        pack.addAreaMachine(
-                api, Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR, "environmental_forcefield_generator", 64L, 25);
+        pack.addAreaMachine(api, Machines.COOLING_UNIT_1, "cooling_unit_1", 512L, 1, 1024L);
+        pack.addAreaMachine(api, Machines.COOLING_UNIT_2, "cooling_unit_2", 1024L, 1, 2048L);
+        pack.addAreaMachine(api, Machines.COOLING_UNIT_3, "cooling_unit_3", 1536L, 1, 3072L);
+        pack.addAreaMachine(api, Machines.SPACE_HEATER_1, "space_heater_1", 256L, 1, 512L);
+        pack.addAreaMachine(api, Machines.SPACE_HEATER_2, "space_heater_2", 512L, 1, 1024L);
+        pack.addAreaMachine(api, Machines.SPACE_HEATER_3, "space_heater_3", 768L, 1, 1536L);
+        pack.addAreaMachine(api, Machines.ION_DISPERSER_1, "ion_disperser_1", 256L, 1, 512L);
+        pack.addAreaMachine(api, Machines.ION_DISPERSER_2, "ion_disperser_2", 512L, 1, 1024L);
+        pack.addAreaMachine(api, Machines.OXYGEN_SEALER, "oxygen_sealer", 64L, 1, 256L);
+        pack.addIdle(api, Machines.SUPER_FAN);
+        pack.addIdle(api, Machines.LANDING_HATCH);
+        pack.addIdle(api, Machines.OBSERVATORY);
+        pack.addIdle(api, Machines.PLANETARY_ANALYZER);
+        pack.addForcefield(api);
         pack.addSuitUpgrader(api);
         pack.addAutomaticDoor(api);
 
@@ -340,21 +342,28 @@ public final class MachineBehaviors {
     }
 
     private void addSuitUpgrader(SlimefunApi api) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, AREA_MACHINE_CAPACITY);
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, GalSpaceSuitUpgraderLogic.CAPACITY);
         api.energy().addNode(node);
         MachineLocation demo = nextPrototype();
-        suitUpgrader = new GalSpaceSuitUpgraderLogic(node, () -> api.menus().get(demo));
+        suitUpgrader =
+                new GalSpaceSuitUpgraderLogic(
+                        node,
+                        () -> api.menus().get(demo),
+                        demo,
+                        GalSpaceSuitUpgraderLogic.ENERGY_INTERVAL);
         api.ticker().register(suitUpgrader);
         behaviors.add(suitUpgrader);
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(Machines.SPACE_SUIT_UPGRADER)
-                                .energy(EnergyNodeType.CONSUMER, AREA_MACHINE_CAPACITY)
+                                .energy(EnergyNodeType.CONSUMER, GalSpaceSuitUpgraderLogic.CAPACITY)
                                 .logic(
                                         ctx ->
                                                 new GalSpaceSuitUpgraderLogic(
                                                         requireEnergy(ctx),
-                                                        () -> api.menus().get(ctx.location())))
+                                                        () -> api.menus().get(ctx.location()),
+                                                        ctx.location(),
+                                                        GalSpaceSuitUpgraderLogic.ENERGY_INTERVAL))
                                 .build());
     }
 
@@ -375,21 +384,50 @@ public final class MachineBehaviors {
     }
 
     private void addAreaMachine(
-            SlimefunApi api, SlimefunItemId id, String key, long energyPerTick, int ticksPerCycle) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, AREA_MACHINE_CAPACITY);
+            SlimefunApi api, SlimefunItemId id, String key, long energyPerTick, int ticksPerCycle, long capacity) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        GalAreaProtectionLogic logic = new GalAreaProtectionLogic(key, node, energyPerTick, ticksPerCycle);
+        GalAreaProtectionLogic logic =
+                new GalAreaProtectionLogic(
+                        key, node, energyPerTick, ticksPerCycle, GalAreaProtectionLogic.ENERGY_INTERVAL);
         api.ticker().register(logic);
         areaMachines.put(key, logic);
         behaviors.add(logic);
 
         final long ept = energyPerTick;
         final int tpc = ticksPerCycle;
+        final long cap = capacity;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.CONSUMER, AREA_MACHINE_CAPACITY)
-                                .logic(ctx -> new GalAreaProtectionLogic(key, requireEnergy(ctx), ept, tpc))
+                                .energy(EnergyNodeType.CONSUMER, cap)
+                                .logic(
+                                        ctx ->
+                                                new GalAreaProtectionLogic(
+                                                        key,
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        tpc,
+                                                        GalAreaProtectionLogic.ENERGY_INTERVAL))
+                                .build());
+    }
+
+    private void addIdle(SlimefunApi api, SlimefunItemId id) {
+        api.machineDefinitions()
+                .register(MachineDefinition.builder(id).logic(ctx -> new GalIdleLogic()).build());
+    }
+
+    private void addForcefield(SlimefunApi api) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, GalForcefieldLogic.CAPACITY);
+        api.energy().addNode(node);
+        GalForcefieldLogic logic = new GalForcefieldLogic(node);
+        api.ticker().register(logic);
+        behaviors.add(logic);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR)
+                                .energy(EnergyNodeType.CONSUMER, GalForcefieldLogic.CAPACITY)
+                                .logic(ctx -> new GalForcefieldLogic(requireEnergy(ctx)))
                                 .build());
     }
 

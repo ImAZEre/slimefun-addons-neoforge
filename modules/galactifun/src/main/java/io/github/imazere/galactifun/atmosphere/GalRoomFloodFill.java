@@ -4,12 +4,12 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.state.BlockState;
 
-/** Upstream {@code Util#floodFill} for sealed-room detection. */
+/** Upstream {@code Util#floodFill} using the impermeable-block set (not occlusion). */
 public final class GalRoomFloodFill {
     private static final BlockPos[] NEIGHBORS = {
         BlockPos.ZERO.north(),
@@ -26,6 +26,17 @@ public final class GalRoomFloodFill {
         if (maxBlocks <= 0) {
             return Optional.empty();
         }
+        return floodFill(
+                start,
+                maxBlocks,
+                pos -> GalImpermeableBlocks.isImpermeable(level.getBlockState(pos)));
+    }
+
+    public static Optional<Set<BlockPos>> floodFill(
+            BlockPos start, int maxBlocks, Predicate<BlockPos> impermeable) {
+        if (maxBlocks <= 0) {
+            return Optional.empty();
+        }
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         queue.add(start);
@@ -38,11 +49,10 @@ public final class GalRoomFloodFill {
             BlockPos current = queue.removeFirst();
             for (BlockPos offset : NEIGHBORS) {
                 BlockPos next = current.offset(offset);
-                if (visited.contains(next)) {
+                if (visited.contains(next) || queue.contains(next)) {
                     continue;
                 }
-                BlockState state = level.getBlockState(next);
-                if (isBarrier(state)) {
+                if (impermeable.test(next)) {
                     continue;
                 }
                 visited.add(next);
@@ -50,9 +60,5 @@ public final class GalRoomFloodFill {
             }
         }
         return Optional.of(visited);
-    }
-
-    private static boolean isBarrier(BlockState state) {
-        return state.canOcclude() && !state.isAir();
     }
 }

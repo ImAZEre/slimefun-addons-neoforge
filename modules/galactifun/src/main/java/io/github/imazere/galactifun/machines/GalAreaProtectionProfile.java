@@ -6,37 +6,23 @@ import java.util.Optional;
 
 import io.github.imazere.galactifun.universe.GalAtmosphericEffect;
 
+/** Upstream CoolingUnit / SpaceHeater / IonDisperser / OxygenSealer flood ranges. */
 public final class GalAreaProtectionProfile {
     private static final Map<String, GalAreaProtectionProfile> BY_KEY = Map.ofEntries(
-            Map.entry("cooling_unit_1", cooling(GalAtmosphericEffect.HEAT, 2, 8)),
-            Map.entry("cooling_unit_2", cooling(GalAtmosphericEffect.HEAT, 4, 10)),
-            Map.entry("cooling_unit_3", cooling(GalAtmosphericEffect.HEAT, 6, 12)),
-            Map.entry("space_heater_1", cooling(GalAtmosphericEffect.COLD, 2, 8)),
-            Map.entry("space_heater_2", cooling(GalAtmosphericEffect.COLD, 4, 10)),
-            Map.entry("space_heater_3", cooling(GalAtmosphericEffect.COLD, 6, 12)),
-            Map.entry("ion_disperser_1", cooling(GalAtmosphericEffect.RADIATION, 2, 8)),
-            Map.entry("ion_disperser_2", cooling(GalAtmosphericEffect.RADIATION, 4, 10)),
-            Map.entry("oxygen_sealer", new GalAreaProtectionProfile(0, Map.of(), true, 1000)),
-            Map.entry(
-                    "environmental_forcefield_generator",
-                    new GalAreaProtectionProfile(
-                            10,
-                            Map.of(
-                                    GalAtmosphericEffect.HEAT, 5,
-                                    GalAtmosphericEffect.COLD, 5,
-                                    GalAtmosphericEffect.RADIATION, 5),
-                            true)),
-            Map.entry("super_fan", new GalAreaProtectionProfile(0, Map.of(), false, 0)));
+            Map.entry("cooling_unit_1", protecting(GalAtmosphericEffect.HEAT, 2, 1000)),
+            Map.entry("cooling_unit_2", protecting(GalAtmosphericEffect.HEAT, 4, 1500)),
+            Map.entry("cooling_unit_3", protecting(GalAtmosphericEffect.HEAT, 6, 2000)),
+            Map.entry("space_heater_1", protecting(GalAtmosphericEffect.COLD, 2, 1000)),
+            Map.entry("space_heater_2", protecting(GalAtmosphericEffect.COLD, 4, 1500)),
+            Map.entry("space_heater_3", protecting(GalAtmosphericEffect.COLD, 6, 2000)),
+            Map.entry("ion_disperser_1", protecting(GalAtmosphericEffect.RADIATION, 2, 1000)),
+            Map.entry("ion_disperser_2", protecting(GalAtmosphericEffect.RADIATION, 4, 1500)),
+            Map.entry("oxygen_sealer", new GalAreaProtectionProfile(0, Map.of(), true, 1000)));
 
     private final int radius;
     private final Map<GalAtmosphericEffect, Integer> effects;
     private final boolean sealsOxygen;
     private final int floodFillMax;
-
-    private GalAreaProtectionProfile(
-            int radius, Map<GalAtmosphericEffect, Integer> effects, boolean sealsOxygen) {
-        this(radius, effects, sealsOxygen, 0);
-    }
 
     private GalAreaProtectionProfile(
             int radius, Map<GalAtmosphericEffect, Integer> effects, boolean sealsOxygen, int floodFillMax) {
@@ -46,8 +32,9 @@ public final class GalAreaProtectionProfile {
         this.floodFillMax = floodFillMax;
     }
 
-    private static GalAreaProtectionProfile cooling(GalAtmosphericEffect mitigates, int level, int radius) {
-        return new GalAreaProtectionProfile(radius, Map.of(mitigates, level), false);
+    private static GalAreaProtectionProfile protecting(
+            GalAtmosphericEffect mitigates, int level, int floodFillMax) {
+        return new GalAreaProtectionProfile(0, Map.of(mitigates, level), false, floodFillMax);
     }
 
     public int radius() {
@@ -62,7 +49,6 @@ public final class GalAreaProtectionProfile {
         return sealsOxygen;
     }
 
-    /** Upstream oxygen sealer flood-fill block budget (0 = use spherical radius only). */
     public int floodFillMax() {
         return floodFillMax;
     }
