@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.fluffymachines.items.Machines;
+import io.github.imazere.fluffymachines.items.UpstreamFluffyMachines;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -38,16 +39,13 @@ public final class MachineBehaviors {
     public static final long SMART_FACTORY_ENERGY = 1024L;
 
     private final List<Object> behaviors = new ArrayList<>();
-    private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
+    private final Map<String, FluffyMenuMachineLogic> menuMachines = new LinkedHashMap<>();
+    private final Map<String, FluffyProcessorLogic> processors = new LinkedHashMap<>();
     private final Map<String, AutoRecipePullLogic> recipePullers = new LinkedHashMap<>();
-    private DustFabricatorLogic dustFabricator;
     private ChargingBenchLogic chargingBench;
     private GeneratorCoreLogic generatorCore;
     private WaterSprinklerLogic waterSprinkler;
-
-    public DustFabricatorLogic dustFabricator() {
-        return dustFabricator;
-    }
+    private int nextPrototypeX;
 
     public ChargingBenchLogic chargingBench() {
         return chargingBench;
@@ -61,16 +59,24 @@ public final class MachineBehaviors {
         return waterSprinkler;
     }
 
-    public ElectricConsumerLogic consumer(String name) {
-        return consumers.get(name);
+    public FluffyMenuMachineLogic menuMachine(String name) {
+        return menuMachines.get(name);
+    }
+
+    public FluffyProcessorLogic processor(String name) {
+        return processors.get(name);
     }
 
     public AutoRecipePullLogic recipePuller(String name) {
         return recipePullers.get(name);
     }
 
-    public Map<String, ElectricConsumerLogic> consumers() {
-        return Collections.unmodifiableMap(consumers);
+    public Map<String, FluffyMenuMachineLogic> menuMachines() {
+        return Collections.unmodifiableMap(menuMachines);
+    }
+
+    public Map<String, FluffyProcessorLogic> processors() {
+        return Collections.unmodifiableMap(processors);
     }
 
     public Map<String, AutoRecipePullLogic> recipePullers() {
@@ -84,63 +90,93 @@ public final class MachineBehaviors {
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
 
-        EnergyNode dust = EnergyNode.create(EnergyNodeType.CONSUMER, DUST_FABRICATOR_CAPACITY);
-        api.energy().addNode(dust);
-        pack.dustFabricator = new DustFabricatorLogic(dust);
-        api.ticker().register(pack.dustFabricator);
-        pack.behaviors.add(pack.dustFabricator);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.DUST_FABRICATOR)
-                                .energy(EnergyNodeType.CONSUMER, DUST_FABRICATOR_CAPACITY)
-                                .logic(ctx -> new DustFabricatorLogic(requireEnergy(ctx)))
-                                .build());
-
         EnergyNode bench = EnergyNode.create(EnergyNodeType.CONSUMER, CHARGING_BENCH_CAPACITY);
         api.energy().addNode(bench);
-        MachineLocation benchDemo = MachineLocation.of("fluffymachines", 0, 64, 0);
+        MachineLocation benchDemo = nextPrototype(pack);
         pack.chargingBench = new ChargingBenchLogic(bench, () -> api.menus().get(benchDemo));
         api.ticker().register(pack.chargingBench);
         pack.behaviors.add(pack.chargingBench);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.CHARGING_BENCH)
-                                .energy(EnergyNodeType.CONSUMER, CHARGING_BENCH_CAPACITY)
-                                .logic(
-                                        ctx ->
-                                                new ChargingBenchLogic(
-                                                        requireEnergy(ctx),
-                                                        () -> api.menus().get(ctx.location())))
-                                .build());
+        registerConsumerDef(api, Machines.CHARGING_BENCH, CHARGING_BENCH_CAPACITY);
 
         EnergyNode generator = EnergyNode.create(EnergyNodeType.GENERATOR, GENERATOR_CORE_CAPACITY);
         api.energy().addNode(generator);
         pack.generatorCore = new GeneratorCoreLogic(generator);
         api.ticker().register(pack.generatorCore);
         pack.behaviors.add(pack.generatorCore);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.GENERATOR_CORE)
-                                .energy(EnergyNodeType.GENERATOR, GENERATOR_CORE_CAPACITY)
-                                .logic(ctx -> new GeneratorCoreLogic(requireEnergy(ctx)))
-                                .build());
+        registerGeneratorDef(api, Machines.GENERATOR_CORE, GENERATOR_CORE_CAPACITY, pack.generatorCore);
 
         EnergyNode sprinkler = EnergyNode.create(EnergyNodeType.CONSUMER, WATER_SPRINKLER_CAPACITY);
         api.energy().addNode(sprinkler);
         pack.waterSprinkler = new WaterSprinklerLogic(sprinkler);
         api.ticker().register(pack.waterSprinkler);
         pack.behaviors.add(pack.waterSprinkler);
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(Machines.WATER_SPRINKLER)
-                                .energy(EnergyNodeType.CONSUMER, WATER_SPRINKLER_CAPACITY)
-                                .logic(ctx -> new WaterSprinklerLogic(requireEnergy(ctx)))
-                                .build());
+        registerSprinklerDef(api, Machines.WATER_SPRINKLER, WATER_SPRINKLER_CAPACITY, pack.waterSprinkler);
 
-        pack.registerConsumer(
-                api, Machines.AUTO_CRAFTING_TABLE, AUTO_CRAFTER_CAPACITY, AUTO_CRAFTER_ENERGY, 1);
-        pack.registerConsumer(
-                api, Machines.AUTO_ENHANCED_CRAFTING_TABLE, AUTO_CRAFTER_CAPACITY, AUTO_CRAFTER_ENERGY, 1);
+        pack.addMenuMachine(
+                api,
+                Machines.DUST_FABRICATOR,
+                DUST_FABRICATOR_CAPACITY,
+                DustFabricatorLogic.ENERGY_PER_TICK,
+                DustFabricatorLogic.TICKS_PER_FABRICATION,
+                FluffyMachineRecipes.dustFabricatorRecipes(api.catalog()));
+        pack.addMenuMachine(
+                api,
+                Machines.DUST_RECYCLER,
+                DUST_RECYCLER_CAPACITY,
+                DUST_RECYCLER_ENERGY,
+                1,
+                FluffyMachineRecipes.dustRecyclerRecipes(api.catalog()));
+        pack.addMenuMachine(
+                api,
+                Machines.SMART_FACTORY,
+                SMART_FACTORY_CAPACITY,
+                SMART_FACTORY_ENERGY,
+                1,
+                FluffyMachineRecipes.smartFactoryRecipes(api.catalog()));
+        pack.addMenuMachine(
+                api,
+                Machines.ADVANCED_AUTO_DISENCHANTER,
+                DISENCHANTER_CAPACITY,
+                DISENCHANTER_ENERGY,
+                1,
+                FluffyMachineRecipes.disenchanterRecipes(api.catalog()));
+        pack.addMenuMachine(
+                api,
+                Machines.BACKPACK_LOADER,
+                BACKPACK_CAPACITY,
+                BACKPACK_ENERGY,
+                1,
+                FluffyMachineRecipes.backpackLoaderRecipes());
+        pack.addMenuMachine(
+                api,
+                Machines.BACKPACK_UNLOADER,
+                BACKPACK_CAPACITY,
+                BACKPACK_ENERGY,
+                1,
+                FluffyMachineRecipes.backpackUnloaderRecipes());
+
+        pack.addProcessor(
+                api,
+                UpstreamFluffyMachines.AUTO_CRAFTING_TABLE,
+                AUTO_CRAFTER_CAPACITY,
+                AUTO_CRAFTER_ENERGY,
+                1,
+                RecipeType.ENHANCED_CRAFTING_TABLE);
+        pack.addProcessor(
+                api,
+                UpstreamFluffyMachines.AUTO_ENHANCED_CRAFTING_TABLE,
+                AUTO_CRAFTER_CAPACITY,
+                AUTO_CRAFTER_ENERGY,
+                1,
+                RecipeType.ENHANCED_CRAFTING_TABLE);
+        pack.addProcessor(
+                api,
+                UpstreamFluffyMachines.AUTO_TABLE_SAW,
+                AUTO_CRAFTER_CAPACITY,
+                AUTO_CRAFTER_ENERGY,
+                1,
+                FluffyMachineRecipes.TABLE_SAW);
+
         pack.registerRecipePull(
                 api,
                 Machines.AUTO_MAGIC_WORKBENCH,
@@ -162,36 +198,86 @@ public final class MachineBehaviors {
                 AUTO_CRAFTER_CAPACITY,
                 AUTO_CRAFTER_ENERGY,
                 1);
-        pack.registerConsumer(api, Machines.TABLE_SAW, AUTO_CRAFTER_CAPACITY, AUTO_CRAFTER_ENERGY, 1);
-        pack.registerConsumer(api, Machines.BACKPACK_LOADER, BACKPACK_CAPACITY, BACKPACK_ENERGY, 1);
-        pack.registerConsumer(api, Machines.BACKPACK_UNLOADER, BACKPACK_CAPACITY, BACKPACK_ENERGY, 1);
-        pack.registerConsumer(
-                api, Machines.ADVANCED_AUTO_DISENCHANTER, DISENCHANTER_CAPACITY, DISENCHANTER_ENERGY, 1);
-        pack.registerConsumer(
-                api, Machines.DUST_RECYCLER, DUST_RECYCLER_CAPACITY, DUST_RECYCLER_ENERGY, 1);
-        pack.registerConsumer(
-                api, Machines.SMART_FACTORY, SMART_FACTORY_CAPACITY, SMART_FACTORY_ENERGY, 1);
 
         return pack;
     }
 
-    private void registerConsumer(
-            SlimefunApi api, SlimefunItemId id, long capacity, long energyPerTick, int ticksPerCycle) {
+    private void addMenuMachine(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            List<FluffyMachineRecipe> recipes) {
         String name = id.path();
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        ElectricConsumerLogic logic = new ElectricConsumerLogic(name, node, energyPerTick, ticksPerCycle);
+        MachineLocation demo = nextPrototype();
+        FluffyMenuMachineLogic logic =
+                new FluffyMenuMachineLogic(
+                        name, node, energyPerTick, ticksPerCycle, recipes, () -> api.menus().get(demo));
         api.ticker().register(logic);
-        consumers.put(name, logic);
+        menuMachines.put(name, logic);
         behaviors.add(logic);
 
         final long ept = energyPerTick;
         final int tpc = ticksPerCycle;
+        final List<FluffyMachineRecipe> recipeList = recipes;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
-                                .logic(ctx -> new ElectricConsumerLogic(name, requireEnergy(ctx), ept, tpc))
+                                .logic(ctx ->
+                                        new FluffyMenuMachineLogic(
+                                                name,
+                                                requireEnergy(ctx),
+                                                ept,
+                                                tpc,
+                                                recipeList,
+                                                () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private void addProcessor(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long energyPerTick,
+            int ticksPerCycle,
+            RecipeType recipeType) {
+        String name = id.path();
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        FluffyProcessorLogic logic =
+                new FluffyProcessorLogic(
+                        name,
+                        node,
+                        energyPerTick,
+                        ticksPerCycle,
+                        api.recipes(),
+                        recipeType,
+                        () -> api.menus().get(demo));
+        api.ticker().register(logic);
+        processors.put(name, logic);
+        behaviors.add(logic);
+
+        final long ept = energyPerTick;
+        final int tpc = ticksPerCycle;
+        final RecipeType type = recipeType;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new FluffyProcessorLogic(
+                                                name,
+                                                requireEnergy(ctx),
+                                                ept,
+                                                tpc,
+                                                api.recipes(),
+                                                type,
+                                                () -> api.menus().get(ctx.location())))
                                 .build());
     }
 
@@ -205,8 +291,7 @@ public final class MachineBehaviors {
         String name = id.path();
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        // Offline/demo instance keyed at origin until a real placement spawns its own logic.
-        MachineLocation offline = MachineLocation.of("overworld", 0, 64, 0);
+        MachineLocation offline = nextPrototype();
         AutoRecipePullLogic logic =
                 new AutoRecipePullLogic(
                         name,
@@ -238,6 +323,45 @@ public final class MachineBehaviors {
                                         api.menus(),
                                         ctx.location()))
                                 .build());
+    }
+
+    private static void registerConsumerDef(SlimefunApi api, SlimefunItemId id, long capacity) {
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx ->
+                                        new ChargingBenchLogic(
+                                                requireEnergy(ctx), () -> api.menus().get(ctx.location())))
+                                .build());
+    }
+
+    private static void registerGeneratorDef(
+            SlimefunApi api, SlimefunItemId id, long capacity, GeneratorCoreLogic prototype) {
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, capacity)
+                                .logic(ctx -> new GeneratorCoreLogic(requireEnergy(ctx)))
+                                .build());
+    }
+
+    private static void registerSprinklerDef(
+            SlimefunApi api, SlimefunItemId id, long capacity, WaterSprinklerLogic prototype) {
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> new WaterSprinklerLogic(requireEnergy(ctx)))
+                                .build());
+    }
+
+    private MachineLocation nextPrototype() {
+        return MachineLocation.of("fluffymachines:prototype", nextPrototypeX++, 64, 0);
+    }
+
+    private static MachineLocation nextPrototype(MachineBehaviors pack) {
+        return pack.nextPrototype();
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

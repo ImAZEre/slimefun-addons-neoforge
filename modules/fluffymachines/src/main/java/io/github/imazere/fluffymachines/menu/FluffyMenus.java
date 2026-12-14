@@ -31,6 +31,20 @@ public final class FluffyMenus {
                         .outputSlots(24)
                         .build());
         menus.registerPreset(
+                BlockMenuPreset.builder(Machines.AUTO_ENHANCED_CRAFTING_TABLE)
+                        .title("Auto Enhanced Crafting Table")
+                        .rows(4)
+                        .inputSlots(10, 11, 12, 19, 20, 21, 28, 29, 30)
+                        .outputSlots(24)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.TABLE_SAW)
+                        .title("Auto Table Saw")
+                        .rows(4)
+                        .inputSlots(10, 11, 12, 19, 20, 21, 28, 29, 30)
+                        .outputSlots(24)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.AUTO_MAGIC_WORKBENCH)
                         .title("Auto Magic Workbench")
                         .rows(4)
@@ -57,6 +71,13 @@ public final class FluffyMenus {
                         .rows(4)
                         .inputSlots(10, 11, 12)
                         .outputSlots(14, 15, 16)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.ADVANCED_AUTO_DISENCHANTER)
+                        .title("Advanced Auto Disenchanter")
+                        .rows(3)
+                        .inputSlots(10, 11, 12)
+                        .outputSlots(15)
                         .build());
         menus.registerPreset(
                 BlockMenuPreset.builder(Machines.DUST_RECYCLER)

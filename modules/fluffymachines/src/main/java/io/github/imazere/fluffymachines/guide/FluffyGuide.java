@@ -87,7 +87,11 @@ public final class FluffyGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("Fluffy Basics")
                                 .cost(10)
-                                .unlock(Machines.GENERATOR_CORE, ToolsAndMisc.WATERING_CAN)
+                                .unlock(
+                                        Machines.GENERATOR_CORE,
+                                        ToolsAndMisc.WATERING_CAN,
+                                        ToolsAndMisc.SCYTHE,
+                                        ToolsAndMisc.FLUFFY_WRENCH)
                                 .build());
         guide.researches()
                 .register(
