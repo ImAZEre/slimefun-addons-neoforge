@@ -1,10 +1,9 @@
 package io.github.imazere.gastronomicon.items;
 
-import java.util.List;
-
 import io.github.imazere.gastronomicon.Gastronomicon;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -70,7 +69,6 @@ public final class Machines {
         bridge.registerBoundMachine(items, GastroIds.item(ELECTRIC_STOVE, "Electric Stove"));
         bridge.registerBoundMachine(items, GastroIds.item(FERMENTER, "Fermenter"));
         bridge.registerBoundMachine(items, GastroIds.item(GRAIN_MILL, "Grain Mill"));
-        // Upstream stack IDs strip GN_ → mill / fishing_net_i / electric_kitchen_i (soft-match aliases).
         bridge.registerBoundMachine(items, GastroIds.item(MILL, "Grain Mill"));
         bridge.registerBoundMachine(items, GastroIds.item(REFRIGERATOR, "Refrigerator"));
         bridge.registerBoundMachine(items, GastroIds.item(MULTI_STOVE, "Multi-Stove"));
@@ -89,21 +87,230 @@ public final class Machines {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(CULINARY_WORKBENCH, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_STOVE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.KITCHEN_KNIFE, Materials.BUTTER)));
-        recipes.register(new SlimefunRecipe(FERMENTER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.YEAST, Materials.FLOUR)));
-        recipes.register(new SlimefunRecipe(GRAIN_MILL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.KITCHEN_KNIFE, Tools.STEEL_BOWL)));
-        recipes.register(new SlimefunRecipe(REFRIGERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.BUTTER)));
-        recipes.register(new SlimefunRecipe(MULTI_STOVE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(ELECTRIC_STOVE, Tools.BAKING_TRAY)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_KITCHEN, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(MULTI_STOVE)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_KITCHEN_II, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(ELECTRIC_KITCHEN)));
-        recipes.register(new SlimefunRecipe(ELECTRIC_KITCHEN_III, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(ELECTRIC_KITCHEN_II)));
-        recipes.register(new SlimefunRecipe(FISHING_NET, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Tools.STEEL_WIRE)));
-        recipes.register(new SlimefunRecipe(FISHING_NET_II, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FISHING_NET)));
-        recipes.register(new SlimefunRecipe(FISHING_NET_III, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FISHING_NET_II)));
-        recipes.register(new SlimefunRecipe(HUNTING_TRAP, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Tools.STEEL_SPRING)));
-        recipes.register(new SlimefunRecipe(CHEF_ANDROID, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(CULINARY_WORKBENCH, Tools.CHEFS_HAT)));
-        recipes.register(new SlimefunRecipe(CHEF_ANDROID_TRAINER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(CHEF_ANDROID)));
-        recipes.register(new SlimefunRecipe(LARGE_FERMENTER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FERMENTER, FERMENTER)));
+        recipes.register(culinaryWorkbenchRecipe(CULINARY_WORKBENCH));
+        recipes.register(electricStoveRecipe());
+        recipes.register(fermenterRecipe());
+        recipes.register(millRecipe(GRAIN_MILL));
+        recipes.register(millRecipe(MILL));
+        recipes.register(refrigeratorRecipe());
+        recipes.register(multiStoveRecipe());
+        recipes.register(electricKitchenTierOneRecipe(ELECTRIC_KITCHEN));
+        recipes.register(electricKitchenTierOneRecipe(ELECTRIC_KITCHEN_I));
+        recipes.register(electricKitchenTierTwoRecipe());
+        recipes.register(electricKitchenTierThreeRecipe());
+        recipes.register(fishingNetTierOneRecipe(FISHING_NET));
+        recipes.register(fishingNetTierOneRecipe(FISHING_NET_I));
+        recipes.register(fishingNetTierTwoRecipe());
+        recipes.register(fishingNetTierThreeRecipe());
+        recipes.register(huntingTrapRecipe());
+        recipes.register(chefAndroidRecipe());
+        recipes.register(chefAndroidTrainerRecipe());
+        recipes.register(largeFermenterRecipe());
+    }
+
+    private static SlimefunRecipe culinaryWorkbenchRecipe(SlimefunItemId result) {
+        return SlimefunRecipe.ofIngredients(
+                result,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:polished_granite"),
+                RecipeIngredient.ofVanilla("minecraft:polished_granite"),
+                RecipeIngredient.ofVanilla("minecraft:polished_granite"),
+                RecipeIngredient.ofVanilla("minecraft:barrel"),
+                RecipeIngredient.ofVanilla("minecraft:crafting_table"),
+                RecipeIngredient.ofVanilla("minecraft:barrel"),
+                RecipeIngredient.ofVanilla("minecraft:iron_block"),
+                RecipeIngredient.ofVanilla("minecraft:dispenser"),
+                RecipeIngredient.ofVanilla("minecraft:iron_block"));
+    }
+
+    private static SlimefunRecipe electricStoveRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                ELECTRIC_STOVE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:heavy_weighted_pressure_plate"),
+                RecipeIngredient.ofVanilla("minecraft:heavy_weighted_pressure_plate"),
+                RecipeIngredient.ofVanilla("minecraft:heavy_weighted_pressure_plate"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
+                RecipeIngredient.ofVanilla("minecraft:blast_furnace"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.SMALL_CAPACITOR),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL));
+    }
+
+    private static SlimefunRecipe fermenterRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                FERMENTER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:oak_fence"),
+                RecipeIngredient.ofVanilla("minecraft:oak_slab"),
+                RecipeIngredient.ofVanilla("minecraft:oak_fence"),
+                RecipeIngredient.ofVanilla("minecraft:oak_fence"),
+                RecipeIngredient.ofVanilla("minecraft:barrel"),
+                RecipeIngredient.ofVanilla("minecraft:oak_fence"),
+                RecipeIngredient.ofVanilla("minecraft:oak_fence"),
+                RecipeIngredient.ofVanilla("minecraft:barrel"),
+                RecipeIngredient.ofVanilla("minecraft:oak_fence"));
+    }
+
+    private static SlimefunRecipe millRecipe(SlimefunItemId result) {
+        return SlimefunRecipe.ofIngredients(
+                result,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:hopper"),
+                RecipeIngredient.ofVanilla("minecraft:iron_bars"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT),
+                RecipeIngredient.ofVanilla("minecraft:andesite_slab"));
+    }
+
+    private static SlimefunRecipe refrigeratorRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                REFRIGERATOR,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.COOLING_UNIT),
+                RecipeIngredient.ofVanilla("minecraft:iron_trapdoor"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.COOLING_UNIT),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.SMALL_CAPACITOR),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT));
+    }
+
+    private static SlimefunRecipe multiStoveRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                MULTI_STOVE,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:heavy_weighted_pressure_plate"),
+                RecipeIngredient.ofVanilla("minecraft:heavy_weighted_pressure_plate"),
+                RecipeIngredient.ofVanilla("minecraft:heavy_weighted_pressure_plate"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
+                RecipeIngredient.ofVanilla("minecraft:blast_furnace"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.SMALL_CAPACITOR),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL));
+    }
+
+    private static SlimefunRecipe electricKitchenTierOneRecipe(SlimefunItemId result) {
+        return SlimefunRecipe.ofIngredients(
+                result,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(CULINARY_WORKBENCH),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CARBONADO_EDGED_CAPACITOR),
+                RecipeIngredient.ofSlimefun(MULTI_STOVE),
+                RecipeIngredient.ofSlimefun(REFRIGERATOR),
+                RecipeIngredient.ofSlimefun(MILL),
+                RecipeIngredient.ofSlimefun(FERMENTER),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.BLISTERING_INGOT_3),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CARGO_MOTOR),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.BLISTERING_INGOT_3));
+    }
+
+    private static SlimefunRecipe electricKitchenTierTwoRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                ELECTRIC_KITCHEN_II,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:bricks"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.POWER_CRYSTAL),
+                RecipeIngredient.ofVanilla("minecraft:bricks"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
+                RecipeIngredient.ofSlimefun(ELECTRIC_KITCHEN_I),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT));
+    }
+
+    private static SlimefunRecipe electricKitchenTierThreeRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                ELECTRIC_KITCHEN_III,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:bricks"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.POWER_CRYSTAL),
+                RecipeIngredient.ofVanilla("minecraft:bricks"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
+                RecipeIngredient.ofSlimefun(ELECTRIC_KITCHEN_II),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.HEATING_COIL),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.DAMASCUS_STEEL_INGOT));
+    }
+
+    private static SlimefunRecipe fishingNetTierOneRecipe(SlimefunItemId result) {
+        return SlimefunRecipe.ofIngredients(result, RecipeType.ENHANCED_CRAFTING_TABLE, RecipeIngredient.ofSlimefun(Tools.STEEL_WIRE));
+    }
+
+    private static SlimefunRecipe fishingNetTierTwoRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                FISHING_NET_II,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT),
+                RecipeIngredient.ofSlimefun(FISHING_NET_I),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT));
+    }
+
+    private static SlimefunRecipe fishingNetTierThreeRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                FISHING_NET_III,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_ALLOY_INGOT),
+                RecipeIngredient.ofSlimefun(FISHING_NET_II));
+    }
+
+    private static SlimefunRecipe huntingTrapRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                HUNTING_TRAP,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                RecipeIngredient.ofVanilla("minecraft:heavy_weighted_pressure_plate"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                RecipeIngredient.ofSlimefun(Tools.STEEL_SPRING),
+                RecipeIngredient.ofSlimefun(Tools.STEEL_SPRING),
+                RecipeIngredient.ofSlimefun(Tools.STEEL_SPRING));
+    }
+
+    private static SlimefunRecipe chefAndroidRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                CHEF_ANDROID,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(Tools.CHEFS_HAT),
+                RecipeIngredient.ofSlimefun(Materials.KITCHEN_KNIFE),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.PROGRAMMABLE_ANDROID_2),
+                RecipeIngredient.ofSlimefun(Tools.ROLLING_PIN),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR));
+    }
+
+    private static SlimefunRecipe chefAndroidTrainerRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                CHEF_ANDROID_TRAINER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                RecipeIngredient.ofVanilla("minecraft:oak_planks"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CARGO_MOTOR),
+                RecipeIngredient.ofVanilla("minecraft:oak_planks"),
+                RecipeIngredient.ofVanilla("minecraft:oak_planks"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.MEDIUM_CAPACITOR),
+                RecipeIngredient.ofVanilla("minecraft:oak_planks"));
+    }
+
+    private static SlimefunRecipe largeFermenterRecipe() {
+        return SlimefunRecipe.ofIngredients(
+                LARGE_FERMENTER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                RecipeIngredient.ofVanilla("minecraft:oak_slab"),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                RecipeIngredient.ofSlimefun(FERMENTER),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                RecipeIngredient.ofSlimefun(FERMENTER),
+                RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE));
     }
 }

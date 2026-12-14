@@ -1,16 +1,16 @@
 package io.github.imazere.gastronomicon.items;
 
-import java.util.Collections;
 import java.util.List;
 
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
-/** First-slice Gastronomicon materials (kept for deepen compatibility). */
+/** Gastronomicon base ingredients (upstream ItemSetup + first-slice compat ids). */
 public final class Materials {
     public static final SlimefunItemId FLOUR = GastroIds.id("flour");
     public static final SlimefunItemId DOUGH = GastroIds.id("dough");
@@ -37,14 +37,44 @@ public final class Materials {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(FLOUR, RecipeType.GRIND_STONE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(DOUGH, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FLOUR, FLOUR)));
-        recipes.register(new SlimefunRecipe(YEAST, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BUTTER, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CHEESE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(BUTTER)));
-        recipes.register(new SlimefunRecipe(TOMATO, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(KITCHEN_KNIFE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BREAD_LOAF, Machines.ELECTRIC_STOVE_TYPE, List.of(DOUGH, YEAST)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        FLOUR,
+                        RecipeType.GRIND_STONE,
+                        RecipeIngredient.ofVanilla("minecraft:wheat", 2)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        DOUGH,
+                        Machines.CULINARY_WORKBENCH_TYPE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.WHEAT_FLOUR),
+                        RecipeIngredient.ofVanilla("minecraft:glass_bottle")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        YEAST,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofVanilla("minecraft:wheat"),
+                        RecipeIngredient.ofVanilla("minecraft:sugar"),
+                        RecipeIngredient.ofVanilla("minecraft:glass_bottle")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        BUTTER,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofVanilla("minecraft:milk_bucket")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        CHEESE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.BUTTER)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(TOMATO, RecipeType.ENHANCED_CRAFTING_TABLE, RecipeIngredient.ofSlimefun(GastroCrossAddonIds.EG_TOMATO)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        KITCHEN_KNIFE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofVanilla("minecraft:stick")));
+        recipes.register(
+                new SlimefunRecipe(BREAD_LOAF, Machines.ELECTRIC_STOVE_TYPE, List.of(DOUGH, YEAST)));
         recipes.register(new SlimefunRecipe(FERMENTED_MASH, Machines.FERMENTER_TYPE, List.of(FLOUR, YEAST)));
     }
 }

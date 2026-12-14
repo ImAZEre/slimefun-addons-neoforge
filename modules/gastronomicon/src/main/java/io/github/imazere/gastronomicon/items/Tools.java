@@ -1,16 +1,14 @@
 package io.github.imazere.gastronomicon.items;
 
-import java.util.Collections;
-import java.util.List;
-
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
-/** Gastronomicon workstation tools and sickles. */
+/** Gastronomicon workstation tools and sickles (upstream ItemSetup recipes). */
 public final class Tools {
     public static final SlimefunItemId ROLLING_PIN = GastroIds.id("rolling_pin");
     public static final SlimefunItemId BLENDER = GastroIds.id("blender");
@@ -53,22 +51,148 @@ public final class Tools {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(ROLLING_PIN, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(BLENDER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(MORTAR_AND_PESTLE, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(PEELER, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(WHISK, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(DISTILLATION_CHAMBER, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(BAKING_TRAY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(FRYING_PAN, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(STEEL_POT, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(STEEL_BOWL, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(STEEL_WIRE, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(STEEL_SPRING, Machines.CULINARY_WORKBENCH_TYPE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(CRAB_TRAP, Machines.CULINARY_WORKBENCH_TYPE, List.of(STEEL_WIRE)));
-        recipes.register(new SlimefunRecipe(CHEFS_HAT, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.KITCHEN_KNIFE)));
-        recipes.register(new SlimefunRecipe(WOODEN_SICKLE, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(STEEL_SICKLE, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(REINFORCED_SICKLE, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        ROLLING_PIN,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofVanilla("minecraft:stick")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        BLENDER,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.ELECTRIC_MOTOR),
+                        RecipeIngredient.ofVanilla("minecraft:iron_bars"),
+                        RecipeIngredient.ofVanilla("minecraft:bucket")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        MORTAR_AND_PESTLE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofVanilla("minecraft:bowl")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        PEELER,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofVanilla("minecraft:iron_nugget"),
+                        RecipeIngredient.ofVanilla("minecraft:iron_nugget"),
+                        RecipeIngredient.ofVanilla("minecraft:stick")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        WHISK,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(STEEL_WIRE),
+                        RecipeIngredient.ofSlimefun(STEEL_WIRE),
+                        RecipeIngredient.ofVanilla("minecraft:stick")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        DISTILLATION_CHAMBER,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        BAKING_TRAY,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        FRYING_PAN,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        STEEL_POT,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        STEEL_BOWL,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        STEEL_WIRE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_INGOT)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        STEEL_SPRING,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(STEEL_WIRE),
+                        RecipeIngredient.ofSlimefun(STEEL_WIRE),
+                        RecipeIngredient.ofSlimefun(STEEL_WIRE)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        CRAB_TRAP,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofSlimefun(STEEL_WIRE),
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofVanilla("minecraft:oak_slab"),
+                        RecipeIngredient.ofVanilla("minecraft:oak_slab"),
+                        RecipeIngredient.ofVanilla("minecraft:oak_slab")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        CHEFS_HAT,
+                        RecipeType.ARMOR_FORGE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CLOTH),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CLOTH),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CLOTH),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CLOTH),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CLOTH),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CLOTH),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CLOTH),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.CLOTH)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        WOODEN_SICKLE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofVanilla("minecraft:oak_planks"),
+                        RecipeIngredient.ofVanilla("minecraft:oak_planks"),
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofVanilla("minecraft:stick")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        STEEL_SICKLE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.STEEL_PLATE),
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofVanilla("minecraft:stick")));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        REINFORCED_SICKLE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
+                        RecipeIngredient.ofSlimefun(GastroCrossAddonIds.REINFORCED_PLATE),
+                        RecipeIngredient.ofVanilla("minecraft:stick"),
+                        RecipeIngredient.ofVanilla("minecraft:stick")));
     }
 }
