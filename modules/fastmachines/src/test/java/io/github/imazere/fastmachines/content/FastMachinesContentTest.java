@@ -20,6 +20,7 @@ import io.github.imazere.fastmachines.machines.MachineBehaviors;
 import io.github.imazere.fastmachines.machines.StackedAncientPedestalLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
+import io.github.imazere.slimefun.api.guide.ResearchRegistry;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -110,6 +111,7 @@ class FastMachinesContentTest {
 
         StackedAncientPedestalLogic.resetForTests();
         UUID player = UUID.randomUUID();
+        api.guide().progress().of(player).grant(FastMachinesGuide.RESEARCH_MATERIALS);
         ItemUseContext ctx = ItemUseContext.inAir(UpstreamFastMachines.STACKED_ANCIENT_PEDESTAL, player, "tester", true);
         assertTrue(api.listeners().dispatchItemUse(ctx));
         assertEquals(1, StackedAncientPedestalLogic.conversions());
@@ -118,5 +120,23 @@ class FastMachinesContentTest {
     @Test
     void upstreamItemCountMatchesCatalog() {
         assertEquals(24, UpstreamFastMachines.ITEM_COUNT);
+    }
+
+    @Test
+    void materialsResearchMirrorsUpstreamUnlocks() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        FastMachinesContent.register(
+                api,
+                new MinecraftItemBridge(
+                        FastMachines.MOD_ID,
+                        DeferredRegister.createItems(FastMachines.MOD_ID),
+                        DeferredRegister.createBlocks(FastMachines.MOD_ID)));
+
+        ResearchRegistry researches = api.guide().researches();
+        assertTrue(researches.get(FastMachinesGuide.RESEARCH_MATERIALS).isPresent());
+        assertTrue(
+                researches
+                        .byUnlockedItem(UpstreamFastMachines.STACKED_ANCIENT_PEDESTAL)
+                        .isPresent());
     }
 }
