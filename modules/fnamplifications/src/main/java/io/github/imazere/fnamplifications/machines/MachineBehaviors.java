@@ -208,7 +208,7 @@ public final class MachineBehaviors {
                 DEFAULT_CAPACITY,
                 DEFAULT_ENERGY,
                 DEFAULT_TICKS,
-                FnMachineRecipes.gemAltarRecipes(api.catalog()));
+                FnMachineRecipes.gemAltarRecipes(api.recipes()));
         pack.addMenuMachine(
                 api,
                 UpstreamFnDeepen.FN_GEM_UPGRADER,
@@ -229,14 +229,14 @@ public final class MachineBehaviors {
                 DEFAULT_CAPACITY,
                 DEFAULT_ENERGY,
                 20,
-                FnMachineRecipes.magicAltarRecipes(api.catalog()));
+                FnMachineRecipes.magicAltarRecipes(api.recipes()));
         pack.addMenuMachine(
                 api,
                 UpstreamFnResidual.FN_STICK_ALTAR,
                 DEFAULT_CAPACITY,
                 DEFAULT_ENERGY,
                 20,
-                FnMachineRecipes.stickAltarRecipes(api.catalog()));
+                FnMachineRecipes.stickAltarRecipes(api.recipes()));
         for (SlimefunItemId jukebox : List.of(
                 UpstreamFnResidual.FN_JUKEBOX_I,
                 UpstreamFnResidual.FN_JUKEBOX_II,
@@ -401,15 +401,18 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
-                                .logic(ctx ->
-                                        new FnMaterialGeneratorLogic(
-                                                id.path(),
-                                                requireEnergy(ctx),
-                                                ept,
-                                                tpc,
-                                                out,
-                                                isBroken,
-                                                () -> api.menus().get(ctx.location())))
+                                .logic(ctx -> {
+                                    FnMaterialGeneratorLogic placed = new FnMaterialGeneratorLogic(
+                                            id.path(),
+                                            requireEnergy(ctx),
+                                            ept,
+                                            tpc,
+                                            out,
+                                            isBroken,
+                                            () -> api.menus().get(ctx.location()));
+                                    placed.bind(ctx.location());
+                                    return placed;
+                                })
                                 .build());
     }
 

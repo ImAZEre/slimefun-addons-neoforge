@@ -30,13 +30,8 @@ public final class Materials {
         bridge.registerBoundItem(items, item(POWER_CRYSTAL, "Power Crystal"));
     }
 
-    public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(SCRAP, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(METAL_SCRAP, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SCRAP)));
-        recipes.register(new SlimefunRecipe(AMPLIFIER_CHIP, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(METAL_SCRAP)));
-        recipes.register(new SlimefunRecipe(FAL_ALLOY, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(AMPLIFIER_CHIP)));
-        recipes.register(new SlimefunRecipe(POWER_CRYSTAL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(FAL_ALLOY)));
-    }
+    /** Port-only ids: no upstream survival recipes (see parity doc). */
+    public static void registerRecipes(RecipeRegistry recipes) {}
 
     private static SlimefunItemId id(String path) {
         return new SlimefunItemId(FNAmplifications.MOD_ID, path);

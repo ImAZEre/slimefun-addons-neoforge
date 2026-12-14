@@ -8,6 +8,7 @@ import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /** Electric material generator — pushes a fixed logical output when energy is available. */
@@ -15,10 +16,12 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
     private final String name;
     private final EnergyNode energy;
     private final long energyPerTick;
+    private final int baseTicksPerCycle;
     private int ticksPerCycle;
     private final LogicalItemStack output;
     private boolean broken;
     private final Supplier<Optional<BlockMenu>> menu;
+    private MachineLocation location;
     private int progress;
     private int cycles;
     private int produced;
@@ -34,7 +37,8 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
         this.name = Objects.requireNonNull(name, "name");
         this.energy = Objects.requireNonNull(energy, "energy");
         this.energyPerTick = energyPerTick;
-        this.ticksPerCycle = Math.max(1, ticksPerCycle);
+        this.baseTicksPerCycle = Math.max(1, ticksPerCycle);
+        this.ticksPerCycle = this.baseTicksPerCycle;
         this.output = Objects.requireNonNull(output, "output");
         this.broken = broken;
         this.menu = Objects.requireNonNull(menu, "menu");
@@ -64,8 +68,19 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
         broken = false;
     }
 
+    public void bind(MachineLocation location) {
+        this.location = location;
+    }
+
     @Override
     public int tick() {
+        if (location != null) {
+            if (FnMatGenPlacedUpgrades.repaired(location)) {
+                broken = false;
+            }
+            int divisor = FnMatGenPlacedUpgrades.fastProduce(location) ? 2 : 1;
+            ticksPerCycle = Math.max(1, baseTicksPerCycle / divisor);
+        }
         if (broken) {
             return 0;
         }

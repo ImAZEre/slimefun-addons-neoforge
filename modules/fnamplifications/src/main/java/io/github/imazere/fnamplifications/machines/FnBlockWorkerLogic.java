@@ -56,6 +56,16 @@ public final class FnBlockWorkerLogic implements TickingMachine {
         return 1;
     }
 
+    private static boolean canBreakTarget(ServerLevel level, BlockPos target, BlockState state) {
+        if (state.is(Blocks.BEDROCK)) {
+            return false;
+        }
+        if (state.is(Blocks.BARRIER) || state.is(Blocks.END_PORTAL_FRAME) || state.is(Blocks.REINFORCED_DEEPSLATE)) {
+            return false;
+        }
+        return state.getDestroySpeed(level, target) >= 0f;
+    }
+
     private void performWorldAction() {
         if (location == null) {
             return;
@@ -68,7 +78,8 @@ public final class FnBlockWorkerLogic implements TickingMachine {
         String path = itemId.path();
         if (path.contains("block_breaker")) {
             BlockPos target = base.below();
-            if (!level.getBlockState(target).isAir()) {
+            BlockState state = level.getBlockState(target);
+            if (!state.isAir() && canBreakTarget(level, target, state)) {
                 level.destroyBlock(target, true);
             }
         } else if (path.contains("block_rotator")) {

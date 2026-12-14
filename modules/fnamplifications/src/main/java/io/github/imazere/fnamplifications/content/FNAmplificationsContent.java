@@ -4,6 +4,8 @@ import io.github.imazere.fnamplifications.guide.FNAmplificationsGuide;
 import io.github.imazere.fnamplifications.items.Machines;
 import io.github.imazere.fnamplifications.items.Materials;
 import io.github.imazere.fnamplifications.machines.FnMachineRecipes;
+import io.github.imazere.fnamplifications.items.FnUpstreamRecipeExtras;
+import io.github.imazere.fnamplifications.items.FnUpstreamRecipes;
 import io.github.imazere.fnamplifications.items.UpstreamFnDeepen;
 import io.github.imazere.fnamplifications.items.UpstreamFnMaterials;
 import io.github.imazere.fnamplifications.items.UpstreamFnResidual;
@@ -29,10 +31,8 @@ public final class FNAmplificationsContent {
         UpstreamFnDeepen.register(api.items(), bridge);
         UpstreamFnResidual.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
-        Materials.registerRecipes(api.recipes());
-        UpstreamFnMaterials.registerRecipes(api.recipes(), api.catalog());
-        UpstreamFnDeepen.registerRecipes(api.recipes(), api.catalog());
-        UpstreamFnResidual.registerRecipes(api.recipes(), api.catalog());
+        FnUpstreamRecipes.registerAll(api.recipes(), api.catalog());
+        FnUpstreamRecipeExtras.register(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes());
         FnMachineRecipes.registerProcessingRecipes(api.recipes(), api.catalog());
 
