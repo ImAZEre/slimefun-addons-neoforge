@@ -51,6 +51,13 @@ public final class FnModDataComponents {
                             .persistent(Codec.INT)
                             .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GEM_RETURN_WEAPON =
+            DATA_COMPONENTS.registerComponentType(
+                    "gem_return_weapon",
+                    builder -> builder
+                            .persistent(Codec.BOOL)
+                            .networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Locomotion staff: stored entity UUID. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> STAFF_LOCOMOTION_ENTITY =
             DATA_COMPONENTS.registerComponentType(
