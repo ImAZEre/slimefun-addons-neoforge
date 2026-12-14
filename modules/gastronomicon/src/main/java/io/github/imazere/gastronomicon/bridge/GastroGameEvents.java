@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -33,6 +34,7 @@ import io.github.imazere.gastronomicon.food.GastroUpstreamFoodEffects;
 import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Machines;
 import io.github.imazere.gastronomicon.items.Tools;
+import io.github.imazere.gastronomicon.machines.GastroRecipeMeta;
 import io.github.imazere.gastronomicon.machines.MultiStoveTemperatureStore;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.Slimefun;
@@ -72,6 +74,7 @@ public final class GastroGameEvents {
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
+        returnContainer(player, id.get());
         player.playSound(SoundEvents.PLAYER_BURP, 1.0f, player.getRandom().nextFloat() * 0.1f + 0.9f);
         event.setCanceled(true);
     }
@@ -148,24 +151,23 @@ public final class GastroGameEvents {
 
     private static void applyFood(Player player, FoodComponent component, SlimefunItemId id) {
         boolean perfect = GastroProficiency.isPerfectTier(player.getUUID(), id);
-        int nutrition = component.nutrition();
-        float saturation = component.saturation();
-        if (perfect) {
-            nutrition = (int) Math.ceil(nutrition * 1.2);
-            saturation = (float) (saturation * 1.2);
-        }
         GastroProficiency.recordEat(player.getUUID(), id);
         FoodData data = player.getFoodData();
-        data.setFoodLevel(Mth.clamp(data.getFoodLevel() + nutrition, 0, 20));
-        data.setSaturation(Mth.clamp(data.getSaturationLevel() + saturation, 0.0F, data.getFoodLevel()));
+        data.setFoodLevel(Mth.clamp(data.getFoodLevel() + component.nutrition(), 0, 20));
+        data.setSaturation(
+                Mth.clamp(data.getSaturationLevel() + component.saturation(), 0.0F, data.getFoodLevel()));
         for (FoodEffect effect : component.effects()) {
-            if (player.getRandom().nextFloat() > effect.chance()) {
+            float chance = effect.chance();
+            if (perfect) {
+                chance = Math.min(1.0f, chance * 1.5f);
+            }
+            if (player.getRandom().nextFloat() > chance) {
                 continue;
             }
             int effectDuration = effect.durationTicks();
             int effectAmp = effect.amplifier();
             if (perfect) {
-                effectDuration = (int) Math.ceil(effectDuration * 1.2);
+                effectDuration = (int) Math.ceil(effectDuration * 1.25);
                 effectAmp = effectAmp + 1;
             }
             final int durationTicks = effectDuration;
@@ -174,10 +176,19 @@ public final class GastroGameEvents {
                     BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(effect.potionId()));
             holder.ifPresent(h -> player.addEffect(new MobEffectInstance(h, durationTicks, amplifier)));
         }
-        GastroUpstreamFoodEffects.applyExtras(player, id);
-        if (perfect) {
-            player.heal(1.0f);
-        }
+        GastroUpstreamFoodEffects.applyExtras(player, id, perfect);
+    }
+
+    static void returnContainer(Player player, SlimefunItemId food) {
+        GastroRecipeMeta.container(food).ifPresent(container -> {
+            ItemStack returned = LogicalItemStackBridge.toItemStack(container);
+            if (returned.isEmpty()) {
+                return;
+            }
+            if (!player.getInventory().add(returned)) {
+                player.drop(returned, false, Prediction.PREDICTED);
+            }
+        });
     }
 
     private static void dropSlimefunStack(ServerLevel level, BlockPos pos, SlimefunItemId id, int count) {
