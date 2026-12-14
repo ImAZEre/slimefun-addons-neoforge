@@ -78,12 +78,17 @@ public final class GastroParityAnalyzer {
         if (GastroPerfectFoods.isPerfect(id)) {
             return true;
         }
-        Optional<GastroUpstreamCraftCatalog.CraftExpectation> expectation =
+        Optional<GastroUpstreamCraftCatalog.CraftExpectation> craft =
                 GastroUpstreamCraftCatalog.forPortId(id);
-        if (expectation.isEmpty()) {
+        if (craft.isPresent()) {
+            return recipe.filter(r -> GastroItemSetupFidelity.matchesUpstream(r, craft.get())).isPresent();
+        }
+        Optional<GastroUpstreamStationCatalog.StationExpectation> station =
+                GastroUpstreamStationCatalog.forPortId(id);
+        if (station.isEmpty()) {
             return true;
         }
-        return recipe.filter(r -> GastroItemSetupFidelity.matchesUpstream(r, expectation.get())).isPresent();
+        return recipe.filter(r -> GastroItemSetupFidelity.matchesStation(r, station.get())).isPresent();
     }
 
     private static Set<SlimefunItemId> reachable(

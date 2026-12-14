@@ -133,7 +133,7 @@ class GastroContentTest {
 
         MachineLocation loc = MachineLocation.of("prototype", 1, 64, 0);
         var menu = api.menus().create(loc, Machines.MULTI_STOVE);
-        menu.set(11, LogicalItemStack.ofSlimefun(Materials.BREAD_LOAF, 1));
+        menu.set(11, LogicalItemStack.ofVanilla("minecraft:bread", 1));
         assertTrue(MenuProcessing.findRecipe(api.recipes(), Machines.MULTI_STOVE_TYPE, menu).isPresent());
         for (int i = 0; i < 20; i++) {
             api.ticker().runTick();
