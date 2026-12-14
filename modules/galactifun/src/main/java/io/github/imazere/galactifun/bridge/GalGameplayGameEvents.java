@@ -5,6 +5,7 @@ import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -183,8 +184,12 @@ public final class GalGameplayGameEvents {
                 net.minecraft.resources.Identifier.parse(dimensionId));
     }
 
-    public static boolean tryStargateDial(
-            GalactifunRuntime runtime, ServerPlayer player, String originDimension, BlockPos controllerPos) {
+    public static boolean handleStargateController(
+            GalactifunRuntime runtime,
+            ServerPlayer player,
+            String originDimension,
+            BlockPos controllerPos,
+            boolean cycleAddress) {
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return false;
@@ -195,20 +200,32 @@ public final class GalGameplayGameEvents {
         }
         LevelStructureWorldView view = new LevelStructureWorldView(originLevel);
         if (!GalStargateAssembly.isComplete(view, controllerPos.getX(), controllerPos.getY(), controllerPos.getZ())) {
+            player.sendSystemMessage(Component.literal("Stargate incomplete."));
             return false;
         }
-        String address = runtime.stargates().addressForGate(originDimension, controllerPos);
+        String local = runtime.stargates().addressForGate(originDimension, controllerPos);
+        runtime.stargates().register(local, originDimension, controllerPos, true);
+        if (cycleAddress) {
+            runtime.stargates().cycleAddress(player.getUUID());
+            String selected = runtime.stargates().selectedAddress(player.getUUID());
+            player.sendSystemMessage(Component.literal("Stargate chevron address: " + selected));
+            return true;
+        }
+        String address = runtime.stargates().selectedAddress(player.getUUID());
         runtime.stargates().register(address, originDimension, controllerPos, true);
+        player.sendSystemMessage(Component.literal("Dialing address " + address + "..."));
         Optional<GalStargateNetwork.Endpoint> target =
                 runtime.stargates().travelTarget(address, originDimension, controllerPos);
         if (target.isEmpty()) {
-            return false;
+            player.sendSystemMessage(Component.literal("No active gate for address " + address + "."));
+            return true;
         }
         ServerLevel dest = server.getLevel(dimensionKey(target.get().dimensionId()));
         if (dest == null) {
             return false;
         }
         BlockPos destPos = target.get().controllerPos().relative(Direction.EAST);
+        player.sendSystemMessage(Component.literal("Wormhole established."));
         player.teleportTo(
                 dest,
                 destPos.getX() + 0.5,

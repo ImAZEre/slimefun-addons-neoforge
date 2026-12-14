@@ -103,10 +103,17 @@ public final class GalTravelGameEvents {
         if (matched.isEmpty()) {
             return;
         }
-        if (Machines.STARGATE_CONTROLLER.equals(matched.get().definition().id())) {
-            if (GalGameplayGameEvents.tryStargateDial(
-                    runtime, player, player.level().dimension().identifier().toString(), pos)) {
-                io.github.imazere.galactifun.multiblock.GalMultiblocks.STARGATE_TRAVELS.incrementAndGet();
+        if (Machines.STARGATE_CONTROLLER.equals(matched.get().definition().id())
+                || Machines.STARGATE_RING.equals(matched.get().definition().id())) {
+            if (GalGameplayGameEvents.handleStargateController(
+                    runtime,
+                    player,
+                    player.level().dimension().identifier().toString(),
+                    pos,
+                    player.isShiftKeyDown())) {
+                if (!player.isShiftKeyDown()) {
+                    io.github.imazere.galactifun.multiblock.GalMultiblocks.STARGATE_TRAVELS.incrementAndGet();
+                }
             }
             event.setCanceled(true);
             return;

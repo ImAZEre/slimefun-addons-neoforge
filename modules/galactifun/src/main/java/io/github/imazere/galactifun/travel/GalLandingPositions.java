@@ -14,17 +14,20 @@ import io.github.imazere.slimefun.api.machine.PlacedMachine;
 
 /** Safe rocket landing at surface or on a placed landing hatch. */
 public final class GalLandingPositions {
+    public record Landing(BlockPos feet, boolean viaHatch, BlockPos hatchBase) {}
+
     private GalLandingPositions() {}
 
-    public static BlockPos resolve(ServerLevel level, String dimensionId) {
+    public static Landing resolve(ServerLevel level, String dimensionId) {
         Optional<BlockPos> hatch = findHatch(dimensionId);
         if (hatch.isPresent()) {
-            return hatch.get().above();
+            return new Landing(hatch.get().above(), true, hatch.get());
         }
         int x = 0;
         int z = 0;
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        return new BlockPos(x, Math.max(y + 1, level.getMinY() + 2), z);
+        BlockPos feet = new BlockPos(x, Math.max(y + 1, level.getMinY() + 2), z);
+        return new Landing(feet, false, feet);
     }
 
     private static Optional<BlockPos> findHatch(String dimensionId) {

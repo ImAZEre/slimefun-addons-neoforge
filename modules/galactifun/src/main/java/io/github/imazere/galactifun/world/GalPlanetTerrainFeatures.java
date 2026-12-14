@@ -29,6 +29,38 @@ public final class GalPlanetTerrainFeatures {
         } else if (dim.equals("galactifun:mars")) {
             carveMarsCaves(level, chunk, profile, terrainNoise, craterNoise, random);
             placeMarsSurfaceFeatures(level, chunk, profile, terrainNoise, craterNoise, random);
+            placeFallenMeteorDeposits(level, chunk, profile, terrainNoise, craterNoise, random);
+        } else if (dim.equals("galactifun:moon")) {
+            placeFallenMeteorDeposits(level, chunk, profile, terrainNoise, craterNoise, random);
+        }
+    }
+
+    private static void placeFallenMeteorDeposits(
+            WorldGenLevel level,
+            ChunkAccess chunk,
+            GalPlanetTerrainProfile profile,
+            GalSimplexOctave terrainNoise,
+            GalSimplexOctave craterNoise,
+            RandomSource random) {
+        if (random.nextFloat() > 0.06f) {
+            return;
+        }
+        net.minecraft.world.level.block.Block meteor =
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                        net.minecraft.resources.Identifier.parse("galactifun:fallen_meteor"));
+        if (meteor == null || meteor.defaultBlockState().isAir()) {
+            return;
+        }
+        BlockState state = meteor.defaultBlockState();
+        int worldX = chunk.getPos().getBlockX(random.nextInt(16));
+        int worldZ = chunk.getPos().getBlockZ(random.nextInt(16));
+        int surface =
+                GalSimpleAlienWorldGenerator.surfaceHeight(
+                        worldX, worldZ, profile, terrainNoise, craterNoise);
+        BlockPos pos = new BlockPos(worldX, surface, worldZ);
+        level.setBlock(pos, state, SET_BLOCK_FLAGS);
+        for (int dy = 1; dy <= 2 && random.nextBoolean(); dy++) {
+            level.setBlock(pos.below(dy), state, SET_BLOCK_FLAGS);
         }
     }
 

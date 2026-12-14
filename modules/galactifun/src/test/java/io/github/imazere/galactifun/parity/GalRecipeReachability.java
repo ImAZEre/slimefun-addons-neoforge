@@ -9,7 +9,6 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
-import io.github.imazere.slimefun.api.recipe.RecipeMatcher;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 
@@ -44,7 +43,7 @@ public final class GalRecipeReachability {
                         || recipe.type().equals(io.github.imazere.galactifun.items.Machines.ALIEN_DROP_TYPE)) {
                     continue;
                 }
-                if (!ingredientsReachable(recipe, reachable)) {
+                if (!ingredientsReachable(api, recipe, reachable)) {
                     continue;
                 }
                 SlimefunItemId result = recipe.result();
@@ -56,7 +55,8 @@ public final class GalRecipeReachability {
         return new ReachabilityResult(Set.copyOf(reachable));
     }
 
-    private static boolean ingredientsReachable(SlimefunRecipe recipe, Set<SlimefunItemId> reachable) {
+    private static boolean ingredientsReachable(
+            SlimefunApi api, SlimefunRecipe recipe, Set<SlimefunItemId> reachable) {
         List<LogicalItemStack> offered = new ArrayList<>();
         for (RecipeIngredient ingredient : recipe.ingredients()) {
             LogicalItemStack stack = stackForIngredient(ingredient, reachable);
@@ -65,7 +65,11 @@ public final class GalRecipeReachability {
             }
             offered.add(stack);
         }
-        return RecipeMatcher.matchesShapeless(recipe, offered);
+        var recipes = api.recipes();
+        if (recipe.ingredients().size() == 9) {
+            return recipes.findCrafting(recipe.type(), offered).filter(r -> r == recipe).isPresent();
+        }
+        return recipes.findShapeless(recipe.type(), offered).filter(r -> r == recipe).isPresent();
     }
 
     private static LogicalItemStack stackForIngredient(RecipeIngredient ingredient, Set<SlimefunItemId> reachable) {

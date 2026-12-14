@@ -1,5 +1,6 @@
 package io.github.imazere.galactifun.travel;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -38,17 +39,24 @@ public final class GalRocketLaunchExecutor {
             runtime.rocketCargo()
                     .stash(player.getUUID(), GalRocketCargo.collect(player, cargoSlots, rocketId));
         }
-        var landing = GalLandingPositions.resolve(
-                targetLevel, launch.destination().dimension().identifier().toString());
+        GalLandingPositions.Landing landing =
+                GalLandingPositions.resolve(
+                        targetLevel, launch.destination().dimension().identifier().toString());
         player.teleportTo(
                 targetLevel,
-                landing.getX() + 0.5,
-                landing.getY(),
-                landing.getZ() + 0.5,
+                landing.feet().getX() + 0.5,
+                landing.feet().getY(),
+                landing.feet().getZ() + 0.5,
                 java.util.Set.of(),
                 player.getYRot(),
                 player.getXRot(),
                 false);
+        if (landing.viaHatch()) {
+            player.sendSystemMessage(Component.literal("Landing hatch secured. Welcome."));
+            GalLandingHatchFx.pulseOpen(targetLevel, landing.hatchBase());
+        } else {
+            player.sendSystemMessage(Component.literal("Touchdown at surface coordinates."));
+        }
         for (var cargo : runtime.rocketCargo().take(player.getUUID())) {
             ItemStack stack = LogicalItemStackBridge.toItemStack(cargo);
             if (!stack.isEmpty() && !player.getInventory().add(stack)) {
