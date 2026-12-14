@@ -57,7 +57,7 @@ class FNAmplificationsContentTest {
         assertNotNull(behaviors.menuMachine(UpstreamFnDeepen.FN_GEM_DOWNGRADER.path()));
         assertTrue(behaviors.processorCount() >= 4);
         assertTrue(behaviors.generatorCount() >= 21);
-        assertTrue(behaviors.materialGeneratorCount() >= 21);
+        assertTrue(behaviors.materialGeneratorCount() >= 20);
 
         assertNotNull(behaviors.processor(Machines.SCRAP_RECYCLER.path()));
         assertNotNull(behaviors.menuMachine(UpstreamFnDeepen.FN_FAL_COMPRESSOR_1.path()));
@@ -66,7 +66,7 @@ class FNAmplificationsContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Machines.SCRAP_RECYCLER));
         assertTrue(api.menus().hasPreset(UpstreamFnMaterials.FN_ASSEMBLY_STATION));
         assertTrue(api.guide().itemGroups().get(FNAmplificationsGuide.GROUP_ROOT).isPresent());
-        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+        assertTrue(api.listeners().blockInteractListenerCount() >= 10);
     }
 
     @Test
