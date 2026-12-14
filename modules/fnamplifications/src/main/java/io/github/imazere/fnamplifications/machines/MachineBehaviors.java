@@ -14,10 +14,13 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.catalog.gameplay.ProcessingConsumerLogic;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
+import io.github.imazere.slimefun.api.tick.TickingMachine;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
+import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
+import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
  * Wires FNAmplifications machine logics into the core ticker + energy network, and registers
@@ -32,7 +35,7 @@ public final class MachineBehaviors {
     private final Map<String, FnMenuMachineLogic> menuMachines = new LinkedHashMap<>();
     private final Map<String, ProcessingConsumerLogic> processors = new LinkedHashMap<>();
     private final Map<String, FnBlockWorkerLogic> workers = new LinkedHashMap<>();
-    private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    private final Map<String, TickingMachine> generators = new LinkedHashMap<>();
     private final Map<String, FnMaterialGeneratorLogic> materialGenerators = new LinkedHashMap<>();
     private int nextPrototypeX;
 
@@ -48,7 +51,7 @@ public final class MachineBehaviors {
         return workers.get(key);
     }
 
-    public GeneratorLogic generator(String key) {
+    public TickingMachine generator(String key) {
         return generators.get(key);
     }
 
@@ -133,18 +136,16 @@ public final class MachineBehaviors {
                 FnMachineRecipes.FN_ASSEMBLY);
 
         pack.addGenerator(api, Machines.FAL_GENERATOR, "fal_generator", 4_000L, 32L);
-        pack.addGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER1, "fn_fal_generator_tier1", 8_000L, 64L);
-        pack.addGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER2, "fn_fal_generator_tier2", 16_000L, 128L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER3, "fn_fal_generator_tier3", 8_000L, 64L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER4, "fn_fal_generator_tier4", 16_000L, 128L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER5, "fn_fal_generator_tier5", 32_000L, 256L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER6, "fn_fal_generator_tier6", 64_000L, 512L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER7, "fn_fal_generator_tier7", 128_000L, 1_024L);
-        pack.addGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER8, "fn_fal_generator_tier8", 256_000L, 2_048L);
-
+        pack.addFnGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER1);
+        pack.addFnGenerator(api, UpstreamFnMaterials.FN_FAL_GENERATOR_TIER2);
+        pack.addFnGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER3);
+        pack.addFnGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER4);
+        pack.addFnGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER5);
+        pack.addFnGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER6);
+        pack.addFnGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER7);
+        pack.addFnGenerator(api, UpstreamFnDeepen.FN_FAL_GENERATOR_TIER8);
         for (SlimefunItemId tier : UpstreamFnResidual.allPowerExpansionIds()) {
-            long cap = 12_000L + tier.path().hashCode() % 8_000L;
-            pack.addGenerator(api, tier, tier.path(), cap, 48L + cap / 128);
+            pack.addFnGenerator(api, tier);
         }
 
         for (SlimefunItemId machine : List.of(
@@ -263,10 +264,11 @@ public final class MachineBehaviors {
                     api,
                     generatorId,
                     DEFAULT_CAPACITY,
-                    DEFAULT_ENERGY,
-                    20,
+                    0L,
+                    FnUpstreamMaterialGeneratorTicks.ticksFor(generatorId),
                     FnMachineRecipes.materialGeneratorOutput(generatorId),
-                    broken);
+                    broken,
+                    true);
         }
 
         return pack;
@@ -383,12 +385,20 @@ public final class MachineBehaviors {
             long energyPerTick,
             int ticksPerCycle,
             io.github.imazere.slimefun.api.inventory.LogicalItemStack output,
-            boolean broken) {
+            boolean broken,
+            boolean upstreamStyle) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
         MachineLocation demo = nextPrototype();
         FnMaterialGeneratorLogic logic = new FnMaterialGeneratorLogic(
-                id.path(), node, energyPerTick, ticksPerCycle, output, broken, () -> api.menus().get(demo));
+                id.path(),
+                node,
+                energyPerTick,
+                ticksPerCycle,
+                output,
+                broken,
+                () -> api.menus().get(demo),
+                upstreamStyle);
         api.ticker().register(logic);
         materialGenerators.put(id.path(), logic);
         behaviors.add(logic);
@@ -397,6 +407,7 @@ public final class MachineBehaviors {
         final int tpc = ticksPerCycle;
         final io.github.imazere.slimefun.api.inventory.LogicalItemStack out = output;
         final boolean isBroken = broken;
+        final boolean upstream = upstreamStyle;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
@@ -409,7 +420,8 @@ public final class MachineBehaviors {
                                             tpc,
                                             out,
                                             isBroken,
-                                            () -> api.menus().get(ctx.location()));
+                                            () -> api.menus().get(ctx.location()),
+                                            upstream);
                                     placed.bind(ctx.location());
                                     return placed;
                                 })
@@ -431,6 +443,50 @@ public final class MachineBehaviors {
                                 .energy(EnergyNodeType.GENERATOR, capacity)
                                 .logic(ctx -> new GeneratorLogic(key, requireEnergy(ctx), ept))
                                 .build());
+    }
+
+    private void addFnGenerator(SlimefunApi api, SlimefunItemId id) {
+        String key = id.path();
+        FnUpstreamGeneratorRates.Profile profile = FnUpstreamGeneratorRates.forId(id);
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, profile.capacity());
+        api.energy().addNode(node);
+        StaticWorldEnvironmentView prototypeEnv =
+                new StaticWorldEnvironmentView("minecraft:overworld").dayTime(6_000L);
+        MachineLocation loc = nextPrototype();
+        FnDayNightGeneratorLogic logic = new FnDayNightGeneratorLogic(
+                key,
+                node,
+                prototypeEnv,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                profile);
+        api.ticker().register(logic);
+        generators.put(key, logic);
+        behaviors.add(logic);
+
+        final FnUpstreamGeneratorRates.Profile rates = profile;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.GENERATOR, profile.capacity())
+                                .logic(ctx -> placeFnGenerator(ctx, key, rates))
+                                .build());
+    }
+
+    private static FnDayNightGeneratorLogic placeFnGenerator(
+            PlacedMachineContext ctx, String key, FnUpstreamGeneratorRates.Profile profile) {
+        WorldEnvironmentView env = ctx.environment().orElseGet(() -> new StaticWorldEnvironmentView("minecraft:overworld")
+                .dayTime(6_000L));
+        MachineLocation loc = ctx.location();
+        return new FnDayNightGeneratorLogic(
+                key,
+                requireEnergy(ctx),
+                env,
+                loc.x().orElse(0),
+                loc.y().orElse(64),
+                loc.z().orElse(0),
+                profile);
     }
 
     private MachineLocation nextPrototype() {

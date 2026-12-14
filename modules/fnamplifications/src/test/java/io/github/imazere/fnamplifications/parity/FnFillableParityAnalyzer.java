@@ -80,11 +80,7 @@ public final class FnFillableParityAnalyzer {
                 partial.add(id);
                 continue;
             }
-            FnParityGameplay.Tier tier = FnParityGameplay.tier(id);
-            if (tier == FnParityGameplay.Tier.ASSET) {
-                full++;
-                continue;
-            }
+            var tier = FnParityGameplay.tier(id);
             if (FnParityGameplay.satisfiesGameplay(id, tier, api, behaviors)) {
                 full++;
             } else {

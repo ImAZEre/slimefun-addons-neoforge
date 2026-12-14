@@ -37,6 +37,32 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 public final class FnStaffEffects {
     private FnStaffEffects() {}
 
+    /** True when {@link #cast} / locomotion handlers implement the staff (strict bar: effect may still diverge). */
+    public static boolean declaresStaffGameplay(String path) {
+        return switch (path) {
+            case "fn_staff_tp",
+                    "fn_staff_hellfire",
+                    "fn_staff_deepfreeze",
+                    "fn_staff_confusion",
+                    "fn_staff_gravity",
+                    "fn_staff_force",
+                    "fn_staff_healing",
+                    "fn_staff_invulnerability",
+                    "fn_staff_explosion",
+                    "fn_staff_fangs",
+                    "fn_staff_invi",
+                    "fn_staff_cobweb",
+                    "fn_staff_awareness",
+                    "fn_staff_muster",
+                    "fn_staff_skulls",
+                    "fn_staff_stallion",
+                    "fn_staff_air_strider",
+                    "fn_staff_minerals",
+                    "fn_staff_locomotion" -> true;
+            default -> false;
+        };
+    }
+
     public static boolean cast(ServerPlayer player, SlimefunItemId staffId, ItemStack stack, boolean leftClick) {
         FnStaffUses.ensureUsesInitialized(stack);
         String path = staffId.path();

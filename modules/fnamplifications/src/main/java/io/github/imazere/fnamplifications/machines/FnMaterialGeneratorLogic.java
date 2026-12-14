@@ -16,6 +16,7 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
     private final String name;
     private final EnergyNode energy;
     private final long energyPerTick;
+    private final boolean upstreamStyle;
     private final int baseTicksPerCycle;
     private int ticksPerCycle;
     private final LogicalItemStack output;
@@ -34,9 +35,22 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
             LogicalItemStack output,
             boolean broken,
             Supplier<Optional<BlockMenu>> menu) {
+        this(name, energy, energyPerTick, ticksPerCycle, output, broken, menu, false);
+    }
+
+    public FnMaterialGeneratorLogic(
+            String name,
+            EnergyNode energy,
+            long energyPerTick,
+            int ticksPerCycle,
+            LogicalItemStack output,
+            boolean broken,
+            Supplier<Optional<BlockMenu>> menu,
+            boolean upstreamStyle) {
         this.name = Objects.requireNonNull(name, "name");
         this.energy = Objects.requireNonNull(energy, "energy");
         this.energyPerTick = energyPerTick;
+        this.upstreamStyle = upstreamStyle;
         this.baseTicksPerCycle = Math.max(1, ticksPerCycle);
         this.ticksPerCycle = this.baseTicksPerCycle;
         this.output = Objects.requireNonNull(output, "output");
@@ -72,6 +86,10 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
         this.location = location;
     }
 
+    public boolean upstreamStyle() {
+        return upstreamStyle;
+    }
+
     @Override
     public int tick() {
         if (location != null) {
@@ -84,7 +102,7 @@ public final class FnMaterialGeneratorLogic implements TickingMachine {
         if (broken) {
             return 0;
         }
-        if (energy.extract(energyPerTick) < energyPerTick) {
+        if (!upstreamStyle && energy.extract(energyPerTick) < energyPerTick) {
             return 0;
         }
         progress++;

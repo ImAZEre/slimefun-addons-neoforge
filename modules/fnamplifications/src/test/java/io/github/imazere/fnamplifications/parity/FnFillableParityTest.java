@@ -20,7 +20,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  */
 class FnFillableParityTest {
     /** Ratchet — lower toward 0 as P1/P2 gameplay lands. */
-    private static final int MAX_FILLABLE_GAPS = 126;
+    private static final int MAX_FILLABLE_GAPS = 54;
 
     @Test
     void recipeProbeStillClean() {
