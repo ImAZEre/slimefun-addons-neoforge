@@ -9,6 +9,8 @@ import io.github.imazere.galactifun.items.RocketsAndSuits;
 import io.github.imazere.galactifun.listeners.GalListeners;
 import io.github.imazere.galactifun.machines.MachineBehaviors;
 import io.github.imazere.galactifun.menu.GalMenus;
+import io.github.imazere.galactifun.multiblock.GalMultiblocks;
+import io.github.imazere.galactifun.tools.GalToolBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -34,7 +36,9 @@ public final class GalactifunContent {
 
         GalMenus.register(api.menus());
         GalGuide.register(api.guide());
+        GalMultiblocks.register(api.multiblocks());
         GalListeners.register(api.listeners(), api.guide());
+        GalToolBehaviors.register(api, api.listeners(), api.guide());
 
         return MachineBehaviors.register(api);
     }

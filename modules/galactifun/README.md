@@ -12,7 +12,7 @@ Depends on [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) (
 | --- | ---: |
 | Materials | 49 |
 | Machines (blocks) | 19 |
-| Tick / energy logics | 7 |
+| Tick / energy logics | 20+ |
 
 Build:
 
@@ -20,4 +20,4 @@ Build:
 ./gradlew :galactifun:build -Pslimefun.path=/agent/repos/slimefun4-neoforge
 ```
 
-Wave 2 fidelity: protection tiers 2/3, gases×10, relics×2, hatch/fan/door/forcefield/salvager. Skips: ENGINE/REACTOR/COMPUTER_RELIC (upstream-unregistered). Remaining: planet worldgen FX, oxygen atmosphere, resource pack.
+Wave 2 fidelity + parity: menu machines, area protection tickers, electrolyzer/salvager, multiblock launch pad/stargate, suit/rocket listeners. Skips: ENGINE/REACTOR/COMPUTER_RELIC (upstream-unregistered). Residuals: alien planet dimensions, worldgen populators, full atmosphere simulation, resource pack.
