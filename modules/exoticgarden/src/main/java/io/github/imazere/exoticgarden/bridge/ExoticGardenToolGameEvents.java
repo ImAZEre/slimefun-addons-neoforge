@@ -37,8 +37,12 @@ public final class ExoticGardenToolGameEvents {
     private ExoticGardenToolGameEvents() {}
 
     @SubscribeEvent
-    public static void onCrookBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getPlayer() instanceof ServerPlayer player)) {
+    public static void onCrookBreak(BreakBlockEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        var player = event.getPlayer();
+        if (player == null) {
             return;
         }
         Optional<SlimefunItemId> tool =
@@ -48,7 +52,7 @@ public final class ExoticGardenToolGameEvents {
         }
         var state = event.getState();
         if (state.getBlock() instanceof LeavesBlock) {
-            if (level.random.nextFloat() < 0.35f) {
+            if (level.getRandom().nextFloat() < 0.35f) {
                 BlockPos pos = event.getPos();
                 Block.popResource(level, pos, new ItemStack(Items.APPLE));
             }
@@ -83,7 +87,7 @@ public final class ExoticGardenToolGameEvents {
         SlimefunApi api = Slimefun.api();
         MachineLocation loc =
                 MachineLocation.of(
-                        player.level().dimension().location().toString(),
+                        ((ServerLevel) player.level()).dimension().identifier().toString(),
                         event.getPos().getX(),
                         event.getPos().getY(),
                         event.getPos().getZ());
@@ -119,7 +123,7 @@ public final class ExoticGardenToolGameEvents {
         BlockPos pos = event.getPos();
         MachineLocation loc =
                 MachineLocation.of(
-                        player.level().dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ());
+                        ((ServerLevel) player.level()).dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
         Optional<TickingMachine> logic = api.worldMachines().get(loc).flatMap(PlacedMachine::logic);
         if (logic.isEmpty() || !(logic.get() instanceof SaplingGrowthLogic sapling)) {
             return;
