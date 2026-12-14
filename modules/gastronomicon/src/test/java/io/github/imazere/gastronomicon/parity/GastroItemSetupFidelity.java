@@ -1,0 +1,93 @@
+package io.github.imazere.gastronomicon.parity;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+import io.github.imazere.gastronomicon.items.GastroPerfectFoods;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
+import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
+
+/** Compares port recipes against upstream ItemSetup craft grids (station + ingredient multiset). */
+public final class GastroItemSetupFidelity {
+    private GastroItemSetupFidelity() {}
+
+    public record AuditResult(int matches, List<SlimefunItemId> mismatches) {}
+
+    public static AuditResult auditCraftRoster(Iterable<SlimefunItemId> registered, RecipeLookup recipes) {
+        List<SlimefunItemId> mismatches = new ArrayList<>();
+        int matches = 0;
+        for (SlimefunItemId id : registered) {
+            Optional<GastroUpstreamCraftCatalog.CraftExpectation> expectation =
+                    GastroUpstreamCraftCatalog.forPortId(id);
+            if (expectation.isEmpty()) {
+                continue;
+            }
+            if (GastroPerfectFoods.isPerfect(id)) {
+                continue;
+            }
+            Optional<SlimefunRecipe> recipe = recipes.byResult(id);
+            if (recipe.isPresent() && matchesUpstream(recipe.get(), expectation.get())) {
+                matches++;
+            } else {
+                mismatches.add(id);
+            }
+        }
+        return new AuditResult(matches, List.copyOf(mismatches));
+    }
+
+    public static boolean matchesUpstream(
+            SlimefunRecipe recipe, GastroUpstreamCraftCatalog.CraftExpectation expectation) {
+        if (!recipe.type().id().equals(expectation.type())) {
+            return false;
+        }
+        Map<String, Integer> expected = multiset(expectation.grid());
+        Map<String, Integer> port = multiset(portIngredientKeys(recipe));
+        return expected.equals(port);
+    }
+
+    private static List<String> portIngredientKeys(SlimefunRecipe recipe) {
+        List<String> keys = new ArrayList<>();
+        for (RecipeIngredient ingredient : recipe.ingredients()) {
+            keys.add(ingredientKey(ingredient));
+        }
+        return keys;
+    }
+
+    private static Map<String, Integer> multiset(List<String> keys) {
+        Map<String, Integer> counts = new TreeMap<>();
+        for (String key : keys) {
+            if (key == null) {
+                continue;
+            }
+            counts.merge(key, 1, Integer::sum);
+        }
+        return counts;
+    }
+
+    private static String ingredientKey(RecipeIngredient ingredient) {
+        var slimefun = ingredient.slimefunId();
+        if (slimefun.isPresent()) {
+            return slimefun.get().namespace() + ":" + slimefun.get().path();
+        }
+        return ingredient.vanillaItemId().orElse("unknown");
+    }
+
+    @FunctionalInterface
+    public interface RecipeLookup {
+        Optional<SlimefunRecipe> byResult(SlimefunItemId result);
+    }
+
+    public static RecipeLookup fromRegistry(io.github.imazere.slimefun.api.recipe.RecipeRegistry registry) {
+        Map<SlimefunItemId, SlimefunRecipe> index = new HashMap<>();
+        for (SlimefunRecipe recipe : registry.recipes()) {
+            index.putIfAbsent(recipe.result(), recipe);
+        }
+        return id -> Optional.ofNullable(index.get(id));
+    }
+}
