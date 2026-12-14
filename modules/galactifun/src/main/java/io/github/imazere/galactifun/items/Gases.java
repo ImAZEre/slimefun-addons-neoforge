@@ -44,9 +44,8 @@ public final class Gases {
         registerItem(bridge, items, AMMONIA, "Ammonia Gas Canister");
     }
 
-    public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(AMMONIA, Machines.CHEMICAL_REACTOR_TYPE,
-                List.of(NITROGEN, HYDROGEN, HYDROGEN, HYDROGEN)));
+    public static void registerRecipes(RecipeRegistry recipes, io.github.imazere.slimefun.api.catalog.IngredientCatalog catalog) {
+        GalChemicalReactorRecipes.register(recipes, catalog);
     }
 
     private static void registerItem(

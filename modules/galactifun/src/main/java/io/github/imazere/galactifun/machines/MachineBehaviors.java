@@ -40,6 +40,7 @@ public final class MachineBehaviors {
     private final Map<String, GalMenuMachineLogic> menuMachines = new LinkedHashMap<>();
     private final Map<String, GalAreaProtectionLogic> areaMachines = new LinkedHashMap<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
+    private GalFusionReactorLogic fusionReactor;
 
     private OxygenCollectorLogic oxygenCollector;
     private int prototypeX;
@@ -62,6 +63,10 @@ public final class MachineBehaviors {
 
     public GeneratorLogic generator(String key) {
         return generators.get(key);
+    }
+
+    public GalFusionReactorLogic fusionReactor() {
+        return fusionReactor;
     }
 
     public GalAtmosphericHarvesterLogic atmosphericHarvester() {
@@ -145,7 +150,7 @@ public final class MachineBehaviors {
                 api, Machines.ENVIRONMENTAL_FORCEFIELD_GENERATOR, "environmental_forcefield_generator", 64L, 25);
         pack.addAreaMachine(api, Machines.SPACE_SUIT_UPGRADER, "space_suit_upgrader", 128L, 20);
 
-        pack.addGenerator(api, Machines.FUSION_REACTOR, "fusion_reactor", FUSION_REACTOR_CAPACITY, 1024L);
+        pack.addFusionReactor(api);
 
         return pack;
     }
@@ -344,6 +349,20 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, AREA_MACHINE_CAPACITY)
                                 .logic(ctx -> new GalAreaProtectionLogic(key, requireEnergy(ctx), ept, tpc))
+                                .build());
+    }
+
+    private void addFusionReactor(SlimefunApi api) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, FUSION_REACTOR_CAPACITY);
+        api.energy().addNode(node);
+        fusionReactor = new GalFusionReactorLogic(node);
+        api.ticker().register(fusionReactor);
+        behaviors.add(fusionReactor);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.FUSION_REACTOR)
+                                .energy(EnergyNodeType.GENERATOR, FUSION_REACTOR_CAPACITY)
+                                .logic(ctx -> new GalFusionReactorLogic(requireEnergy(ctx)))
                                 .build());
     }
 

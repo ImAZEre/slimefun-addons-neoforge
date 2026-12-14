@@ -34,7 +34,7 @@ public final class GalactifunContent {
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes(), api.catalog());
         io.github.imazere.galactifun.world.GalWorldMaterialMappings.bootstrap();
-        Gases.registerRecipes(api.recipes());
+        Gases.registerRecipes(api.recipes(), api.catalog());
         Relics.registerRecipes(api.recipes(), api.catalog());
         RocketsAndSuits.registerRecipes(api.recipes(), api.catalog());
         Machines.registerRecipes(api.recipes(), api.catalog());

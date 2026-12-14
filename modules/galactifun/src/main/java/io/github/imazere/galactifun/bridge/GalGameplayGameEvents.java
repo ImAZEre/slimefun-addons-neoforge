@@ -52,7 +52,7 @@ public final class GalGameplayGameEvents {
             if (logicOpt.isEmpty() || !(logicOpt.get() instanceof GalAreaProtectionLogic area)) {
                 continue;
             }
-            if (area.cycles() <= 0) {
+            if (!area.powered()) {
                 continue;
             }
             GalAreaProtectionProfile.forKey(area.key())
