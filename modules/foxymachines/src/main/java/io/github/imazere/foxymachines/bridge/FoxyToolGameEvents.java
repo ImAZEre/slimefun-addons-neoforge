@@ -55,9 +55,7 @@ public final class FoxyToolGameEvents {
                     return;
                 }
                 Vec3 look = player.getLookAngle();
-                player.setDeltaMovement(
-                        look.scale(WIND_STAFF_KNOCKBACK).add(0, 0.35, 0).add(player.getDeltaMovement()));
-                player.hurtMarked = true;
+                player.push(look.x * WIND_STAFF_KNOCKBACK, 0.35, look.z * WIND_STAFF_KNOCKBACK);
                 FoxyToolBehaviors.STAFF_USES.incrementAndGet();
                 event.setCanceled(true);
             }
@@ -139,10 +137,16 @@ public final class FoxyToolGameEvents {
         if (!isBoostedRail(pos, level)) {
             return;
         }
-        level.getEntitiesOfClass(
-                        net.minecraft.world.entity.vehicle.AbstractMinecart.class,
-                        new net.minecraft.world.phys.AABB(pos).inflate(2))
-                .forEach(cart -> cart.setDeltaMovement(cart.getDeltaMovement().add(player.getLookAngle().scale(0.8))));
+        var boost = player.getLookAngle().scale(0.8);
+        var box = new net.minecraft.world.phys.AABB(pos).inflate(2);
+        for (net.minecraft.world.entity.Entity entity : level.getEntities(null, box)) {
+            if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .getKey(entity.getType())
+                    .getPath()
+                    .contains("minecart")) {
+                entity.setDeltaMovement(entity.getDeltaMovement().add(boost));
+            }
+        }
         FoxyToolBehaviors.RAIL_BOOSTS.incrementAndGet();
         event.setCanceled(true);
     }
