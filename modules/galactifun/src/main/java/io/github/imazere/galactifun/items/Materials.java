@@ -190,10 +190,8 @@ public final class Materials {
                 LASERITE_DUST, RecipeType.ORE_CRUSHER, List.of(LASERITE_ORE)));
         recipes.register(new SlimefunRecipe(
                 LASERITE, Machines.DIAMOND_ANVIL_TYPE, List.of(LASERITE_DUST)));
-        recipes.register(SlimefunRecipe.ofIngredients(
-                MUNPOWDER,
-                Machines.ALIEN_DROP_TYPE,
-                RecipeIngredient.ofVanilla("minecraft:creeper_head")));
+        recipes.register(
+                new SlimefunRecipe(MUNPOWDER, Machines.ALIEN_DROP_TYPE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(
                 ENDER_BLOCK, Machines.DIAMOND_ANVIL_TYPE, List.of(BLISTERING_VOLCANIC_INGOT)));
         recipes.register(new SlimefunRecipe(
