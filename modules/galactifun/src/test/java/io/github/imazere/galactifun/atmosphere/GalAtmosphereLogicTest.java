@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import io.github.imazere.galactifun.atmosphere.GalProtectionManager;
 import io.github.imazere.galactifun.universe.GalUniverse;
 
 class GalAtmosphereLogicTest {
@@ -19,7 +20,14 @@ class GalAtmosphereLogicTest {
 
         var result =
                 GalAtmosphereLogic.tickPlanet(
-                        GalUniverse.byId("moon").orElseThrow(), suits, player, false, 20);
+                        GalUniverse.byId("moon").orElseThrow(),
+                        suits,
+                        new GalProtectionManager(),
+                        "galactifun:moon",
+                        net.minecraft.core.BlockPos.ZERO,
+                        player,
+                        false,
+                        20);
         assertTrue(result.suffocating());
         assertTrue(result.damage() >= 2);
     }
@@ -32,7 +40,14 @@ class GalAtmosphereLogicTest {
 
         var result =
                 GalAtmosphereLogic.tickPlanet(
-                        GalUniverse.byId("moon").orElseThrow(), suits, player, true, 20);
+                        GalUniverse.byId("moon").orElseThrow(),
+                        suits,
+                        new GalProtectionManager(),
+                        "galactifun:moon",
+                        net.minecraft.core.BlockPos.ZERO,
+                        player,
+                        true,
+                        20);
         assertFalse(result.suffocating());
     }
 

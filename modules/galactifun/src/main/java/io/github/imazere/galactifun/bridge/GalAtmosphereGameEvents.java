@@ -16,18 +16,12 @@ import io.github.imazere.galactifun.tools.GalToolBehaviors;
 import io.github.imazere.galactifun.universe.GalPlanet;
 import io.github.imazere.galactifun.universe.GalUniverse;
 import io.github.imazere.slimefun.Slimefun;
-import io.github.imazere.slimefun.api.machine.MachineLocation;
-import io.github.imazere.slimefun.api.machine.PlacedMachine;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
-import io.github.imazere.galactifun.items.Machines;
-import io.github.imazere.galactifun.machines.GalAreaProtectionLogic;
 
 @EventBusSubscriber(modid = Galactifun.MOD_ID)
 public final class GalAtmosphereGameEvents {
     private static int tickCounter;
-    private static int sealerScanCounter;
-
     private GalAtmosphereGameEvents() {}
 
     @SubscribeEvent
@@ -35,9 +29,6 @@ public final class GalAtmosphereGameEvents {
         GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
         if (runtime == null || event.getServer() == null) {
             return;
-        }
-        if (++sealerScanCounter % 100 == 0) {
-            refreshSealers(runtime);
         }
         if (++tickCounter % 20 != 0) {
             return;
@@ -49,13 +40,21 @@ public final class GalAtmosphereGameEvents {
             GalPlanet planet =
                     GalUniverse.byDimension(player.level().dimension()).orElse(GalUniverse.EARTH);
             refreshSuitStats(runtime, player);
+            String dimensionId = player.level().dimension().identifier().toString();
+            net.minecraft.core.BlockPos pos = player.blockPosition();
             boolean sealed =
-                    runtime.sealedAreas()
-                            .isSealed(
-                                    player.level().dimension().identifier().toString(),
-                                    player.blockPosition());
+                    runtime.protection().isOxygenBlock(dimensionId, pos)
+                            || runtime.sealedAreas().isSealed(dimensionId, pos);
             GalAtmosphereLogic.TickResult result =
-                    GalAtmosphereLogic.tickPlanet(planet, runtime.suits(), player.getUUID(), sealed, 20);
+                    GalAtmosphereLogic.tickPlanet(
+                            planet,
+                            runtime.suits(),
+                            runtime.protection(),
+                            dimensionId,
+                            pos,
+                            player.getUUID(),
+                            sealed,
+                            20);
             if (result.damage() > 0) {
                 player.hurt(player.damageSources().magic(), (float) result.damage());
             }
@@ -91,31 +90,6 @@ public final class GalAtmosphereGameEvents {
         suits.setProtection(id, GalSuitStat.HEAT, heat);
         suits.setProtection(id, GalSuitStat.COLD, cold);
         suits.setProtection(id, GalSuitStat.RADIATION, rad);
-    }
-
-    private static void refreshSealers(GalactifunRuntime runtime) {
-        for (PlacedMachine placed : Slimefun.api().worldMachines().all()) {
-            if (!Machines.OXYGEN_SEALER.equals(placed.itemId())) {
-                continue;
-            }
-            var logicOpt = placed.logic();
-            if (logicOpt.isEmpty() || !(logicOpt.get() instanceof GalAreaProtectionLogic sealer)) {
-                continue;
-            }
-            if (sealer.cycles() <= 0) {
-                continue;
-            }
-            MachineLocation loc = placed.location();
-            if (loc.dimension().isEmpty() || loc.x().isEmpty() || loc.y().isEmpty() || loc.z().isEmpty()) {
-                continue;
-            }
-            runtime.sealedAreas()
-                    .seal(
-                            loc.dimension().get(),
-                            new net.minecraft.core.BlockPos(
-                                    loc.x().getAsInt(), loc.y().getAsInt(), loc.z().getAsInt()),
-                            8);
-        }
     }
 
     private static boolean wearing(ServerPlayer player, String slimefunPath) {

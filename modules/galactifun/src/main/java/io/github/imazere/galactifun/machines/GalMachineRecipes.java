@@ -111,6 +111,13 @@ public final class GalMachineRecipes {
 
     private static Optional<SlimefunItemId> optionalCatalogId(IngredientCatalog catalog, String path) {
         SlimefunItemId id = SlimefunItemId.parse("slimefun:" + path);
-        return catalog.get(id).map(entry -> entry.id());
+        Optional<SlimefunItemId> direct = catalog.get(id).map(entry -> entry.id());
+        if (direct.isPresent()) {
+            return direct;
+        }
+        if ("oil_bucket".equals(path)) {
+            return catalog.get(SlimefunItemId.parse("slimefun:bucket_of_oil")).map(entry -> entry.id());
+        }
+        return Optional.empty();
     }
 }

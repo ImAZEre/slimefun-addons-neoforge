@@ -1,7 +1,10 @@
 package io.github.imazere.galactifun;
 
 import io.github.imazere.galactifun.atmosphere.GalOxygenSealedAreas;
+import io.github.imazere.galactifun.atmosphere.GalProtectionManager;
 import io.github.imazere.galactifun.atmosphere.GalSpaceSuitState;
+import io.github.imazere.galactifun.machines.GalAutomaticDoorState;
+import io.github.imazere.galactifun.travel.GalStargateNetwork;
 import io.github.imazere.galactifun.travel.GalRocketFuelStore;
 import io.github.imazere.galactifun.travel.GalRocketLaunchService;
 import io.github.imazere.galactifun.universe.GalTravelState;
@@ -13,6 +16,9 @@ public final class GalactifunRuntime {
     private final GalRocketLaunchService rocketLaunch = new GalRocketLaunchService(travel, rocketFuel);
     private final GalSpaceSuitState suits = new GalSpaceSuitState();
     private final GalOxygenSealedAreas sealedAreas = new GalOxygenSealedAreas();
+    private final GalProtectionManager protection = new GalProtectionManager();
+    private final GalStargateNetwork stargates = new GalStargateNetwork();
+    private final GalAutomaticDoorState automaticDoors = new GalAutomaticDoorState();
 
     private static GalactifunRuntime instance;
 
@@ -34,6 +40,18 @@ public final class GalactifunRuntime {
 
     public GalOxygenSealedAreas sealedAreas() {
         return sealedAreas;
+    }
+
+    public GalProtectionManager protection() {
+        return protection;
+    }
+
+    public GalStargateNetwork stargates() {
+        return stargates;
+    }
+
+    public GalAutomaticDoorState automaticDoors() {
+        return automaticDoors;
     }
 
     public static void bind(GalactifunRuntime runtime) {

@@ -1,6 +1,7 @@
 package io.github.imazere.galactifun.content;
 
 import io.github.imazere.galactifun.GalactifunRuntime;
+import io.github.imazere.galactifun.catalog.GalCatalogSeeds;
 import io.github.imazere.galactifun.guide.GalGuide;
 import io.github.imazere.galactifun.items.Gases;
 import io.github.imazere.galactifun.items.Machines;
@@ -24,6 +25,7 @@ public final class GalactifunContent {
     private GalactifunContent() {}
 
     public static MachineBehaviors register(SlimefunApi api, MinecraftItemBridge bridge) {
+        GalCatalogSeeds.register(api);
         Machines.registerTypes(api.recipes());
         Materials.register(api.items(), bridge);
         Gases.register(api.items(), bridge);

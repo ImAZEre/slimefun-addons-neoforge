@@ -15,6 +15,9 @@ public final class GalAtmosphereLogic {
     public static TickResult tickPlanet(
             GalPlanet planet,
             GalSpaceSuitState suits,
+            GalProtectionManager protection,
+            String dimensionId,
+            net.minecraft.core.BlockPos blockPos,
             UUID playerId,
             boolean sealed,
             int ticksSinceLastBreath) {
@@ -38,7 +41,12 @@ public final class GalAtmosphereLogic {
                         case COLD -> GalSuitStat.COLD;
                         case RADIATION -> GalSuitStat.RADIATION;
                     };
-            int mitigation = suits.protection(stat, playerId);
+            int mitigation =
+                    suits.protection(stat, playerId)
+                            + protection.protectionAt(
+                                    dimensionId,
+                                    blockPos,
+                                    entry.getKey());
             int applied = Math.max(0, entry.getValue() - mitigation);
             if (applied > 0) {
                 effectDamage.put(entry.getKey(), applied);

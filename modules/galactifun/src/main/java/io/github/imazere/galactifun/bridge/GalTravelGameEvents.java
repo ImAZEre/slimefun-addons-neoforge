@@ -50,11 +50,19 @@ public final class GalTravelGameEvents {
             return;
         }
         String id = blockId.get();
-        if (!Machines.PLANETARY_ANALYZER.path().equals(id) && !Machines.OBSERVATORY.path().equals(id)) {
+        if (Machines.PLANETARY_ANALYZER.path().equals(id) || Machines.OBSERVATORY.path().equals(id)) {
+            runtime.travel().cycleDestination(player.getUUID());
+            runtime.stargates().cycleAddress(player.getUUID());
+            event.setCanceled(true);
             return;
         }
-        runtime.travel().cycleDestination(player.getUUID());
-        event.setCanceled(true);
+        if (Machines.LANDING_HATCH.path().equals(id)) {
+            Optional<SlimefunItemId> rocketId =
+                    LogicalItemStackBridge.fromItemStack(event.getItemStack()).slimefunId();
+            if (rocketId.isPresent() && GalRocketProfile.forRocket(rocketId.get()).isPresent()) {
+                event.setCanceled(true);
+            }
+        }
     }
 
     @SubscribeEvent
@@ -80,7 +88,18 @@ public final class GalTravelGameEvents {
                 Slimefun.api()
                         .multiblocks()
                         .matchAt(view, pos.getX(), pos.getY(), pos.getZ(), triggerId.get());
-        if (matched.isEmpty() || !Machines.LAUNCH_PAD_CORE.equals(matched.get().definition().id())) {
+        if (matched.isEmpty()) {
+            return;
+        }
+        if (Machines.STARGATE_CONTROLLER.equals(matched.get().definition().id())) {
+            if (GalGameplayGameEvents.tryStargateDial(
+                    runtime, player, player.level().dimension().identifier().toString(), pos)) {
+                io.github.imazere.galactifun.multiblock.GalMultiblocks.STARGATE_TRAVELS.incrementAndGet();
+            }
+            event.setCanceled(true);
+            return;
+        }
+        if (!Machines.LAUNCH_PAD_CORE.equals(matched.get().definition().id())) {
             return;
         }
         ItemStack held = event.getItemStack();
@@ -128,6 +147,17 @@ public final class GalTravelGameEvents {
             targetLevel.addFreshEntity(drop);
         }
         runtime.rocketFuel().setFuel(player.getUUID(), launch.fuelRemaining());
+        BlockPos hatchPos = player.blockPosition();
+        io.github.imazere.slimefun.api.machine.MachineLocation hatchLoc =
+                io.github.imazere.slimefun.api.machine.MachineLocation.of(
+                        targetLevel.dimension().identifier().toString(),
+                        hatchPos.getX(),
+                        hatchPos.getY() - 1,
+                        hatchPos.getZ());
+        io.github.imazere.slimefun.bridge.machine.WorldMachineActionHooks.placeBlock(
+                hatchLoc,
+                io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofSlimefun(
+                        Machines.LANDING_HATCH, 1));
         event.setCanceled(true);
     }
 }
