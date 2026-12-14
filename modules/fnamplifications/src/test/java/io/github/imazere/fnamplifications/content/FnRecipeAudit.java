@@ -26,8 +26,8 @@ import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 
 /** Shared strict parity counters for FN recipe matching and survival obtainability. */
-final class FnRecipeAudit {
-    record Result(
+public final class FnRecipeAudit {
+    public record Result(
             int shadowedRecipes,
             int winningRecipes,
             int upstreamObtainable,
@@ -37,7 +37,7 @@ final class FnRecipeAudit {
 
     private FnRecipeAudit() {}
 
-    static Result analyze(SlimefunApi api, int coreRecipeCount) {
+    public static Result analyze(SlimefunApi api, int coreRecipeCount) {
         RecipeRegistry recipes = api.recipes();
         IngredientCatalog catalog = api.catalog();
         List<SlimefunRecipe> all = recipes.recipes();
@@ -87,8 +87,8 @@ final class FnRecipeAudit {
         menu.put(UpstreamFnDeepen.FN_GEM_DOWNGRADER, FnMachineRecipes.gemDowngraderRecipes());
         menu.put(UpstreamFnResidual.FN_MAGIC_ALTAR, FnMachineRecipes.magicAltarRecipes(recipes));
         menu.put(UpstreamFnResidual.FN_STICK_ALTAR, FnMachineRecipes.stickAltarRecipes(recipes));
-        menu.put(UpstreamFnDeepen.FN_FAL_RECYCLER_1, FnMachineRecipes.recyclerRecipes());
-        menu.put(UpstreamFnDeepen.FN_FAL_DOWNGRADER, FnMachineRecipes.downgraderRecipes());
+        menu.put(UpstreamFnDeepen.FN_FAL_RECYCLER_1, FnMachineRecipes.recyclerRecipes(catalog));
+        menu.put(UpstreamFnDeepen.FN_FAL_DOWNGRADER, FnMachineRecipes.downgraderRecipes(catalog));
         menu.put(UpstreamFnDeepen.FN_FAL_COMPRESSOR_1, FnMachineRecipes.compressorRecipes(catalog));
         menu.put(UpstreamFnDeepen.FN_FAL_CONDENSER_1, FnMachineRecipes.condenserRecipes(catalog));
         menu.put(UpstreamFnDeepen.FN_FAL_TRANSFORMER_1, FnMachineRecipes.transformerRecipes(catalog));

@@ -193,7 +193,7 @@ public final class MachineBehaviors {
                     DEFAULT_CAPACITY,
                     DEFAULT_ENERGY,
                     DEFAULT_TICKS,
-                    FnMachineRecipes.recyclerRecipes());
+                    FnMachineRecipes.recyclerRecipes(api.catalog()));
         }
         pack.addMenuMachine(
                 api,
@@ -201,7 +201,7 @@ public final class MachineBehaviors {
                 DEFAULT_CAPACITY,
                 DEFAULT_ENERGY,
                 DEFAULT_TICKS,
-                FnMachineRecipes.downgraderRecipes());
+                FnMachineRecipes.downgraderRecipes(api.catalog()));
         pack.addMenuMachine(
                 api,
                 UpstreamFnDeepen.FN_GEM_ALTAR,
