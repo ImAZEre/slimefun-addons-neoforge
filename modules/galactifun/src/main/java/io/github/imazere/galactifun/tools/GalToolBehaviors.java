@@ -33,6 +33,10 @@ public final class GalToolBehaviors {
                 return false;
             }
             OXYGEN_CANISTER_USES.incrementAndGet();
+            GalactifunRuntime runtime = GalactifunRuntime.getOrNull();
+            if (runtime != null) {
+                runtime.suits().addOxygen(ctx.playerId(), 200);
+            }
             return true;
         });
 

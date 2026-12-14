@@ -7,7 +7,7 @@ import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /**
  * Environmental protection blocks (cooling units, heaters, ion dispersers, oxygen sealer, super fan,
- * forcefield): drain energy and count active cycles (world area FX are platform residuals).
+ * forcefield): drain energy and count active cycles; oxygen sealer bubbles are applied in {@code GalAtmosphereGameEvents}.
  */
 public final class GalAreaProtectionLogic implements TickingMachine {
     private final String key;
