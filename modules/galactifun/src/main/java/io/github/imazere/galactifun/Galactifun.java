@@ -11,6 +11,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import io.github.imazere.galactifun.bridge.GalactifunCommands;
 import io.github.imazere.galactifun.content.GalactifunContent;
+import io.github.imazere.galactifun.registry.GalModChunkGenerators;
 import io.github.imazere.galactifun.registry.GalModDataComponents;
 import io.github.imazere.galactifun.machines.MachineBehaviors;
 import io.github.imazere.galactifun.registry.ModBlocks;
@@ -42,6 +43,7 @@ public class Galactifun {
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         GalModDataComponents.DATA_COMPONENTS.register(modEventBus);
+        GalModChunkGenerators.register(modEventBus);
 
         this.machineBehaviors = GalactifunContent.register(Slimefun.api(), itemBridge);
         NeoForge.EVENT_BUS.addListener(GalactifunCommands::onRegisterCommands);

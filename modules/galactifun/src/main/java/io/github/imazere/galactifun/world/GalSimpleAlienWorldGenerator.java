@@ -5,17 +5,24 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Upstream {@link io.github.addoncommunity.galactifun.api.worlds.SimpleAlienWorld} height + column
- * generation (Simplex + optional craters), applied per chunk on load.
+ * generation (Simplex + optional craters).
  */
 public final class GalSimpleAlienWorldGenerator {
     private GalSimpleAlienWorldGenerator() {}
 
+    /** Legacy chunk-load path; prefer {@link GalAlienChunkGenerator} native terrain. */
+    @Deprecated
     public static void generateChunk(ServerLevel level, LevelChunk chunk, GalPlanetTerrainProfile profile) {
-        long seed = level.getSeed();
+        generateChunk(chunk, level.getSeed(), profile);
+    }
+
+    public static void generateChunk(ChunkAccess chunk, long seed, GalPlanetTerrainProfile profile) {
         GalSimplexOctave terrainNoise = new GalSimplexOctave(seed, profile.octaves(), profile.scale());
         GalSimplexOctave craterNoise =
                 profile.craterSettings() == null
@@ -24,14 +31,18 @@ public final class GalSimpleAlienWorldGenerator {
                                 seed + 31,
                                 profile.craterSettings().octaves(),
                                 profile.craterSettings().scale());
-        RandomSource random = RandomSource.create(seed ^ chunk.getPos().getBlockX(8) ^ chunk.getPos().getBlockZ(8));
+        RandomSource random =
+                RandomSource.create(seed ^ chunk.getPos().getBlockX(8) ^ chunk.getPos().getBlockZ(8));
+        Heightmap oceanFloor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
+        Heightmap worldSurface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
+        int minY = chunk.getMinY();
 
         for (int localX = 0; localX < 16; localX++) {
             for (int localZ = 0; localZ < 16; localZ++) {
                 int worldX = chunk.getPos().getBlockX(localX);
                 int worldZ = chunk.getPos().getBlockZ(localZ);
                 int height = surfaceHeight(worldX, worldZ, profile, terrainNoise, craterNoise);
-                rebuildColumn(level, worldX, worldZ, height, profile, random);
+                rebuildColumn(chunk, worldX, worldZ, height, profile, random, minY, oceanFloor, worldSurface);
             }
         }
     }
@@ -69,15 +80,17 @@ public final class GalSimpleAlienWorldGenerator {
     }
 
     private static void rebuildColumn(
-            ServerLevel level,
+            ChunkAccess chunk,
             int worldX,
             int worldZ,
             int surfaceY,
             GalPlanetTerrainProfile profile,
-            RandomSource random) {
-        int minY = level.getMinY();
+            RandomSource random,
+            int minY,
+            Heightmap oceanFloor,
+            Heightmap worldSurface) {
         BlockState bedrock = Blocks.BEDROCK.defaultBlockState();
-        level.setBlockAndUpdate(new BlockPos(worldX, minY, worldZ), bedrock);
+        setTerrainBlock(chunk, worldX, minY, worldZ, bedrock, oceanFloor, worldSurface);
 
         int bodyTop = surfaceY - profile.surfaceDepth();
         for (int y = minY + 1; y < bodyTop; y++) {
@@ -91,13 +104,20 @@ public final class GalSimpleAlienWorldGenerator {
                     && random.nextFloat() < 0.008f) {
                 filler = profile.laseriteBlock().get().defaultBlockState();
             }
-            level.setBlockAndUpdate(new BlockPos(worldX, y, worldZ), filler);
+            setTerrainBlock(chunk, worldX, y, worldZ, filler, oceanFloor, worldSurface);
         }
 
         int y = surfaceY;
         int placedSurface = 0;
         while (placedSurface < profile.surfaceDepth() && y > minY) {
-            level.setBlockAndUpdate(new BlockPos(worldX, y, worldZ), profile.surface().defaultBlockState());
+            setTerrainBlock(
+                    chunk,
+                    worldX,
+                    y,
+                    worldZ,
+                    profile.surface().defaultBlockState(),
+                    oceanFloor,
+                    worldSurface);
             placedSurface++;
             y--;
         }
@@ -106,15 +126,36 @@ public final class GalSimpleAlienWorldGenerator {
             if (profile.rareOre().isPresent() && random.nextFloat() < profile.rareOreChance() * 0.5f) {
                 sub = profile.rareOre().get().defaultBlockState();
             }
-            level.setBlockAndUpdate(new BlockPos(worldX, y, worldZ), sub);
+            setTerrainBlock(chunk, worldX, y, worldZ, sub, oceanFloor, worldSurface);
             y--;
         }
-        for (int clearY = surfaceY + 1; clearY < level.getMaxY(); clearY++) {
+        int maxY = minY + chunk.getHeight() - 1;
+        for (int clearY = surfaceY + 1; clearY <= maxY; clearY++) {
             BlockPos pos = new BlockPos(worldX, clearY, worldZ);
-            BlockState existing = level.getBlockState(pos);
+            BlockState existing = chunk.getBlockState(pos);
             if (!existing.isAir() && !existing.liquid()) {
-                level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                setTerrainBlock(chunk, worldX, clearY, worldZ, Blocks.AIR.defaultBlockState(), oceanFloor, worldSurface);
             }
         }
+    }
+
+    private static void setTerrainBlock(
+            ChunkAccess chunk,
+            int worldX,
+            int y,
+            int worldZ,
+            BlockState state,
+            Heightmap oceanFloor,
+            Heightmap worldSurface) {
+        int localX = chunk.getPos().getBlockX(0);
+        int localZ = chunk.getPos().getBlockZ(0);
+        int lx = worldX - localX;
+        int lz = worldZ - localZ;
+        if (lx < 0 || lx >= 16 || lz < 0 || lz >= 16) {
+            return;
+        }
+        chunk.setBlockState(new BlockPos(lx, y, lz), state, 0);
+        oceanFloor.update(lx, y, lz, state);
+        worldSurface.update(lx, y, lz, state);
     }
 }

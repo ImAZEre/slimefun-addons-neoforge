@@ -1,19 +1,21 @@
 package io.github.imazere.galactifun.world;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.ChunkAccess;
 
 /** Upstream {@code LakePopulator}, {@code VolcanoPopulator}, and Mars {@code generateMore} / debris. */
 public final class GalPlanetTerrainFeatures {
     private GalPlanetTerrainFeatures() {}
 
+    private static final int SET_BLOCK_FLAGS = 3;
+
     public static void populateChunk(
-            ServerLevel level,
-            LevelChunk chunk,
+            WorldGenLevel level,
+            ChunkAccess chunk,
             GalPlanetTerrainProfile profile,
             GalSimplexOctave terrainNoise,
             GalSimplexOctave craterNoise,
@@ -31,8 +33,8 @@ public final class GalPlanetTerrainFeatures {
     }
 
     private static void placeLavaLakes(
-            ServerLevel level,
-            LevelChunk chunk,
+            WorldGenLevel level,
+            ChunkAccess chunk,
             GalPlanetTerrainProfile profile,
             GalSimplexOctave terrainNoise,
             GalSimplexOctave craterNoise,
@@ -50,7 +52,7 @@ public final class GalPlanetTerrainFeatures {
                 for (int y = level.getMinY() + 1; y < fillTo; y++) {
                     BlockPos pos = new BlockPos(worldX, y, worldZ);
                     if (level.getBlockState(pos).isAir()) {
-                        level.setBlockAndUpdate(pos, lava);
+                        level.setBlock(pos, lava, SET_BLOCK_FLAGS);
                     }
                 }
             }
@@ -58,8 +60,8 @@ public final class GalPlanetTerrainFeatures {
     }
 
     private static void placeWaterLakes(
-            ServerLevel level,
-            LevelChunk chunk,
+            WorldGenLevel level,
+            ChunkAccess chunk,
             GalPlanetTerrainProfile profile,
             GalSimplexOctave terrainNoise,
             GalSimplexOctave craterNoise,
@@ -77,7 +79,7 @@ public final class GalPlanetTerrainFeatures {
                 for (int y = level.getMinY() + 1; y < fillTo; y++) {
                     BlockPos pos = new BlockPos(worldX, y, worldZ);
                     if (level.getBlockState(pos).isAir()) {
-                        level.setBlockAndUpdate(pos, water);
+                        level.setBlock(pos, water, SET_BLOCK_FLAGS);
                     }
                 }
             }
@@ -85,8 +87,8 @@ public final class GalPlanetTerrainFeatures {
     }
 
     private static void placeVolcano(
-            ServerLevel level,
-            LevelChunk chunk,
+            WorldGenLevel level,
+            ChunkAccess chunk,
             GalPlanetTerrainProfile profile,
             GalSimplexOctave terrainNoise,
             GalSimplexOctave craterNoise,
@@ -101,15 +103,15 @@ public final class GalPlanetTerrainFeatures {
             return;
         }
         BlockPos top = new BlockPos(worldX, surface + 1, worldZ);
-        level.setBlockAndUpdate(top, Blocks.LAVA.defaultBlockState());
+        level.setBlock(top, Blocks.LAVA.defaultBlockState(), SET_BLOCK_FLAGS);
         for (int i = 1; i <= 7; i++) {
-            level.setBlockAndUpdate(top.below(i), Blocks.MAGMA_BLOCK.defaultBlockState());
+            level.setBlock(top.below(i), Blocks.MAGMA_BLOCK.defaultBlockState(), SET_BLOCK_FLAGS);
         }
     }
 
     private static void carveMarsCaves(
-            ServerLevel level,
-            LevelChunk chunk,
+            WorldGenLevel level,
+            ChunkAccess chunk,
             GalPlanetTerrainProfile profile,
             GalSimplexOctave terrainNoise,
             GalSimplexOctave craterNoise,
@@ -131,7 +133,7 @@ public final class GalPlanetTerrainFeatures {
                         BlockPos pos = new BlockPos(worldX, y, worldZ);
                         BlockState state = level.getBlockState(pos);
                         if (!state.isAir() && !state.is(Blocks.BEDROCK)) {
-                            level.setBlockAndUpdate(pos, Blocks.CAVE_AIR.defaultBlockState());
+                            level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), SET_BLOCK_FLAGS);
                         }
                     }
                 }
@@ -140,8 +142,8 @@ public final class GalPlanetTerrainFeatures {
     }
 
     private static void placeMarsSurfaceFeatures(
-            ServerLevel level,
-            LevelChunk chunk,
+            WorldGenLevel level,
+            ChunkAccess chunk,
             GalPlanetTerrainProfile profile,
             GalSimplexOctave terrainNoise,
             GalSimplexOctave craterNoise,
@@ -154,7 +156,7 @@ public final class GalPlanetTerrainFeatures {
                             worldX, worldZ, profile, terrainNoise, craterNoise);
             BlockPos air = new BlockPos(worldX, surface + 1, worldZ);
             if (level.getBlockState(air).isAir()) {
-                level.setBlockAndUpdate(air, Blocks.ANCIENT_DEBRIS.defaultBlockState());
+                level.setBlock(air, Blocks.ANCIENT_DEBRIS.defaultBlockState(), SET_BLOCK_FLAGS);
             }
         }
         if (random.nextFloat() < 0.5f) {
@@ -169,7 +171,7 @@ public final class GalPlanetTerrainFeatures {
                     }
                     BlockPos pos = new BlockPos(centerX + dx, y, centerZ + dz);
                     if (!level.getBlockState(pos).isAir()) {
-                        level.setBlockAndUpdate(pos, Blocks.PACKED_ICE.defaultBlockState());
+                        level.setBlock(pos, Blocks.PACKED_ICE.defaultBlockState(), SET_BLOCK_FLAGS);
                     }
                 }
             }

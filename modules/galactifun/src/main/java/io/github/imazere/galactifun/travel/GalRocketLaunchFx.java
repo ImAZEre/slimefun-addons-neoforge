@@ -1,6 +1,7 @@
 package io.github.imazere.galactifun.travel;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
@@ -8,20 +9,35 @@ import net.minecraft.world.item.ItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 
-/** Brief placed-rocket marker at the launch pad (upstream launch animation placeholder). */
+/** Rideable pad rocket entity (armor-stand mount with rocket model) before delayed teleport. */
 public final class GalRocketLaunchFx {
     private GalRocketLaunchFx() {}
 
-    public static void spawnPadRocket(ServerLevel level, int x, int y, int z, SlimefunItemId rocketId) {
-        ArmorStand stand = new ArmorStand(EntityTypes.ARMOR_STAND, level);
-        stand.snapTo(x + 0.5, y + 1.0, z + 0.5, 0, 0);
-        stand.setInvisible(true);
-        stand.setNoGravity(true);
-        stand.setShowArms(false);
-        ItemStack rocket = LogicalItemStackBridge.toItemStack(
-                io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofSlimefun(rocketId, 1));
-        stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, rocket);
-        level.addFreshEntity(stand);
-        level.getServer().execute(stand::discard);
+    public static void beginLaunchSequence(
+            ServerPlayer player,
+            ServerLevel level,
+            int x,
+            int y,
+            int z,
+            GalRocketLaunch launch,
+            SlimefunItemId rocketId) {
+        double px = x + 0.5;
+        double py = y + 1.0;
+        double pz = z + 0.5;
+        ItemStack rocket =
+                LogicalItemStackBridge.toItemStack(
+                        io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofSlimefun(rocketId, 1));
+
+        ArmorStand rocketEntity = new ArmorStand(EntityTypes.ARMOR_STAND, level);
+        rocketEntity.snapTo(px, py, pz, player.getYRot(), 0);
+        rocketEntity.setNoGravity(true);
+        rocketEntity.setNoBasePlate(true);
+        rocketEntity.setShowArms(false);
+        rocketEntity.setInvisible(true);
+        rocketEntity.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, rocket);
+        level.addFreshEntity(rocketEntity);
+        player.startRiding(rocketEntity, true, true);
+
+        GalRocketLaunchSessions.schedule(player, launch, rocketId, rocketEntity, rocketEntity, true);
     }
 }
