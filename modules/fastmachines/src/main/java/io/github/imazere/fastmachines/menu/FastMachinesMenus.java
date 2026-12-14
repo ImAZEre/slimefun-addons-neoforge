@@ -11,22 +11,8 @@ public final class FastMachinesMenus {
 
     public static void register(BlockMenuRegistry menus) {
         menus.registerPreset(
-                BlockMenuPreset.builder(Machines.FAST_FURNACE)
-                        .title("Fast Furnace")
-                        .rows(3)
-                        .inputSlots(10, 11, 12)
-                        .outputSlots(14, 15, 16)
-                        .build());
-        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.FAST_CRUSHER)
                         .title("Fast Crusher")
-                        .rows(3)
-                        .inputSlots(10, 11, 12)
-                        .outputSlots(14, 15, 16)
-                        .build());
-        menus.registerPreset(
-                BlockMenuPreset.builder(Machines.FAST_SMELTERY)
-                        .title("Fast Smeltery")
                         .rows(3)
                         .inputSlots(10, 11, 12)
                         .outputSlots(14, 15, 16)
@@ -38,7 +24,21 @@ public final class FastMachinesMenus {
                         .inputSlots(10, 11, 12)
                         .outputSlots(14, 15, 16)
                         .build());
-            menus.registerPreset(
+        menus.registerPreset(
+                BlockMenuPreset.builder(UpstreamFastMachines.FAST_FURNACE)
+                        .title("Fast Furnace")
+                        .rows(3)
+                        .inputSlots(10, 11, 12)
+                        .outputSlots(14, 15, 16)
+                        .build());
+        menus.registerPreset(
+                BlockMenuPreset.builder(UpstreamFastMachines.FAST_SMELTERY)
+                        .title("Fast Smeltery")
+                        .rows(3)
+                        .inputSlots(10, 11, 12)
+                        .outputSlots(14, 15, 16)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(UpstreamFastMachines.FAST_CRAFTING_TABLE)
                         .title("Fast Crafting Table")
                         .rows(3)

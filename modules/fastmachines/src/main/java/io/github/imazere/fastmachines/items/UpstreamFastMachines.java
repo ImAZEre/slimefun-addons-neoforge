@@ -16,12 +16,13 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  * https://github.com/GuizhanCraft/FastMachines FMItems.kt (property-name IDs).
  */
 public final class UpstreamFastMachines {
-    public static final int ITEM_COUNT = 22;
+    public static final int ITEM_COUNT = 24;
 
     public static final SlimefunItemId ETERNAL_FIRE = id("eternal_fire");
     public static final SlimefunItemId FAST_CORE = id("fast_core");
     public static final SlimefunItemId STACKED_ANCIENT_PEDESTAL = id("stacked_ancient_pedestal");
     public static final SlimefunItemId FAST_CRAFTING_TABLE = id("fast_crafting_table");
+    public static final SlimefunItemId FAST_FURNACE = id("fast_furnace");
     public static final SlimefunItemId FAST_ENHANCED_CRAFTING_TABLE = id("fast_enhanced_crafting_table");
     public static final SlimefunItemId FAST_GRIND_STONE = id("fast_grind_stone");
     public static final SlimefunItemId FAST_JUICER = id("fast_juicer");
@@ -29,6 +30,7 @@ public final class UpstreamFastMachines {
     public static final SlimefunItemId FAST_ORE_WASHER = id("fast_ore_washer");
     public static final SlimefunItemId FAST_COMPRESSOR = id("fast_compressor");
     public static final SlimefunItemId FAST_PRESSURE_CHAMBER = id("fast_pressure_chamber");
+    public static final SlimefunItemId FAST_SMELTERY = id("fast_smeltery");
     public static final SlimefunItemId FAST_ANCIENT_ALTAR = id("fast_ancient_altar");
     public static final SlimefunItemId FAST_ARMOR_FORGE = id("fast_armor_forge");
     public static final SlimefunItemId FAST_MAGIC_WORKBENCH = id("fast_magic_workbench");
@@ -48,12 +50,14 @@ public final class UpstreamFastMachines {
         bridge.registerBoundItem(items, new SlimefunItem(FAST_CORE, "Fast Core"));
         bridge.registerBoundBlock(items, new SlimefunItem(STACKED_ANCIENT_PEDESTAL, "Stacked Ancient Pedestal"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_CRAFTING_TABLE, "Fast Crafting Table"));
+        bridge.registerBoundMachine(items, new SlimefunItem(FAST_FURNACE, "Fast Furnace"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_ENHANCED_CRAFTING_TABLE, "Fast Enhanced Crafting Table"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_GRIND_STONE, "Fast Grind Stone"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_JUICER, "Fast Juicer"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_ORE_CRUSHER, "Fast Ore Crusher"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_ORE_WASHER, "Fast Ore Washer"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_COMPRESSOR, "Fast Compressor"));
+        bridge.registerBoundMachine(items, new SlimefunItem(FAST_SMELTERY, "Fast Smeltery"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_PRESSURE_CHAMBER, "Fast Pressure Chamber"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_ANCIENT_ALTAR, "Fast Ancient Altar"));
         bridge.registerBoundMachine(items, new SlimefunItem(FAST_ARMOR_FORGE, "Fast Armor Forge"));
@@ -102,6 +106,12 @@ public final class UpstreamFastMachines {
                 FAST_CRAFTING_TABLE, RecipeType.ENHANCED_CRAFTING_TABLE,
                 RecipeIngredient.ofVanilla("minecraft:chest"),
                 RecipeIngredient.ofVanilla("minecraft:crafting_table"),
+                RecipeIngredient.ofSlimefun(FAST_CORE)));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_FURNACE, RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:chest"),
+                RecipeIngredient.ofVanilla("minecraft:furnace"),
                 RecipeIngredient.ofSlimefun(FAST_CORE)));
 
         recipes.register(SlimefunRecipe.ofIngredients(
@@ -158,6 +168,15 @@ public final class UpstreamFastMachines {
                 RecipeIngredient.ofVanilla("minecraft:piston"),
                 RecipeIngredient.ofVanilla("minecraft:dispenser"),
                 RecipeIngredient.ofVanilla("minecraft:piston")));
+
+        recipes.register(SlimefunRecipe.ofIngredients(
+                FAST_SMELTERY, RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:nether_brick_fence"),
+                RecipeIngredient.ofVanilla("minecraft:nether_bricks"),
+                RecipeIngredient.ofVanilla("minecraft:dispenser"),
+                RecipeIngredient.ofSlimefun(ETERNAL_FIRE),
+                RecipeIngredient.ofSlimefun(outputChest),
+                RecipeIngredient.ofSlimefun(FAST_CORE)));
 
         recipes.register(SlimefunRecipe.ofIngredients(
                 FAST_PRESSURE_CHAMBER, RecipeType.ENHANCED_CRAFTING_TABLE,
