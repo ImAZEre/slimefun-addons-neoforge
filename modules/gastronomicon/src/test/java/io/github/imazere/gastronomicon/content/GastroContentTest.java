@@ -22,6 +22,7 @@ import io.github.imazere.gastronomicon.items.RemainingDishes;
 import io.github.imazere.gastronomicon.items.Tools;
 import io.github.imazere.gastronomicon.items.UpstreamGastronomicon;
 import io.github.imazere.gastronomicon.machines.MachineBehaviors;
+import io.github.imazere.gastronomicon.machines.MultiStoveTemperatureStore;
 import io.github.imazere.gastronomicon.machines.MultiStoveToolRequirements;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
@@ -133,6 +134,8 @@ class GastroContentTest {
 
         MachineLocation loc = MachineLocation.of("prototype", 1, 64, 0);
         var menu = api.menus().create(loc, Machines.MULTI_STOVE);
+        MultiStoveTemperatureStore.cycle(loc);
+        MultiStoveTemperatureStore.cycle(loc);
         menu.set(11, LogicalItemStack.ofVanilla("minecraft:bread", 1));
         assertTrue(MenuProcessing.findRecipe(api.recipes(), Machines.MULTI_STOVE_TYPE, menu).isPresent());
         for (int i = 0; i < 20; i++) {

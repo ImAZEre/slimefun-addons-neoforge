@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 import io.github.imazere.gastronomicon.items.GastroPerfectFoods;
+import io.github.imazere.gastronomicon.items.GastroUpstreamStationMetadata;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -48,7 +49,22 @@ public final class GastroItemSetupFidelity {
         }
         Map<String, Integer> expected = multiset(expectation.ingredients());
         Map<String, Integer> port = multiset(portIngredientKeys(recipe));
-        return expected.equals(port);
+        if (!expected.equals(port)) {
+            return false;
+        }
+        SlimefunItemId result = recipe.result();
+        if (!multiset(expectation.tools()).equals(multiset(GastroUpstreamStationMetadata.toolKeys(result)))) {
+            return false;
+        }
+        if (!expectation.temperature().equals(GastroUpstreamStationMetadata.temperatureName(result))) {
+            return false;
+        }
+        String catalogContainer = expectation.container();
+        Optional<String> portContainer = GastroUpstreamStationMetadata.containerKey(result);
+        if (catalogContainer == null || catalogContainer.isBlank()) {
+            return portContainer.isEmpty();
+        }
+        return portContainer.filter(catalogContainer::equals).isPresent();
     }
 
     public static AuditResult auditCraftRoster(Iterable<SlimefunItemId> registered, RecipeLookup recipes) {
