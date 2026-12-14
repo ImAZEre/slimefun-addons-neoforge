@@ -41,7 +41,6 @@ public final class Tools {
         bridge.registerBoundItem(items, GastroIds.item(STEEL_BOWL, "Steel Bowl"));
         bridge.registerBoundItem(items, GastroIds.item(STEEL_WIRE, "Steel Wire"));
         bridge.registerBoundItem(items, GastroIds.item(STEEL_SPRING, "Steel Spring"));
-        bridge.registerBoundItem(items, GastroIds.item(CRAB_TRAP, "Crab Trap"));
         bridge.registerBoundItem(items, GastroIds.item(CHEFS_HAT, "Chef's Hat"));
         bridge.registerBoundItem(items, GastroIds.item(WOODEN_SICKLE, "Wooden Sickle"));
         bridge.registerBoundItem(items, GastroIds.item(STEEL_SICKLE, "Steel Sickle"));

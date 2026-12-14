@@ -94,6 +94,7 @@ public final class Machines {
         bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET_II, "Fishing Net II"));
         bridge.registerBoundMachine(items, GastroIds.item(FISHING_NET_III, "Fishing Net III"));
         bridge.registerBoundMachine(items, GastroIds.item(HUNTING_TRAP, "Hunting Trap"));
+        bridge.registerBoundMachine(items, GastroIds.item(Tools.CRAB_TRAP, "Crab Trap"));
         bridge.registerBoundMachine(items, GastroIds.item(CHEF_ANDROID, "Chef Android"));
         bridge.registerBoundMachine(items, GastroIds.item(CHEF_ANDROID_TRAINER, "Chef Android Trainer"));
         bridge.registerBoundMachine(items, GastroIds.item(LARGE_FERMENTER, "Large Fermenter"));

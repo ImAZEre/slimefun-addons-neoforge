@@ -104,6 +104,12 @@ public final class GastroMenus {
                         .outputSlots(13, 14, 15)
                         .build());
         menus.registerPreset(
+                BlockMenuPreset.builder(io.github.imazere.gastronomicon.items.Tools.CRAB_TRAP)
+                        .title("Crab Trap")
+                        .rows(3)
+                        .outputSlots(13, 14, 15)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.CHEF_ANDROID)
                         .title("Chef Android")
                         .rows(4)

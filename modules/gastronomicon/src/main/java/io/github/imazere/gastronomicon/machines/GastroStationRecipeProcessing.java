@@ -53,6 +53,7 @@ public final class GastroStationRecipeProcessing {
         if (!MenuProcessing.consumeAndProduce(menu, adjusted, amount)) {
             return false;
         }
+        GastroFluidIngredients.refundBuckets(menu, recipe, containerSlots);
         if (!GastroStationContainers.consumeContainer(menu, containerSlots, recipe.result())) {
             return false;
         }
