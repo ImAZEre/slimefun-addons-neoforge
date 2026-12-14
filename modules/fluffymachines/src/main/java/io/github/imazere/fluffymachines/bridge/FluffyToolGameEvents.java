@@ -56,7 +56,7 @@ public final class FluffyToolGameEvents {
             return;
         }
         var player = event.getPlayer();
-        if (player == null) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
         ItemStack tool = player.getMainHandItem();
@@ -71,13 +71,13 @@ public final class FluffyToolGameEvents {
             if (!guide.progress().of(player.getUUID()).canAccessItem(guide.researches(), id.get())) {
                 return;
             }
-            explodeArea(serverLevel, player, origin, id.get().equals(ToolsAndMisc.UPGRADED_EXPLOSIVE_SHOVEL));
+            explodeArea(serverLevel, serverPlayer, origin, id.get().equals(ToolsAndMisc.UPGRADED_EXPLOSIVE_SHOVEL));
             FluffyToolBehaviors.EXPLOSIVE_BREAKS.incrementAndGet();
         } else if (ToolsAndMisc.UPGRADED_LUMBER_AXE.equals(id.get())) {
             if (!guide.progress().of(player.getUUID()).canAccessItem(guide.researches(), id.get())) {
                 return;
             }
-            breakLogCluster(serverLevel, player, origin, BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString());
+            breakLogCluster(serverLevel, serverPlayer, origin, BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).toString());
             FluffyToolBehaviors.LUMBER_BREAKS.incrementAndGet();
         } else if (ToolsAndMisc.SCYTHE.equals(id.get())) {
             if (!guide.progress().of(player.getUUID()).canAccessItem(guide.researches(), id.get())) {
