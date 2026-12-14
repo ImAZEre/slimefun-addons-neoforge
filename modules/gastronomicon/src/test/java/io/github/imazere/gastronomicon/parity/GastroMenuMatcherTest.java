@@ -3,6 +3,7 @@ package io.github.imazere.gastronomicon.parity;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
 import io.github.imazere.gastronomicon.content.GastroContent;
+import io.github.imazere.gastronomicon.items.Crops;
 import io.github.imazere.gastronomicon.items.Foods;
 import io.github.imazere.gastronomicon.items.Materials;
 import io.github.imazere.gastronomicon.items.Machines;
@@ -19,6 +21,8 @@ import io.github.imazere.gastronomicon.machines.ElectricKitchenChefLogic;
 import io.github.imazere.gastronomicon.machines.GastroFilteredMenuProcessing;
 import io.github.imazere.gastronomicon.machines.MultiStoveMachineLogic;
 import io.github.imazere.gastronomicon.machines.MultiStoveToolRequirements;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
+import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
@@ -77,17 +81,26 @@ class GastroMenuMatcherTest {
 
         MachineLocation loc = MachineLocation.of("overworld", 2, 64, 0);
         BlockMenu menu = api.menus().create(loc, Machines.ELECTRIC_KITCHEN);
-        menu.set(17, LogicalItemStack.ofSlimefun(Foods.TOAST, 1));
-        menu.set(19, LogicalItemStack.ofVanilla("minecraft:cooked_chicken", 1));
+        menu.set(17, LogicalItemStack.ofVanilla("minecraft:player_head", 64));
+        menu.set(10, LogicalItemStack.ofSlimefun(Crops.PEAS, 1));
+        menu.set(11, LogicalItemStack.ofVanilla("minecraft:carrot", 1));
+        menu.set(12, LogicalItemStack.ofVanilla("minecraft:chicken", 1));
+        menu.set(19, LogicalItemStack.ofVanilla("minecraft:water_bucket", 1));
 
-        assertTrue(
-                GastroFilteredMenuProcessing.findRecipe(
-                                api.recipes(),
-                                Machines.ELECTRIC_KITCHEN_TYPE,
-                                menu,
-                                ElectricKitchenChefLogic.RECIPE_INPUT_SLOTS)
-                        .filter(r -> r.result().equals(Foods.CHICKEN_SOUP))
-                        .isPresent());
+        Optional<SlimefunRecipe> matched = Optional.empty();
+        for (RecipeType stationType : Machines.kitchenStationTypes()) {
+            Optional<SlimefunRecipe> candidate =
+                    GastroFilteredMenuProcessing.findRecipe(
+                            api.recipes(),
+                            stationType,
+                            menu,
+                            ElectricKitchenChefLogic.RECIPE_INPUT_SLOTS);
+            if (candidate.isPresent() && candidate.get().result().equals(Foods.CHICKEN_SOUP)) {
+                matched = candidate;
+                break;
+            }
+        }
+        assertTrue(matched.isPresent());
     }
 
     private static MinecraftItemBridge bridge() {

@@ -1,0 +1,2308 @@
+[
+  {
+    "result": "apple_bubble_tea",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:tea_leaf",
+      "gastronomicon:lychee",
+      "gastronomicon:tapioca_pearls",
+      "minecraft:apple"
+    ],
+    "tools": [
+      "gastronomicon:blender",
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "apple_cider",
+    "type": "gastronomicon:fermenter",
+    "ingredients": [
+      "exoticgarden:yeast",
+      "minecraft:apple"
+    ],
+    "tools": [
+      "gastronomicon:distillation_chamber"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "avocado_toast",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:avocado",
+      "gastronomicon:toast",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "bacon_pierogies",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:bacon",
+      "gastronomicon:dough",
+      "minecraft:potato",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray",
+      "gastronomicon:peeler",
+      "gastronomicon:rolling_pin"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "baked_beans",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:beans"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "baked_beans_and_toast",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:baked_beans",
+      "gastronomicon:toast",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "banana_shaved_ice",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:banana",
+      "minecraft:ice"
+    ],
+    "tools": [
+      "gastronomicon:blender"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "barley_flour",
+    "type": "gastronomicon:grain_mill",
+    "ingredients": [
+      "gastronomicon:barley"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "barley_porridge",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:barley",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "bbq_chicken",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:bbq_sauce",
+      "minecraft:chicken"
+    ],
+    "tools": [],
+    "temperature": "HIGH"
+  },
+  {
+    "result": "bbq_mutton",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:bbq_sauce",
+      "minecraft:mutton"
+    ],
+    "tools": [],
+    "temperature": "HIGH"
+  },
+  {
+    "result": "bbq_pork",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:bbq_sauce",
+      "minecraft:porkchop"
+    ],
+    "tools": [],
+    "temperature": "HIGH"
+  },
+  {
+    "result": "bbq_steak",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:bbq_sauce",
+      "minecraft:beef"
+    ],
+    "tools": [],
+    "temperature": "HIGH"
+  },
+  {
+    "result": "beef_and_lentil_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:basil",
+      "gastronomicon:celery",
+      "gastronomicon:lentils",
+      "minecraft:beef",
+      "minecraft:carrot",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "beef_barley_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:barley",
+      "gastronomicon:broccoli",
+      "gastronomicon:celery",
+      "minecraft:cooked_beef",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "beef_potstickers",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "gastronomicon:green_onion",
+      "gastronomicon:soy_sauce",
+      "minecraft:beef"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:rolling_pin"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "beef_stew",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:celery",
+      "minecraft:beef",
+      "minecraft:carrot",
+      "minecraft:potato",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "beef_udon",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "gastronomicon:green_onion",
+      "gastronomicon:soy_sauce",
+      "minecraft:beef"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "beer",
+    "type": "gastronomicon:fermenter",
+    "ingredients": [
+      "exoticgarden:yeast",
+      "gastronomicon:barley"
+    ],
+    "tools": [
+      "gastronomicon:distillation_chamber"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "blueberry_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:blueberry",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "breakfast_sandwich",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:fried_egg",
+      "gastronomicon:fried_egg",
+      "gastronomicon:toast",
+      "gastronomicon:toast",
+      "minecraft:cooked_porkchop",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "broccoli_chowder",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:basil",
+      "gastronomicon:broccoli",
+      "gastronomicon:shrimp",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "bubble_milk_tea",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:brown_sugar",
+      "exoticgarden:tea_leaf",
+      "gastronomicon:tapioca_pearls",
+      "minecraft:water_bucket"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "butter_chicken",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:garlic",
+      "exoticgarden:tomato",
+      "gastronomicon:chili_pepper",
+      "gastronomicon:cumin_seeds",
+      "gastronomicon:turmeric_powder",
+      "minecraft:carrot",
+      "minecraft:chicken"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "butter_chicken_with_naan_bread",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:cilantro",
+      "gastronomicon:butter_chicken",
+      "gastronomicon:naan_bread"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "caesar_salad",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:bacon",
+      "exoticgarden:lettuce",
+      "gastronomicon:toast",
+      "slimefun:cheese"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "california_roll",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:avocado",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:crab",
+      "gastronomicon:cucumber",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "candy_apple",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "minecraft:apple",
+      "minecraft:honey_bottle",
+      "minecraft:stick",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cantaloupe_bubble_tea",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:tea_leaf",
+      "gastronomicon:cantaloupe",
+      "gastronomicon:lychee",
+      "gastronomicon:tapioca_pearls"
+    ],
+    "tools": [
+      "gastronomicon:blender",
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "caramel",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "minecraft:sugar"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "caramel_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "gastronomicon:caramel",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "carrot_muffin",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "minecraft:carrot",
+      "minecraft:egg",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray",
+      "gastronomicon:whisk"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "carrot_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:celery",
+      "gastronomicon:peas",
+      "minecraft:carrot",
+      "minecraft:potato",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cherry_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:cherry",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chicken_and_quinoa_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:peas",
+      "gastronomicon:quinoa",
+      "minecraft:carrot",
+      "minecraft:chicken",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chicken_barley_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:barley",
+      "gastronomicon:peas",
+      "minecraft:carrot",
+      "minecraft:chicken",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chicken_noodle_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "gastronomicon:peas",
+      "minecraft:carrot",
+      "minecraft:chicken",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chicken_noodle_soup_with_bok_choy",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:bok_choy",
+      "gastronomicon:dough",
+      "gastronomicon:peas",
+      "minecraft:carrot",
+      "minecraft:chicken",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chicken_pesto_pasta",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:basil",
+      "gastronomicon:dough",
+      "minecraft:chicken",
+      "minecraft:water_bucket",
+      "slimefun:cheese"
+    ],
+    "tools": [
+      "gastronomicon:mortar_and_pestle",
+      "gastronomicon:rolling_pin",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chicken_potstickers",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "gastronomicon:green_onion",
+      "gastronomicon:soy_sauce",
+      "minecraft:chicken"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:rolling_pin"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chicken_ravioli",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:tomato",
+      "gastronomicon:basil",
+      "gastronomicon:dough",
+      "minecraft:chicken",
+      "minecraft:water_bucket",
+      "slimefun:cheese"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:rolling_pin"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chicken_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:peas",
+      "minecraft:carrot",
+      "minecraft:chicken",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chicken_udon",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "gastronomicon:green_onion",
+      "gastronomicon:soy_sauce",
+      "minecraft:chicken"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chocolate_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "minecraft:cocoa_beans",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chocolate_truffle",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:truffle",
+      "minecraft:cocoa_beans"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chorus_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "minecraft:chorus_fruit",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "chorus_pie",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "minecraft:chorus_fruit",
+      "minecraft:egg",
+      "minecraft:sugar"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "clam_stew",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:celery",
+      "gastronomicon:clam",
+      "minecraft:carrot",
+      "minecraft:potato",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "coconut_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:coconut",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "congee",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:rice",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "cooked_bass",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_bass"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_carp",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_carp"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_chevon",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_chevon"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_eel",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_eel"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_mackerel",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_mackerel"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_pike",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_pike"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_rice",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:rice"
+    ],
+    "tools": [
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_squid",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_squid"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_trout",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_trout"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_tuna",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_tuna"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cooked_turkey",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:raw_turkey"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cookie_dough_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "gastronomicon:dough",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "corn_chowder",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:corn",
+      "gastronomicon:basil",
+      "gastronomicon:shrimp",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cowberry_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:cowberry",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "crab_hotpot",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:crab",
+      "gastronomicon:enoki_mushrooms",
+      "gastronomicon:green_onion",
+      "gastronomicon:king_oyster_mushroom",
+      "minecraft:carrot",
+      "minecraft:egg",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cranberry_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:cranberry",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cranberry_muffin",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:cranberry",
+      "gastronomicon:dough",
+      "minecraft:egg",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray",
+      "gastronomicon:whisk"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cream_of_asparagus_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:asparagus",
+      "gastronomicon:celery",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cream_of_broccoli_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:broccoli",
+      "gastronomicon:celery",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cream_of_cauliflower_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:cauliflower",
+      "gastronomicon:celery",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "cream_of_mushroom_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:button_mushroom",
+      "gastronomicon:celery",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "curry_rice",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:curry_leaf",
+      "gastronomicon:cooked_rice",
+      "minecraft:carrot",
+      "minecraft:cooked_beef",
+      "minecraft:potato"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "custard",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "minecraft:egg",
+      "minecraft:sugar",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "custard_buns",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:custard",
+      "gastronomicon:dough"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "donut",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:yeast",
+      "gastronomicon:dough",
+      "minecraft:pink_dye",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "double_chocolate_muffin",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "minecraft:cocoa_beans",
+      "minecraft:cocoa_beans",
+      "minecraft:egg",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray",
+      "gastronomicon:whisk"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "dough",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "minecraft:potion",
+      "slimefun:wheat_flour"
+    ],
+    "tools": [],
+    "temperature": "LOW"
+  },
+  {
+    "result": "dynamite_roll",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:avocado",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cucumber",
+      "gastronomicon:tempura_shrimp",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "egg_salad_sandwich",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:lettuce",
+      "exoticgarden:mayo",
+      "gastronomicon:scrambled_eggs",
+      "gastronomicon:toast",
+      "gastronomicon:toast",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "enchanted_glistering_melon_slice",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "unresolved:MELON_SLICE)",
+      "unresolved:RecipeUtil.cyclic(SlimefunItems.GOLD_24K_BLOCK"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "enchanted_golden_carrot",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "unresolved:CARROT)",
+      "unresolved:RecipeUtil.cyclic(SlimefunItems.GOLD_24K_BLOCK"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "fiddlehead_salad",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:asparagus",
+      "gastronomicon:fiddleheads",
+      "gastronomicon:mint"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "fish_and_chips",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "minecraft:cod",
+      "minecraft:potato",
+      "slimefun:salt"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "fried_egg",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "minecraft:egg"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "fried_shrimp",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:shrimp"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "glowing_squid_ink_pasta",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:basil",
+      "gastronomicon:dough",
+      "minecraft:glow_ink_sac",
+      "minecraft:water_bucket",
+      "slimefun:cheese"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:rolling_pin"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "golden_chocolate_donut",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:yeast",
+      "gastronomicon:dough",
+      "minecraft:cocoa_beans",
+      "minecraft:honey_bottle",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "greek_salad",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:onion",
+      "exoticgarden:tomato",
+      "gastronomicon:cucumber",
+      "slimefun:cheese"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "green_tea_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:tea_leaf",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "ground_beef",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "minecraft:cooked_beef"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "guardian_fin_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:guardian_fin",
+      "gastronomicon:peas",
+      "minecraft:carrot",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "ham_and_split_pea_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:onion",
+      "gastronomicon:peas",
+      "minecraft:carrot",
+      "minecraft:porkchop",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "ham_sandwich",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:lettuce",
+      "exoticgarden:mayo",
+      "gastronomicon:toast",
+      "gastronomicon:toast",
+      "minecraft:cooked_porkchop",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "hard_boiled_egg",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "minecraft:egg",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "honey_dip_donut",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:yeast",
+      "gastronomicon:dough",
+      "minecraft:honey_bottle",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "honeydew_melon_bubble_tea",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:tea_leaf",
+      "gastronomicon:honeydew_melon",
+      "gastronomicon:lychee",
+      "gastronomicon:tapioca_pearls"
+    ],
+    "tools": [
+      "gastronomicon:blender",
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "kappa_roll",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:avocado",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cucumber",
+      "gastronomicon:cucumber",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "ketchup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:tomato",
+      "minecraft:sugar"
+    ],
+    "tools": [],
+    "temperature": "LOW"
+  },
+  {
+    "result": "lemon_shaved_ice",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:lemon",
+      "minecraft:ice"
+    ],
+    "tools": [
+      "gastronomicon:blender"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "lemon_tart",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:lemon",
+      "minecraft:egg",
+      "minecraft:sugar"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "lentil_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:basil",
+      "gastronomicon:celery",
+      "gastronomicon:lentils",
+      "minecraft:carrot",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "marmalade",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:orange",
+      "minecraft:sugar"
+    ],
+    "tools": [],
+    "temperature": "LOW"
+  },
+  {
+    "result": "marmalade_sandwich",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:marmalade",
+      "gastronomicon:marmalade",
+      "gastronomicon:marmalade",
+      "gastronomicon:toast",
+      "gastronomicon:toast",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "mashed_potatoes",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "minecraft:potato",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:mortar_and_pestle"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "mashed_turnips",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:turnip",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:mortar_and_pestle"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "mint_chocolate_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "gastronomicon:mint",
+      "minecraft:cocoa_beans",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "miso",
+    "type": "gastronomicon:fermenter",
+    "ingredients": [
+      "gastronomicon:rice",
+      "gastronomicon:soybeans",
+      "slimefun:salt"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "miso_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:miso",
+      "minecraft:kelp",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "mushroom_barley_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:barley",
+      "gastronomicon:button_mushroom",
+      "gastronomicon:celery",
+      "gastronomicon:peas",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "mushroom_ravioli",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:tomato",
+      "gastronomicon:basil",
+      "gastronomicon:button_mushroom",
+      "gastronomicon:dough",
+      "minecraft:water_bucket",
+      "slimefun:cheese"
+    ],
+    "tools": [
+      "gastronomicon:rolling_pin",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "naan_bread",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough"
+    ],
+    "tools": [
+      "gastronomicon:rolling_pin"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "oatmeal",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:oats",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "orange_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:orange",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "pan_seared_salmon",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "minecraft:salmon"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "pbj_sandwich",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:peanut_butter",
+      "gastronomicon:peanut_butter",
+      "gastronomicon:toast",
+      "gastronomicon:toast",
+      "minecraft:apple",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "peach_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:peach",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "peanut_butter",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:peanuts"
+    ],
+    "tools": [],
+    "temperature": "LOW"
+  },
+  {
+    "result": "peanut_butter_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "gastronomicon:peanut_butter",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "peanut_glutinous_rice_balls",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:cooked_rice",
+      "gastronomicon:peanuts",
+      "minecraft:sugar",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "pierogies",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "minecraft:potato",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray",
+      "gastronomicon:peeler",
+      "gastronomicon:rolling_pin"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "pineapple_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:pineapple",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "popped_sorghum",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:sorghum"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "potato_chowder",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:basil",
+      "gastronomicon:shrimp",
+      "minecraft:potato",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "pulled_pork",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "minecraft:cooked_porkchop"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "raisin_muffin",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:grape",
+      "gastronomicon:dough",
+      "minecraft:egg",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray",
+      "gastronomicon:whisk"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "raspberry_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:raspberry",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "red_bean_buns",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "gastronomicon:red_bean_paste"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "red_bean_glutinous_rice_balls",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:cooked_rice",
+      "gastronomicon:red_bean_paste",
+      "minecraft:sugar",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "red_bean_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "gastronomicon:red_bean_paste",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "red_bean_paste",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:red_beans"
+    ],
+    "tools": [
+      "gastronomicon:mortar_and_pestle"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "red_wine",
+    "type": "gastronomicon:fermenter",
+    "ingredients": [
+      "exoticgarden:grape",
+      "exoticgarden:yeast"
+    ],
+    "tools": [
+      "gastronomicon:distillation_chamber"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "rice_ball",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:cooked_rice",
+      "minecraft:dried_kelp"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "rice_omelette",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:cooked_rice",
+      "gastronomicon:ketchup",
+      "minecraft:egg"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "rice_wine",
+    "type": "gastronomicon:fermenter",
+    "ingredients": [
+      "exoticgarden:yeast",
+      "gastronomicon:rice"
+    ],
+    "tools": [
+      "gastronomicon:distillation_chamber"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "roast_beef_sandwich",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:fried_egg",
+      "gastronomicon:fried_egg",
+      "gastronomicon:toast",
+      "gastronomicon:toast",
+      "minecraft:cooked_beef",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "rum",
+    "type": "gastronomicon:fermenter",
+    "ingredients": [
+      "exoticgarden:yeast",
+      "minecraft:sugar"
+    ],
+    "tools": [
+      "gastronomicon:distillation_chamber"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "rye_flour",
+    "type": "gastronomicon:grain_mill",
+    "ingredients": [
+      "gastronomicon:rye"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "salmon_chowder",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:basil",
+      "gastronomicon:shrimp",
+      "minecraft:salmon",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "salmon_roe_sushi_roll",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:salmon_roe",
+      "gastronomicon:salmon_roe",
+      "gastronomicon:salmon_roe",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "scrambled_eggs",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "minecraft:egg"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:whisk"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "sesame_glutinous_rice_balls",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:cooked_rice",
+      "gastronomicon:sesame_seeds",
+      "minecraft:sugar",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "shaved_ice",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "minecraft:ice"
+    ],
+    "tools": [
+      "gastronomicon:blender"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "shrimp_dumplings",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:cooked_rice",
+      "gastronomicon:green_onion",
+      "gastronomicon:shrimp"
+    ],
+    "tools": [
+      "gastronomicon:rolling_pin",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "shrimp_fried_rice",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:corn",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:green_onion",
+      "gastronomicon:peas",
+      "gastronomicon:shrimp",
+      "minecraft:carrot"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "sorghum_flour",
+    "type": "gastronomicon:grain_mill",
+    "ingredients": [
+      "gastronomicon:sorghum"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "soy_sauce",
+    "type": "gastronomicon:fermenter",
+    "ingredients": [
+      "gastronomicon:soybeans"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "split_pea_soup",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:onion",
+      "gastronomicon:peas",
+      "minecraft:carrot",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife",
+      "gastronomicon:peeler",
+      "gastronomicon:steel_pot"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "squid_ink_pasta",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:basil",
+      "gastronomicon:dough",
+      "minecraft:ink_sac",
+      "minecraft:water_bucket",
+      "slimefun:cheese"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:rolling_pin"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "stir_fry_noodles",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:broccoli",
+      "gastronomicon:button_mushroom",
+      "gastronomicon:dough",
+      "gastronomicon:green_onion",
+      "minecraft:carrot",
+      "minecraft:chicken"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:peeler"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "strawberry_cheesecake",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:strawberry",
+      "exoticgarden:yeast",
+      "gastronomicon:dough",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:butter",
+      "slimefun:cheese"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "strawberry_cupcake",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "exoticgarden:strawberry",
+      "exoticgarden:yeast",
+      "gastronomicon:dough",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:butter"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "strawberry_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "exoticgarden:strawberry",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "strawberry_shaved_ice",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:strawberry",
+      "minecraft:ice"
+    ],
+    "tools": [
+      "gastronomicon:blender"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "taiyaki",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:dough",
+      "gastronomicon:red_bean_paste",
+      "minecraft:sugar"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "tapioca_pearls",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:tapioca_starch",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:multi_stove"
+    ],
+    "temperature": "LOW"
+  },
+  {
+    "result": "tapioca_starch",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:cassava"
+    ],
+    "tools": [
+      "gastronomicon:mortar_and_pestle"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "tempura_broccoli",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:broccoli",
+      "minecraft:bread"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "tempura_shrimp",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:shrimp",
+      "minecraft:bread"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "tempura_shrimp_roll",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:cooked_rice",
+      "gastronomicon:tempura_shrimp",
+      "gastronomicon:tempura_shrimp",
+      "gastronomicon:tempura_shrimp",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp",
+      "minecraft:dried_kelp"
+    ],
+    "tools": [
+      "gastronomicon:kitchen_knife"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "toast",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "minecraft:bread"
+    ],
+    "tools": [],
+    "temperature": "LOW"
+  },
+  {
+    "result": "tofu",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:soybeans",
+      "minecraft:water_bucket"
+    ],
+    "tools": [
+      "gastronomicon:blender"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "tuna_casserole",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:cream_of_mushroom_soup",
+      "gastronomicon:dough",
+      "gastronomicon:peas",
+      "gastronomicon:raw_tuna"
+    ],
+    "tools": [
+      "gastronomicon:baking_tray",
+      "gastronomicon:rolling_pin"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "tuna_sandwich",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:lettuce",
+      "exoticgarden:mayo",
+      "gastronomicon:cooked_tuna",
+      "gastronomicon:toast",
+      "gastronomicon:toast",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null",
+      "unresolved:null"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "turkey_roast",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:brussles_sprouts",
+      "gastronomicon:mashed_potatoes",
+      "gastronomicon:raw_turkey"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "turmeric_powder",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "gastronomicon:turmeric"
+    ],
+    "tools": [
+      "gastronomicon:mortar_and_pestle"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "v7",
+    "type": "gastronomicon:culinary_workbench",
+    "ingredients": [
+      "exoticgarden:lettuce",
+      "exoticgarden:tomato",
+      "gastronomicon:celery",
+      "gastronomicon:parsley",
+      "gastronomicon:spinach",
+      "minecraft:beetroot",
+      "minecraft:carrot"
+    ],
+    "tools": [
+      "gastronomicon:blender"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "vanilla_ice_cream",
+    "type": "gastronomicon:refrigerator",
+    "ingredients": [
+      "gastronomicon:vanilla_beans",
+      "minecraft:sugar",
+      "minecraft:water_bucket",
+      "slimefun:heavy_cream"
+    ],
+    "tools": [],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "vegetable_udon",
+    "type": "gastronomicon:multi_stove",
+    "ingredients": [
+      "gastronomicon:broccoli",
+      "gastronomicon:dough",
+      "gastronomicon:green_onion",
+      "gastronomicon:soy_sauce",
+      "minecraft:carrot"
+    ],
+    "tools": [
+      "gastronomicon:frying_pan",
+      "gastronomicon:peeler"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "vodka",
+    "type": "gastronomicon:fermenter",
+    "ingredients": [
+      "exoticgarden:yeast",
+      "minecraft:potato"
+    ],
+    "tools": [
+      "gastronomicon:distillation_chamber"
+    ],
+    "temperature": "MEDIUM"
+  },
+  {
+    "result": "whiskey",
+    "type": "gastronomicon:fermenter",
+    "ingredients": [
+      "exoticgarden:yeast",
+      "gastronomicon:rye"
+    ],
+    "tools": [
+      "gastronomicon:distillation_chamber"
+    ],
+    "temperature": "MEDIUM"
+  }
+]

@@ -13,6 +13,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import io.github.imazere.fnamplifications.FNAmplifications;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.fnamplifications.items.UpstreamFnResidual;
 import io.github.imazere.fnamplifications.tools.stick.FnMysteryStickEffects;
 import io.github.imazere.slimefun.Slimefun;
@@ -55,11 +56,13 @@ public final class FnMysteryStickGameEvents {
         if (!(source.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        Optional<SlimefunItemId> id = LogicalItemStackBridge.fromItemStack(player.getMainHandItem()).slimefunId();
-        if (id.isEmpty() || !UpstreamFnResidual.allMysteryStickIds().contains(id.get())) {
+        ItemStack hand = player.getMainHandItem();
+        if (!FnMysteryStickEffects.isTransformedWeapon(hand)) {
             return;
         }
-        FnMysteryStickEffects.onHit(player, event.getEntity(), id.get());
+        String origin = hand.get(io.github.imazere.fnamplifications.registry.FnModDataComponents.MYSTERY_STICK_ORIGIN.get());
+        SlimefunItemId stickId = new SlimefunItemId(FNAmplifications.MOD_ID, origin);
+        FnMysteryStickEffects.onHit(player, event.getEntity(), stickId);
     }
 
     private static boolean canUse(ServerPlayer player, SlimefunItemId id) {

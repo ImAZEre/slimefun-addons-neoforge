@@ -13,7 +13,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import io.github.imazere.fnamplifications.FNAmplifications;
 import io.github.imazere.fnamplifications.items.UpstreamFnDeepen;
+import io.github.imazere.fnamplifications.registry.FnModDataComponents;
 import io.github.imazere.fnamplifications.tools.gem.FnGemSockets;
+import io.github.imazere.fnamplifications.tools.gem.FnGemUpstreamHandlers;
 import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -43,6 +45,9 @@ public final class FnGemGameEvents {
             if (!off.isEmpty() && !FnGemSockets.isDisplayOrUtilityGem(path)) {
                 if (FnGemSockets.addSocket(off, path)) {
                     FnGemSockets.setTier(off, Math.max(FnGemSockets.tier(off), FnGemSockets.tier(main)));
+                    if ("fn_gem_retaliate".equals(path) && FnGemUpstreamHandlers.hasThrowGem(off)) {
+                        off.set(FnModDataComponents.GEM_RETURN_WEAPON.get(), true);
+                    }
                     main.shrink(1);
                     player.setItemInHand(InteractionHand.OFF_HAND, off);
                     event.setCanceled(true);

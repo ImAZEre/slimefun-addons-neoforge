@@ -2,20 +2,24 @@ package io.github.imazere.fnamplifications.gameplay;
 
 import java.util.Set;
 
+import io.github.imazere.fnamplifications.tools.gem.FnGemUpstreamHandlers;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
-/** Gems that pass independent upstream-effect parity (expand as mechanics land). */
+/** Gems with upstream-aligned handlers in {@link FnGemUpstreamHandlers}. */
 public final class FnGemStrictParity {
-    private static final Set<String> FULL = Set.of(
-            "fn_gem_atrophy",
-            "fn_gem_sedate",
-            "fn_gem_thunder",
-            "fn_gem_blindbind",
-            "fn_gem_telepathy");
+    private static final Set<String> UNBIND = Set.of(
+            "fn_gem_blemished_unbind",
+            "fn_gem_damaged_unbind",
+            "fn_gem_flawless_unbind",
+            "fn_gem_precious_unbind");
 
     private FnGemStrictParity() {}
 
     public static boolean isFull(SlimefunItemId id) {
-        return FULL.contains(id.path());
+        String path = id.path();
+        if (UNBIND.contains(path)) {
+            return true;
+        }
+        return FnGemUpstreamHandlers.isUpstreamAligned(path);
     }
 }

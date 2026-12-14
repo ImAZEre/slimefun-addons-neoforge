@@ -19,6 +19,38 @@ public final class GastroItemSetupFidelity {
 
     public record AuditResult(int matches, List<SlimefunItemId> mismatches) {}
 
+    public static AuditResult auditStationRoster(Iterable<SlimefunItemId> registered, RecipeLookup recipes) {
+        List<SlimefunItemId> mismatches = new ArrayList<>();
+        int matches = 0;
+        for (SlimefunItemId id : registered) {
+            Optional<GastroUpstreamStationCatalog.StationExpectation> expectation =
+                    GastroUpstreamStationCatalog.forPortId(id);
+            if (expectation.isEmpty()) {
+                continue;
+            }
+            if (GastroPerfectFoods.isPerfect(id)) {
+                continue;
+            }
+            Optional<SlimefunRecipe> recipe = recipes.byResult(id);
+            if (recipe.isPresent() && matchesStation(recipe.get(), expectation.get())) {
+                matches++;
+            } else {
+                mismatches.add(id);
+            }
+        }
+        return new AuditResult(matches, List.copyOf(mismatches));
+    }
+
+    public static boolean matchesStation(
+            SlimefunRecipe recipe, GastroUpstreamStationCatalog.StationExpectation expectation) {
+        if (!recipe.type().id().equals(expectation.type())) {
+            return false;
+        }
+        Map<String, Integer> expected = multiset(expectation.ingredients());
+        Map<String, Integer> port = multiset(portIngredientKeys(recipe));
+        return expected.equals(port);
+    }
+
     public static AuditResult auditCraftRoster(Iterable<SlimefunItemId> registered, RecipeLookup recipes) {
         List<SlimefunItemId> mismatches = new ArrayList<>();
         int matches = 0;

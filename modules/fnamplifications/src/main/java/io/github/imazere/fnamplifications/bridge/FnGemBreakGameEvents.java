@@ -12,6 +12,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 import io.github.imazere.fnamplifications.FNAmplifications;
 import io.github.imazere.fnamplifications.tools.gem.FnGemSockets;
+import io.github.imazere.fnamplifications.tools.gem.FnGemUpstreamHandlers;
 
 @EventBusSubscriber(modid = FNAmplifications.MOD_ID)
 public final class FnGemBreakGameEvents {
@@ -22,7 +23,9 @@ public final class FnGemBreakGameEvents {
         if (!(event.getBreaker() instanceof ServerPlayer player)) {
             return;
         }
-        if (!hasTelepathy(player.getMainHandItem()) && !hasTelepathy(player.getOffhandItem())) {
+        ItemStack main = player.getMainHandItem();
+        FnGemUpstreamHandlers.onBlockBreak(player, main, event.getState());
+        if (!hasTelepathy(main) && !hasTelepathy(player.getOffhandItem())) {
             return;
         }
         Iterator<ItemEntity> drops = event.getDrops().iterator();

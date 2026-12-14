@@ -3,7 +3,6 @@ package io.github.imazere.fnamplifications.parity;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -19,8 +18,8 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
  * Strict bar: fillable PARTIAL + MISSING must reach 0 for the 194-upstream roster (excludes 8 port-only).
  */
 class FnFillableParityTest {
-    /** Ratchet — lower toward 0 as P1/P2 gameplay lands. */
-    private static final int MAX_FILLABLE_GAPS = 54;
+    /** Ratchet locked at 0 — strict bar enabled via {@link #strictBarTarget()}. */
+    private static final int MAX_FILLABLE_GAPS = 0;
 
     @Test
     void recipeProbeStillClean() {
@@ -44,7 +43,6 @@ class FnFillableParityTest {
     }
 
     @Test
-    @Disabled("Enable when fillableGaps reaches 0 (P1/P2 gameplay stack)")
     void strictBarTarget() {
         SlimefunApi api = SlimefunApi.createDefault();
         int core = api.recipes().size();
