@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
+import io.github.imazere.gastronomicon.world.GastroObtainability;
 import io.github.imazere.gastronomicon.world.GastroWildHarvestCatalog;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
@@ -29,8 +30,12 @@ public final class GastroParityAnalyzer {
         GastroRecipeReachability.ReachabilityResult reach =
                 GastroRecipeReachability.analyze(api, gastroRegistered, GastroSurvivalSources.forReachability());
 
-        Set<SlimefunItemId> obtainable = new HashSet<>(reach.reachableIds());
+        Set<SlimefunItemId> obtainable =
+                GastroObtainability.expandPlantHarvest(reach.reachableIds());
+        obtainable = new HashSet<>(obtainable);
         obtainable.addAll(worldDrops);
+        obtainable.addAll(GastroObtainability.workstationSlimefunLoot());
+        obtainable = GastroObtainability.expandPlantHarvest(obtainable);
 
         List<SlimefunItemId> missing = new ArrayList<>();
         List<SlimefunItemId> partial = new ArrayList<>();
