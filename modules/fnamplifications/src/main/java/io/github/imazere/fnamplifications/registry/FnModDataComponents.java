@@ -67,5 +67,19 @@ public final class FnModDataComponents {
                             .persistent(Codec.INT)
                             .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FN_GEAR_PROGRESS =
+            DATA_COMPONENTS.registerComponentType(
+                    "fn_gear_progress",
+                    builder -> builder
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FN_GEAR_PROGRESS_MAX =
+            DATA_COMPONENTS.registerComponentType(
+                    "fn_gear_progress_max",
+                    builder -> builder
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private FnModDataComponents() {}
 }
