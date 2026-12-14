@@ -116,9 +116,20 @@ public final class FuelGeneratorLogic implements TickingMachine {
             if (stack.isEmpty()) {
                 continue;
             }
+            Optional<SlimefunItemId> sf = stack.slimefunId();
+            if (sf.isPresent()) {
+                String slug = sf.get().namespace() + ":" + sf.get().path();
+                FuelSpec crossAddon = fuels.get(slug);
+                if (crossAddon != null) {
+                    consumeSlot(blockMenu, slot, stack);
+                    burstPerTick = crossAddon.energyPerItem() / Math.max(1, crossAddon.ticksPerItem());
+                    burnTicks = crossAddon.ticksPerItem();
+                    burns++;
+                    return true;
+                }
+            }
             Optional<String> vanilla = stack.vanillaItemId();
             if (vanilla.isEmpty()) {
-                Optional<SlimefunItemId> sf = stack.slimefunId();
                 if (sf.isPresent() && Materials.STAR_DUST.equals(sf.get())) {
                     consumeSlot(blockMenu, slot, stack);
                     burstPerTick = STARDUST.get("_sf").energyPerItem();
@@ -151,12 +162,56 @@ public final class FuelGeneratorLogic implements TickingMachine {
 
     private static Map<String, FuelSpec> culinaryFuels() {
         Map<String, FuelSpec> map = new LinkedHashMap<>();
-        map.put("minecraft:potato", new FuelSpec(16L, 2));
-        map.put("minecraft:carrot", new FuelSpec(24L, 3));
-        map.put("minecraft:apple", new FuelSpec(40L, 5));
-        map.put("minecraft:golden_apple", new FuelSpec(80L, 8));
-        map.put("minecraft:cooked_beef", new FuelSpec(32L, 4));
-        return map;
+        // Upstream CulinaryGenerator#registerDefaultFuelTypes (MachineFuel food levels × port scale).
+        map.put("minecraft:beetroot", fuelLevel(1));
+        map.put("minecraft:dried_kelp", fuelLevel(1));
+        map.put("minecraft:potato", fuelLevel(1));
+        map.put("minecraft:tropical_fish", fuelLevel(1));
+        map.put("minecraft:cookie", fuelLevel(2));
+        map.put("minecraft:melon_slice", fuelLevel(2));
+        map.put("minecraft:chicken", fuelLevel(2));
+        map.put("minecraft:cod", fuelLevel(2));
+        map.put("minecraft:mutton", fuelLevel(2));
+        map.put("minecraft:sweet_berries", fuelLevel(2));
+        map.put("minecraft:salmon", fuelLevel(2));
+        map.put("minecraft:carrot", fuelLevel(3));
+        map.put("minecraft:beef", fuelLevel(3));
+        map.put("minecraft:porkchop", fuelLevel(3));
+        map.put("minecraft:rabbit", fuelLevel(3));
+        map.put("minecraft:apple", fuelLevel(4));
+        map.put("minecraft:golden_apple", fuelLevel(4));
+        map.put("minecraft:enchanted_golden_apple", fuelLevel(4));
+        map.put("minecraft:chorus_fruit", fuelLevel(4));
+        map.put("minecraft:baked_potato", fuelLevel(5));
+        map.put("minecraft:cooked_rabbit", fuelLevel(5));
+        map.put("minecraft:cooked_cod", fuelLevel(5));
+        map.put("minecraft:bread", fuelLevel(5));
+        map.put("minecraft:cooked_mutton", fuelLevel(6));
+        map.put("minecraft:cooked_chicken", fuelLevel(6));
+        map.put("minecraft:cooked_salmon", fuelLevel(6));
+        map.put("minecraft:golden_carrot", fuelLevel(6));
+        map.put("minecraft:cooked_porkchop", fuelLevel(8));
+        map.put("minecraft:cooked_beef", fuelLevel(8));
+        map.put("minecraft:pumpkin_pie", fuelLevel(8));
+        // ExoticGarden foods when the sibling addon is present in the runtime registry.
+        map.put("exoticgarden:tomato", fuelLevel(2));
+        map.put("exoticgarden:corn", fuelLevel(2));
+        map.put("exoticgarden:onion", fuelLevel(2));
+        map.put("exoticgarden:grape", fuelLevel(3));
+        map.put("exoticgarden:strawberry", fuelLevel(3));
+        map.put("exoticgarden:blueberry", fuelLevel(3));
+        map.put("exoticgarden:raspberry", fuelLevel(3));
+        map.put("exoticgarden:blackberry", fuelLevel(3));
+        map.put("exoticgarden:cabbage", fuelLevel(3));
+        map.put("exoticgarden:pineapple", fuelLevel(5));
+        map.put("exoticgarden:eggplant", fuelLevel(3));
+        return Map.copyOf(map);
+    }
+
+    private static FuelSpec fuelLevel(int foodLevels) {
+        long energy = foodLevels * 4L;
+        int ticks = Math.max(1, foodLevels);
+        return new FuelSpec(energy, ticks);
     }
 
     private static Map<String, FuelSpec> chippingFuels() {

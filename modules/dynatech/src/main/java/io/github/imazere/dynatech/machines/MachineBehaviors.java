@@ -48,6 +48,7 @@ public final class MachineBehaviors {
     private final Map<String, FuelGeneratorLogic> fuelGenerators = new LinkedHashMap<>();
     private final Map<String, EggMillLogic> eggMills = new LinkedHashMap<>();
     private final Map<String, RecipeMachineLogic> recipeMachines = new LinkedHashMap<>();
+    private OrechidLogic orechid;
     private final Map<String, GrowthChamberLogic> growthChambers = new LinkedHashMap<>();
     private final Map<String, MaterialHiveLogic> hives = new LinkedHashMap<>();
     private final Map<String, AreaEffectLogic> areaEffects = new LinkedHashMap<>();
@@ -99,6 +100,10 @@ public final class MachineBehaviors {
 
     public RecipeMachineLogic recipeMachine(String key) {
         return recipeMachines.get(key);
+    }
+
+    public OrechidLogic orechid() {
+        return orechid;
     }
 
     public ConsumerLogic consumer(String key) {
@@ -218,15 +223,15 @@ public final class MachineBehaviors {
         pack.addRecipeMachine(api, Machines.COAL_COKE_OVEN, 1_024L, 16L, 20, RecipeMachineLogic.COKE_OVEN);
         pack.addRecipeMachine(api, Machines.AUTO_KITCHEN, 1_024L, 16L, 20, RecipeMachineLogic.AUTO_KITCHEN);
         pack.addRecipeMachine(api, Machines.KITCHEN_AUTO_CRAFTER, 1_024L, 32L, 20, RecipeMachineLogic.KITCHEN_CRAFTER);
-        pack.addRecipeMachine(api, Machines.ORECHID, 16_384L, 64L, 40, UpstreamDynaResidual.ORECHID_TYPE);
+        pack.addOrechid(api, Machines.ORECHID, 16_384L, 64L);
         pack.addRecipeMachine(api, Machines.PETAL_APOTHECARY, 512L, 8L, 20, RecipeMachineLogic.PETAL_APOTHECARY);
         pack.addRecipeMachine(api, Machines.SEED_PLUCKER, 1_024L, 16L, 20, RecipeMachineLogic.SEED_PLUCKER);
 
-        pack.addAreaEffect(api, Machines.WEATHER_CONTROLLER, 512L, 32L, 40, AreaEffectLogic.Kind.WEATHER, 4);
-        pack.addAreaEffect(api, Machines.ANTIGRAVITY_BUBBLE, 1_024L, 32L, 10, AreaEffectLogic.Kind.ANTIGRAVITY, -1);
-        pack.addAreaEffect(api, Machines.POTION_SPRINKLER, 512L, 16L, 20, AreaEffectLogic.Kind.POTION_SPRINKLER, -1);
-        pack.addAreaEffect(api, Machines.BARBED_WIRE, 256L, 8L, 10, AreaEffectLogic.Kind.BARBED_WIRE, -1);
-        pack.addAreaEffect(api, Machines.EXTERNAL_HEATER, 2_048L, 32L, 10, AreaEffectLogic.Kind.EXTERNAL_HEATER, -1);
+        pack.addAreaEffect(api, Machines.WEATHER_CONTROLLER, 512L, 32L, 40, AreaEffectLogic.Kind.WEATHER, 4, 1);
+        pack.addAreaEffect(api, Machines.ANTIGRAVITY_BUBBLE, 1_024L, 32L, 10, AreaEffectLogic.Kind.ANTIGRAVITY, -1, 16);
+        pack.addAreaEffect(api, Machines.POTION_SPRINKLER, 512L, 16L, 20, AreaEffectLogic.Kind.POTION_SPRINKLER, -1, 12);
+        pack.addAreaEffect(api, Machines.BARBED_WIRE, 256L, 8L, 10, AreaEffectLogic.Kind.BARBED_WIRE, -1, 9);
+        pack.addAreaEffect(api, Machines.EXTERNAL_HEATER, 2_048L, 32L, 10, AreaEffectLogic.Kind.EXTERNAL_HEATER, -1, 5);
 
         pack.addBandaid(api, Machines.BANDAID_MANAGER, 1_024L, 16L, 20);
         pack.addWirelessCharger(api, wiring, Machines.WIRELESS_CHARGER, 1_024L, 16L, 10);
@@ -279,8 +284,8 @@ public final class MachineBehaviors {
         MachineLocation demo = nextPrototype();
         EggMillLogic logic =
                 mk1
-                        ? EggMillLogic.mk1(node, eggSupplier(api, demo))
-                        : EggMillLogic.mk2(node, eggSupplier(api, demo));
+                        ? EggMillLogic.mk1(node, eggSupplier(api, demo, this::prototypeEnvironment))
+                        : EggMillLogic.mk2(node, eggSupplier(api, demo, this::prototypeEnvironment));
         api.ticker().register(logic);
         eggMills.put(id.path(), logic);
         behaviors.add(logic);
@@ -293,9 +298,25 @@ public final class MachineBehaviors {
                                 .logic(ctx ->
                                         tierMk1
                                                 ? EggMillLogic.mk1(
-                                                        requireEnergy(ctx), eggSupplier(api, ctx.location()))
+                                                        requireEnergy(ctx),
+                                                        eggSupplier(
+                                                                api,
+                                                                ctx.location(),
+                                                                () ->
+                                                                        ctx.environment()
+                                                                                .orElse(
+                                                                                        new StaticWorldEnvironmentView(
+                                                                                                "minecraft:overworld"))))
                                                 : EggMillLogic.mk2(
-                                                        requireEnergy(ctx), eggSupplier(api, ctx.location())))
+                                                        requireEnergy(ctx),
+                                                        eggSupplier(
+                                                                api,
+                                                                ctx.location(),
+                                                                () ->
+                                                                        ctx.environment()
+                                                                                .orElse(
+                                                                                        new StaticWorldEnvironmentView(
+                                                                                                "minecraft:overworld")))))
                                 .build());
     }
 
@@ -385,6 +406,52 @@ public final class MachineBehaviors {
                                 .build());
     }
 
+    private void addOrechid(SlimefunApi api, SlimefunItemId id, long capacity, long energyPerMutation) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        MachineLocation demo = nextPrototype();
+        int ox = demo.x().orElse(0);
+        int oy = demo.y().orElse(64);
+        int oz = demo.z().orElse(0);
+        if (prototypeEnvironment instanceof StaticWorldEnvironmentView staticWorld) {
+            staticWorld.setBlockId(ox + 1, oy, oz, "minecraft:stone");
+        }
+        orechid =
+                new OrechidLogic(
+                        node,
+                        energyPerMutation,
+                        10,
+                        api.recipes(),
+                        () -> demo,
+                        this::prototypeEnvironment);
+        api.ticker().register(orechid);
+        behaviors.add(orechid);
+
+        final long cost = energyPerMutation;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new OrechidLogic(
+                                                        requireEnergy(ctx),
+                                                        cost,
+                                                        10,
+                                                        api.recipes(),
+                                                        ctx::location,
+                                                        () ->
+                                                                ctx.environment()
+                                                                        .orElse(
+                                                                                new StaticWorldEnvironmentView(
+                                                                                        "minecraft:overworld"))))
+                                .build());
+    }
+
+    private WorldEnvironmentView prototypeEnvironment() {
+        return prototypeEnvironment;
+    }
+
     private void addAreaEffect(
             SlimefunApi api,
             SlimefunItemId id,
@@ -392,10 +459,12 @@ public final class MachineBehaviors {
             long ept,
             int tpc,
             AreaEffectLogic.Kind kind,
-            int weatherSlot) {
+            int weatherSlot,
+            int radius) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
         MachineLocation demo = nextPrototype();
+        api.menus().create(demo, id);
         AreaEffectLogic logic =
                 new AreaEffectLogic(
                         id.path(),
@@ -405,13 +474,24 @@ public final class MachineBehaviors {
                         tpc,
                         () -> api.menus().get(demo),
                         () -> prototypeEnvironment,
-                        weatherSlot);
+                        () -> demo,
+                        weatherSlot,
+                        radius);
         api.ticker().register(logic);
         areaEffects.put(id.path(), logic);
         behaviors.add(logic);
+        if (kind == AreaEffectLogic.Kind.POTION_SPRINKLER) {
+            api.menus()
+                    .get(demo)
+                    .ifPresent(
+                            blockMenu ->
+                                    blockMenu.set(
+                                            13, LogicalItemStack.ofVanilla("minecraft:potion", 1)));
+        }
 
         final AreaEffectLogic.Kind effectKind = kind;
         final int slot = weatherSlot;
+        final int effectRadius = radius;
         final long perTick = ept;
         final int cycle = tpc;
         api.machineDefinitions()
@@ -429,7 +509,9 @@ public final class MachineBehaviors {
                                                 () ->
                                                         ctx.environment()
                                                                 .orElse(new StaticWorldEnvironmentView("minecraft:overworld")),
-                                                slot))
+                                                ctx::location,
+                                                slot,
+                                                effectRadius))
                                 .build());
     }
 
@@ -467,7 +549,9 @@ public final class MachineBehaviors {
             int tpc) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
-        wirelessCharger = new WirelessChargerLogic(node, ept, tpc, wiring);
+        MachineLocation demo = nextPrototype();
+        wirelessCharger =
+                new WirelessChargerLogic(node, ept, tpc, wiring, () -> demo);
         api.ticker().register(wirelessCharger);
         behaviors.add(wirelessCharger);
 
@@ -479,7 +563,8 @@ public final class MachineBehaviors {
                                 .energy(EnergyNodeType.CONSUMER, capacity)
                                 .wireless(NetworkChannelType.ENERGY, WirelessEndpoint.Role.BIDIRECTIONAL)
                                 .logic(ctx ->
-                                        new WirelessChargerLogic(requireEnergy(ctx), perTick, cycle, wiring))
+                                        new WirelessChargerLogic(
+                                                requireEnergy(ctx), perTick, cycle, wiring, ctx::location))
                                 .build());
     }
 
@@ -534,14 +619,28 @@ public final class MachineBehaviors {
         return new EnvironmentAwareMillLogic(requireEnergy(ctx), env, x, y, z, mode, baseEnergy);
     }
 
-    private static java.util.function.BooleanSupplier eggSupplier(SlimefunApi api, MachineLocation loc) {
-        return () ->
-                api.menus()
-                        .get(loc)
-                        .map(menu -> menu.get(13))
-                        .flatMap(LogicalItemStack::vanillaItemId)
-                        .filter(EggMillLogic.DRAGON_EGG_BLOCK::equals)
-                        .isPresent();
+    private static java.util.function.BooleanSupplier eggSupplier(
+            SlimefunApi api,
+            MachineLocation loc,
+            java.util.function.Supplier<WorldEnvironmentView> environment) {
+        return () -> {
+            int x = loc.x().orElse(0);
+            int y = loc.y().orElse(64);
+            int z = loc.z().orElse(0);
+            if (environment
+                    .get()
+                    .blockIdAt(x, y + 1, z)
+                    .filter(EggMillLogic.DRAGON_EGG_BLOCK::equals)
+                    .isPresent()) {
+                return true;
+            }
+            return api.menus()
+                    .get(loc)
+                    .map(menu -> menu.get(13))
+                    .flatMap(LogicalItemStack::vanillaItemId)
+                    .filter(EggMillLogic.DRAGON_EGG_BLOCK::equals)
+                    .isPresent();
+        };
     }
 
     private MachineLocation nextPrototype() {

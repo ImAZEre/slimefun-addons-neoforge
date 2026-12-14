@@ -7,12 +7,13 @@ import java.util.function.Supplier;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
-import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
 import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
- * Area-effect tickers: weather controller reads catalyst slot; other machines count effect cycles.
+ * Area-effect tickers: weather writes world rain/thunder; other machines apply zone FX via
+ * {@link DynaAreaEffectHooks}.
  */
 public final class AreaEffectLogic implements TickingMachine {
     public enum Kind {
@@ -60,9 +61,12 @@ public final class AreaEffectLogic implements TickingMachine {
   private final int ticksPerCycle;
   private final Supplier<Optional<BlockMenu>> menu;
   private final Supplier<WorldEnvironmentView> environment;
+  private final Supplier<MachineLocation> location;
   private final int weatherSlot;
+  private final int radius;
   private int progress;
   private int cycles;
+  private int effectApplications;
   private WeatherMode lastWeather;
 
   public AreaEffectLogic(
@@ -73,7 +77,9 @@ public final class AreaEffectLogic implements TickingMachine {
       int ticksPerCycle,
       Supplier<Optional<BlockMenu>> menu,
       Supplier<WorldEnvironmentView> environment,
-      int weatherSlot) {
+      Supplier<MachineLocation> location,
+      int weatherSlot,
+      int radius) {
     this.key = Objects.requireNonNull(key, "key");
     this.kind = Objects.requireNonNull(kind, "kind");
     this.energy = Objects.requireNonNull(energy, "energy");
@@ -81,7 +87,9 @@ public final class AreaEffectLogic implements TickingMachine {
     this.ticksPerCycle = Math.max(1, ticksPerCycle);
     this.menu = Objects.requireNonNull(menu, "menu");
     this.environment = Objects.requireNonNull(environment, "environment");
+    this.location = Objects.requireNonNull(location, "location");
     this.weatherSlot = weatherSlot;
+    this.radius = Math.max(1, radius);
   }
 
   public String key() {
@@ -100,6 +108,10 @@ public final class AreaEffectLogic implements TickingMachine {
     return cycles;
   }
 
+  public int effectApplications() {
+    return effectApplications;
+  }
+
   public Optional<WeatherMode> lastWeather() {
     return Optional.ofNullable(lastWeather);
   }
@@ -116,6 +128,9 @@ public final class AreaEffectLogic implements TickingMachine {
     if (progress >= ticksPerCycle) {
       progress = 0;
       cycles++;
+      BlockMenu blockMenu = menu.get().orElse(null);
+      effectApplications +=
+          DynaAreaEffectHooks.apply(kind, location.get(), radius, blockMenu);
     }
     return 1;
   }
@@ -131,33 +146,30 @@ public final class AreaEffectLogic implements TickingMachine {
       return 1;
     }
     WorldEnvironmentView world = environment.get();
-    if (!(world instanceof StaticWorldEnvironmentView staticWorld)) {
+  boolean changed =
+        switch (mode.get()) {
+          case CLEAR -> {
+            if (world.isRaining() || world.isThundering()) {
+              yield world.setWeather(false, false);
+            }
+            yield false;
+          }
+          case RAIN -> {
+            if (!world.isRaining() || world.isThundering()) {
+              yield world.setWeather(true, false);
+            }
+            yield false;
+          }
+          case THUNDER -> {
+            if (!world.isThundering()) {
+              yield world.setWeather(true, true);
+            }
+            yield false;
+          }
+        };
+    if (changed) {
       cycles++;
       lastWeather = mode.get();
-      return 1;
-    }
-    switch (mode.get()) {
-      case CLEAR -> {
-        if (staticWorld.isRaining() || staticWorld.isThundering()) {
-          staticWorld.raining(false).thundering(false);
-          cycles++;
-          lastWeather = WeatherMode.CLEAR;
-        }
-      }
-      case RAIN -> {
-        if (!staticWorld.isRaining()) {
-          staticWorld.raining(true);
-          cycles++;
-          lastWeather = WeatherMode.RAIN;
-        }
-      }
-      case THUNDER -> {
-        if (!staticWorld.isThundering()) {
-          staticWorld.raining(true).thundering(true);
-          cycles++;
-          lastWeather = WeatherMode.THUNDER;
-        }
-      }
     }
     return 1;
   }
