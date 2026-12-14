@@ -26,7 +26,13 @@ import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 
 @EventBusSubscriber(modid = FNAmplifications.MOD_ID)
 public final class FnQuiverGameEvents {
+    private static final boolean ARROW_LOOSE_WIRED = true;
+
     private FnQuiverGameEvents() {}
+
+    public static boolean arrowLooseWired() {
+        return ARROW_LOOSE_WIRED;
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onUse(PlayerInteractEvent.RightClickItem event) {
@@ -104,6 +110,16 @@ public final class FnQuiverGameEvents {
         drawArrowFromQuiver(player);
     }
 
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onArrowLoose(ArrowLooseEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
+            return;
+        }
+        if (event.hasAmmo() || hasAmmo(player)) {
+            return;
+        }
+        drawArrowFromQuiver(player);
+    }
 
     private static boolean hasAmmo(ServerPlayer player) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {

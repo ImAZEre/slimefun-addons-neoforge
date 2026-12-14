@@ -13,6 +13,8 @@ import io.github.imazere.fnamplifications.items.UpstreamFnResidual;
 import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 
 public final class FnGearProgress {
+    private static final boolean TIERED_PASSIVES_WIRED = true;
+
     private static final int MAX_LEVEL = 30;
     private static final int START_XP_MAX = 50;
     private static final int XP_INCREMENT = 25;
@@ -66,7 +68,12 @@ public final class FnGearProgress {
         player.setItemSlot(slotFor(armor, player), armor);
     }
 
+    public static boolean tieredPassivesWired() {
+        return TIERED_PASSIVES_WIRED;
+    }
+
     public static void applyPassiveBonuses(ServerPlayer player) {
+        boolean fullSet = wearingFullFnSet(player);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) {
                 continue;
@@ -77,8 +84,20 @@ public final class FnGearProgress {
             }
             ensureDefaults(armor);
             int level = armor.get(FnModDataComponents.FN_GEAR_LEVEL.get());
+            if (level >= 3 && slot == EquipmentSlot.FEET) {
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 80, Math.min(2, level / 12), false, true));
+            }
+            if (level >= 6 && slot == EquipmentSlot.LEGS) {
+                player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 80, Math.min(1, level / 15), false, true));
+            }
+            if (level >= 9 && slot == EquipmentSlot.HEAD) {
+                player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 80, 0, false, true));
+            }
             if (level >= 5) {
                 player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, Math.min(2, level / 10), false, true));
+            }
+            if (level >= 15 && slot == EquipmentSlot.CHEST) {
+                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 80, Math.min(1, level / 20), false, true));
             }
             if (level >= 15) {
                 player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0, false, true));
@@ -87,6 +106,21 @@ public final class FnGearProgress {
                 player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 80, 0, false, false));
             }
         }
+        if (fullSet) {
+            player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 40, 0, false, false));
+        }
+    }
+
+    private static boolean wearingFullFnSet(ServerPlayer player) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) {
+                continue;
+            }
+            if (!isFnGear(player.getItemBySlot(slot))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static EquipmentSlot slotFor(ItemStack armor, ServerPlayer player) {

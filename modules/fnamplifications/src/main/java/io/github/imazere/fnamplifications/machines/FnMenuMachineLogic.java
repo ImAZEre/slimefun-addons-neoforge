@@ -97,7 +97,7 @@ public final class FnMenuMachineLogic implements TickingMachine {
         return true;
     }
 
-    private static boolean consumeAndProduce(BlockMenu menu, FnMachineRecipe recipe) {
+    private boolean consumeAndProduce(BlockMenu menu, FnMachineRecipe recipe) {
         LogicalItemStack output = recipe.output();
         if (!canFit(menu, output)) {
             return false;
@@ -105,7 +105,11 @@ public final class FnMenuMachineLogic implements TickingMachine {
         if (!MenuProcessing.consumeIngredients(menu, recipe.inputs())) {
             return false;
         }
-        return MenuProcessing.insertOutput(menu, output) == 0;
+        boolean ok = MenuProcessing.insertOutput(menu, output) == 0;
+        if (ok) {
+            FnJukeboxPlayback.onDiscProduced(name, output);
+        }
+        return ok;
     }
 
     private static boolean canFit(BlockMenu menu, LogicalItemStack output) {
