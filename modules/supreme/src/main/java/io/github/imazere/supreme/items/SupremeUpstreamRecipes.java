@@ -1149,81 +1149,75 @@ public final class SupremeUpstreamRecipes {
         recipes.register(SlimefunRecipe.ofIngredients(
                 Materials.CORE_OF_ALLOY,
                 Machines.MAGICAL_FABRICATOR_TYPE,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT
-                ));
+                core(ResourceCores.CORE_COAL),
+                core(ResourceCores.CORE_IRON),
+                core(ResourceCores.CORE_GOLD),
+                core(ResourceCores.CORE_LAPIS),
+                core(ResourceCores.CORE_REDSTONE),
+                core(ResourceCores.CORE_QUARTZ),
+                core(ResourceCores.CORE_DIAMOND),
+                core(ResourceCores.CORE_EMERALD),
+                core(ResourceCores.CORE_NETHERITE)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 Materials.CORE_OF_BLOCK,
                 Machines.MAGICAL_FABRICATOR_TYPE,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT
-                ));
+                core(ResourceCores.CORE_STONE),
+                core(ResourceCores.CORE_GRANITE),
+                core(ResourceCores.CORE_DIORITE),
+                core(ResourceCores.CORE_ANDESITE),
+                core(ResourceCores.CORE_GRAVEL),
+                core(ResourceCores.CORE_SAND),
+                core(ResourceCores.CORE_ENDSTONE),
+                core(ResourceCores.CORE_CLAY),
+                core(ResourceCores.CORE_SNOW)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 Materials.CORE_OF_COLOR,
                 Machines.MAGICAL_FABRICATOR_TYPE,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT
-                ));
+                core(ResourceCores.CORE_RED),
+                core(ResourceCores.CORE_YELLOW),
+                core(ResourceCores.CORE_PURPLE),
+                core(ResourceCores.CORE_BLUE),
+                core(ResourceCores.CORE_BLACK),
+                core(ResourceCores.CORE_GREEN),
+                core(ResourceCores.CORE_PINK),
+                core(ResourceCores.CORE_GRAY),
+                core(ResourceCores.CORE_CYAN)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 Materials.CORE_OF_DEATH,
                 Machines.MAGICAL_FABRICATOR_TYPE,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT
-                ));
+                core(ResourceCores.CORE_PORKCHOP),
+                core(ResourceCores.CORE_BEEF),
+                core(ResourceCores.CORE_MUTTON),
+                core(ResourceCores.CORE_CHICKEN),
+                core(ResourceCores.CORE_SALMON),
+                core(ResourceCores.CORE_COD),
+                core(ResourceCores.CORE_STRING),
+                core(ResourceCores.CORE_SPIDER_EYE),
+                core(ResourceCores.CORE_TEAR)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 Materials.CORE_OF_LIFE,
                 Machines.MAGICAL_FABRICATOR_TYPE,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT
-                ));
+                core(ResourceCores.CORE_POTATO),
+                core(ResourceCores.CORE_CARROT),
+                core(ResourceCores.CORE_BEETROOT),
+                core(ResourceCores.CORE_WHEAT),
+                core(ResourceCores.CORE_SUGAR_CANE),
+                core(ResourceCores.CORE_SWEET_BERRIES),
+                core(ResourceCores.CORE_MELON),
+                core(ResourceCores.CORE_PUMPKIN),
+                core(ResourceCores.CORE_APPLE)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 Materials.CORE_OF_NATURE,
                 Machines.MAGICAL_FABRICATOR_TYPE,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT,
-                RecipeIngredient.EMPTY_SLOT
-                ));
+                core(ResourceCores.CORE_OAK_LOG),
+                core(ResourceCores.CORE_SPRUCE_LOG),
+                core(ResourceCores.CORE_BIRCH_LOG),
+                core(ResourceCores.CORE_JUNGLE_LOG),
+                core(ResourceCores.CORE_WITHER_ROSE),
+                core(ResourceCores.CORE_ACACIA_LOG),
+                core(ResourceCores.CORE_DARK_OAK_LOG),
+                core(ResourceCores.CORE_CRIMSON_STEM),
+                core(ResourceCores.CORE_WARPED_STEM)));
         recipes.register(SlimefunRecipe.ofIngredients(
                 Machines.AQUA_GENERATOR,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
@@ -1785,4 +1779,7 @@ public final class SupremeUpstreamRecipes {
                 ));
     }
 
+    private static RecipeIngredient core(SlimefunItemId id) {
+        return RecipeIngredient.ofSlimefun(id, 64);
+    }
 }

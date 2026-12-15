@@ -21,17 +21,20 @@ public final class SupremeMobKillMapping {
         if (!isCollectorTool(heldTool)) {
             return Optional.empty();
         }
-        return Optional.of(mapEntity(entityKind));
+        SlimefunItemId mapped = mapEntity(entityKind);
+        return mapped == null ? Optional.empty() : Optional.of(mapped);
     }
 
     static SlimefunItemId mapEntity(String kind) {
-        String k = kind == null ? "" : kind.toLowerCase();
-        if (k.contains("bee")) {
+        if ("minecraft:bee".equals(kind)) {
             return SupremeMobTech.MT_SimpleBee0;
         }
-        if (k.contains("golem")) {
+        if ("minecraft:iron_golem".equals(kind)) {
             return SupremeMobTech.MT_SimpleGolem0;
         }
-        return SupremeMobTech.MT_SimpleZombie0;
+        if ("minecraft:zombie".equals(kind)) {
+            return SupremeMobTech.MT_SimpleZombie0;
+        }
+        return null;
     }
 }
