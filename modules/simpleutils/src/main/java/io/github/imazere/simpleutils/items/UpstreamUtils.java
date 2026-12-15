@@ -1,13 +1,11 @@
 package io.github.imazere.simpleutils.items;
 
-import java.util.List;
-
 import io.github.imazere.simpleutils.SimpleUtils;
+import io.github.imazere.simpleutils.recipe.SimpleUtilsRecipeShapes;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
-import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -20,12 +18,18 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 public final class UpstreamUtils {
     public static final int ITEM_COUNT = 4;
 
+    public static final RecipeType SIMPLE_SIEVE_TYPE = new RecipeType(SimpleUtils.MOD_ID, "multiblock_machine");
+
     public static final SlimefunItemId SIMPLE_WRENCH = id("simple_wrench");
     public static final SlimefunItemId SIMPLE_SIEVE = id("simple_sieve");
     public static final SlimefunItemId SIMPLE_ELEVATOR = id("simple_elevator");
     public static final SlimefunItemId SIMPLE_WORKBENCH = id("simple_workbench");
 
     private UpstreamUtils() {}
+
+    public static void registerTypes(RecipeRegistry recipes) {
+        recipes.registerType(SIMPLE_SIEVE_TYPE);
+    }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
         bridge.registerBoundItem(items, new SlimefunItem(SIMPLE_WRENCH, "Simple Wrench"));
@@ -38,26 +42,14 @@ public final class UpstreamUtils {
         SlimefunItemId aluminum = catalogId(catalog, "aluminum_ingot");
         SlimefunItemId silver = catalogId(catalog, "silver_ingot");
 
-        recipes.register(new SlimefunRecipe(
-                SIMPLE_WRENCH,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(aluminum, silver, aluminum)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                SIMPLE_SIEVE,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        RecipeIngredient.ofVanilla("minecraft:oak_trapdoor"),
-                        RecipeIngredient.ofVanilla("minecraft:composter"))));
+                SIMPLE_WRENCH, RecipeType.ENHANCED_CRAFTING_TABLE, SimpleUtilsRecipeShapes.wrenchGrid(aluminum, silver)));
         recipes.register(SlimefunRecipe.ofIngredients(
-                SIMPLE_ELEVATOR,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        RecipeIngredient.ofVanilla("minecraft:quartz_block"),
-                        RecipeIngredient.ofVanilla("minecraft:ender_pearl"))));
+                SIMPLE_SIEVE, SIMPLE_SIEVE_TYPE, SimpleUtilsRecipeShapes.sieveStructureGrid()));
         recipes.register(SlimefunRecipe.ofIngredients(
-                SIMPLE_WORKBENCH,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(RecipeIngredient.ofVanilla("minecraft:crafting_table"))));
+                SIMPLE_ELEVATOR, RecipeType.ENHANCED_CRAFTING_TABLE, SimpleUtilsRecipeShapes.elevatorGrid()));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                SIMPLE_WORKBENCH, RecipeType.ENHANCED_CRAFTING_TABLE, SimpleUtilsRecipeShapes.workbenchGrid()));
     }
 
     private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {
