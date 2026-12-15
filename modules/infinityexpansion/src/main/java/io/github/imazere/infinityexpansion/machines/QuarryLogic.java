@@ -31,6 +31,13 @@ public final class QuarryLogic extends IeMenuProcessing {
 
     @Override
     protected boolean runCycle(BlockMenu menu) {
+        Optional<SlimefunItemId> oscillator = firstInputSlimefun(menu);
+        if (oscillator.isPresent()) {
+            Optional<SlimefunItemId> biased = IeQuarryOscillators.slimefunOutput(oscillator.get());
+            if (biased.isPresent()) {
+                return emitOutput(menu, biased.get(), 1);
+            }
+        }
         SlimefunItemId roll = rollOre();
         if (roll != null) {
             return emitOutput(menu, roll, 1);
