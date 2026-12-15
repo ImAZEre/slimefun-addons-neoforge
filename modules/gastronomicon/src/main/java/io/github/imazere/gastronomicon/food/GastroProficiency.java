@@ -53,6 +53,21 @@ public final class GastroProficiency {
         return score(playerId, food) >= TRAIN_THRESHOLD * 2;
     }
 
+    /**
+     * Chance [0,1] for a perfect stack on craft after trainer unlock (10+ bites/crafts), ramping to
+     * guaranteed at perfect tier (20+).
+     */
+    public static double perfectCraftChance(UUID playerId, SlimefunItemId food) {
+        int s = score(playerId, food);
+        if (s < TRAIN_THRESHOLD) {
+            return 0.0;
+        }
+        if (s >= TRAIN_THRESHOLD * 2) {
+            return 1.0;
+        }
+        return (s - TRAIN_THRESHOLD) / (double) TRAIN_THRESHOLD;
+    }
+
     public static List<ScoreSnapshot> snapshotScores() {
         List<ScoreSnapshot> snaps = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : SCORES.entrySet()) {

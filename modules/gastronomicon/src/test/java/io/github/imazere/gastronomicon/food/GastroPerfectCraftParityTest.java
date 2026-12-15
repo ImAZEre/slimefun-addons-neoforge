@@ -18,12 +18,32 @@ class GastroPerfectCraftParityTest {
     @BeforeEach
     void resetScores() {
         GastroProficiency.resetForTests();
+        GastroPerfectCrafts.resetRollForTests();
     }
 
     @Test
     void withoutPerfectTierCraftsBaseFood() {
         assertEquals(
                 Foods.CHICKEN_SOUP,
+                GastroPerfectCrafts.resolveCraftResult(Foods.CHICKEN_SOUP, Optional.of(PLAYER)));
+    }
+
+    @Test
+    void trainedTierRollsPerfectWhenChanceSucceeds() {
+        for (int i = 0; i < GastroProficiency.TRAIN_THRESHOLD; i++) {
+            GastroProficiency.recordCraft(PLAYER, Foods.CHICKEN_SOUP);
+        }
+        GastroPerfectCrafts.setRollSupplierForTests(() -> 0.0);
+        assertEquals(
+                Foods.CHICKEN_SOUP,
+                GastroPerfectCrafts.resolveCraftResult(Foods.CHICKEN_SOUP, Optional.of(PLAYER)));
+
+        for (int i = 0; i < 5; i++) {
+            GastroProficiency.recordCraft(PLAYER, Foods.CHICKEN_SOUP);
+        }
+        GastroPerfectCrafts.setRollSupplierForTests(() -> 0.49);
+        assertEquals(
+                GastroPerfectFoods.perfectId(Foods.CHICKEN_SOUP),
                 GastroPerfectCrafts.resolveCraftResult(Foods.CHICKEN_SOUP, Optional.of(PLAYER)));
     }
 
