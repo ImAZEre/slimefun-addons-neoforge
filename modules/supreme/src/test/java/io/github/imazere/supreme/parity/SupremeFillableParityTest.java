@@ -9,7 +9,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.supreme.Supreme;
 import io.github.imazere.supreme.content.SupremeContent;
-import io.github.imazere.supreme.gameplay.SupremeProductionDemonstration;
 import io.github.imazere.supreme.items.UpstreamSupreme;
 import io.github.imazere.supreme.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -36,8 +35,6 @@ class SupremeFillableParityTest {
                                 Supreme.MOD_ID,
                                 DeferredRegister.createItems(Supreme.MOD_ID),
                                 DeferredRegister.createBlocks(Supreme.MOD_ID)));
-        SupremeProductionDemonstration.demonstrateAll(api, behaviors);
-
         SupremeFillableParity.Snapshot snapshot = SupremeFillableParity.analyze(api, behaviors, core);
         System.out.println("SUPREME_PARITY " + snapshot.summary() + " denominator=" + UpstreamSupreme.FILLABLE_COUNT);
         if (!snapshot.partialIds().isEmpty()) {

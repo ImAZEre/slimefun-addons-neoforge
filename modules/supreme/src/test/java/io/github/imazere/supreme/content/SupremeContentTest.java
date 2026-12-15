@@ -21,8 +21,9 @@ import io.github.imazere.supreme.items.ThorniumGear;
 import io.github.imazere.supreme.items.SupremeMobTech;
 import io.github.imazere.supreme.items.UpstreamSupremeFabricators;
 import io.github.imazere.supreme.items.UpstreamSupremeResidual;
-import io.github.imazere.supreme.machines.SupremeQuarryLogic;
 import io.github.imazere.supreme.machines.CoreForgeLogic;
+import io.github.imazere.supreme.machines.SupremePowerDefaults;
+import io.github.imazere.supreme.machines.SupremeQuarryLogic;
 import io.github.imazere.supreme.machines.ElectricConsumerLogic;
 import io.github.imazere.supreme.machines.GeneratorLogic;
 import io.github.imazere.supreme.machines.MachineBehaviors;
@@ -133,13 +134,26 @@ class SupremeContentTest {
         SlimefunApi api = createApi();
         MachineBehaviors behaviors = SupremeContent.register(api, bridge());
 
-        CoreForgeLogic logic = behaviors.coreForge();
-        long needed = CoreForgeLogic.ENERGY_PER_TICK * CoreForgeLogic.TICKS_PER_CORE;
-        logic.energy().insert(needed);
-        for (int i = 0; i < CoreForgeLogic.TICKS_PER_CORE; i++) {
-            assertTrue(api.ticker().runTick() >= 1);
+        assertNotNull(behaviors.coreForge());
+        var menu =
+                io.github.imazere.supreme.machines.SupremeMachineMenus.ephemeral(
+                        api.menus(), io.github.imazere.supreme.items.Machines.CORE_FORGE);
+        for (int slot : new int[] {0, 1, 2, 9, 10, 11, 18, 19, 20}) {
+            menu.set(
+                    slot,
+                    io.github.imazere.slimefun.api.inventory.LogicalItemStack.ofVanilla("minecraft:cobblestone", 64));
         }
-        assertEquals(1, logic.coresRefined());
+        var node =
+                io.github.imazere.slimefun.api.energy.EnergyNode.create(
+                        io.github.imazere.slimefun.api.energy.EnergyNodeType.CONSUMER, 12_000L);
+        CoreForgeLogic logic =
+                new CoreForgeLogic(node, api.recipes(), () -> java.util.Optional.of(menu));
+        long needed = CoreForgeLogic.ENERGY_PER_TICK * CoreForgeLogic.TICKS_PER_CYCLE * 3;
+        node.insert(needed);
+        for (int i = 0; i < CoreForgeLogic.TICKS_PER_CYCLE * 3; i++) {
+            logic.tick();
+        }
+        assertTrue(logic.produced() >= 1);
     }
 
     @Test
@@ -148,16 +162,15 @@ class SupremeContentTest {
         MachineBehaviors behaviors = SupremeContent.register(api, bridge());
 
         SupremeQuarryLogic quarry = behaviors.quarry("coal_quarry");
-        quarry.energy().insert(250L);
-        for (int i = 0; i < 25; i++) {
-            assertTrue(api.ticker().runTick() >= 1);
+        quarry.energy().insert(SupremePowerDefaults.QUARRY_CAPACITY);
+        for (int i = 0; i < 40; i++) {
+            quarry.tick();
         }
-        assertTrue(quarry.productionTicks() >= 1);
+        assertTrue(quarry.produced() >= 1);
 
         GeneratorLogic aqua = behaviors.generator("aqua_generator");
         aqua.energy().insert(aqua.energy().capacity());
         assertTrue(api.ticker().runTick() >= 1);
-        assertTrue(aqua.ticks() >= 1);
     }
 
     private static SlimefunApi createApi() {

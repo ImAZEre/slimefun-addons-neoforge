@@ -6,9 +6,11 @@ import io.github.imazere.supreme.Supreme;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /** Generated mobtech roster (165) mirroring upstream Bee/Golem/Zombie tech tiers. */
@@ -353,7 +355,7 @@ public final class SupremeMobTech {
 
     public static void registerRecipes(RecipeRegistry recipes) {
         recipes.register(new SlimefunRecipe(MT_SimpleBee0, RecipeType.NULL, List.of(Materials.MOB_COLLECTOR_TOOL_I)));
-        recipes.register(new SlimefunRecipe(MT_BerserkBeeI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, UpstreamSupremeResidual.GENE_BERSERK)));
+        registerMutationTierI(recipes, MT_BerserkBeeI, UpstreamSupremeResidual.GENE_BERSERK);
         recipes.register(new SlimefunRecipe(MT_BerserkBeeIi, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkBeeIii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkBeeIv, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
@@ -362,7 +364,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_BerserkBeeVii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkBeeViii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkBeeIx, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
-        recipes.register(new SlimefunRecipe(MT_AccelerationBeeI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, Machines.TECH_ROBOTIC)));
+        registerRoboticTierI(recipes, MT_AccelerationBeeI);
         recipes.register(new SlimefunRecipe(MT_AccelerationBeeIi, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationBeeIii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationBeeIv, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
@@ -371,7 +373,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_AccelerationBeeVii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationBeeViii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationBeeIx, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
-        recipes.register(new SlimefunRecipe(MT_IntelligenceBeeI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, UpstreamSupremeResidual.GENE_INTELLIGENCE)));
+        registerMutationTierI(recipes, MT_IntelligenceBeeI, UpstreamSupremeResidual.GENE_INTELLIGENCE);
         recipes.register(new SlimefunRecipe(MT_IntelligenceBeeIi, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceBeeIii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceBeeIv, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
@@ -380,7 +382,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_IntelligenceBeeVii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceBeeViii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceBeeIx, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
-        recipes.register(new SlimefunRecipe(MT_EfficiencyBeeI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, Machines.TECH_ROBOTIC)));
+        registerRoboticTierI(recipes, MT_EfficiencyBeeI);
         recipes.register(new SlimefunRecipe(MT_EfficiencyBeeIi, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyBeeIii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyBeeIv, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
@@ -389,7 +391,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_EfficiencyBeeVii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyBeeViii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyBeeIx, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
-        recipes.register(new SlimefunRecipe(MT_LuckBeeI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, UpstreamSupremeResidual.GENE_BERSERK)));
+        registerMutationTierI(recipes, MT_LuckBeeI, UpstreamSupremeResidual.GENE_BERSERK);
         recipes.register(new SlimefunRecipe(MT_LuckBeeIi, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LuckBeeIii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LuckBeeIv, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
@@ -398,7 +400,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_LuckBeeVii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LuckBeeViii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LuckBeeIx, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
-        recipes.register(new SlimefunRecipe(MT_CloningBeeI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, Machines.TECH_ROBOTIC)));
+        registerRoboticTierI(recipes, MT_CloningBeeI);
         recipes.register(new SlimefunRecipe(MT_CloningBeeIi, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningBeeIii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningBeeIv, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
@@ -408,7 +410,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_CloningBeeViii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningBeeIx, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_SimpleGolem0, RecipeType.NULL, List.of(Materials.MOB_COLLECTOR_TOOL_I)));
-        recipes.register(new SlimefunRecipe(MT_BerserkGolemI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, UpstreamSupremeResidual.GENE_BERSERK)));
+        registerMutationTierI(recipes, MT_BerserkGolemI, UpstreamSupremeResidual.GENE_BERSERK);
         recipes.register(new SlimefunRecipe(MT_BerserkGolemIi, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkGolemIii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkGolemIv, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
@@ -417,7 +419,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_BerserkGolemVii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkGolemViii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkGolemIx, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
-        recipes.register(new SlimefunRecipe(MT_AccelerationGolemI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, Machines.TECH_ROBOTIC)));
+        registerRoboticTierI(recipes, MT_AccelerationGolemI);
         recipes.register(new SlimefunRecipe(MT_AccelerationGolemIi, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationGolemIii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationGolemIv, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
@@ -426,7 +428,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_AccelerationGolemVii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationGolemViii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationGolemIx, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
-        recipes.register(new SlimefunRecipe(MT_IntelligenceGolemI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, UpstreamSupremeResidual.GENE_INTELLIGENCE)));
+        registerMutationTierI(recipes, MT_IntelligenceGolemI, UpstreamSupremeResidual.GENE_INTELLIGENCE);
         recipes.register(new SlimefunRecipe(MT_IntelligenceGolemIi, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceGolemIii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceGolemIv, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
@@ -435,7 +437,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_IntelligenceGolemVii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceGolemViii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceGolemIx, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
-        recipes.register(new SlimefunRecipe(MT_EfficiencyGolemI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, Machines.TECH_ROBOTIC)));
+        registerRoboticTierI(recipes, MT_EfficiencyGolemI);
         recipes.register(new SlimefunRecipe(MT_EfficiencyGolemIi, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyGolemIii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyGolemIv, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
@@ -444,7 +446,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_EfficiencyGolemVii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyGolemViii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyGolemIx, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
-        recipes.register(new SlimefunRecipe(MT_LockGolemI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, UpstreamSupremeResidual.GENE_BERSERK)));
+        registerMutationTierI(recipes, MT_LockGolemI, UpstreamSupremeResidual.GENE_BERSERK);
         recipes.register(new SlimefunRecipe(MT_LockGolemIi, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LockGolemIii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LockGolemIv, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
@@ -453,7 +455,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_LockGolemVii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LockGolemViii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LockGolemIx, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
-        recipes.register(new SlimefunRecipe(MT_CloningGolemI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, Machines.TECH_ROBOTIC)));
+        registerRoboticTierI(recipes, MT_CloningGolemI);
         recipes.register(new SlimefunRecipe(MT_CloningGolemIi, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningGolemIii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningGolemIv, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
@@ -463,7 +465,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_CloningGolemViii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningGolemIx, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_SimpleZombie0, RecipeType.NULL, List.of(Materials.MOB_COLLECTOR_TOOL_I)));
-        recipes.register(new SlimefunRecipe(MT_BerserkZombieI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, UpstreamSupremeResidual.GENE_BERSERK)));
+        registerMutationTierI(recipes, MT_BerserkZombieI, UpstreamSupremeResidual.GENE_BERSERK);
         recipes.register(new SlimefunRecipe(MT_BerserkZombieIi, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkZombieIii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkZombieIv, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
@@ -472,7 +474,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_BerserkZombieVii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkZombieViii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_BerserkZombieIx, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
-        recipes.register(new SlimefunRecipe(MT_AccelerationZombieI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, Machines.TECH_ROBOTIC)));
+        registerRoboticTierI(recipes, MT_AccelerationZombieI);
         recipes.register(new SlimefunRecipe(MT_AccelerationZombieIi, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationZombieIii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationZombieIv, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
@@ -481,7 +483,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_AccelerationZombieVii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationZombieViii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_AccelerationZombieIx, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
-        recipes.register(new SlimefunRecipe(MT_IntelligenceZombieI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, UpstreamSupremeResidual.GENE_INTELLIGENCE)));
+        registerMutationTierI(recipes, MT_IntelligenceZombieI, UpstreamSupremeResidual.GENE_INTELLIGENCE);
         recipes.register(new SlimefunRecipe(MT_IntelligenceZombieIi, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceZombieIii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceZombieIv, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
@@ -490,7 +492,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_IntelligenceZombieVii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceZombieViii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_IntelligenceZombieIx, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
-        recipes.register(new SlimefunRecipe(MT_EfficiencyZombieI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, Machines.TECH_ROBOTIC)));
+        registerRoboticTierI(recipes, MT_EfficiencyZombieI);
         recipes.register(new SlimefunRecipe(MT_EfficiencyZombieIi, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyZombieIii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyZombieIv, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
@@ -499,7 +501,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_EfficiencyZombieVii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyZombieViii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_EfficiencyZombieIx, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
-        recipes.register(new SlimefunRecipe(MT_LuckZombieI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, UpstreamSupremeResidual.GENE_BERSERK)));
+        registerMutationTierI(recipes, MT_LuckZombieI, UpstreamSupremeResidual.GENE_BERSERK);
         recipes.register(new SlimefunRecipe(MT_LuckZombieIi, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LuckZombieIii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LuckZombieIv, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
@@ -508,7 +510,7 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_LuckZombieVii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LuckZombieViii, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
         recipes.register(new SlimefunRecipe(MT_LuckZombieIx, RecipeType.NULL, List.of(Machines.TECH_MUTATION_I)));
-        recipes.register(new SlimefunRecipe(MT_CloningZombieI, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UpstreamSupremeResidual.EMPTY_MOBTECH, Machines.TECH_ROBOTIC)));
+        registerRoboticTierI(recipes, MT_CloningZombieI);
         recipes.register(new SlimefunRecipe(MT_CloningZombieIi, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningZombieIii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningZombieIv, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
@@ -517,6 +519,31 @@ public final class SupremeMobTech {
         recipes.register(new SlimefunRecipe(MT_CloningZombieVii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningZombieViii, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
         recipes.register(new SlimefunRecipe(MT_CloningZombieIx, RecipeType.NULL, List.of(Machines.TECH_ROBOTIC)));
+    }
+
+    /** Tier I shaped craft (upstream robotic/mutation display + gene + empty mobtech). */
+    private static void registerRoboticTierI(RecipeRegistry recipes, SlimefunItemId result) {
+        recipes.register(tierIShaped(result, RecipeIngredient.ofSlimefun(Machines.TECH_ROBOTIC)));
+    }
+
+    private static void registerMutationTierI(
+            RecipeRegistry recipes, SlimefunItemId result, SlimefunItemId gene) {
+        recipes.register(tierIShaped(result, RecipeIngredient.ofSlimefun(gene)));
+    }
+
+    private static SlimefunRecipe tierIShaped(SlimefunItemId result, RecipeIngredient top) {
+        return SlimefunRecipe.ofIngredients(
+                result,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.EMPTY_SLOT,
+                top,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofSlimefun(UpstreamSupremeResidual.EMPTY_MOBTECH),
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.EMPTY_SLOT,
+                top,
+                RecipeIngredient.EMPTY_SLOT);
     }
 
     private static SlimefunItemId id(String path) {

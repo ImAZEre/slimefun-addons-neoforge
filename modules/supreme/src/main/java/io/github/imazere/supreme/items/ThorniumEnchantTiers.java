@@ -68,8 +68,7 @@ public final class ThorniumEnchantTiers {
             SlimefunItemId supreme = id(slot + "_supreme");
 
             if (!SKIP_PATHS.contains(slot + "_thornium")) {
-                recipes.register(new SlimefunRecipe(
-                        base, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.THORNIUM_INGOT)));
+                recipes.register(thorniumBaseRecipe(base));
             }
             recipes.register(magicRecipe(magic, base));
             recipes.register(rareRecipe(rare, magic));
@@ -77,6 +76,22 @@ public final class ThorniumEnchantTiers {
             recipes.register(legendaryRecipe(legendary, epic));
             recipes.register(supremeRecipe(supreme, legendary));
         }
+    }
+
+    private static SlimefunRecipe thorniumBaseRecipe(SlimefunItemId result) {
+        return new SlimefunRecipe(
+                result,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                List.of(
+                        Materials.THORNIUM_INGOT,
+                        Materials.THORNIUM_INGOT,
+                        Materials.THORNIUM_INGOT,
+                        Materials.THORNIUM_INGOT,
+                        Materials.THORNIUM_INGOT,
+                        Materials.THORNIUM_INGOT,
+                        Materials.THORNIUM_INGOT,
+                        Materials.THORNIUM_INGOT,
+                        Materials.THORNIUM_INGOT));
     }
 
     private static SlimefunRecipe magicRecipe(SlimefunItemId result, SlimefunItemId prev) {

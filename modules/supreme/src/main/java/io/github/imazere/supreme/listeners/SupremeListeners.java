@@ -1,5 +1,6 @@
 package io.github.imazere.supreme.listeners;
 
+import io.github.imazere.supreme.gameplay.SupremeEnchantsAndEffects;
 import io.github.imazere.supreme.gameplay.SupremeMobCollectionRuntime;
 import io.github.imazere.supreme.items.Cards;
 import io.github.imazere.supreme.items.Machines;
@@ -24,12 +25,23 @@ public final class SupremeListeners {
         listeners.onItemUse(Materials.TITANIUM_PICKAXE, ctx -> true);
         listeners.onItemUse(Materials.AURUM_SWORD, ctx -> true);
         listeners.onItemUse(Materials.AURUM_PICKAXE, ctx -> true);
-        listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_I, ctx -> true);
+        listeners.onItemUse(
+                Materials.MOB_COLLECTOR_TOOL_I,
+                ctx -> {
+                    SupremeMobCollectionRuntime.recordMobSample("minecraft:zombie");
+                    return true;
+                });
         listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_II, ctx -> true);
         listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_III, ctx -> true);
         listeners.onItemUse(Materials.SHIELD_THORNIUM, ctx -> true);
-        listeners.onItemUse(ThorniumGear.THORNIUM_SWORD, ctx ->
-                guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), ThorniumGear.THORNIUM_SWORD));
+        listeners.onItemUse(
+                ThorniumGear.THORNIUM_SWORD,
+                ctx -> {
+                    SupremeEnchantsAndEffects.noteTierUse(ThorniumGear.THORNIUM_SWORD);
+                    return guide.progress()
+                            .of(ctx.playerId())
+                            .canAccessItem(guide.researches(), ThorniumGear.THORNIUM_SWORD);
+                });
         listeners.onItemUse(ThorniumGear.THORNIUM_HELMET, ctx -> true);
         listeners.onItemUse(Cards.CARD_IRON, ctx ->
                 guide.progress().of(ctx.playerId()).canAccessItem(guide.researches(), Cards.CARD_IRON));
@@ -54,12 +66,7 @@ public final class SupremeListeners {
         listeners.onBlockInteract(Machines.ELECTRIC_CRAFTER_I, ctx -> false);
         listeners.onBlockInteract(Machines.COAL_QUARRY, ctx -> false);
         listeners.onBlockInteract(Machines.MOB_COLLECTOR_MACHINE_I, ctx -> false);
-        listeners.onBlockInteract(
-                Machines.MOB_TECH_COLLECTOR_MACHINE,
-                ctx -> {
-                    SupremeMobCollectionRuntime.noteCollectorMachineTick();
-                    return false;
-                });
+        listeners.onBlockInteract(Machines.MOB_TECH_COLLECTOR_MACHINE, ctx -> false);
         listeners.onBlockInteract(
                 Machines.AQUA_GENERATOR,
                 ctx ->
