@@ -1,22 +1,43 @@
 package io.github.imazere.supreme.gameplay;
 
-import io.github.imazere.supreme.items.Materials;
-import io.github.imazere.supreme.items.Machines;
-import io.github.imazere.slimefun.api.SlimefunApi;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
-/** Mob collector tool + mob tech collector machine wiring for simple mobtech production. */
+import io.github.imazere.supreme.items.SupremeMobTech;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+
+/** Mob collector tool + mob tech collector machine — pending mobtech grant queue (not interact flags). */
 public final class SupremeMobCollectionRuntime {
-    private static volatile boolean collectorMachineActive;
+    private static final AtomicReference<SlimefunItemId> pending = new AtomicReference<>();
 
     private SupremeMobCollectionRuntime() {}
 
-    public static void noteCollectorMachineTick() {
-        collectorMachineActive = true;
+    /** Player used a mob collector tool on a mob kill (bridge supplies entity kind later). */
+    public static void recordMobSample(String entityKind) {
+        pending.set(mapEntity(entityKind));
     }
 
-    public static boolean collectionWired(SlimefunApi api) {
-        return collectorMachineActive
-                && api.items().contains(Materials.MOB_COLLECTOR_TOOL_I)
-                && api.items().contains(Machines.MOB_TECH_COLLECTOR_MACHINE);
+    public static void recordMobSample(SlimefunItemId mobTech) {
+        pending.set(mobTech);
+    }
+
+    /** Returns and clears the next pending mobtech output for collector machines. */
+    public static Optional<SlimefunItemId> pollPendingMobTech() {
+        return Optional.ofNullable(pending.getAndSet(null));
+    }
+
+    public static Optional<SlimefunItemId> peekPendingMobTech() {
+        return Optional.ofNullable(pending.get());
+    }
+
+    private static SlimefunItemId mapEntity(String kind) {
+        String k = kind == null ? "" : kind.toLowerCase();
+        if (k.contains("bee")) {
+            return SupremeMobTech.MT_SimpleBee0;
+        }
+        if (k.contains("golem")) {
+            return SupremeMobTech.MT_SimpleGolem0;
+        }
+        return SupremeMobTech.MT_SimpleZombie0;
     }
 }
