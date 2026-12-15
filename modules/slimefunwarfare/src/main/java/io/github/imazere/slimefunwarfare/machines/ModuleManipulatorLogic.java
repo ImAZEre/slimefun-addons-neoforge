@@ -54,6 +54,7 @@ public final class ModuleManipulatorLogic {
         if (!PowerSuitRuntime.installModuleOnBinding(key, suitId, moduleId)) {
             return false;
         }
+        PowerSuitRuntime.duplicateModules(key, PowerSuitRuntime.bindingForEquippedPiece(suit));
         module = module.withCount(module.count() - 1);
         menu.set(MODULE_SLOT, module.count() <= 0 ? LogicalItemStack.EMPTY : module);
         return true;

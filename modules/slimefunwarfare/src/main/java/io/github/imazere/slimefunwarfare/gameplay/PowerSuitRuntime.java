@@ -30,7 +30,7 @@ public final class PowerSuitRuntime {
     private static final Map<UUID, WornPiece> WORN = new ConcurrentHashMap<>();
 
     private static volatile boolean manipulatorBlockRegistered;
-    private static volatile boolean suitEnergyRegistered;
+    private static volatile boolean armorEquipBridgeWired;
 
     private PowerSuitRuntime() {}
 
@@ -41,15 +41,35 @@ public final class PowerSuitRuntime {
                     manipulatorBlockRegistered = true;
                     return false;
                 });
-        listeners.onItemUse(
-                PowerSuits.POWER_SUIT_HELMET,
-                ctx -> {
-                    suitEnergyRegistered = true;
-                    return false;
-                });
-        suitEnergyRegistered = true;
-        PowerSuitEffects.markWornModuleEffectsPathRegistered();
-        PowerSuitGeneratorRuntime.markGenerationLoopWired();
+        listeners.onItemUse(PowerSuits.POWER_SUIT_HELMET, ctx -> false);
+    }
+
+    public static SuitBinding bindingForEquippedPiece(io.github.imazere.slimefun.api.inventory.LogicalItemStack suit) {
+        int pieceHash =
+                suit.slimefunId().map(id -> id.path().hashCode()).orElse(0);
+        return new SuitBinding(System.identityHashCode(suit), pieceHash);
+    }
+
+    public static void duplicateModules(SuitBinding from, SuitBinding to) {
+        if (from == null || to == null || from.equals(to)) {
+            return;
+        }
+        Set<SlimefunItemId> modules = INSTALLED.get(from);
+        if (modules == null || modules.isEmpty()) {
+            return;
+        }
+        INSTALLED.computeIfAbsent(to, k -> ConcurrentHashMap.newKeySet()).addAll(modules);
+    }
+
+    public static void onEquipBridgeSync(UUID player, SlimefunItemId piece, SuitBinding binding) {
+        armorEquipBridgeWired = true;
+        WORN.put(player, new WornPiece(player, binding, piece));
+        PowerSuitEffects.refreshWorn(player, piece, binding, true);
+    }
+
+    public static void onEquipBridgeClear(UUID player) {
+        armorEquipBridgeWired = true;
+        clearWorn(player);
     }
 
     public static boolean isSuitPiece(SlimefunItemId id) {
@@ -92,12 +112,12 @@ public final class PowerSuitRuntime {
 
     public static void markWorn(UUID player, SlimefunItemId piece, SuitBinding binding) {
         WORN.put(player, new WornPiece(player, binding, piece));
-        PowerSuitEffects.refreshWorn(player, piece, binding);
+        PowerSuitEffects.refreshWorn(player, piece, binding, false);
     }
 
     public static void clearWorn(UUID player) {
         WORN.remove(player);
-        PowerSuitEffects.refreshWorn(player, null, null);
+        PowerSuitEffects.refreshWorn(player, null, null, false);
     }
 
     public static boolean isSuitPieceWorn(UUID player) {
@@ -114,7 +134,11 @@ public final class PowerSuitRuntime {
     }
 
     public static boolean suitEnergyRegistered(SlimefunApi api) {
-        return suitEnergyRegistered;
+        return armorEquipBridgeWired;
+    }
+
+    public static boolean armorEquipProductionWired() {
+        return armorEquipBridgeWired;
     }
 
     /** @deprecated use {@link #moduleInstallWired(SlimefunApi)} */
