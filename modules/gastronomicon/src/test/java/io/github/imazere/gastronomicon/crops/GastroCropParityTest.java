@@ -47,6 +47,13 @@ class GastroCropParityTest {
     }
 
     @Test
+    void saplingStagesFruitOnlyWhenTwoThirdsMature() {
+        var lychee = GastroCropCatalog.spec(Crops.LYCHEE_SAPLING).orElseThrow();
+        assertEquals(Crops.LYCHEE_SAPLING, GastroCropGrowthStages.blockFor(lychee, 5));
+        assertEquals(Crops.LYCHEE, GastroCropGrowthStages.blockFor(lychee, CropGrowthTracker.MATURE));
+    }
+
+    @Test
     void fruitingStagesSwapToFruitBlockWhenHalfMature() {
         var squash = GastroCropCatalog.spec(Crops.SQUASH_SEEDS).orElseThrow();
         assertEquals(Crops.SQUASH_SEEDS, GastroCropGrowthStages.blockFor(squash, 10));

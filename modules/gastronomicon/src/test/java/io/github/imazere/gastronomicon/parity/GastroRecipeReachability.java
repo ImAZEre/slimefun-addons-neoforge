@@ -86,8 +86,23 @@ public final class GastroRecipeReachability {
 
     public static ReachabilityResult analyze(
             SlimefunApi api, Set<SlimefunItemId> gastroRegistered, Set<SlimefunItemId> worldSources) {
+        return analyze(api, gastroRegistered, worldSources, true);
+    }
+
+    public static ReachabilityResult analyzeHonest(
+            SlimefunApi api, Set<SlimefunItemId> gastroRegistered, Set<SlimefunItemId> worldSources) {
+        return analyze(api, gastroRegistered, worldSources, false);
+    }
+
+    public static ReachabilityResult analyze(
+            SlimefunApi api,
+            Set<SlimefunItemId> gastroRegistered,
+            Set<SlimefunItemId> worldSources,
+            boolean seedPassiveMachineLoot) {
         Set<SlimefunItemId> reachable = new HashSet<>(worldSources);
-        reachable.addAll(GastroObtainability.workstationSlimefunLoot());
+        if (seedPassiveMachineLoot) {
+            reachable.addAll(GastroObtainability.workstationSlimefunLoot());
+        }
         reachable.addAll(GastroObtainability.expandPlantHarvest(reachable));
         boolean changed = true;
         while (changed) {

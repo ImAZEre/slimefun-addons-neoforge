@@ -1,5 +1,7 @@
 package io.github.imazere.gastronomicon.food;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -11,8 +13,13 @@ public final class GastroProficiency {
     public static final int TRAIN_THRESHOLD = 10;
 
     private static final Map<String, Integer> SCORES = new ConcurrentHashMap<>();
+    private static Runnable persistHook = () -> {};
 
     private GastroProficiency() {}
+
+    public static void setPersistHook(Runnable hook) {
+        persistHook = hook != null ? hook : () -> {};
+    }
 
     public static void recordEat(UUID playerId, SlimefunItemId food) {
         bump(playerId, food);
@@ -22,8 +29,16 @@ public final class GastroProficiency {
         bump(playerId, food);
     }
 
+    public static void loadScore(UUID playerId, SlimefunItemId food, int score) {
+        if (score <= 0) {
+            return;
+        }
+        SCORES.put(key(playerId, food), score);
+    }
+
     private static void bump(UUID playerId, SlimefunItemId food) {
         SCORES.merge(key(playerId, food), 1, Integer::sum);
+        persistHook.run();
     }
 
     public static int score(UUID playerId, SlimefunItemId food) {
@@ -38,6 +53,23 @@ public final class GastroProficiency {
         return score(playerId, food) >= TRAIN_THRESHOLD * 2;
     }
 
+    public static List<ScoreSnapshot> snapshotScores() {
+        List<ScoreSnapshot> snaps = new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : SCORES.entrySet()) {
+            String[] parts = entry.getKey().split("\\|", 2);
+            if (parts.length != 2) {
+                continue;
+            }
+            try {
+                snaps.add(
+                        new ScoreSnapshot(UUID.fromString(parts[0]), SlimefunItemId.parse(parts[1]), entry.getValue()));
+            } catch (RuntimeException ignored) {
+                // skip
+            }
+        }
+        return List.copyOf(snaps);
+    }
+
     private static String key(UUID playerId, SlimefunItemId food) {
         return playerId + "|" + food.namespace() + ":" + food.path();
     }
@@ -45,5 +77,8 @@ public final class GastroProficiency {
     /** Clears in-memory scores (unit tests only). */
     public static void resetForTests() {
         SCORES.clear();
+        persistHook = () -> {};
     }
+
+    public record ScoreSnapshot(UUID playerId, SlimefunItemId food, int score) {}
 }
