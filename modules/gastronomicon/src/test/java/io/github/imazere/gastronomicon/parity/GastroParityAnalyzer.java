@@ -44,6 +44,38 @@ public final class GastroParityAnalyzer {
         return analyzeStrict(api, upstreamFillablePortIds(api));
     }
 
+    /**
+     * Independent mechanics overlay: strict analyzer FULL only when {@link GastroParityGameplay} reports
+     * upstream workstation behavior is wired (tools, containers, fermenter water, multi-stove heat, etc.).
+     */
+    public static ParitySnapshot analyzeStrictMechanicsFillable(SlimefunApi api) {
+        ParitySnapshot strict = analyzeStrictFillable(api);
+        Set<SlimefunItemId> fillable = upstreamFillablePortIds(api);
+        int full = 0;
+        int partial = 0;
+        List<SlimefunItemId> partialIds = new ArrayList<>();
+        List<SlimefunItemId> missingIds = new ArrayList<>(strict.missingIds());
+        int missing = strict.missing();
+
+        for (SlimefunItemId id : fillable) {
+            if (strict.missingIds().contains(id)) {
+                continue;
+            }
+            if (strict.partialIds().contains(id)) {
+                partial++;
+                partialIds.add(id);
+                continue;
+            }
+            if (GastroParityGameplay.satisfiesMechanics(id, api)) {
+                full++;
+            } else {
+                partial++;
+                partialIds.add(id);
+            }
+        }
+        return new ParitySnapshot(full, partial, missing, partialIds, missingIds);
+    }
+
     private static ParitySnapshot analyzeInternal(
             SlimefunApi api, Set<SlimefunItemId> gastroRegistered, boolean harnessLens) {
         Set<SlimefunItemId> worldDrops = GastroWildHarvestCatalog.allWorldDropIds();
@@ -130,14 +162,21 @@ public final class GastroParityAnalyzer {
     private static GastroRecipeReachability.ReachabilityResult strictReachability(
             SlimefunApi api, Set<SlimefunItemId> gastroRegistered) {
         Set<SlimefunItemId> seeds = new HashSet<>(GastroSurvivalSources.forHonestReachability());
-        GastroRecipeReachability.ReachabilityResult first =
-                GastroRecipeReachability.analyzeHonest(api, gastroRegistered, seeds);
-        Set<SlimefunItemId> augmented = new HashSet<>(seeds);
-        augmented.addAll(GastroStrictObtainability.crossAddonIngredientsForReachableRecipes(api, first.reachableIds()));
-        if (augmented.equals(seeds)) {
-            return first;
+        GastroRecipeReachability.ReachabilityResult last = null;
+        for (int pass = 0; pass < 24; pass++) {
+            last = GastroRecipeReachability.analyzeHonest(api, gastroRegistered, seeds);
+            Set<SlimefunItemId> grown = new HashSet<>(seeds);
+            grown.addAll(last.reachableIds());
+            grown.addAll(GastroStrictObtainability.expandStrictSurvival(api, last.reachableIds()));
+            grown.addAll(
+                    GastroStrictObtainability.crossAddonIngredientsForReachableRecipes(api, last.reachableIds()));
+            grown.addAll(GastroStrictStationBootstrap.ingredientsForReachableWorkstations(last.reachableIds()));
+            if (grown.equals(seeds)) {
+                break;
+            }
+            seeds = grown;
         }
-        return GastroRecipeReachability.analyzeHonest(api, gastroRegistered, augmented);
+        return last;
     }
 
     private static Set<SlimefunItemId> strictMaterials(

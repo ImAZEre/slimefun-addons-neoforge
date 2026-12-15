@@ -40,6 +40,10 @@ public final class GastroUpstreamStationCatalog {
         return BY_RESULT.size();
     }
 
+    public static List<StationExpectation> allExpectations() {
+        return List.copyOf(BY_RESULT.values());
+    }
+
     private static Map<String, StationExpectation> load() {
         try (InputStream in =
                 GastroUpstreamStationCatalog.class.getResourceAsStream("/gastro-upstream-station-recipes.json")) {

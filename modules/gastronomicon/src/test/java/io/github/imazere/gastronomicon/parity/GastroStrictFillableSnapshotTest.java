@@ -21,9 +21,12 @@ class GastroStrictFillableSnapshotTest {
         GastroParityAnalyzer.ParitySnapshot strict = GastroParityAnalyzer.analyzeStrictFillable(api);
         GastroParityAnalyzer.ParitySnapshot harness =
                 GastroParityAnalyzer.analyze(api, GastroParityAnalyzer.upstreamFillablePortIds(api));
+        GastroParityAnalyzer.ParitySnapshot mechanics = GastroParityAnalyzer.analyzeStrictMechanicsFillable(api);
         System.out.println("STRICT_FILLABLE " + strict.summary());
+        System.out.println("STRICT_MECHANICS_FILLABLE " + mechanics.summary());
         System.out.println("HARNESS_FILLABLE " + harness.summary());
         assertTrue(strict.fillableGaps() > 0, () -> "NOT CLEAN: " + strict.summary());
+        assertTrue(mechanics.fillableGaps() > 0, () -> "NOT CLEAN mechanics: " + mechanics.summary());
     }
 
     private static SlimefunApi api() {
