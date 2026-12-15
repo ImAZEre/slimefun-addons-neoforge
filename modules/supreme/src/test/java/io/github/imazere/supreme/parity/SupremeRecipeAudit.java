@@ -49,7 +49,6 @@ public final class SupremeRecipeAudit {
         }
 
         Set<SlimefunItemId> have = new LinkedHashSet<>(SupremeSurvivalSources.bootstrap(api));
-        have.addAll(SupremeSurvivalSources.simpleMobTechFromCollection());
 
         boolean changed = true;
         while (changed) {

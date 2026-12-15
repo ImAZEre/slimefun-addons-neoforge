@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
@@ -47,8 +48,12 @@ public final class SupremeQuarryOutputs {
                             new Drop("minecraft:emerald", 5),
                             new Drop("minecraft:coal", 40),
                             new Drop("minecraft:quartz", 40))),
-            Map.entry(Machines.THORNIUM_QUARRY, List.of(new Drop("minecraft:netherite_scrap", 100))),
-            Map.entry(Machines.SUPREME_NUGGETS_QUARRY, List.of(new Drop("minecraft:gold_nugget", 100))));
+            Map.entry(
+                    Machines.THORNIUM_QUARRY,
+                    List.of(new Drop("supreme:thornium_bit", 100))),
+            Map.entry(
+                    Machines.SUPREME_NUGGETS_QUARRY,
+                    List.of(new Drop("supreme:supreme_nugget", 100))));
 
     private SupremeQuarryOutputs() {}
 

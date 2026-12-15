@@ -6,20 +6,16 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 
 /** Mob collector tool + mob tech collector machine wiring for simple mobtech production. */
 public final class SupremeMobCollectionRuntime {
-    private static volatile boolean demonstrated;
+    private static volatile boolean collectorMachineActive;
 
     private SupremeMobCollectionRuntime() {}
 
-    public static void markDemonstrated() {
-        demonstrated = true;
-    }
-
-    public static boolean demonstrated() {
-        return demonstrated;
+    public static void noteCollectorMachineTick() {
+        collectorMachineActive = true;
     }
 
     public static boolean collectionWired(SlimefunApi api) {
-        return demonstrated
+        return collectorMachineActive
                 && api.items().contains(Materials.MOB_COLLECTOR_TOOL_I)
                 && api.items().contains(Machines.MOB_TECH_COLLECTOR_MACHINE);
     }

@@ -36,18 +36,7 @@ public final class BasicTools {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(ADAMANTIUM_AXE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.ALLOY_ADAMANTIUM, Materials.ALLOY_ADAMANTIUM, Materials.ADAMANTIUM_PLATE)));
-        recipes.register(new SlimefunRecipe(ADAMANTIUM_SHOVEL, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.ALLOY_ADAMANTIUM, Materials.ADAMANTIUM_PLATE)));
-        recipes.register(new SlimefunRecipe(AURUM_AXE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.ALLOY_AURUM, Materials.ALLOY_AURUM, Materials.AURUM_PLATE)));
-        recipes.register(new SlimefunRecipe(AURUM_SHOVEL, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.ALLOY_AURUM, Materials.AURUM_PLATE)));
-        recipes.register(new SlimefunRecipe(TITANIUM_AXE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.ALLOY_TITANIUM, Materials.ALLOY_TITANIUM, Materials.TITANIUM_PLATE)));
-        recipes.register(new SlimefunRecipe(TITANIUM_SHOVEL, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.ALLOY_TITANIUM, Materials.TITANIUM_PLATE)));
+        // {@link SupremeUpstreamRecipes}
     }
 
     private static void registerItem(MinecraftItemBridge bridge, ItemRegistry items, SlimefunItemId id, String name) {

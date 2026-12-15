@@ -50,7 +50,15 @@ public final class SupremeStrictGameplay {
                 || UpstreamSupremeFabricators.ELECTRIC_CORE_III.equals(id)) {
             return behaviors.fabricatorCoreRegistered() && api.machineDefinitions().isRegistered(id);
         }
+        if (id.path().startsWith("core_") && isResourceCore(id)) {
+            return behaviors.coreForge() != null && behaviors.coreForge().coresRefined() > 0;
+        }
         return false;
+    }
+
+    private static boolean isResourceCore(SlimefunItemId id) {
+        String path = id.path();
+        return path.startsWith("core_") && !path.startsWith("core_of_");
     }
 
     private static boolean isElementalGenerator(SlimefunItemId id) {

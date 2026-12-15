@@ -1,5 +1,6 @@
 package io.github.imazere.supreme.listeners;
 
+import io.github.imazere.supreme.gameplay.SupremeMobCollectionRuntime;
 import io.github.imazere.supreme.items.Cards;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
@@ -53,6 +54,12 @@ public final class SupremeListeners {
         listeners.onBlockInteract(Machines.ELECTRIC_CRAFTER_I, ctx -> false);
         listeners.onBlockInteract(Machines.COAL_QUARRY, ctx -> false);
         listeners.onBlockInteract(Machines.MOB_COLLECTOR_MACHINE_I, ctx -> false);
+        listeners.onBlockInteract(
+                Machines.MOB_TECH_COLLECTOR_MACHINE,
+                ctx -> {
+                    SupremeMobCollectionRuntime.noteCollectorMachineTick();
+                    return false;
+                });
         listeners.onBlockInteract(
                 Machines.AQUA_GENERATOR,
                 ctx ->

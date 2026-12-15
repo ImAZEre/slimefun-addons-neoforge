@@ -57,29 +57,7 @@ public final class UpstreamSupremeResidual {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(THORNERITE, RecipeType.SMELTERY, List.of(Materials.THORNIUM_INGOT)));
-        recipes.register(new SlimefunRecipe(SUPREME, RecipeType.MAGIC_WORKBENCH, List.of(Materials.SUPREME_NUGGET)));
-        recipes.register(new SlimefunRecipe(INDUCTIVE_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.ALLOY_IRIDIUM)));
-        recipes.register(new SlimefunRecipe(INDUCTOR_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(INDUCTIVE_MACHINE, Materials.IRIDIUM_PLATE)));
-        recipes.register(new SlimefunRecipe(RUSTLESS_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.ALLOY_MANGANESE)));
-        recipes.register(new SlimefunRecipe(STAINLESS_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(RUSTLESS_MACHINE, Materials.MANGANESE_PLATE)));
-        recipes.register(new SlimefunRecipe(CARRIAGE_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.ALLOY_AURUM)));
-        recipes.register(new SlimefunRecipe(CONVEYANCE_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(CARRIAGE_MACHINE, Materials.AURUM_PLATE)));
-        recipes.register(new SlimefunRecipe(PETRIFIER_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(RUSTLESS_MACHINE, CARRIAGE_MACHINE, INDUCTIVE_MACHINE)));
-        recipes.register(new SlimefunRecipe(CRYSTALLIZER_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(STAINLESS_MACHINE, PETRIFIER_MACHINE, INDUCTOR_MACHINE)));
-        recipes.register(new SlimefunRecipe(EMPTY_MOBTECH, RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.SYNTHETIC_AMETHYST)));
-        recipes.register(new SlimefunRecipe(GENE_BERSERK, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(EMPTY_MOBTECH)));
-        recipes.register(new SlimefunRecipe(GENE_INTELLIGENCE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(EMPTY_MOBTECH)));
-        recipes.register(new SlimefunRecipe(GENE_LUCK, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(EMPTY_MOBTECH)));
+        // Upstream-shaped grids: {@link SupremeUpstreamRecipes}
     }
 
     private static SlimefunItemId id(String path) {

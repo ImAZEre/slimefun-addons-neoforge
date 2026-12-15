@@ -65,54 +65,6 @@ public final class UpstreamSupremeFabricators {
         recipes.register(new SlimefunRecipe(MAIN_ITEM, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(ELECTRIC_ITEM, RecipeType.NULL, Collections.emptyList()));
 
-        recipes.register(new SlimefunRecipe(
-                ELECTRIC_CORE_I,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        UpstreamSupremeResidual.RUSTLESS_MACHINE,
-                        UpstreamSupremeResidual.INDUCTIVE_MACHINE,
-                        UpstreamSupremeResidual.RUSTLESS_MACHINE)));
-        recipes.register(new SlimefunRecipe(
-                ELECTRIC_CORE_II,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(ELECTRIC_CORE_I, UpstreamSupremeResidual.INDUCTOR_MACHINE)));
-        recipes.register(new SlimefunRecipe(
-                ELECTRIC_CORE_III,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(ELECTRIC_CORE_II, UpstreamSupremeResidual.THORNERITE, UpstreamSupremeResidual.SUPREME)));
-
-        recipes.register(new SlimefunRecipe(
-                ELECTRIC_GEAR_I,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(UpstreamSupremeResidual.PETRIFIER_MACHINE, Materials.SYNTHETIC_RUBY)));
-        recipes.register(new SlimefunRecipe(
-                ELECTRIC_GEAR_II,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(ELECTRIC_GEAR_I, UpstreamSupremeResidual.INDUCTOR_MACHINE)));
-        recipes.register(new SlimefunRecipe(
-                ELECTRIC_GEAR_III,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(ELECTRIC_GEAR_II, UpstreamSupremeResidual.THORNERITE, UpstreamSupremeResidual.SUPREME)));
-
-        recipes.register(new SlimefunRecipe(
-                ELECTRIC_MAGICAL_I,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(UpstreamSupremeResidual.PETRIFIER_MACHINE, Materials.SYNTHETIC_RUBY)));
-        recipes.register(new SlimefunRecipe(
-                ELECTRIC_MAGICAL_II,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(ELECTRIC_MAGICAL_I, UpstreamSupremeResidual.INDUCTOR_MACHINE)));
-        recipes.register(new SlimefunRecipe(
-                ELECTRIC_MAGICAL_III,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(ELECTRIC_MAGICAL_II, UpstreamSupremeResidual.THORNERITE, UpstreamSupremeResidual.SUPREME)));
-
-        recipes.register(new SlimefunRecipe(
-                MULTIBLOCK_CORE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.CORE_OF_LIFE)));
-        recipes.register(new SlimefunRecipe(
-                MULTIBLOCK_GEAR, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.ALLOY_PLATE)));
-        recipes.register(new SlimefunRecipe(
-                MULTIBLOCK_MAGICAL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.SYNTHETIC_AMETHYST)));
     }
 
     private static SlimefunItemId id(String path) {
