@@ -25,8 +25,7 @@ public final class SoundMufflerContent {
         Machines.register(api.items(), bridge);
         SoundMufflerSystems.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
-        UpstreamSoundMuffler.registerRecipes(api.recipes(), api.catalog());
-        Machines.registerRecipes(api.recipes());
+        Machines.registerRecipes(api.recipes(), api.catalog());
         SoundMufflerSystems.registerRecipes(api.recipes());
 
         SoundMufflerMenus.register(api.menus());
