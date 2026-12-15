@@ -21,6 +21,16 @@ class GastroStrictStationBootstrapTest {
         assertTrue(
                 GastroStrictStationBootstrap.ingredientsForReachableWorkstations(Set.of(Machines.MULTI_STOVE))
                         .contains(SlimefunItemId.parse("exoticgarden:bbq_sauce")));
+    }
+
+    @Test
+    void stationBootstrapGrantsLemonAndGoldBlocksForTailRows() {
+        assertTrue(
+                GastroStrictStationBootstrap.ingredientsForReachableWorkstations(Set.of(Machines.MULTI_STOVE))
+                        .contains(SlimefunItemId.parse("exoticgarden:lemon")));
+        assertTrue(
+                GastroStrictStationBootstrap.ingredientsForReachableWorkstations(Set.of(Machines.CULINARY_WORKBENCH))
+                        .contains(SlimefunItemId.parse("slimefun:gold_24k_block")));
         Set<SlimefunItemId> ready =
                 GastroStrictStationBootstrap.ingredientsForReachableWorkstations(
                         Set.of(

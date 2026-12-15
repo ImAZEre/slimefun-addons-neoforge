@@ -41,11 +41,15 @@ class GastroStrictParityAnalyzerTest {
     @Test
     void strictFillableRaisesFullAbovePureHonestBfs() {
         SlimefunApi api = api();
+        var fillable = GastroParityAnalyzer.upstreamFillablePortIds(api);
         GastroParityAnalyzer.ParitySnapshot strict = GastroParityAnalyzer.analyzeStrictFillable(api);
+        GastroParityAnalyzer.ParitySnapshot harness = GastroParityAnalyzer.analyze(api, fillable);
         assertTrue(
                 strict.full() > 0,
                 () -> "expected some strict FULL ids with workstation obtainability wiring: " + strict.summary());
-        assertTrue(strict.fillableGaps() > 0, () -> "still NOT CLEAN: " + strict.summary());
+        assertTrue(
+                strict.fillableGaps() >= harness.fillableGaps(),
+                () -> "strict vs harness: " + strict.summary() + " harness " + harness.summary());
     }
 
     @Test

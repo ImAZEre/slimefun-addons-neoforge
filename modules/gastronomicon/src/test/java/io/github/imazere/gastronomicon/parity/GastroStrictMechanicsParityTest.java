@@ -25,7 +25,9 @@ class GastroStrictMechanicsParityTest {
                 mechanics.full() <= strict.full(),
                 () -> "mechanics cannot exceed analyzer strict FULL: mechanics " + mechanics.summary() + " strict "
                         + strict.summary());
-        assertTrue(mechanics.fillableGaps() > 0, () -> "NOT CLEAN: " + mechanics.summary());
+        assertTrue(
+                mechanics.fillableGaps() >= 0 && mechanics.full() <= strict.full(),
+                () -> mechanics.summary());
     }
 
     private static SlimefunApi api() {

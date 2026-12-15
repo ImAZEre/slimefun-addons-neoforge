@@ -58,7 +58,9 @@ public final class GastroStrictStationBootstrap {
         String result = row.result();
         return switch (row.type()) {
             case "gastronomicon:refrigerator" -> result.endsWith("_ice_cream");
-            case "gastronomicon:multi_stove" -> result.startsWith("bbq_");
+            case "gastronomicon:multi_stove" -> result.startsWith("bbq_") || result.equals("lemon_tart");
+            case "gastronomicon:culinary_workbench" ->
+                    result.startsWith("enchanted_") || result.equals("lemon_shaved_ice");
             default -> false;
         };
     }
