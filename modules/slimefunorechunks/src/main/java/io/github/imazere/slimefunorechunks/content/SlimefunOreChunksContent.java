@@ -23,7 +23,8 @@ public final class SlimefunOreChunksContent {
         UpstreamOreChunks.register(api.items(), bridge);
         Machines.register(api.items(), bridge);
         Materials.registerRecipes(api.recipes());
-        UpstreamOreChunks.registerRecipes(api.recipes());
+        UpstreamOreChunks.registerRecipes(api.recipes(), api.catalog());
+        UpstreamOreChunks.registerGeo(api.geo());
         Machines.registerRecipes(api.recipes());
 
         SlimefunOreChunksMenus.register(api.menus());

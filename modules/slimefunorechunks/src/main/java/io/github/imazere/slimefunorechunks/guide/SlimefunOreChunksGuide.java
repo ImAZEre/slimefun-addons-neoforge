@@ -25,7 +25,7 @@ public final class SlimefunOreChunksGuide {
                         ItemGroup.builder(GROUP_ROOT)
                                 .displayName("SlimefunOreChunks")
                                 .tier(0)
-                                .item(Materials.IRON_ORE_CHUNK)
+                                .item(UpstreamOreChunks.IRON_ORE_CHUNK)
                                 .build());
         guide.itemGroups()
                 .register(
@@ -44,7 +44,11 @@ public final class SlimefunOreChunksGuide {
                         Research.builder(RESEARCH_BASICS)
                                 .displayName("SlimefunOreChunks Basics")
                                 .cost(10)
-                                .unlock(Machines.CHUNK_GRINDER, Machines.ORE_WASHER, UpstreamOreChunks.ZINC_ORE_CHUNK, UpstreamOreChunks.MAGNESIUM_ORE_CHUNK)
+                                .unlock(
+                                        Machines.CHUNK_GRINDER,
+                                        Machines.ORE_WASHER,
+                                        UpstreamOreChunks.IRON_ORE_CHUNK,
+                                        UpstreamOreChunks.ZINC_ORE_CHUNK)
                                 .build());
 
         guide.itemGroups()
@@ -53,7 +57,7 @@ public final class SlimefunOreChunksGuide {
                                 .displayName("Upstream Catalog")
                                 .parent(GROUP_ROOT)
                                 .tier(2)
-                                .items(UpstreamOreChunks.ZINC_ORE_CHUNK, UpstreamOreChunks.MAGNESIUM_ORE_CHUNK)
+                                .items(UpstreamOreChunks.ALL.toArray(SlimefunItemId[]::new))
                                 .build());
 
         guide.researches()
