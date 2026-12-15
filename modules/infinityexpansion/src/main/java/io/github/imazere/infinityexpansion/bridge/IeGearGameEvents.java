@@ -171,6 +171,9 @@ public final class IeGearGameEvents {
         }
         ItemStack to = event.getTo();
         Optional<SlimefunItemId> id = slimefunId(to);
+        if (id.isEmpty()) {
+            return;
+        }
         EquipmentSlot armorSlot = IeInfinityArmorLadder.equipmentSlot(id.get());
         if (armorSlot == null || armorSlot != event.getSlot()) {
             return;

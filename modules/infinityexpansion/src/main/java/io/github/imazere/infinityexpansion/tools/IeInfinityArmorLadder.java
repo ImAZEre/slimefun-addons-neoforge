@@ -143,6 +143,9 @@ public final class IeInfinityArmorLadder {
     }
 
     public static EquipmentSlot equipmentSlot(SlimefunItemId armorId) {
+        if (armorId == null) {
+            return null;
+        }
         if (armorId.equals(Gear.INFINITY_BOOTS)) {
             return EquipmentSlot.FEET;
         }
