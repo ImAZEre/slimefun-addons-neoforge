@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import io.github.imazere.slimefunwarfare.items.Guns;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
-/** Per-player gun cooldown + ammo/energy consumption bookkeeping. */
+/** Per-player gun cooldown bookkeeping (upstream {@code Gun.java} cadence). */
 public final class WarfareGunState {
     public static final long COOLDOWN_MS = 500L;
 
@@ -15,14 +15,24 @@ public final class WarfareGunState {
 
     private WarfareGunState() {}
 
-    public static boolean tryFire(UUID player, SlimefunItemId gun) {
+    public static boolean canFire(UUID player, SlimefunItemId gun) {
         long now = System.currentTimeMillis();
         long cooldown = cooldownFor(gun);
         Long last = LAST_FIRE.get(player);
-        if (last != null && now - last < cooldown) {
+        return last == null || now - last >= cooldown;
+    }
+
+    public static void recordFire(UUID player) {
+        LAST_FIRE.put(player, System.currentTimeMillis());
+    }
+
+  /** @deprecated use {@link #canFire} + {@link #recordFire} */
+    @Deprecated
+    public static boolean tryFire(UUID player, SlimefunItemId gun) {
+        if (!canFire(player, gun)) {
             return false;
         }
-        LAST_FIRE.put(player, now);
+        recordFire(player);
         return true;
     }
 

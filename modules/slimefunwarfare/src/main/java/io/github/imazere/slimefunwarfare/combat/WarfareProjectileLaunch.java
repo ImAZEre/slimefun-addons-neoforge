@@ -10,10 +10,10 @@ import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.combat.ProjectileDefinition;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefunwarfare.items.Guns;
 
 /**
- * Item-use projectile launch path (tests record launches; NeoForge bridge calls
- * {@link WarfareProjectileBridge} when a world is available).
+ * Item-use projectile launch ledger (tests) + shared spawn recording for bridge paths.
  */
 public final class WarfareProjectileLaunch {
     public record Launch(UUID playerId, SlimefunItemId projectileId) {}
@@ -21,6 +21,7 @@ public final class WarfareProjectileLaunch {
     private static final List<Launch> LAUNCHES = Collections.synchronizedList(new ArrayList<>());
     private static volatile boolean grenadeLaunchHookRegistered;
     private static volatile boolean energyRifleLaunchHookRegistered;
+    private static volatile boolean bridgeSpawnRecorded;
 
     public static void markGrenadeLaunchListenersRegistered() {
         grenadeLaunchHookRegistered = true;
@@ -32,6 +33,20 @@ public final class WarfareProjectileLaunch {
 
     private WarfareProjectileLaunch() {}
 
+    public static boolean recordSpawn(UUID playerId, SlimefunItemId projectileId, boolean grenade) {
+        Objects.requireNonNull(playerId, "playerId");
+        Objects.requireNonNull(projectileId, "projectileId");
+        LAUNCHES.add(new Launch(playerId, projectileId));
+        bridgeSpawnRecorded = true;
+        if (grenade) {
+            grenadeLaunchHookRegistered = true;
+        }
+        if (projectileId.equals(Guns.GUN_ENERGY_RIFLE)) {
+            energyRifleLaunchHookRegistered = true;
+        }
+        return true;
+    }
+
     public static boolean launchFromItemUse(SlimefunApi api, ItemUseContext context) {
         Objects.requireNonNull(api, "api");
         Objects.requireNonNull(context, "context");
@@ -39,7 +54,7 @@ public final class WarfareProjectileLaunch {
         if (api.combat().getProjectile(itemId).isEmpty()) {
             return false;
         }
-        return recordLaunch(context.playerId(), itemId, false);
+        return recordSpawn(context.playerId(), itemId, true);
     }
 
     public static boolean launchGrenade(SlimefunApi api, ItemUseContext context) {
@@ -50,35 +65,28 @@ public final class WarfareProjectileLaunch {
         if (def == null) {
             return false;
         }
-        return recordLaunch(context.playerId(), itemId, true);
+        return recordSpawn(context.playerId(), itemId, true);
     }
 
     public static boolean launchEnergyRifle(SlimefunApi api, ItemUseContext context) {
         Objects.requireNonNull(api, "api");
         Objects.requireNonNull(context, "context");
-        if (api.combat().getProjectile(io.github.imazere.slimefunwarfare.items.Guns.GUN_ENERGY_RIFLE).isEmpty()) {
+        if (api.combat().getProjectile(Guns.GUN_ENERGY_RIFLE).isEmpty()) {
             return false;
         }
-        return recordLaunch(
-                context.playerId(),
-                io.github.imazere.slimefunwarfare.items.Guns.GUN_ENERGY_RIFLE,
-                false);
-    }
-
-    private static boolean recordLaunch(UUID playerId, SlimefunItemId projectileId, boolean grenade) {
-        LAUNCHES.add(new Launch(playerId, projectileId));
-        return true;
+        return recordSpawn(context.playerId(), Guns.GUN_ENERGY_RIFLE, false);
     }
 
     public static boolean grenadeLaunchWired(SlimefunApi api, SlimefunItemId grenadeId) {
         return grenadeLaunchHookRegistered
-                && api.combat().getProjectile(grenadeId).isPresent();
+                && api.combat().getProjectile(grenadeId).isPresent()
+                && WarfareThrowableFire.throwableBridgeRegistered();
     }
 
     public static boolean energyRifleLaunchWired(SlimefunApi api) {
         return energyRifleLaunchHookRegistered
-                && api.combat().getProjectile(io.github.imazere.slimefunwarfare.items.Guns.GUN_ENERGY_RIFLE)
-                        .isPresent();
+                && api.combat().getProjectile(Guns.GUN_ENERGY_RIFLE).isPresent()
+                && WarfareGunFire.unifiedFirePathRegistered();
     }
 
     public static int launchCount(SlimefunItemId projectileId) {

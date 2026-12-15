@@ -49,6 +49,7 @@ public final class PowerSuitRuntime {
                 });
         suitEnergyRegistered = true;
         PowerSuitEffects.markWornModuleEffectsPathRegistered();
+        PowerSuitGeneratorRuntime.markGenerationLoopWired();
     }
 
     public static boolean isSuitPiece(SlimefunItemId id) {
@@ -97,6 +98,10 @@ public final class PowerSuitRuntime {
     public static void clearWorn(UUID player) {
         WORN.remove(player);
         PowerSuitEffects.refreshWorn(player, null, null);
+    }
+
+    public static boolean isSuitPieceWorn(UUID player) {
+        return player != null && WORN.containsKey(player);
     }
 
     public static boolean moduleInstallWired(SlimefunApi api) {

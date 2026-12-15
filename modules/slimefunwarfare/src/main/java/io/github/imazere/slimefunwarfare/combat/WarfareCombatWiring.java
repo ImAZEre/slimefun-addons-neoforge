@@ -1,6 +1,7 @@
 package io.github.imazere.slimefunwarfare.combat;
 
 import java.util.Objects;
+import java.util.UUID;
 
 import io.github.imazere.slimefunwarfare.items.Ammo;
 import io.github.imazere.slimefunwarfare.items.ChemicalGrenades;
@@ -81,9 +82,24 @@ public final class WarfareCombatWiring {
             return false;
         });
 
-        combat.onToolDamage(Melee.ENERGY_BLADE, (ctx, amount) -> amount * 1.5f);
-        combat.onToolDamage(Melee.OSMIUM_SWORD, (ctx, amount) -> amount + 3.0f);
-        combat.onToolDamage(Melee.BATTLE_AXE, (ctx, amount) -> amount * 1.25f);
+        combat.onToolDamage(Melee.ENERGY_BLADE, (ctx, amount) -> {
+            UUID attacker = ctx.attackerId().orElse(null);
+            if (attacker == null
+                    || !io.github.imazere.slimefunwarfare.gameplay.WarfareMeleeRuntime.tryConsumeEnergyBladeHit(
+                            attacker)) {
+                return 0f;
+            }
+            return amount * 1.5f;
+        });
+        combat.onToolDamage(Melee.OSMIUM_SWORD, (ctx, amount) -> {
+            io.github.imazere.slimefunwarfare.gameplay.WarfareMeleeRuntime.markMeleeListenersWired();
+            return amount + 3.0f;
+        });
+        combat.onToolDamage(Melee.BATTLE_AXE, (ctx, amount) -> {
+            io.github.imazere.slimefunwarfare.gameplay.WarfareMeleeRuntime.markMeleeListenersWired();
+            return amount * 1.25f;
+        });
+        io.github.imazere.slimefunwarfare.gameplay.WarfareMeleeRuntime.markMeleeListenersWired();
     }
 
     private static void registerChemicalGrenade(CombatRegistry combat, SlimefunItemId id, float damage) {

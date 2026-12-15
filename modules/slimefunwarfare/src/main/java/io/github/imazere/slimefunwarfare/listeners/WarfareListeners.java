@@ -2,9 +2,12 @@ package io.github.imazere.slimefunwarfare.listeners;
 
 import java.util.UUID;
 
-import io.github.imazere.slimefunwarfare.combat.WarfareProjectileLaunch;
+import io.github.imazere.slimefunwarfare.combat.WarfareGunFire;
+import io.github.imazere.slimefunwarfare.combat.WarfareThrowableFire;
 import io.github.imazere.slimefunwarfare.gameplay.PowerSuitEnergy;
-import io.github.imazere.slimefunwarfare.gameplay.WarfareGunState;
+import io.github.imazere.slimefunwarfare.gameplay.WarfareMeleeRuntime;
+import io.github.imazere.slimefunwarfare.gameplay.WarfareNuclearBomb;
+import io.github.imazere.slimefunwarfare.gameplay.WarfarePlayerAmmo;
 import io.github.imazere.slimefunwarfare.items.ChemicalGrenades;
 import io.github.imazere.slimefunwarfare.items.Explosives;
 import io.github.imazere.slimefunwarfare.items.Guns;
@@ -26,29 +29,44 @@ public final class WarfareListeners {
     private WarfareListeners() {}
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide, SlimefunApi api) {
-        listeners.onItemUse(Guns.GUN_PISTOL, ctx -> gunUse(guide, api, ctx, Guns.GUN_PISTOL));
-        listeners.onItemUse(Guns.GUN_REVOLVER, ctx -> gunUse(guide, api, ctx, Guns.GUN_REVOLVER));
-        listeners.onItemUse(Guns.GUN_MACHINE_GUN, ctx -> gunUse(guide, api, ctx, Guns.GUN_MACHINE_GUN));
-        listeners.onItemUse(Guns.GUN_MINIGUN, ctx -> gunUse(guide, api, ctx, Guns.GUN_MINIGUN));
-        listeners.onItemUse(Guns.GUN_RIFLE, ctx -> gunUse(guide, api, ctx, Guns.GUN_RIFLE));
-        listeners.onItemUse(Guns.GUN_SHOTGUN, ctx -> gunUse(guide, api, ctx, Guns.GUN_SHOTGUN));
-        listeners.onItemUse(Guns.GUN_ASSAULT_RIFLE, ctx -> gunUse(guide, api, ctx, Guns.GUN_ASSAULT_RIFLE));
-        listeners.onItemUse(Guns.GUN_SNIPER, ctx -> gunUse(guide, api, ctx, Guns.GUN_SNIPER));
-        listeners.onItemUse(Guns.GUN_ENERGY_RIFLE, ctx -> energyRifleUse(guide, api, ctx));
-        PowerSuitEnergy.markEnergyRifleDrainPathRegistered();
-        WarfareProjectileLaunch.markEnergyRifleLaunchPathRegistered();
+        WarfarePlayerAmmo.markConsumePathRegistered();
+        WarfareGunFire.markUnifiedFirePathRegistered();
+        WarfareThrowableFire.markThrowableBridgeRegistered();
+        WarfareNuclearBomb.markDetonationPathWired();
 
-        listeners.onItemUse(Melee.ENERGY_BLADE, ctx -> true);
-        listeners.onItemUse(Melee.BATTLE_AXE, ctx -> true);
-        listeners.onItemUse(Melee.OSMIUM_SWORD, ctx -> true);
-        listeners.onItemUse(Explosives.GRENADE, ctx -> WarfareProjectileLaunch.launchFromItemUse(api, ctx));
-        registerGrenade(listeners, api, ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE);
-        registerGrenade(listeners, api, ChemicalGrenades.AZIDOAZIDE_AZIDE_GRENADE);
-        registerGrenade(listeners, api, ChemicalGrenades.ARSENIC_GRENADE);
-        registerGrenade(listeners, api, ChemicalGrenades.PYRO_POWDER_GRENADE);
-        registerGrenade(listeners, api, ChemicalGrenades.THIOACETONE_GRENADE);
-        registerGrenade(listeners, api, ChemicalGrenades.OSMIUM_DUST_GRENADE);
-        listeners.onItemUse(Explosives.NUCLEAR_BOMB, ctx -> true);
+        for (SlimefunItemId gun : Guns.allFillable()) {
+            if (gun.equals(Guns.GUN_ENERGY_RIFLE)) {
+                listeners.onItemUse(gun, ctx -> WarfareGunFire.fireFromItemUse(guide, api, ctx, gun));
+            } else {
+                listeners.onItemUse(gun, ctx -> WarfareGunFire.fireFromItemUse(guide, api, ctx, gun));
+            }
+        }
+        PowerSuitEnergy.markEnergyRifleDrainPathRegistered();
+        io.github.imazere.slimefunwarfare.combat.WarfareProjectileLaunch.markEnergyRifleLaunchPathRegistered();
+
+        listeners.onItemUse(Melee.ENERGY_BLADE, ctx -> {
+            WarfareMeleeRuntime.markMeleeListenersWired();
+            return true;
+        });
+        listeners.onItemUse(Melee.BATTLE_AXE, ctx -> {
+            WarfareMeleeRuntime.markMeleeListenersWired();
+            return true;
+        });
+        listeners.onItemUse(Melee.OSMIUM_SWORD, ctx -> {
+            WarfareMeleeRuntime.markMeleeListenersWired();
+            return true;
+        });
+
+        listeners.onItemUse(Explosives.GRENADE, ctx -> WarfareThrowableFire.launchFromItemUse(guide, api, ctx));
+        registerGrenade(listeners, guide, api, ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE);
+        registerGrenade(listeners, guide, api, ChemicalGrenades.AZIDOAZIDE_AZIDE_GRENADE);
+        registerGrenade(listeners, guide, api, ChemicalGrenades.ARSENIC_GRENADE);
+        registerGrenade(listeners, guide, api, ChemicalGrenades.PYRO_POWDER_GRENADE);
+        registerGrenade(listeners, guide, api, ChemicalGrenades.THIOACETONE_GRENADE);
+        registerGrenade(listeners, guide, api, ChemicalGrenades.OSMIUM_DUST_GRENADE);
+        listeners.onItemUse(
+                Explosives.NUCLEAR_BOMB,
+                ctx -> WarfareThrowableFire.launchFromItemUse(guide, api, ctx));
 
         listeners.onItemUse(PowerSuits.POWER_SUIT_HELMET, ctx -> true);
         listeners.onItemUse(
@@ -68,36 +86,15 @@ public final class WarfareListeners {
     }
 
     private static void registerGrenade(
-            AddonListenerRegistry listeners, SlimefunApi api, SlimefunItemId grenadeId) {
-        listeners.onItemUse(grenadeId, ctx -> WarfareProjectileLaunch.launchGrenade(api, ctx));
-        WarfareProjectileLaunch.markGrenadeLaunchListenersRegistered();
+            AddonListenerRegistry listeners,
+            GuideIndex guide,
+            SlimefunApi api,
+            SlimefunItemId grenadeId) {
+        listeners.onItemUse(grenadeId, ctx -> WarfareThrowableFire.launchFromItemUse(guide, api, ctx));
+        io.github.imazere.slimefunwarfare.combat.WarfareProjectileLaunch.markGrenadeLaunchListenersRegistered();
     }
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {
         return guide.progress().of(playerId).canAccessItem(guide.researches(), itemId);
-    }
-
-    private static boolean gunUse(
-            GuideIndex guide, SlimefunApi api, ItemUseContext ctx, SlimefunItemId gun) {
-        if (!canUse(guide, ctx.playerId(), gun)) {
-            return false;
-        }
-        if (!WarfareGunState.tryFire(ctx.playerId(), gun)) {
-            return false;
-        }
-        return true;
-    }
-
-    private static boolean energyRifleUse(GuideIndex guide, SlimefunApi api, ItemUseContext ctx) {
-        if (!canUse(guide, ctx.playerId(), Guns.GUN_ENERGY_RIFLE)) {
-            return false;
-        }
-        if (!PowerSuitEnergy.tryConsumeEnergyRifleShot(ctx.playerId())) {
-            return false;
-        }
-        if (!WarfareGunState.tryFire(ctx.playerId(), Guns.GUN_ENERGY_RIFLE)) {
-            return false;
-        }
-        return WarfareProjectileLaunch.launchEnergyRifle(api, ctx);
     }
 }
