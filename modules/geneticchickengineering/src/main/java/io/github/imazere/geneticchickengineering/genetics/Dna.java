@@ -110,4 +110,14 @@ public final class Dna {
   public void learn() {
     learned = true;
   }
+
+  /** Upstream {@code DNA#getStateString()} — 7 digit chars for entity persistent data. */
+  public String getStateString() {
+    int[] state = getState();
+    char[] out = new char[7];
+    for (int i = 0; i < 7; i++) {
+      out[i] = (char) ('0' + state[i]);
+    }
+    return new String(out);
+  }
 }

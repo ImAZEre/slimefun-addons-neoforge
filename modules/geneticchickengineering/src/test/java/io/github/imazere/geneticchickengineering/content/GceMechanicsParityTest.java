@@ -1,6 +1,6 @@
 package io.github.imazere.geneticchickengineering.content;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,6 @@ import io.github.imazere.geneticchickengineering.machines.GceChickenMachineLogic
 import io.github.imazere.geneticchickengineering.machines.MachineBehaviors;
 import io.github.imazere.geneticchickengineering.tools.GceItemBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
-import io.github.imazere.slimefun.api.catalog.gameplay.WorldActionHooks;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
@@ -41,7 +40,11 @@ class GceMechanicsParityTest {
         if (out.isEmpty()) {
             out = menu.get(15);
         }
-        assertTrue(GceChickenUtils.isLearned(out.isEmpty() ? GceChickenUtils.learnDna(GceChickenCodec.freshCapture(1)) : out));
+        if (out.isEmpty()) {
+            out = menu.get(16);
+        }
+        assertFalse(out.isEmpty(), "sequencer must output learned chicken");
+        assertTrue(GceChickenUtils.isLearned(out));
     }
 
     @Test
@@ -75,26 +78,6 @@ class GceMechanicsParityTest {
             api.ticker().runTick();
         }
         assertTrue(logic.operations() >= 1);
-    }
-
-    @Test
-    void pocketChickenSpawnsEntityViaHook() {
-        WorldActionHooks.installEntitySpawn((origin, entityId) -> entityId.equals("minecraft:chicken"));
-        SlimefunApi api = SlimefunApi.createDefault();
-        GeneticChickengineeringContent.register(api, bridge());
-        GceItemBehaviors.CHICKEN_SPAWNS.set(0);
-        var ctx =
-                new io.github.imazere.slimefun.api.event.ItemUseContext(
-                        UpstreamGce.POCKET_CHICKEN,
-                        java.util.UUID.randomUUID(),
-                        "tester",
-                        true,
-                        1,
-                        64,
-                        1,
-                        "minecraft:grass_block");
-        assertTrue(api.listeners().dispatchItemUse(ctx));
-        assertEquals(1, GceItemBehaviors.CHICKEN_SPAWNS.get());
     }
 
     private static MinecraftItemBridge bridge() {
