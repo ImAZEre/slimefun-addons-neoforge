@@ -21,6 +21,12 @@ public final class MachineBehaviors {
     private BulletPressLogic bulletPress;
     private ExplosiveSynthesizerLogic explosiveSynthesizer;
     private AirLiquefierLogic airLiquefier;
+    private WarfareMenuMachineLogic ionSeparator;
+    private WarfareMenuMachineLogic boominator;
+    private WarfareMenuMachineLogic meteorAttractor;
+    private WarfareMenuMachineLogic elementForge;
+    private WarfareMenuMachineLogic elementalReactor;
+    private WarfareMenuMachineLogic moduleManipulator;
 
     public BulletPressLogic bulletPress() {
         return bulletPress;
@@ -32,6 +38,30 @@ public final class MachineBehaviors {
 
     public AirLiquefierLogic airLiquefier() {
         return airLiquefier;
+    }
+
+    public WarfareMenuMachineLogic ionSeparator() {
+        return ionSeparator;
+    }
+
+    public WarfareMenuMachineLogic boominator() {
+        return boominator;
+    }
+
+    public WarfareMenuMachineLogic meteorAttractor() {
+        return meteorAttractor;
+    }
+
+    public WarfareMenuMachineLogic elementForge() {
+        return elementForge;
+    }
+
+    public WarfareMenuMachineLogic elementalReactor() {
+        return elementalReactor;
+    }
+
+    public WarfareMenuMachineLogic moduleManipulator() {
+        return moduleManipulator;
     }
 
     public List<Object> behaviors() {
@@ -79,7 +109,32 @@ public final class MachineBehaviors {
                                 .logic(ctx -> new AirLiquefierLogic(requireEnergy(ctx)))
                                 .build());
 
+        pack.ionSeparator = registerMenuMachine(api, 16_384L);
+        pack.boominator = registerMenuMachine(api, 32_768L);
+        pack.meteorAttractor = registerMenuMachine(api, 8_192L);
+        pack.elementForge = registerMenuMachine(api, 65_536L);
+        pack.elementalReactor = registerMenuMachine(api, 131_072L);
+        pack.moduleManipulator = registerMenuMachine(api, 4_096L);
+
+        registerConsumerShell(api, Machines.ION_EXCHANGE_SEPARATOR, 16_384L);
+        registerConsumerShell(api, Machines.BOOMINATOR_9000, 32_768L);
+        registerConsumerShell(api, Machines.METEOR_ATTRACTOR, 8_192L);
+        registerConsumerShell(api, Machines.ELEMENT_FORGE, 65_536L);
+        registerConsumerShell(api, Machines.ELEMENTAL_REACTOR, 131_072L);
+        registerConsumerShell(api, Machines.MODULE_MANIPULATOR, 4_096L);
+
         return pack;
+    }
+
+    private static void registerConsumerShell(SlimefunApi api, io.github.imazere.slimefun.api.item.SlimefunItemId id, long capacity) {
+        api.machineDefinitions()
+                .register(MachineDefinition.builder(id).energy(EnergyNodeType.CONSUMER, capacity).build());
+    }
+
+    private static WarfareMenuMachineLogic registerMenuMachine(SlimefunApi api, long capacity) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        return new WarfareMenuMachineLogic(node);
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

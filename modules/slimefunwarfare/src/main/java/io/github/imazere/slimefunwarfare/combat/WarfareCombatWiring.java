@@ -3,9 +3,11 @@ package io.github.imazere.slimefunwarfare.combat;
 import java.util.Objects;
 
 import io.github.imazere.slimefunwarfare.items.Ammo;
+import io.github.imazere.slimefunwarfare.items.ChemicalGrenades;
 import io.github.imazere.slimefunwarfare.items.Explosives;
 import io.github.imazere.slimefunwarfare.items.Guns;
 import io.github.imazere.slimefunwarfare.items.Melee;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.combat.CombatRegistry;
 import io.github.imazere.slimefun.api.combat.DamageType;
@@ -40,6 +42,20 @@ public final class WarfareCombatWiring {
                         .speed(0.8f)
                         .damageType(DamageType.EXPLOSION)
                         .build());
+        registerChemicalGrenade(combat, ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE, 12.0f);
+        registerChemicalGrenade(combat, ChemicalGrenades.AZIDOAZIDE_AZIDE_GRENADE, 14.0f);
+        registerChemicalGrenade(combat, ChemicalGrenades.ARSENIC_GRENADE, 10.0f);
+        registerChemicalGrenade(combat, ChemicalGrenades.PYRO_POWDER_GRENADE, 9.0f);
+        registerChemicalGrenade(combat, ChemicalGrenades.THIOACETONE_GRENADE, 11.0f);
+        registerChemicalGrenade(combat, ChemicalGrenades.OSMIUM_DUST_GRENADE, 13.0f);
+
+        combat.registerProjectile(
+                ProjectileDefinition.builder(Guns.GUN_ENERGY_RIFLE)
+                        .sourceItem(Guns.GUN_ENERGY_RIFLE)
+                        .baseDamage(9.0f)
+                        .speed(2.5f)
+                        .damageType(DamageType.MAGIC)
+                        .build());
         combat.registerProjectile(
                 ProjectileDefinition.builder(Explosives.NUCLEAR_BOMB)
                         .sourceItem(Explosives.NUCLEAR_BOMB)
@@ -68,6 +84,16 @@ public final class WarfareCombatWiring {
         combat.onToolDamage(Melee.ENERGY_BLADE, (ctx, amount) -> amount * 1.5f);
         combat.onToolDamage(Melee.OSMIUM_SWORD, (ctx, amount) -> amount + 3.0f);
         combat.onToolDamage(Melee.BATTLE_AXE, (ctx, amount) -> amount * 1.25f);
+    }
+
+    private static void registerChemicalGrenade(CombatRegistry combat, SlimefunItemId id, float damage) {
+        combat.registerProjectile(
+                ProjectileDefinition.builder(id)
+                        .sourceItem(id)
+                        .baseDamage(damage)
+                        .speed(0.9f)
+                        .damageType(DamageType.EXPLOSION)
+                        .build());
     }
 
     private static void registerBullet(

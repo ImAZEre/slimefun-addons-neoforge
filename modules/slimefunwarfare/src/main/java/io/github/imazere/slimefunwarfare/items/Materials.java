@@ -1,8 +1,5 @@
 package io.github.imazere.slimefunwarfare.items;
 
-import java.util.Collections;
-import java.util.List;
-
 import io.github.imazere.slimefunwarfare.SlimefunWarfare;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
@@ -13,9 +10,7 @@ import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 /**
- * First-slice SlimefunWarfare materials.
- *
- * <p>Full craft trees need Slimefun core alloys — stubbed for now.
+ * First-slice PORT_ONLY aliases — excluded from fillable CLEAN; {@link RecipeType#NULL} avoids BFS seeding.
  */
 public final class Materials {
     public static final SlimefunItemId GUN_BARREL = id("gun_barrel");
@@ -44,17 +39,22 @@ public final class Materials {
         bridge.registerBoundItem(items, item(EXPLOSIVE_CHARGE, "Explosive Charge"));
     }
 
-    public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(LEAD_INGOT, RecipeType.SMELTERY, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(STEEL_PLATE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(LEAD_INGOT, LEAD_INGOT)));
-        recipes.register(new SlimefunRecipe(GUN_BARREL, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(STEEL_PLATE, STEEL_PLATE)));
-        recipes.register(new SlimefunRecipe(BULLET_CASING, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(LEAD_INGOT)));
-        recipes.register(new SlimefunRecipe(GUNPOWDER_CHARGE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(EXPLOSIVE_DUST, RecipeType.GRIND_STONE, List.of(GUNPOWDER_CHARGE)));
-        recipes.register(new SlimefunRecipe(REINFORCED_CLOTH, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SCOPE_LENS, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(STEEL_PLATE)));
-        recipes.register(new SlimefunRecipe(BASIC_ROUND, Machines.BULLET_PRESS_TYPE, List.of(BULLET_CASING, GUNPOWDER_CHARGE)));
-        recipes.register(new SlimefunRecipe(EXPLOSIVE_CHARGE, Machines.EXPLOSIVE_SYNTH_TYPE, List.of(EXPLOSIVE_DUST, GUNPOWDER_CHARGE)));
+    public static void registerPortOnlyRecipes(RecipeRegistry recipes) {
+        nullRecipe(recipes, LEAD_INGOT);
+        nullRecipe(recipes, STEEL_PLATE);
+        nullRecipe(recipes, GUN_BARREL);
+        nullRecipe(recipes, BULLET_CASING);
+        nullRecipe(recipes, GUNPOWDER_CHARGE);
+        nullRecipe(recipes, EXPLOSIVE_DUST);
+        nullRecipe(recipes, REINFORCED_CLOTH);
+        nullRecipe(recipes, SCOPE_LENS);
+        nullRecipe(recipes, BASIC_ROUND);
+        nullRecipe(recipes, EXPLOSIVE_CHARGE);
+        nullRecipe(recipes, Machines.ARMORY_BENCH);
+    }
+
+    private static void nullRecipe(RecipeRegistry recipes, SlimefunItemId id) {
+        recipes.register(new SlimefunRecipe(id, RecipeType.NULL, java.util.List.of()));
     }
 
     private static SlimefunItemId id(String path) {
