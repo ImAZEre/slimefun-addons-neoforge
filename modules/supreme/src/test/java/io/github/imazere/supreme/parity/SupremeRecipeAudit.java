@@ -8,6 +8,7 @@ import java.util.Set;
 
 import io.github.imazere.supreme.Supreme;
 import io.github.imazere.supreme.items.UpstreamSupreme;
+import io.github.imazere.supreme.world.SupremeObtainabilityExpansion;
 import io.github.imazere.supreme.world.SupremeSurvivalSources;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
@@ -95,6 +96,9 @@ public final class SupremeRecipeAudit {
                     have.add(recipe.result());
                     changed = true;
                 }
+            }
+            if (SupremeObtainabilityExpansion.expand(have)) {
+                changed = true;
             }
         }
 

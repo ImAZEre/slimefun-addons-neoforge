@@ -18,10 +18,7 @@ import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
-import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
 import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
-
-import io.github.imazere.supreme.gameplay.SupremeMobCollectionRuntime;
 
 /**
  * Wires Supreme machine logics into the core ticker + energy network, and registers
@@ -39,7 +36,6 @@ public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
     private final Map<String, SupremeQuarryLogic> quarries = new LinkedHashMap<>();
-    private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
     private final Map<String, EnergyNode> capacitors = new LinkedHashMap<>();
     private CoreForgeLogic coreForge;
     private SupremeSmelteryLogic supremeSmeltery;
@@ -54,10 +50,6 @@ public final class MachineBehaviors {
 
     public ElectricConsumerLogic consumer(String name) {
         return consumers.get(name);
-    }
-
-    public GeneratorLogic generator(String name) {
-        return generators.get(name);
     }
 
     public EnergyNode capacitor(String name) {
@@ -75,10 +67,6 @@ public final class MachineBehaviors {
                 && api.machineDefinitions().isRegistered(UpstreamSupremeFabricators.ELECTRIC_CORE_III);
     }
 
-    public Map<String, GeneratorLogic> generators() {
-        return Collections.unmodifiableMap(generators);
-    }
-
     public Map<String, SupremeQuarryLogic> quarries() {
         return Collections.unmodifiableMap(quarries);
     }
@@ -91,10 +79,6 @@ public final class MachineBehaviors {
 
     public int consumerCount() {
         return consumers.size();
-    }
-
-    public int generatorCount() {
-        return generators.size();
     }
 
     public int capacitorCount() {
@@ -238,6 +222,7 @@ public final class MachineBehaviors {
                 SupremeGenerationType.EVERY);
 
         pack.addMobTechCollector(api);
+        pack.addMobTechProcessors(api);
 
         pack.addCapacitor(api, Machines.TITANIUM_CAPACITOR, TITANIUM_CAPACITOR_CAPACITY);
         pack.addCapacitor(api, Machines.ADAMANTIUM_CAPACITOR, ADAMANTIUM_CAPACITOR_CAPACITY);
@@ -338,8 +323,7 @@ public final class MachineBehaviors {
         api.energy().addNode(node);
         BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), Machines.MOB_TECH_COLLECTOR_MACHINE);
         SupremeMobTechCollectorLogic logic =
-                new SupremeMobTechCollectorLogic(
-                        node, perTick, () -> Optional.of(menu), SupremeMobCollectionRuntime::pollPendingMobTech);
+                new SupremeMobTechCollectorLogic(node, perTick, () -> Optional.of(menu));
         api.ticker().register(logic);
         behaviors.add(logic);
         api.machineDefinitions()
@@ -354,11 +338,47 @@ public final class MachineBehaviors {
                                                                     ctx.location(),
                                                                     Machines.MOB_TECH_COLLECTOR_MACHINE);
                                             return new SupremeMobTechCollectorLogic(
-                                                    requireEnergy(ctx),
-                                                    perTick,
-                                                    () -> Optional.of(live),
-                                                    SupremeMobCollectionRuntime::pollPendingMobTech);
+                                                    requireEnergy(ctx), perTick, () -> Optional.of(live));
                                         })
+                                .build());
+    }
+
+    private void addMobTechProcessors(SlimefunApi api) {
+        long capacity = 12_000L;
+        long perTick = 60L;
+        addMobTechProcessor(api, Machines.TECH_ROBOTIC, capacity, perTick, SupremeMobTechProgression::nextRoboticTier);
+        addMobTechProcessor(api, Machines.TECH_ROBOTIC_II, capacity, perTick, SupremeMobTechProgression::nextRoboticTier);
+        addMobTechProcessor(api, Machines.TECH_ROBOTIC_III, capacity, perTick, SupremeMobTechProgression::nextRoboticTier);
+        addMobTechProcessor(api, Machines.TECH_MUTATION_I, capacity, perTick, SupremeMobTechProgression::nextMutationTier);
+        addMobTechProcessor(
+                api, Machines.TECH_MUTATION_II, capacity, perTick, SupremeMobTechProgression::nextMutationTier);
+        addMobTechProcessor(
+                api, Machines.TECH_MUTATION_III, capacity, perTick, SupremeMobTechProgression::nextMutationTier);
+    }
+
+    private void addMobTechProcessor(
+            SlimefunApi api,
+            SlimefunItemId id,
+            long capacity,
+            long perTick,
+            java.util.function.Function<SlimefunItemId, java.util.Optional<SlimefunItemId>> upgrade) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), id);
+        SupremeMobTechMachineLogic logic =
+                new SupremeMobTechMachineLogic(node, perTick, () -> Optional.of(menu), upgrade);
+        api.ticker().register(logic);
+        behaviors.add(logic);
+        final long ept = perTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> {
+                                    BlockMenu live = api.menus().create(ctx.location(), id);
+                                    return new SupremeMobTechMachineLogic(
+                                            requireEnergy(ctx), ept, () -> Optional.of(live), upgrade);
+                                })
                                 .build());
     }
 
@@ -399,17 +419,6 @@ public final class MachineBehaviors {
             SupremeGenerationType type) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
         api.energy().addNode(node);
-        StaticWorldEnvironmentView bench = environmentFor(type);
-        ElementalGeneratorLogic logic = new ElementalGeneratorLogic(node, perTick, type, bench, 0, 64, 0);
-        if (type == SupremeGenerationType.WATER) {
-            GeneratorLogic legacy = new GeneratorLogic(name, node, perTick);
-            generators.put(name, legacy);
-        } else {
-            GeneratorLogic legacy = new GeneratorLogic(name, node, perTick);
-            generators.put(name, legacy);
-        }
-        api.ticker().register(logic);
-        behaviors.add(logic);
 
         final long ept = perTick;
         api.machineDefinitions()
@@ -436,18 +445,6 @@ public final class MachineBehaviors {
             return new AquaGeneratorLogic(requireEnergy(ctx), env, x, y, z, energyPerTick);
         }
         return new ElementalGeneratorLogic(requireEnergy(ctx), energyPerTick, type, env, x, y, z);
-    }
-
-    private static StaticWorldEnvironmentView environmentFor(SupremeGenerationType type) {
-        StaticWorldEnvironmentView env = new StaticWorldEnvironmentView("minecraft:overworld");
-        return switch (type) {
-            case FIRE -> env.setCell(1, 64, 0, StaticWorldEnvironmentView.Cell.lava());
-            case WATER -> env.setCell(0, 64, 1, StaticWorldEnvironmentView.Cell.water());
-            case WIND -> env.setHeight(0, 0, 120);
-            case SKY -> env.setCell(0, 100, 0, StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true).withLight(15));
-            case DARK -> env.setCell(0, 64, 0, StaticWorldEnvironmentView.Cell.EMPTY.withLight(0));
-            case EVERY -> env;
-        };
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {

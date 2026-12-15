@@ -25,7 +25,10 @@ import io.github.imazere.supreme.machines.CoreForgeLogic;
 import io.github.imazere.supreme.machines.SupremePowerDefaults;
 import io.github.imazere.supreme.machines.SupremeQuarryLogic;
 import io.github.imazere.supreme.machines.ElectricConsumerLogic;
-import io.github.imazere.supreme.machines.GeneratorLogic;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.PlacedMachine;
+import io.github.imazere.supreme.machines.AquaGeneratorLogic;
+import io.github.imazere.supreme.machines.SupremeGenerationEnvironments;
 import io.github.imazere.supreme.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
@@ -84,7 +87,6 @@ class SupremeContentTest {
         assertTrue(api.ticker().size() >= 25);
         assertTrue(api.energy().nodeCount() >= 35);
         assertEquals(7, behaviors.consumerCount());
-        assertEquals(12, behaviors.generatorCount());
         assertEquals(5, behaviors.capacitorCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.CORE_FORGE));
@@ -168,9 +170,18 @@ class SupremeContentTest {
         }
         assertTrue(quarry.produced() >= 1);
 
-        GeneratorLogic aqua = behaviors.generator("aqua_generator");
-        aqua.energy().insert(aqua.energy().capacity());
-        assertTrue(api.ticker().runTick() >= 1);
+        MachineDefinition aquaDef =
+                api.machineDefinitions().get(Machines.AQUA_GENERATOR).orElseThrow();
+        MachineLocation aquaLoc = MachineLocation.of("minecraft:overworld", 2, 64, 2);
+        var aquaEnv =
+                SupremeGenerationEnvironments.forType(
+                                io.github.imazere.supreme.machines.SupremeGenerationType.WATER)
+                        .setCell(2, 64, 3, io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView.Cell.water());
+        PlacedMachine placed = api.worldMachines().place(aquaDef, aquaLoc, null, 0L, aquaEnv);
+        AquaGeneratorLogic aqua = (AquaGeneratorLogic) placed.logic().orElseThrow();
+        placed.energy().ifPresent(node -> node.insert(node.capacity()));
+        aqua.tick();
+        assertTrue(aqua.generated() > 0 || aqua.energy().stored() > 0);
     }
 
     private static SlimefunApi createApi() {

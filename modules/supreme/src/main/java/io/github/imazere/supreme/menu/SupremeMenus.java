@@ -80,6 +80,23 @@ public final class SupremeMenus {
                         .rows(3)
                         .inputSlots(13)
                         .build());
+        mobTechProcessorPreset(menus, Machines.TECH_ROBOTIC, "Tech Robotic");
+        mobTechProcessorPreset(menus, Machines.TECH_ROBOTIC_II, "Tech Robotic II");
+        mobTechProcessorPreset(menus, Machines.TECH_ROBOTIC_III, "Tech Robotic III");
+        mobTechProcessorPreset(menus, Machines.TECH_MUTATION_I, "Tech Mutation I");
+        mobTechProcessorPreset(menus, Machines.TECH_MUTATION_II, "Tech Mutation II");
+        mobTechProcessorPreset(menus, Machines.TECH_MUTATION_III, "Tech Mutation III");
+    }
+
+    private static void mobTechProcessorPreset(
+            BlockMenuRegistry menus, io.github.imazere.slimefun.api.item.SlimefunItemId id, String title) {
+        menus.registerPreset(
+                BlockMenuPreset.builder(id)
+                        .title(title)
+                        .rows(3)
+                        .inputSlots(10, 11, 12, 19, 20, 21)
+                        .outputSlots(14, 15, 16)
+                        .build());
     }
 
     private static void quarryPreset(
