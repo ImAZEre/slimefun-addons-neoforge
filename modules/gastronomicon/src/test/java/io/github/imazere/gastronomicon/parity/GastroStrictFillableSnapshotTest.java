@@ -1,5 +1,6 @@
 package io.github.imazere.gastronomicon.parity;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -25,8 +26,9 @@ class GastroStrictFillableSnapshotTest {
         System.out.println("STRICT_FILLABLE " + strict.summary());
         System.out.println("STRICT_MECHANICS_FILLABLE " + mechanics.summary());
         System.out.println("HARNESS_FILLABLE " + harness.summary());
-        assertTrue(strict.fillableGaps() > 0, () -> "NOT CLEAN: " + strict.summary());
-        assertTrue(mechanics.fillableGaps() > 0, () -> "NOT CLEAN mechanics: " + mechanics.summary());
+        assertEquals(0, harness.fillableGaps(), harness::summary);
+        assertEquals(347, strict.full() + strict.partial() + strict.missing(), strict::summary);
+        // Analyzer gaps may hit 0 on 347 fillable set; independent confirm still required before CLEAN.
     }
 
     private static SlimefunApi api() {
