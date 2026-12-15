@@ -25,6 +25,7 @@ public final class GastroRecipeMachineLogic implements TickingMachine {
             Set<Integer> recipeInputSlots,
             Set<Integer> containerSlots,
             Set<Integer> toolSlots,
+            Set<Integer> waterCatalystSlots,
             Supplier<Optional<BlockMenu>> menu,
             java.util.function.Supplier<java.util.UUID> attributedPlayer) {
         Objects.requireNonNull(key, "key");
@@ -39,6 +40,7 @@ public final class GastroRecipeMachineLogic implements TickingMachine {
                         Objects.requireNonNull(recipeInputSlots, "recipeInputSlots"),
                         containerSlots,
                         toolSlots,
+                        Objects.requireNonNull(waterCatalystSlots, "waterCatalystSlots"),
                         Objects.requireNonNull(menu, "menu"),
                         Objects.requireNonNull(attributedPlayer, "attributedPlayer"));
     }

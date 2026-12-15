@@ -69,6 +69,27 @@ class GastroWorkstationParityTest {
     }
 
     @Test
+    void fermenterRequiresWaterCatalystInSlot14() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        MachineBehaviors behaviors = GastroContent.register(api, bridge());
+        MachineLocation loc = MachineLocation.of("prototype", 4, 64, 0);
+        var menu = api.menus().create(loc, Machines.FERMENTER);
+        menu.set(10, LogicalItemStack.ofSlimefun(io.github.imazere.gastronomicon.items.Crops.SOYBEANS, 1));
+        GastroRecipeMachineLogic logic = behaviors.recipeMachine("fermenter");
+        int before = logic.crafted();
+        for (int i = 0; i < 30; i++) {
+            api.ticker().runTick();
+        }
+        assertEquals(before, logic.crafted(), "soy_sauce should not run without water catalyst");
+        menu.set(14, LogicalItemStack.ofVanilla("minecraft:water_bucket", 1));
+        for (int i = 0; i < 30; i++) {
+            api.ticker().runTick();
+        }
+        assertTrue(logic.crafted() > before);
+        assertEquals("minecraft:water_bucket", menu.get(14).vanillaItemId().orElseThrow());
+    }
+
+    @Test
     void waterBucketCraftRefundsEmptyBucket() {
         SlimefunApi api = SlimefunApi.createDefault();
         GastroContent.register(api, bridge());

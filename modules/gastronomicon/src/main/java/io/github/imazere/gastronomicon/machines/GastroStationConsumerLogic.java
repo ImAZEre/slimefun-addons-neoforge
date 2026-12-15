@@ -24,6 +24,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
     private final Set<Integer> recipeInputSlots;
     private final Set<Integer> containerSlots;
     private final Set<Integer> toolSlots;
+    private final Set<Integer> waterCatalystSlots;
     private final Supplier<Optional<BlockMenu>> menu;
     private final Supplier<UUID> attributedPlayer;
     private int progress;
@@ -40,6 +41,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
             Set<Integer> recipeInputSlots,
             Set<Integer> containerSlots,
             Set<Integer> toolSlots,
+            Set<Integer> waterCatalystSlots,
             Supplier<Optional<BlockMenu>> menu,
             Supplier<UUID> attributedPlayer) {
         this.name = Objects.requireNonNull(name, "name");
@@ -51,6 +53,8 @@ public final class GastroStationConsumerLogic implements TickingMachine {
         this.recipeInputSlots = Set.copyOf(Objects.requireNonNull(recipeInputSlots, "recipeInputSlots"));
         this.containerSlots = Set.copyOf(Objects.requireNonNull(containerSlots, "containerSlots"));
         this.toolSlots = Set.copyOf(Objects.requireNonNull(toolSlots, "toolSlots"));
+        this.waterCatalystSlots =
+                Set.copyOf(Objects.requireNonNull(waterCatalystSlots, "waterCatalystSlots"));
         this.menu = Objects.requireNonNull(menu, "menu");
         this.attributedPlayer = Objects.requireNonNull(attributedPlayer, "attributedPlayer");
     }
@@ -96,6 +100,11 @@ public final class GastroStationConsumerLogic implements TickingMachine {
         }
         if (recipe.isPresent()
                 && !GastroStationTools.hasRequiredTools(blockMenu, recipe.get().result(), toolSlots)) {
+            recipe = Optional.empty();
+        }
+        if (recipe.isPresent()
+                && GastroFermenterWater.requiresCatalyst(recipeType)
+                && !GastroFermenterWater.hasCatalyst(blockMenu, waterCatalystSlots)) {
             recipe = Optional.empty();
         }
         final Optional<SlimefunRecipe> match = recipe;

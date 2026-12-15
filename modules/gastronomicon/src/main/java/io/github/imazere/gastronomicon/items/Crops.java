@@ -27,6 +27,7 @@ public final class Crops {
     public static final SlimefunItemId TURNIP_SEEDS = GastroIds.id("turnip_seeds");
     public static final SlimefunItemId SQUASH = GastroIds.id("squash");
     public static final SlimefunItemId SQUASH_SEEDS = GastroIds.id("squash_seeds");
+    public static final SlimefunItemId SQUASH_STEM = GastroIds.id("squash_stem");
     public static final SlimefunItemId CELERY = GastroIds.id("celery");
     public static final SlimefunItemId BOK_CHOY = GastroIds.id("bok_choy");
     public static final SlimefunItemId BOK_CHOY_SEEDS = GastroIds.id("bok_choy_seeds");
@@ -63,8 +64,10 @@ public final class Crops {
     public static final SlimefunItemId RED_BEANS = GastroIds.id("red_beans");
     public static final SlimefunItemId CANTALOUPE = GastroIds.id("cantaloupe");
     public static final SlimefunItemId CANTALOUPE_SEEDS = GastroIds.id("cantaloupe_seeds");
+    public static final SlimefunItemId CANTALOUPE_STEM = GastroIds.id("cantaloupe_stem");
     public static final SlimefunItemId HONEYDEW_MELON = GastroIds.id("honeydew_melon");
     public static final SlimefunItemId HONEYDEW_MELON_SEEDS = GastroIds.id("honeydew_melon_seeds");
+    public static final SlimefunItemId HONEYDEW_MELON_STEM = GastroIds.id("honeydew_melon_stem");
     public static final SlimefunItemId SESAME_SEEDS = GastroIds.id("sesame_seeds");
     public static final SlimefunItemId VANILLA_BEANS = GastroIds.id("vanilla_beans");
     public static final SlimefunItemId VANILLA_PLANT = GastroIds.id("vanilla_plant");
@@ -157,6 +160,7 @@ public final class Crops {
         registerCrop(items, bridge, TURNIP_SEEDS, "Turnip Seeds");
         registerCrop(items, bridge, SQUASH, "Squash");
         registerCrop(items, bridge, SQUASH_SEEDS, "Squash Seeds");
+        registerCrop(items, bridge, SQUASH_STEM, "Squash Stem");
         registerCrop(items, bridge, CELERY, "Celery");
         registerCrop(items, bridge, BOK_CHOY, "Bok Choy");
         registerCrop(items, bridge, BOK_CHOY_SEEDS, "Bok Choy Seeds");
@@ -193,8 +197,10 @@ public final class Crops {
         registerCrop(items, bridge, RED_BEANS, "Red Beans");
         registerCrop(items, bridge, CANTALOUPE, "Cantaloupe");
         registerCrop(items, bridge, CANTALOUPE_SEEDS, "Cantaloupe Seeds");
+        registerCrop(items, bridge, CANTALOUPE_STEM, "Cantaloupe Stem");
         registerCrop(items, bridge, HONEYDEW_MELON, "Honeydew Melon");
         registerCrop(items, bridge, HONEYDEW_MELON_SEEDS, "Honeydew Melon Seeds");
+        registerCrop(items, bridge, HONEYDEW_MELON_STEM, "Honeydew Melon Stem");
         registerCrop(items, bridge, SESAME_SEEDS, "Sesame Seeds");
         registerCrop(items, bridge, VANILLA_BEANS, "Vanilla Beans");
         registerCrop(items, bridge, VANILLA_PLANT, "Vanilla Plant");
@@ -258,6 +264,7 @@ public final class Crops {
         recipes.register(new SlimefunRecipe(TURNIP_SEEDS, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(SQUASH, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(SQUASH_SEEDS, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(SQUASH_STEM, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(CELERY, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(BOK_CHOY, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(BOK_CHOY_SEEDS, RecipeType.NULL, Collections.emptyList()));
@@ -294,8 +301,10 @@ public final class Crops {
         recipes.register(new SlimefunRecipe(RED_BEANS, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(CANTALOUPE, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(CANTALOUPE_SEEDS, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(CANTALOUPE_STEM, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(HONEYDEW_MELON, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(HONEYDEW_MELON_SEEDS, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(HONEYDEW_MELON_STEM, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(SESAME_SEEDS, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(VANILLA_BEANS, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(VANILLA_PLANT, RecipeType.NULL, Collections.emptyList()));
