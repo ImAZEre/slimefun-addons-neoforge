@@ -290,6 +290,7 @@ public final class MachineBehaviors {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
         MachineLocation demo = nextPrototype();
+        Set<Integer> recipeInputSlots = GastroStationInputSlots.forMachine(id);
         Set<Integer> containerSlots = containerSlotsFor(id);
         Set<Integer> toolSlots = toolSlotsFor(id);
         GastroRecipeMachineLogic logic =
@@ -300,6 +301,7 @@ public final class MachineBehaviors {
                         ticksPerCycle,
                         recipes,
                         recipeType,
+                        recipeInputSlots,
                         containerSlots,
                         toolSlots,
                         () -> api.menus().get(demo),
@@ -311,6 +313,7 @@ public final class MachineBehaviors {
         final long ept = energyPerTick;
         final int tpc = ticksPerCycle;
         final RecipeType type = recipeType;
+        final Set<Integer> inputSlots = recipeInputSlots;
         final Set<Integer> containers = containerSlots;
         final Set<Integer> tools = toolSlots;
         api.machineDefinitions()
@@ -326,6 +329,7 @@ public final class MachineBehaviors {
                                                         tpc,
                                                         recipes,
                                                         type,
+                                                        inputSlots,
                                                         containers,
                                                         tools,
                                                         () -> api.menus().get(ctx.location()),

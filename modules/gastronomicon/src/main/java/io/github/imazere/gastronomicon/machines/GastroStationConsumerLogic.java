@@ -6,7 +6,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
@@ -22,6 +21,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
     private final int ticksPerCycle;
     private final RecipeRegistry recipes;
     private final RecipeType recipeType;
+    private final Set<Integer> recipeInputSlots;
     private final Set<Integer> containerSlots;
     private final Set<Integer> toolSlots;
     private final Supplier<Optional<BlockMenu>> menu;
@@ -37,6 +37,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
             int ticksPerCycle,
             RecipeRegistry recipes,
             RecipeType recipeType,
+            Set<Integer> recipeInputSlots,
             Set<Integer> containerSlots,
             Set<Integer> toolSlots,
             Supplier<Optional<BlockMenu>> menu,
@@ -47,6 +48,7 @@ public final class GastroStationConsumerLogic implements TickingMachine {
         this.ticksPerCycle = Math.max(1, ticksPerCycle);
         this.recipes = Objects.requireNonNull(recipes, "recipes");
         this.recipeType = Objects.requireNonNull(recipeType, "recipeType");
+        this.recipeInputSlots = Set.copyOf(Objects.requireNonNull(recipeInputSlots, "recipeInputSlots"));
         this.containerSlots = Set.copyOf(Objects.requireNonNull(containerSlots, "containerSlots"));
         this.toolSlots = Set.copyOf(Objects.requireNonNull(toolSlots, "toolSlots"));
         this.menu = Objects.requireNonNull(menu, "menu");
@@ -85,7 +87,8 @@ public final class GastroStationConsumerLogic implements TickingMachine {
             return 1;
         }
         BlockMenu blockMenu = live.get();
-        Optional<SlimefunRecipe> recipe = MenuProcessing.findRecipe(recipes, recipeType, blockMenu);
+        Optional<SlimefunRecipe> recipe =
+                GastroFilteredMenuProcessing.findRecipe(recipes, recipeType, blockMenu, recipeInputSlots);
         if (recipe.isPresent()
                 && !GastroStationContainers.hasRequiredContainer(
                         blockMenu, containerSlots, recipe.get().result())) {

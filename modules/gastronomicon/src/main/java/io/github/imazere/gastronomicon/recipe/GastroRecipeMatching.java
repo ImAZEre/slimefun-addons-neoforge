@@ -13,7 +13,7 @@ import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 
-/** Shaped-first station matching (skips automatic {@code perfect_*} wins). */
+/** Shaped-first matching via {@link RecipeRegistry#findCrafting} (skips automatic {@code perfect_*} wins). */
 public final class GastroRecipeMatching {
     private GastroRecipeMatching() {}
 
@@ -23,7 +23,9 @@ public final class GastroRecipeMatching {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(offered, "offered");
         Optional<SlimefunRecipe> hit =
-                offered.size() == 9 ? findShaped(recipes, type, offered) : recipes.findShapeless(type, offered);
+                offered.size() == 9
+                        ? recipes.findCrafting(type, normalizeCraftingGrid(offered))
+                        : recipes.findShapeless(type, offered);
         if (hit.filter(r -> GastroPerfectFoods.isPerfect(r.result())).isPresent()) {
             return Optional.empty();
         }
@@ -31,19 +33,19 @@ public final class GastroRecipeMatching {
     }
 
     /**
-     * Harness probe: shaped station recipes must win {@link #findStationRecipe}; shapeless layouts keep
-     * {@link RecipeMatcher#matchesShapeless} only (avoids ambiguous single-slot station ordering).
+     * Harness probe: shaped recipes must match layout; ECT allows shared grids; stations must win
+     * {@link RecipeRegistry#findCrafting} for their layout.
      */
     public static boolean recipeMatchesProbe(RecipeRegistry recipes, SlimefunRecipe recipe, List<LogicalItemStack> offered) {
         if (recipe.ingredients().size() == 9) {
-            if (!RecipeMatcher.matchesShaped(recipe, offered)) {
+            List<LogicalItemStack> grid = normalizeCraftingGrid(offered);
+            if (!RecipeMatcher.matchesShaped(recipe, grid)) {
                 return false;
             }
             if (recipe.type() == RecipeType.ENHANCED_CRAFTING_TABLE) {
-                // ECT grids can intentionally share layouts (e.g. fishing_net / fishing_net_i).
                 return true;
             }
-            return findStationRecipe(recipes, recipe.type(), offered)
+            return recipes.findCrafting(recipe.type(), grid)
                     .filter(hit -> hit.result().equals(recipe.result()))
                     .isPresent();
         }
@@ -57,20 +59,17 @@ public final class GastroRecipeMatching {
     public static boolean recipeWinsRegistry(RecipeRegistry recipes, SlimefunRecipe recipe) {
         List<LogicalItemStack> offered = new ArrayList<>();
         for (RecipeIngredient ingredient : recipe.ingredients()) {
-            offered.add(ingredient.required());
+            offered.add(ingredient.isEmptySlot() ? LogicalItemStack.EMPTY : ingredient.required());
         }
         return recipeWinsRegistry(recipes, recipe, offered);
     }
 
-    private static Optional<SlimefunRecipe> findShaped(
-            RecipeRegistry recipes, RecipeType type, List<LogicalItemStack> offered) {
-        for (SlimefunRecipe recipe : recipes.recipes()) {
-            if (recipe.type().equals(type)
-                    && recipe.ingredients().size() == 9
-                    && RecipeMatcher.matchesShaped(recipe, offered)) {
-                return Optional.of(recipe);
-            }
+    private static List<LogicalItemStack> normalizeCraftingGrid(List<LogicalItemStack> offered) {
+        List<LogicalItemStack> grid = new ArrayList<>(9);
+        for (int i = 0; i < 9; i++) {
+            LogicalItemStack stack = i < offered.size() ? offered.get(i) : null;
+            grid.add(stack == null ? LogicalItemStack.EMPTY : stack);
         }
-        return Optional.empty();
+        return grid;
     }
 }
