@@ -43,7 +43,7 @@ class WarfareContentTest {
         assertTrue(api.items().contains(Machines.AIR_LIQUEFIER));
         assertEquals(WarfareContent.CATALOG_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(WarfareContent.CATALOG_ITEM_COUNT, bridge.size());
-        assertTrue(api.recipes().size() >= 85);
+        assertTrue(api.recipes().size() >= 120);
         assertEquals(3, api.ticker().size());
         assertEquals(3, api.energy().nodeCount());
         assertEquals(3, behaviors.behaviors().size());

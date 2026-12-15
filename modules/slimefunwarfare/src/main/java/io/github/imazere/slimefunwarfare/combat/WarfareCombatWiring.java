@@ -41,6 +41,14 @@ public final class WarfareCombatWiring {
                         .damageType(DamageType.EXPLOSION)
                         .build());
         combat.registerProjectile(
+                ProjectileDefinition.builder(
+                                io.github.imazere.slimefunwarfare.items.ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE)
+                        .sourceItem(io.github.imazere.slimefunwarfare.items.ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE)
+                        .baseDamage(12.0f)
+                        .speed(0.9f)
+                        .damageType(DamageType.EXPLOSION)
+                        .build());
+        combat.registerProjectile(
                 ProjectileDefinition.builder(Explosives.NUCLEAR_BOMB)
                         .sourceItem(Explosives.NUCLEAR_BOMB)
                         .baseDamage(40.0f)

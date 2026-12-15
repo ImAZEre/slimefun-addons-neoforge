@@ -12,9 +12,9 @@ public final class WarfareMenus {
         menus.registerPreset(
                 BlockMenuPreset.builder(Machines.BULLET_PRESS)
                         .title("Bullet Press")
-                        .rows(3)
-                        .inputSlots(10, 11, 12)
-                        .outputSlots(14, 15, 16)
+                        .rows(6)
+                        .inputSlots(10, 11, 12, 19, 20, 21, 28, 29, 30)
+                        .outputSlots(14, 15, 16, 24)
                         .build());
         menus.registerPreset(
                 BlockMenuPreset.builder(Machines.EXPLOSIVE_SYNTHESIZER)

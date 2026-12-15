@@ -16,9 +16,28 @@ public final class BulletPressLogic implements TickingMachine {
     private final EnergyNode energy;
     private int progress;
     private int roundsProduced;
+    private int menuCrafts;
+    private volatile boolean menuHookRegistered;
 
     public BulletPressLogic(EnergyNode energy) {
         this.energy = energy;
+    }
+
+    public void markMenuHook() {
+        menuHookRegistered = true;
+    }
+
+    public boolean menuHookRegistered() {
+        return menuHookRegistered;
+    }
+
+    public void recordCraft(io.github.imazere.slimefun.api.item.SlimefunItemId result) {
+        menuCrafts++;
+        roundsProduced++;
+    }
+
+    public int menuCrafts() {
+        return menuCrafts;
     }
 
     public EnergyNode energy() {

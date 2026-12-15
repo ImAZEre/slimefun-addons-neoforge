@@ -16,9 +16,18 @@ public final class ExplosiveSynthesizerLogic implements TickingMachine {
     private final EnergyNode energy;
     private int progress;
     private int chargesProduced;
+    private volatile boolean menuHookRegistered;
 
     public ExplosiveSynthesizerLogic(EnergyNode energy) {
         this.energy = energy;
+    }
+
+    public void markMenuHook() {
+        menuHookRegistered = true;
+    }
+
+    public boolean menuHookRegistered() {
+        return menuHookRegistered;
     }
 
     public EnergyNode energy() {

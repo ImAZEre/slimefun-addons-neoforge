@@ -10,9 +10,18 @@ public final class AirLiquefierLogic implements TickingMachine {
     private final EnergyNode energy;
     private int progress;
     private int liquidAirProduced;
+    private volatile boolean menuHookRegistered;
 
     public AirLiquefierLogic(EnergyNode energy) {
         this.energy = energy;
+    }
+
+    public void markMenuHook() {
+        menuHookRegistered = true;
+    }
+
+    public boolean menuHookRegistered() {
+        return menuHookRegistered;
     }
 
     public EnergyNode energy() {

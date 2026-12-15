@@ -2,6 +2,8 @@ package io.github.imazere.slimefunwarfare.listeners;
 
 import java.util.UUID;
 
+import io.github.imazere.slimefunwarfare.gameplay.WarfareGunState;
+import io.github.imazere.slimefunwarfare.items.ChemicalGrenades;
 import io.github.imazere.slimefunwarfare.items.Explosives;
 import io.github.imazere.slimefunwarfare.items.Guns;
 import io.github.imazere.slimefunwarfare.items.Machines;
@@ -20,20 +22,21 @@ public final class WarfareListeners {
     private WarfareListeners() {}
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
-        listeners.onItemUse(Guns.GUN_PISTOL, ctx -> canUse(guide, ctx.playerId(), Guns.GUN_PISTOL));
-        listeners.onItemUse(Guns.GUN_REVOLVER, ctx -> true);
-        listeners.onItemUse(Guns.GUN_MACHINE_GUN, ctx -> true);
-        listeners.onItemUse(Guns.GUN_MINIGUN, ctx -> true);
-        listeners.onItemUse(Guns.GUN_RIFLE, ctx -> true);
-        listeners.onItemUse(Guns.GUN_SHOTGUN, ctx -> true);
-        listeners.onItemUse(Guns.GUN_ASSAULT_RIFLE, ctx -> true);
-        listeners.onItemUse(Guns.GUN_SNIPER, ctx -> true);
-        listeners.onItemUse(Guns.GUN_ENERGY_RIFLE, ctx -> true);
+        listeners.onItemUse(Guns.GUN_PISTOL, ctx -> gunUse(guide, ctx.playerId(), Guns.GUN_PISTOL));
+        listeners.onItemUse(Guns.GUN_REVOLVER, ctx -> gunUse(guide, ctx.playerId(), Guns.GUN_REVOLVER));
+        listeners.onItemUse(Guns.GUN_MACHINE_GUN, ctx -> gunUse(guide, ctx.playerId(), Guns.GUN_MACHINE_GUN));
+        listeners.onItemUse(Guns.GUN_MINIGUN, ctx -> gunUse(guide, ctx.playerId(), Guns.GUN_MINIGUN));
+        listeners.onItemUse(Guns.GUN_RIFLE, ctx -> gunUse(guide, ctx.playerId(), Guns.GUN_RIFLE));
+        listeners.onItemUse(Guns.GUN_SHOTGUN, ctx -> gunUse(guide, ctx.playerId(), Guns.GUN_SHOTGUN));
+        listeners.onItemUse(Guns.GUN_ASSAULT_RIFLE, ctx -> gunUse(guide, ctx.playerId(), Guns.GUN_ASSAULT_RIFLE));
+        listeners.onItemUse(Guns.GUN_SNIPER, ctx -> gunUse(guide, ctx.playerId(), Guns.GUN_SNIPER));
+        listeners.onItemUse(Guns.GUN_ENERGY_RIFLE, ctx -> gunUse(guide, ctx.playerId(), Guns.GUN_ENERGY_RIFLE));
 
         listeners.onItemUse(Melee.ENERGY_BLADE, ctx -> true);
         listeners.onItemUse(Melee.BATTLE_AXE, ctx -> true);
         listeners.onItemUse(Melee.OSMIUM_SWORD, ctx -> true);
         listeners.onItemUse(Explosives.GRENADE, ctx -> true);
+        listeners.onItemUse(ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE, ctx -> true);
         listeners.onItemUse(Explosives.NUCLEAR_BOMB, ctx -> true);
 
         listeners.onItemUse(PowerSuits.POWER_SUIT_HELMET, ctx -> true);
@@ -55,5 +58,12 @@ public final class WarfareListeners {
 
     private static boolean canUse(GuideIndex guide, UUID playerId, SlimefunItemId itemId) {
         return guide.progress().of(playerId).canAccessItem(guide.researches(), itemId);
+    }
+
+    private static boolean gunUse(GuideIndex guide, UUID playerId, SlimefunItemId gun) {
+        if (!canUse(guide, playerId, gun)) {
+            return false;
+        }
+        return WarfareGunState.tryFire(playerId, gun);
     }
 }
