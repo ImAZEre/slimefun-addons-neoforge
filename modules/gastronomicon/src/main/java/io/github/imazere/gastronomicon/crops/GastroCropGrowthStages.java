@@ -19,9 +19,6 @@ public final class GastroCropGrowthStages {
         if (age >= CropGrowthTracker.MATURE * 2 / 3) {
             return spec.harvestCrop();
         }
-        if (age >= CropGrowthTracker.MATURE / 3) {
-            return spec.plantBlock();
-        }
         return spec.plantBlock();
     }
 }

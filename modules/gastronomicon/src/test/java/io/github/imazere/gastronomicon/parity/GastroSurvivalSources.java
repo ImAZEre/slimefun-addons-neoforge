@@ -14,8 +14,13 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 public final class GastroSurvivalSources {
     private GastroSurvivalSources() {}
 
+    /** Wild world drops only (no cross-addon seeds, trap/net loot, or station JSON bootstrap). */
+    public static Set<SlimefunItemId> forHonestReachability() {
+        return Set.copyOf(GastroWildHarvestCatalog.allWorldDropIds());
+    }
+
     public static Set<SlimefunItemId> forReachability() {
-        Set<SlimefunItemId> sources = new HashSet<>(GastroWildHarvestCatalog.allWorldDropIds());
+        Set<SlimefunItemId> sources = new HashSet<>(forHonestReachability());
         sources.addAll(GastroObtainability.workstationSlimefunLoot());
         sources.addAll(GastroStationParityBootstrap.ids());
         for (Field field : GastroCrossAddonIds.class.getFields()) {
