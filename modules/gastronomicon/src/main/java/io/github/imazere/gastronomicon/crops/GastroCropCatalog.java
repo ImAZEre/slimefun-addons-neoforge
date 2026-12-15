@@ -18,7 +18,11 @@ public final class GastroCropCatalog {
         SAPLING
     }
 
-    public record Spec(Kind kind, SlimefunItemId plantBlock, SlimefunItemId harvestCrop) {}
+    public record Spec(Kind kind, SlimefunItemId plantBlock, SlimefunItemId harvestCrop, Optional<SlimefunItemId> stemBlock) {
+        public Spec(Kind kind, SlimefunItemId plantBlock, SlimefunItemId harvestCrop) {
+            this(kind, plantBlock, harvestCrop, Optional.empty());
+        }
+    }
 
     private static final Map<SlimefunItemId, Spec> BY_HELD = Map.ofEntries(
             simple(RemainingDishes.RICE),
@@ -52,9 +56,9 @@ public final class GastroCropCatalog {
             crop(Crops.GREEN_ONION_SEEDS, Crops.GREEN_ONION),
             crop(Crops.CAULIFLOWER_SEEDS, Crops.CAULIFLOWER),
             crop(Crops.AVOCADO_PIT, Crops.AVOCADO),
-            fruiting(Crops.SQUASH_SEEDS, Crops.SQUASH),
-            fruiting(Crops.CANTALOUPE_SEEDS, Crops.CANTALOUPE),
-            fruiting(Crops.HONEYDEW_MELON_SEEDS, Crops.HONEYDEW_MELON),
+            fruiting(Crops.SQUASH_SEEDS, Crops.SQUASH_STEM, Crops.SQUASH),
+            fruiting(Crops.CANTALOUPE_SEEDS, Crops.CANTALOUPE_STEM, Crops.CANTALOUPE),
+            fruiting(Crops.HONEYDEW_MELON_SEEDS, Crops.HONEYDEW_MELON_STEM, Crops.HONEYDEW_MELON),
             Map.entry(
                     Crops.VANILLA_PLANT,
                     new Spec(Kind.VINE, Crops.VANILLA_PLANT, Crops.VANILLA_BEANS)),
@@ -72,8 +76,11 @@ public final class GastroCropCatalog {
                     Crops.CUMIN_SEEDS,
                     Crops.SESAME_SEEDS,
                     Crops.SQUASH_SEEDS,
+                    Crops.SQUASH_STEM,
                     Crops.CANTALOUPE_SEEDS,
+                    Crops.CANTALOUPE_STEM,
                     Crops.HONEYDEW_MELON_SEEDS,
+                    Crops.HONEYDEW_MELON_STEM,
                     Crops.LYCHEE_SAPLING,
                     Crops.BANANA_SAPLING);
 
@@ -89,7 +96,9 @@ public final class GastroCropCatalog {
             return Optional.of(direct);
         }
         for (Spec spec : BY_HELD.values()) {
-            if (spec.plantBlock().equals(heldOrPlant) || spec.harvestCrop().equals(heldOrPlant)) {
+            if (spec.plantBlock().equals(heldOrPlant)
+                    || spec.harvestCrop().equals(heldOrPlant)
+                    || spec.stemBlock().filter(heldOrPlant::equals).isPresent()) {
                 return Optional.of(spec);
             }
         }
@@ -100,7 +109,8 @@ public final class GastroCropCatalog {
         if (EXTRA_PLANT_BLOCKS.contains(block) || Crops.WORLDGEN_PLANT_BLOCKS.contains(block)) {
             return true;
         }
-        return spec(block).filter(s -> s.plantBlock().equals(block)).isPresent();
+        return spec(block).filter(s -> s.plantBlock().equals(block) || s.stemBlock().filter(block::equals).isPresent())
+                .isPresent();
     }
 
     public static boolean isCropProductOnly(SlimefunItemId id) {
@@ -120,7 +130,8 @@ public final class GastroCropCatalog {
         return Map.entry(seed, new Spec(Kind.CROP_SEED, crop, crop));
     }
 
-    private static Map.Entry<SlimefunItemId, Spec> fruiting(SlimefunItemId seed, SlimefunItemId fruit) {
-        return Map.entry(seed, new Spec(Kind.FRUITING, seed, fruit));
+    private static Map.Entry<SlimefunItemId, Spec> fruiting(
+            SlimefunItemId seed, SlimefunItemId stem, SlimefunItemId fruit) {
+        return Map.entry(seed, new Spec(Kind.FRUITING, seed, fruit, Optional.of(stem)));
     }
 }

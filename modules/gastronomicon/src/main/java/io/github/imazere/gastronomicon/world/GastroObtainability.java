@@ -17,7 +17,11 @@ public final class GastroObtainability {
     public static Set<SlimefunItemId> expandPlantHarvest(Set<SlimefunItemId> obtainable) {
         Set<SlimefunItemId> expanded = new HashSet<>(obtainable);
         for (SlimefunItemId seed : obtainable) {
-            GastroCropCatalog.spec(seed).ifPresent(spec -> expanded.add(spec.harvestCrop()));
+            GastroCropCatalog.spec(seed).ifPresent(spec -> {
+                expanded.add(spec.harvestCrop());
+                expanded.add(spec.plantBlock());
+                spec.stemBlock().ifPresent(expanded::add);
+            });
         }
         for (SlimefunItemId plant : GastroCropHarvestDrops.simplePlants()) {
             if (obtainable.contains(plant)) {

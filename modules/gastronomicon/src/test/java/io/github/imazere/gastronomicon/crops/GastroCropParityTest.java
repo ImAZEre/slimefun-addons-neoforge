@@ -54,9 +54,10 @@ class GastroCropParityTest {
     }
 
     @Test
-    void fruitingStagesSwapToFruitBlockWhenHalfMature() {
+    void fruitingStagesUseStemThenFruit() {
         var squash = GastroCropCatalog.spec(Crops.SQUASH_SEEDS).orElseThrow();
         assertEquals(Crops.SQUASH_SEEDS, GastroCropGrowthStages.blockFor(squash, 10));
+        assertEquals(Crops.SQUASH_STEM, GastroCropGrowthStages.blockFor(squash, CropGrowthTracker.MATURE / 2 + 1));
         assertEquals(Crops.SQUASH, GastroCropGrowthStages.blockFor(squash, CropGrowthTracker.MATURE));
     }
 

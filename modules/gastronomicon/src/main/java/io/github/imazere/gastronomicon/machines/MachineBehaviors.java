@@ -293,6 +293,7 @@ public final class MachineBehaviors {
         Set<Integer> recipeInputSlots = GastroStationInputSlots.forMachine(id);
         Set<Integer> containerSlots = containerSlotsFor(id);
         Set<Integer> toolSlots = toolSlotsFor(id);
+        Set<Integer> waterSlots = waterCatalystSlotsFor(id, recipeType);
         GastroRecipeMachineLogic logic =
                 new GastroRecipeMachineLogic(
                         id.path(),
@@ -304,6 +305,7 @@ public final class MachineBehaviors {
                         recipeInputSlots,
                         containerSlots,
                         toolSlots,
+                        waterSlots,
                         () -> api.menus().get(demo),
                         () -> attributedPlayer(demo));
         api.ticker().register(logic);
@@ -316,6 +318,7 @@ public final class MachineBehaviors {
         final Set<Integer> inputSlots = recipeInputSlots;
         final Set<Integer> containers = containerSlots;
         final Set<Integer> tools = toolSlots;
+        final Set<Integer> waterSlotsFinal = waterSlots;
         api.machineDefinitions()
                 .register(
                         MachineDefinition.builder(id)
@@ -332,6 +335,7 @@ public final class MachineBehaviors {
                                                         inputSlots,
                                                         containers,
                                                         tools,
+                                                        waterSlotsFinal,
                                                         () -> api.menus().get(ctx.location()),
                                                         () -> attributedPlayer(ctx.location())))
                                 .build());
@@ -347,6 +351,14 @@ public final class MachineBehaviors {
             return GastroStationContainerSlots.WORKBENCH;
         }
         return GastroStationContainerSlots.COMPACT;
+    }
+
+    private static Set<Integer> waterCatalystSlotsFor(SlimefunItemId id, RecipeType recipeType) {
+        if (GastroFermenterWater.requiresCatalyst(recipeType)
+                && (Machines.FERMENTER.equals(id) || Machines.LARGE_FERMENTER.equals(id))) {
+            return GastroFermenterWater.CATALYST_SLOTS;
+        }
+        return Set.of();
     }
 
     private static Set<Integer> toolSlotsFor(SlimefunItemId id) {

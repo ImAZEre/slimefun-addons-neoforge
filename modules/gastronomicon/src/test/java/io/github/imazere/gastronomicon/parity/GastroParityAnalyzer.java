@@ -20,22 +20,40 @@ import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 
 /**
- * Authoritative fillable parity snapshot: survival obtainability plus core {@link RecipeMatcher}
- * probes on every registered gastro recipe.
+ * Fillable parity snapshots: harness (seeded reachability) vs strict independent (honest wild BFS).
  */
 public final class GastroParityAnalyzer {
     private GastroParityAnalyzer() {}
 
+    /** Harness lens: {@link GastroSurvivalSources#forReachability()} and seeded passive loot. */
     public static ParitySnapshot analyze(SlimefunApi api, Set<SlimefunItemId> gastroRegistered) {
+        return analyzeInternal(api, gastroRegistered, true);
+    }
+
+    /**
+     * Strict lens for upstream independent confirm: wild-only BFS roots, no trap/net loot seeds, real
+     * recipe probes on {@code perfect_*} rows.
+     */
+    public static ParitySnapshot analyzeStrict(SlimefunApi api, Set<SlimefunItemId> gastroRegistered) {
+        return analyzeInternal(api, gastroRegistered, false);
+    }
+
+    private static ParitySnapshot analyzeInternal(
+            SlimefunApi api, Set<SlimefunItemId> gastroRegistered, boolean harnessLens) {
         Set<SlimefunItemId> worldDrops = GastroWildHarvestCatalog.allWorldDropIds();
         GastroRecipeReachability.ReachabilityResult reach =
-                GastroRecipeReachability.analyze(api, gastroRegistered, GastroSurvivalSources.forReachability());
+                harnessLens
+                        ? GastroRecipeReachability.analyze(
+                                api, gastroRegistered, GastroSurvivalSources.forReachability())
+                        : GastroRecipeReachability.analyzeHonest(
+                                api, gastroRegistered, GastroSurvivalSources.forHonestReachability());
 
-        Set<SlimefunItemId> obtainable =
-                GastroObtainability.expandPlantHarvest(reach.reachableIds());
+        Set<SlimefunItemId> obtainable = GastroObtainability.expandPlantHarvest(reach.reachableIds());
         obtainable = new HashSet<>(obtainable);
         obtainable.addAll(worldDrops);
-        obtainable.addAll(GastroObtainability.workstationSlimefunLoot());
+        if (harnessLens) {
+            obtainable.addAll(GastroObtainability.workstationSlimefunLoot());
+        }
         obtainable = GastroObtainability.expandPlantHarvest(obtainable);
 
         List<SlimefunItemId> missing = new ArrayList<>();
@@ -43,23 +61,28 @@ public final class GastroParityAnalyzer {
         int full = 0;
 
         RecipeRegistry recipes = api.recipes();
+        Set<SlimefunItemId> materials = reachable(reach, worldDrops);
         for (SlimefunItemId id : gastroRegistered) {
             Optional<SlimefunRecipe> recipe =
                     recipes.recipes().stream().filter(r -> r.result().equals(id)).findFirst();
             boolean survivalOk = obtainable.contains(id);
             boolean matcherOk =
-                    recipe.map(r -> recipeMatchesMatcher(api.recipes(), r, reachable(reach, worldDrops)))
-                            .orElse(true);
+                    recipe.map(r -> recipeMatchesMatcher(api.recipes(), r, materials)).orElse(true);
 
             if (GastroPerfectFoods.isPerfect(id)) {
-                survivalOk = obtainable.contains(GastroPerfectFoods.baseId(id));
-                matcherOk = true;
+                SlimefunItemId base = GastroPerfectFoods.baseId(id);
+                survivalOk = obtainable.contains(base);
+                if (harnessLens) {
+                    matcherOk = true;
+                } else {
+                    matcherOk =
+                            recipe.map(r -> recipeMatchesMatcher(api.recipes(), r, materials)).orElse(false);
+                }
             } else if (recipe.isPresent() && recipe.get().type() == RecipeType.NULL) {
-                // Upstream NULL = wild harvest, traps, fishing nets, or planting — not shapeless crafts.
                 survivalOk = obtainable.contains(id);
                 matcherOk = true;
             } else if (recipe.isPresent() && !recipe.get().ingredients().isEmpty()) {
-                survivalOk = survivalOk && ingredientsReachableFromOffered(recipe.get(), reachable(reach, worldDrops));
+                survivalOk = survivalOk && ingredientsReachableFromOffered(recipe.get(), materials);
             }
 
             boolean itemSetupOk = upstreamItemSetupOk(id, recipe);
@@ -151,6 +174,21 @@ public final class GastroParityAnalyzer {
                     }
                 });
         return gastro;
+    }
+
+    public static Set<SlimefunItemId> upstreamFillablePortIds(SlimefunApi api) {
+        Set<SlimefunItemId> ids = new HashSet<>();
+        for (SlimefunItemId id : allGastroItems(api)) {
+            if (GastroPerfectFoods.isPerfect(id)) {
+                ids.add(id);
+                continue;
+            }
+            if (GastroUpstreamCraftCatalog.forPortId(id).isPresent()
+                    || GastroUpstreamStationCatalog.forPortId(id).isPresent()) {
+                ids.add(id);
+            }
+        }
+        return Set.copyOf(ids);
     }
 
     public record ParitySnapshot(
