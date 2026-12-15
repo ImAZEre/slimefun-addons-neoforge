@@ -1,5 +1,6 @@
 package io.github.imazere.slimefunwarfare.gameplay;
 
+import io.github.imazere.slimefunwarfare.combat.WarfareProjectileLaunch;
 import io.github.imazere.slimefunwarfare.items.Ammo;
 import io.github.imazere.slimefunwarfare.items.ChemicalGrenades;
 import io.github.imazere.slimefunwarfare.items.Components;
@@ -11,6 +12,7 @@ import io.github.imazere.slimefunwarfare.items.PowerSuitModules;
 import io.github.imazere.slimefunwarfare.items.PowerSuits;
 import io.github.imazere.slimefunwarfare.items.RareEarths;
 import io.github.imazere.slimefunwarfare.machines.MachineBehaviors;
+import io.github.imazere.slimefunwarfare.machines.ModuleManipulatorLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
@@ -42,13 +44,10 @@ public final class WarfareStrictGameplay {
                     && api.menus().hook(Machines.AIR_LIQUEFIER).isPresent();
         }
         if (isFilledGrenade(id)) {
-            return api.combat().getProjectile(id).isPresent();
+            return WarfareProjectileLaunch.grenadeLaunchWired(api, id);
         }
-        if (PowerSuitModules.NANOFIBER_CUSHION.equals(id)
-                || PowerSuitModules.MINI_JETS.equals(id)
-                || PowerSuitModules.ELECTRONIC_SPRINGS.equals(id)
-                || PowerSuitModules.MINI_PISTONS.equals(id)) {
-            return PowerSuitRuntime.manipulatorRegistered(api);
+        if (PowerSuitModules.isModule(id)) {
+            return PowerSuitRuntime.moduleInstallWired(api);
         }
         if (Components.RADIO.equals(id)) {
             return RadioRuntime.isWired(api.listeners());
@@ -67,15 +66,24 @@ public final class WarfareStrictGameplay {
                 || Machines.BOOMINATOR_9000.equals(id)
                 || Machines.METEOR_ATTRACTOR.equals(id)
                 || Machines.ELEMENT_FORGE.equals(id)
-                || Machines.MODULE_MANIPULATOR.equals(id)
                 || Machines.ELEMENTAL_REACTOR.equals(id)) {
             return api.machineDefinitions().isRegistered(id) && api.menus().hook(id).isPresent();
         }
-        if (PowerSuits.MODULE_CASE.equals(id) || PowerSuitModules.AUXILIARY_GENERATOR.equals(id)) {
-            return PowerSuitRuntime.manipulatorRegistered(api);
+        if (Machines.MODULE_MANIPULATOR.equals(id)) {
+            return api.machineDefinitions().isRegistered(id)
+                    && api.menus().hook(id).isPresent()
+                    && ModuleManipulatorLogic.menuProductionWired();
+        }
+        if (PowerSuits.MODULE_CASE.equals(id)) {
+            return PowerSuitRuntime.moduleInstallWired(api);
         }
         if (PowerSuits.POWER_SUIT_HELMET.equals(id)) {
             return PowerSuitRuntime.suitEnergyRegistered(api);
+        }
+        if (PowerSuits.POWER_SUIT_CHESTPLATE.equals(id)
+                || PowerSuits.POWER_SUIT_LEGGINGS.equals(id)
+                || PowerSuits.POWER_SUIT_BOOTS.equals(id)) {
+            return PowerSuitRuntime.moduleInstallWired(api) && PowerSuitEffects.suitModuleEffectsWired();
         }
         return true;
     }

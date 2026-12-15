@@ -28,7 +28,24 @@ public final class PowerSuitModules {
     public static final SlimefunItemId ELECTRONIC_SPRINGS = id("electronic_springs");
     public static final SlimefunItemId MINI_PISTONS = id("mini_pistons");
 
+    private static final java.util.List<SlimefunItemId> ALL = java.util.List.of(
+            NANOFIBER_CUSHION,
+            MINI_JETS,
+            LIFE_SUPPORT,
+            HEAT_SINKS,
+            HYDRAULICS,
+            REACTION_WHEELS,
+            ENERGY_SHIELD,
+            AQUAMASK,
+            AUXILIARY_GENERATOR,
+            ELECTRONIC_SPRINGS,
+            MINI_PISTONS);
+
     private PowerSuitModules() {}
+
+    public static boolean isModule(SlimefunItemId id) {
+        return id != null && ALL.contains(id);
+    }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
         bridge.registerBoundItem(items, item(NANOFIBER_CUSHION, "Nanofober Cushion"));

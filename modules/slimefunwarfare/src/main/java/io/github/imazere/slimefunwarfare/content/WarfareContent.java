@@ -59,7 +59,7 @@ public final class WarfareContent {
         WarfareMachineMenuHooks.register(api.menus(), behaviors);
 
         WarfareGuide.register(api.guide());
-        WarfareListeners.register(api.listeners(), api.guide());
+        WarfareListeners.register(api.listeners(), api.guide(), api);
         WarfareStoneDrop.register(api.listeners());
         RadioRuntime.register(api.listeners());
         DummyRuntime.register(api.listeners());

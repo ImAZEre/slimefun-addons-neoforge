@@ -74,8 +74,7 @@ public final class WarfareMachineMenuHooks {
                 Machines.ELEMENTAL_REACTOR,
                 passiveHook(() -> behaviors.elementalReactor().markMenuHook()));
         menus.registerHook(
-                Machines.MODULE_MANIPULATOR,
-                passiveHook(() -> behaviors.moduleManipulator().markMenuHook()));
+                Machines.MODULE_MANIPULATOR, new ModuleManipulatorMenuHook(behaviors.moduleManipulator()));
 
         behaviors.bulletPress().markMenuHook();
         behaviors.airLiquefier().markMenuHook();
