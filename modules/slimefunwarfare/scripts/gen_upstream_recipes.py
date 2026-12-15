@@ -910,7 +910,7 @@ reg(
     lines,
     "SpaceResources.SEGGANESSON_METEOR",
     "Machines.METEOR_ATTRACTOR_TYPE",
-    ["sf(Components.SEGGANESSON)"] + ["e()"] * 8,
+    ["sf(Components.LASER_DIODE)"] + ["e()"] * 8,
 )
 
 lines.extend(

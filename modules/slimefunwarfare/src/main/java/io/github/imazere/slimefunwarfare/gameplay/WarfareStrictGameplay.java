@@ -25,19 +25,29 @@ public final class WarfareStrictGameplay {
         if (id.equals(Explosives.ARSENIC) || id.equals(RareEarths.MONAZITE)) {
             return api.geo().all().stream().anyMatch(g -> g.itemId().equals(id) && g.obtainableFromGeoMiner());
         }
-        if (id.equals(Guns.GUN_PISTOL) || id.equals(Guns.GUN_ENERGY_RIFLE)) {
-            return WarfareGunRuntime.isWired(api);
+        if (id.equals(Guns.GUN_PISTOL)) {
+            return WarfareGunRuntime.pistolWired(api);
+        }
+        if (id.equals(Guns.GUN_ENERGY_RIFLE)) {
+            return WarfareGunRuntime.energyRifleWired(api);
         }
         if (Ammo.IRON_BULLET.equals(id) || Ammo.LEAD_BULLET.equals(id)) {
-            return behaviors.bulletPress() != null && behaviors.bulletPress().menuHookRegistered();
+            return behaviors.bulletPress() != null
+                    && behaviors.bulletPress().menuHookRegistered()
+                    && api.menus().hook(Machines.BULLET_PRESS).isPresent();
         }
         if (Explosives.LIQUID_AIR.equals(id)) {
-            return behaviors.airLiquefier() != null && behaviors.airLiquefier().menuHookRegistered();
+            return behaviors.airLiquefier() != null
+                    && behaviors.airLiquefier().menuHookRegistered()
+                    && api.menus().hook(Machines.AIR_LIQUEFIER).isPresent();
         }
-        if (ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE.equals(id)) {
-            return api.combat().getProjectile(ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE).isPresent();
+        if (isFilledGrenade(id)) {
+            return api.combat().getProjectile(id).isPresent();
         }
-        if (PowerSuitModules.NANOFIBER_CUSHION.equals(id)) {
+        if (PowerSuitModules.NANOFIBER_CUSHION.equals(id)
+                || PowerSuitModules.MINI_JETS.equals(id)
+                || PowerSuitModules.ELECTRONIC_SPRINGS.equals(id)
+                || PowerSuitModules.MINI_PISTONS.equals(id)) {
             return PowerSuitRuntime.manipulatorRegistered(api);
         }
         if (Components.RADIO.equals(id)) {
@@ -49,11 +59,33 @@ public final class WarfareStrictGameplay {
         if (Machines.BULLET_PRESS.equals(id)
                 || Machines.EXPLOSIVE_SYNTHESIZER.equals(id)
                 || Machines.AIR_LIQUEFIER.equals(id)) {
-            return api.machineDefinitions().isRegistered(id) && api.ticker().size() >= 3;
+            return api.machineDefinitions().isRegistered(id)
+                    && api.ticker().size() >= 3
+                    && api.menus().hook(id).isPresent();
+        }
+        if (Machines.ION_EXCHANGE_SEPARATOR.equals(id)
+                || Machines.BOOMINATOR_9000.equals(id)
+                || Machines.METEOR_ATTRACTOR.equals(id)
+                || Machines.ELEMENT_FORGE.equals(id)
+                || Machines.MODULE_MANIPULATOR.equals(id)
+                || Machines.ELEMENTAL_REACTOR.equals(id)) {
+            return api.machineDefinitions().isRegistered(id) && api.menus().hook(id).isPresent();
+        }
+        if (PowerSuits.MODULE_CASE.equals(id) || PowerSuitModules.AUXILIARY_GENERATOR.equals(id)) {
+            return PowerSuitRuntime.manipulatorRegistered(api);
         }
         if (PowerSuits.POWER_SUIT_HELMET.equals(id)) {
             return PowerSuitRuntime.suitEnergyRegistered(api);
         }
         return true;
+    }
+
+    private static boolean isFilledGrenade(SlimefunItemId id) {
+        return ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE.equals(id)
+                || ChemicalGrenades.AZIDOAZIDE_AZIDE_GRENADE.equals(id)
+                || ChemicalGrenades.ARSENIC_GRENADE.equals(id)
+                || ChemicalGrenades.PYRO_POWDER_GRENADE.equals(id)
+                || ChemicalGrenades.THIOACETONE_GRENADE.equals(id)
+                || ChemicalGrenades.OSMIUM_DUST_GRENADE.equals(id);
     }
 }

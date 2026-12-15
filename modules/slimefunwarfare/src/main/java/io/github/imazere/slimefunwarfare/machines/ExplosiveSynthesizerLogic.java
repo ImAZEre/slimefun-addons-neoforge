@@ -16,6 +16,7 @@ public final class ExplosiveSynthesizerLogic implements TickingMachine {
     private final EnergyNode energy;
     private int progress;
     private int chargesProduced;
+    private int menuCrafts;
     private volatile boolean menuHookRegistered;
 
     public ExplosiveSynthesizerLogic(EnergyNode energy) {
@@ -36,6 +37,15 @@ public final class ExplosiveSynthesizerLogic implements TickingMachine {
 
     public int chargesProduced() {
         return chargesProduced;
+    }
+
+    public int menuCrafts() {
+        return menuCrafts;
+    }
+
+    public void recordMenuCraft(io.github.imazere.slimefun.api.item.SlimefunItemId result) {
+        menuCrafts++;
+        chargesProduced++;
     }
 
     public int progress() {

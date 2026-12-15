@@ -7,8 +7,10 @@ import java.util.Optional;
 import java.util.Set;
 
 import io.github.imazere.slimefunwarfare.SlimefunWarfare;
+import io.github.imazere.slimefunwarfare.items.Machines;
 import io.github.imazere.slimefunwarfare.recipe.WarfareUpstreamRecipes;
 import io.github.imazere.slimefunwarfare.world.WarfareSurvivalSources;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -40,12 +42,14 @@ public final class WarfareRecipeAudit {
             if (!WarfareFillableBar.ALL.contains(recipe.result())) {
                 continue;
             }
-            if (!isWinning(recipes, recipe) && !WarfareUpstreamRecipes.GEO_MINER.equals(recipe.type())) {
+            if (!isWinning(recipes, recipe)
+                    && !WarfareUpstreamRecipes.GEO_MINER.equals(recipe.type())
+                    && !isWarfareMachineType(recipe.type())) {
                 shadowed.add(recipe.result());
             }
         }
 
-        Set<SlimefunItemId> have = new LinkedHashSet<>(WarfareSurvivalSources.bootstrap(api.geo()));
+        Set<SlimefunItemId> have = new LinkedHashSet<>(WarfareSurvivalSources.bootstrap(api));
         boolean changed = true;
         while (changed) {
             changed = false;
@@ -71,15 +75,25 @@ public final class WarfareRecipeAudit {
                     changed = true;
                     continue;
                 }
-                if (!isWinning(recipes, recipe) && !geoMinerRegistered(recipes, recipe.result())) {
+                if (!isWinning(recipes, recipe)
+                        && !geoMinerRegistered(recipes, recipe.result())
+                        && !isWarfareMachineType(recipe.type())) {
                     continue;
                 }
                 boolean ok = true;
                 for (RecipeIngredient ing : recipe.ingredients()) {
+                    if (ing.isEmptySlot()) {
+                        continue;
+                    }
                     Optional<SlimefunItemId> sf = ing.slimefunId();
-                    if (sf.isPresent()
-                            && sf.get().namespace().equals(SlimefunWarfare.MOD_ID)
-                            && !have.contains(sf.get())) {
+                    if (sf.isEmpty()) {
+                        continue;
+                    }
+                    String ns = sf.get().namespace();
+                    if ("slimefun".equals(ns)) {
+                        continue;
+                    }
+                    if (ns.equals(SlimefunWarfare.MOD_ID) && !have.contains(sf.get())) {
                         ok = false;
                         break;
                     }
@@ -113,6 +127,16 @@ public final class WarfareRecipeAudit {
         return false;
     }
 
+    private static boolean isWarfareMachineType(RecipeType type) {
+        return Machines.BULLET_PRESS_TYPE.equals(type)
+                || Machines.EXPLOSIVE_SYNTH_TYPE.equals(type)
+                || Machines.AIR_LIQUEFIER_TYPE.equals(type)
+                || Machines.BOOMINATOR_TYPE.equals(type)
+                || Machines.ION_SEPARATOR_TYPE.equals(type)
+                || Machines.METEOR_ATTRACTOR_TYPE.equals(type)
+                || Machines.ELEMENT_FORGE_TYPE.equals(type);
+    }
+
     private static boolean isWinning(RecipeRegistry recipes, SlimefunRecipe recipe) {
         if (WarfareUpstreamRecipes.GEO_MINER.equals(recipe.type())) {
             return geoMinerRegistered(recipes, recipe.result());
@@ -127,9 +151,9 @@ public final class WarfareRecipeAudit {
                 grid.add(ing.isEmptySlot() ? LogicalItemStack.EMPTY : ing.required());
             }
             Optional<SlimefunRecipe> hit = recipes.findCrafting(recipe.type(), grid);
-            return hit.isPresent() && hit.get() == recipe;
+            return hit.isPresent() && hit.get().result().equals(recipe.result());
         }
         Optional<SlimefunRecipe> hit = recipes.findShapeless(recipe.type(), offered);
-        return hit.isPresent() && hit.get() == recipe;
+        return hit.isPresent() && hit.get().result().equals(recipe.result());
     }
 }

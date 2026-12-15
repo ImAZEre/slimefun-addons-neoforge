@@ -37,6 +37,11 @@ public final class WarfareListeners {
         listeners.onItemUse(Melee.OSMIUM_SWORD, ctx -> true);
         listeners.onItemUse(Explosives.GRENADE, ctx -> true);
         listeners.onItemUse(ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE, ctx -> true);
+        listeners.onItemUse(ChemicalGrenades.AZIDOAZIDE_AZIDE_GRENADE, ctx -> true);
+        listeners.onItemUse(ChemicalGrenades.ARSENIC_GRENADE, ctx -> true);
+        listeners.onItemUse(ChemicalGrenades.PYRO_POWDER_GRENADE, ctx -> true);
+        listeners.onItemUse(ChemicalGrenades.THIOACETONE_GRENADE, ctx -> true);
+        listeners.onItemUse(ChemicalGrenades.OSMIUM_DUST_GRENADE, ctx -> true);
         listeners.onItemUse(Explosives.NUCLEAR_BOMB, ctx -> true);
 
         listeners.onItemUse(PowerSuits.POWER_SUIT_HELMET, ctx -> true);

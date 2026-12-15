@@ -104,7 +104,7 @@ public final class WarfareUpstreamRecipes {
         reg(recipes, Machines.ELEMENT_FORGE, RecipeType.ENHANCED_CRAFTING_TABLE, sf(Components.OSMIUM_SUPERALLOY), van("minecraft:smithing_table"), sf(Components.OSMIUM_SUPERALLOY), sf(Components.REINFORCED_SLIMESTEEL_INGOT), cat(catalog, "electric_motor"), sf(Components.REINFORCED_SLIMESTEEL_INGOT), sf(Components.OSMIUM_SUPERALLOY), sf(Components.LASER_DIODE), sf(Components.OSMIUM_SUPERALLOY));
         reg(recipes, Machines.MODULE_MANIPULATOR, RecipeType.ENHANCED_CRAFTING_TABLE, sf(Components.OSMIUM_INGOT), sf(PowerSuits.MODULE_CASE), sf(Components.OSMIUM_INGOT), sf(Components.FIBER_OPTIC_CABLE), van("minecraft:crafting_table"), sf(Components.FIBER_OPTIC_CABLE), sf(Components.OSMIUM_INGOT), sf(PowerSuits.MODULE_CASE), sf(Components.OSMIUM_INGOT));
         reg(recipes, SpaceResources.OSMIUM_METEOR, Machines.METEOR_ATTRACTOR_TYPE, sf(Components.ULTRA_MAGNET), e(), e(), e(), e(), e(), e(), e(), e());
-        reg(recipes, SpaceResources.SEGGANESSON_METEOR, Machines.METEOR_ATTRACTOR_TYPE, sf(Components.SEGGANESSON), e(), e(), e(), e(), e(), e(), e(), e());
+        reg(recipes, SpaceResources.SEGGANESSON_METEOR, Machines.METEOR_ATTRACTOR_TYPE, sf(Components.LASER_DIODE), e(), e(), e(), e(), e(), e(), e(), e());
         ChemicalGrenades.registerRecipes(recipes);
         PowerSuitModules.registerRecipes(recipes, catalog);
     }

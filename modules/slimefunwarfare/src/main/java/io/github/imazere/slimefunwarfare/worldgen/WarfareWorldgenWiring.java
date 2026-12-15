@@ -7,6 +7,7 @@ import io.github.imazere.slimefun.api.worldgen.OreFeatureDefinition;
 import io.github.imazere.slimefun.api.worldgen.StructureFeatureDefinition;
 import io.github.imazere.slimefun.api.worldgen.WorldgenRegistry;
 import io.github.imazere.slimefunwarfare.items.RareEarths;
+import io.github.imazere.slimefunwarfare.items.SpaceResources;
 
 /**
  * Registers Warfare monazite ore + rare-earth deposit structure markers into
@@ -18,6 +19,26 @@ public final class WarfareWorldgenWiring {
     public static void register(SlimefunApi api) {
         Objects.requireNonNull(api, "api");
         WorldgenRegistry worldgen = api.worldgen();
+        worldgen.registerOre(
+                OreFeatureDefinition.builder(SpaceResources.OSMIUM_METEOR)
+                        .oreBlock(SpaceResources.OSMIUM_METEOR)
+                        .replaceBlock("minecraft:end_stone")
+                        .veinSize(1)
+                        .countPerChunk(2)
+                        .yRange(20, 80)
+                        .biome("#minecraft:is_end")
+                        .dimension("minecraft:the_end")
+                        .build());
+        worldgen.registerOre(
+                OreFeatureDefinition.builder(SpaceResources.SEGGANESSON_METEOR)
+                        .oreBlock(SpaceResources.SEGGANESSON_METEOR)
+                        .replaceBlock("minecraft:end_stone")
+                        .veinSize(1)
+                        .countPerChunk(1)
+                        .yRange(30, 90)
+                        .biome("#minecraft:is_end")
+                        .dimension("minecraft:the_end")
+                        .build());
         worldgen.registerOre(
                 OreFeatureDefinition.builder(RareEarths.MONAZITE)
                         .oreBlock(RareEarths.MONAZITE)

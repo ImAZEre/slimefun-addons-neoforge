@@ -10,6 +10,7 @@ public final class AirLiquefierLogic implements TickingMachine {
     private final EnergyNode energy;
     private int progress;
     private int liquidAirProduced;
+    private int menuCrafts;
     private volatile boolean menuHookRegistered;
 
     public AirLiquefierLogic(EnergyNode energy) {
@@ -30,6 +31,15 @@ public final class AirLiquefierLogic implements TickingMachine {
 
     public int liquidAirProduced() {
         return liquidAirProduced;
+    }
+
+    public int menuCrafts() {
+        return menuCrafts;
+    }
+
+    public void recordMenuCraft(io.github.imazere.slimefun.api.item.SlimefunItemId result) {
+        menuCrafts++;
+        liquidAirProduced++;
     }
 
     public int progress() {

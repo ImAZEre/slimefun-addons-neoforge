@@ -208,6 +208,13 @@ public final class PowerSuitModules {
                 });
     }
 
+    private static SlimefunItemId warfareAlias(String shortName) {
+        if ("reinforced_slimesteel".equals(shortName)) {
+            return Components.REINFORCED_SLIMESTEEL_INGOT;
+        }
+        return SlimefunItemId.parse("slimefunwarfare:" + shortName);
+    }
+
     private static void ect(RecipeRegistry recipes, SlimefunItemId result, IngredientCatalog catalog, String[] cells) {
         RecipeIngredient[] grid = new RecipeIngredient[9];
         for (int i = 0; i < 9; i++) {
@@ -229,8 +236,7 @@ public final class PowerSuitModules {
                     catalog.get(id).orElseThrow(() -> new IllegalStateException("missing " + id)).id());
         }
         if (token.startsWith("war:")) {
-            return RecipeIngredient.ofSlimefun(
-                    SlimefunItemId.parse("slimefunwarfare:" + token.substring(4)));
+            return RecipeIngredient.ofSlimefun(warfareAlias(token.substring(4)));
         }
         throw new IllegalArgumentException(token);
     }

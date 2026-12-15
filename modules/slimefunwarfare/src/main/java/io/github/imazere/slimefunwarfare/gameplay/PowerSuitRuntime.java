@@ -38,7 +38,7 @@ public final class PowerSuitRuntime {
     }
 
     public static boolean manipulatorRegistered(SlimefunApi api) {
-        return manipulatorRegistered;
+        return manipulatorRegistered && api.menus().hook(Machines.MODULE_MANIPULATOR).isPresent();
     }
 
     public static boolean suitEnergyRegistered(SlimefunApi api) {

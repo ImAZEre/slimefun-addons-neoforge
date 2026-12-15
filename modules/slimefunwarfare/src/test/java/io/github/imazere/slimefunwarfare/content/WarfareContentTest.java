@@ -45,14 +45,14 @@ class WarfareContentTest {
         assertEquals(WarfareContent.CATALOG_ITEM_COUNT, bridge.size());
         assertTrue(api.recipes().size() >= 120);
         assertEquals(3, api.ticker().size());
-        assertEquals(3, api.energy().nodeCount());
+        assertTrue(api.energy().nodeCount() >= 9);
         assertEquals(3, behaviors.behaviors().size());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.BULLET_PRESS));
         assertTrue(api.machineDefinitions().isRegistered(Machines.EXPLOSIVE_SYNTHESIZER));
         assertTrue(api.machineDefinitions().isRegistered(Machines.AIR_LIQUEFIER));
         assertTrue(api.machineDefinitions().get(Machines.AIR_LIQUEFIER).orElseThrow().hasFluidTank());
-        assertEquals(3, api.machineDefinitions().size());
+        assertEquals(9, api.machineDefinitions().size());
         assertTrue(api.menus().hasPreset(Machines.BULLET_PRESS));
         assertTrue(api.menus().hasPreset(Machines.ARMORY_BENCH));
         assertTrue(api.guide().itemGroups().get(WarfareGuide.GROUP_ROOT).isPresent());
@@ -62,7 +62,7 @@ class WarfareContentTest {
         assertEquals(5, api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).orElseThrow().unlockedItems().size());
         assertTrue(api.listeners().itemUseListenerCount() >= 1);
         assertTrue(api.listeners().blockInteractListenerCount() >= 1);
-        assertEquals(1, api.worldgen().oreCount());
+        assertEquals(3, api.worldgen().oreCount());
         assertEquals(2, api.worldgen().structureCount());
         assertTrue(
                 api.worldgen()
@@ -148,7 +148,7 @@ class WarfareContentTest {
                 .of(player)
                 .tryUnlock(api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).orElseThrow(), 25);
         assertTrue(api.listeners().dispatchItemUse(use));
-        assertTrue(api.combat().projectileCount() >= 5);
+        assertTrue(api.combat().projectileCount() >= 10);
         assertTrue(api.combat().getProjectile(io.github.imazere.slimefunwarfare.items.Ammo.IRON_BULLET).isPresent());
         assertEquals(
                 io.github.imazere.slimefun.bridge.combat.ProjectileSpawner.NBT_PROJECTILE_ID,
