@@ -16,7 +16,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 /**
  * Full InfinityExpansion gear catalog (armor, tools, matrix, rune).
  *
- * <p>Combat/enchant behaviour is not wired yet (core gap); items + recipes are registered.
+ * <p>Combat/armor mechanics are wired via {@code IeGearGameEvents} and {@code IeGearCombatWiring}.
  */
 public final class Gear {
     public static final SlimefunItemId ENDER_FLAME = id("ender_flame");
