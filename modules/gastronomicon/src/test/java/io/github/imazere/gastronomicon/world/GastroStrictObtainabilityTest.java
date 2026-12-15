@@ -11,7 +11,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.gastronomicon.Gastronomicon;
 import io.github.imazere.gastronomicon.content.GastroContent;
+import io.github.imazere.gastronomicon.items.GastroCrossAddonIds;
 import io.github.imazere.gastronomicon.items.Machines;
+import io.github.imazere.gastronomicon.items.Tools;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
@@ -24,6 +26,15 @@ class GastroStrictObtainabilityTest {
         Set<SlimefunItemId> withTrap =
                 GastroStrictObtainability.passiveProductsForReachableMachines(Set.of(Machines.HUNTING_TRAP));
         assertFalse(withTrap.isEmpty());
+    }
+
+    @Test
+    void pendingGastroCraftBootstrapAddsCrossAddonWhenPortInputsReady() {
+        SlimefunApi api = api();
+        Set<SlimefunItemId> base = Set.of(Tools.STEEL_SPRING);
+        Set<SlimefunItemId> pending =
+                GastroStrictObtainability.crossAddonIngredientsForPendingGastroCrafts(api, base);
+        assertTrue(pending.contains(GastroCrossAddonIds.STEEL_INGOT));
     }
 
     @Test

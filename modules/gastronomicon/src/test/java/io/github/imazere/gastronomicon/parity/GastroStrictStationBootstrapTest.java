@@ -17,10 +17,16 @@ class GastroStrictStationBootstrapTest {
     }
 
     @Test
-    void fermenterReachableAddsYeastFromStationFixture() {
-        Set<SlimefunItemId> extra =
-                GastroStrictStationBootstrap.ingredientsForReachableWorkstations(Set.of(Machines.FERMENTER));
-        assertFalse(extra.isEmpty());
-        assertTrue(extra.contains(SlimefunItemId.parse("exoticgarden:yeast")));
+    void stationBootstrapWaitsForPortGastroInputs() {
+        assertTrue(
+                GastroStrictStationBootstrap.ingredientsForReachableWorkstations(Set.of(Machines.FERMENTER))
+                        .isEmpty());
+        Set<SlimefunItemId> ready =
+                GastroStrictStationBootstrap.ingredientsForReachableWorkstations(
+                        Set.of(
+                                Machines.CULINARY_WORKBENCH,
+                                io.github.imazere.gastronomicon.items.GastroIds.id("lychee"),
+                                io.github.imazere.gastronomicon.items.GastroIds.id("tapioca_pearls")));
+        assertTrue(ready.contains(SlimefunItemId.parse("exoticgarden:tea_leaf")));
     }
 }
