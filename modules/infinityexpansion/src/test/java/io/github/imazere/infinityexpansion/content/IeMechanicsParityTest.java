@@ -3,6 +3,8 @@ package io.github.imazere.infinityexpansion.content;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -16,6 +18,7 @@ import io.github.imazere.infinityexpansion.tools.IeGearBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.BlockBreakContext;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
@@ -52,9 +55,24 @@ class IeMechanicsParityTest {
             api.ticker().runTick();
         }
         assertTrue(pack.singularityConstructor().cycles() >= 1);
-        assertTrue(
-                menu.get(15).slimefunId().orElseThrow().equals(Materials.IRON_SINGULARITY)
-                        || menu.get(15).slimefunId().orElseThrow().equals(Materials.IRON_SINGULARITY));
+        assertEquals(Materials.IRON_SINGULARITY, menu.get(15).slimefunId().orElseThrow());
+    }
+
+    @Test
+    void aluminumSingularityDoesNotShadowGold() {
+        SlimefunApi api = SlimefunApi.createDefault();
+        InfinityContent.register(api, bridge());
+        RecipeRegistry recipes = api.recipes();
+        var goldOffered = List.of(LogicalItemStack.ofVanilla("minecraft:gold_block", 8));
+        var goldHit = recipes.findShapeless(Machines.SINGULARITY_CONSTRUCTOR_TYPE, goldOffered);
+        assertTrue(goldHit.isPresent());
+        assertEquals(Materials.GOLD_SINGULARITY, goldHit.get().result());
+
+        var alumOffered =
+                List.of(LogicalItemStack.ofSlimefun(SlimefunItemId.parse("slimefun:aluminum_ingot"), 64));
+        var alumHit = recipes.findShapeless(Machines.SINGULARITY_CONSTRUCTOR_TYPE, alumOffered);
+        assertTrue(alumHit.isPresent());
+        assertEquals(Materials.ALUMINUM_SINGULARITY, alumHit.get().result());
     }
 
     @Test

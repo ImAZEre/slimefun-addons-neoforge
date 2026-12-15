@@ -18,12 +18,14 @@ public final class IeMachineRecipes {
         regSingularity(Materials.IRON_SINGULARITY, "minecraft:iron_block", 8);
         regSingularity(Materials.GOLD_SINGULARITY, "minecraft:gold_block", 8);
         regSingularity(Materials.COPPER_SINGULARITY, "minecraft:copper_block", 8);
-        regSingularity(Materials.TIN_SINGULARITY, "minecraft:brick", 64);
-        regSingularity(Materials.ZINC_SINGULARITY, "minecraft:raw_iron", 64);
-        regSingularity(Materials.ALUMINUM_SINGULARITY, "minecraft:gold_block", 16);
-        regSingularity(Materials.SILVER_SINGULARITY, "minecraft:raw_gold", 64);
-        regSingularity(Materials.LEAD_SINGULARITY, "minecraft:raw_copper", 64);
-        regSingularity(Materials.MAGNESIUM_SINGULARITY, "minecraft:amethyst_block", 8);
+        // SF-metal singularities: core ingots (upstream Singularity uses SlimefunItems.*_INGOT).
+        // Vanilla gold_block was colliding with gold singularity under at-least-count matching.
+        regSingularity(Materials.TIN_SINGULARITY, SlimefunItemId.parse("slimefun:tin_ingot"), 64);
+        regSingularity(Materials.ZINC_SINGULARITY, SlimefunItemId.parse("slimefun:zinc_ingot"), 64);
+        regSingularity(Materials.ALUMINUM_SINGULARITY, SlimefunItemId.parse("slimefun:aluminum_ingot"), 64);
+        regSingularity(Materials.SILVER_SINGULARITY, SlimefunItemId.parse("slimefun:silver_ingot"), 64);
+        regSingularity(Materials.LEAD_SINGULARITY, SlimefunItemId.parse("slimefun:lead_ingot"), 64);
+        regSingularity(Materials.MAGNESIUM_SINGULARITY, SlimefunItemId.parse("slimefun:magnesium_ingot"), 64);
         regSingularity(Materials.DIAMOND_SINGULARITY, "minecraft:diamond_block", 8);
         regSingularity(Materials.EMERALD_SINGULARITY, "minecraft:emerald_block", 8);
         regSingularity(Materials.NETHERITE_SINGULARITY, "minecraft:netherite_block", 1);
