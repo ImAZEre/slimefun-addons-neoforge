@@ -3,6 +3,7 @@ package io.github.imazere.infinityexpansion.items;
 import java.util.List;
 
 import io.github.imazere.infinityexpansion.InfinityExpansion;
+import io.github.imazere.infinityexpansion.recipe.IeRecipeShapes;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -36,10 +37,12 @@ public final class Storage {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(
-                STORAGE_FORGE,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.MACHINE_PLATE, Materials.MACHINE_CORE, Materials.MACHINE_CIRCUIT)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        STORAGE_FORGE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.centerRow(
+                                Materials.MACHINE_PLATE, Materials.MACHINE_CORE, Materials.VOID_INGOT)));
         recipes.register(new SlimefunRecipe(
                 BASIC_STORAGE,
                 RecipeType.ENHANCED_CRAFTING_TABLE,

@@ -76,10 +76,7 @@ public final class CobblePressLogic implements TickingMachine {
         Optional<BlockMenu> live = menu.get();
         if (live.isPresent() && compressMenu(live.get())) {
             compressions++;
-            return 1;
         }
-        // Energy-only smoke path when no menu / no matching input.
-        compressions++;
         return 1;
     }
 

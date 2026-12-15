@@ -6,6 +6,7 @@ import io.github.imazere.infinityexpansion.InfinityExpansion;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -84,82 +85,36 @@ public final class MobData {
                 List.of(
                         Materials.MACHINE_PLATE, Materials.MACHINE_CIRCUIT, Materials.MACHINE_PLATE,
                         Materials.VOID_INGOT, Materials.MACHINE_CORE, Materials.VOID_INGOT)));
-        recipes.register(new SlimefunRecipe(
-                COW_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                SHEEP_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                CHICKEN_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                VILLAGER_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                BEE_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                SLIME_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                MAGMA_CUBE_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                WITCH_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                ZOMBIE_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                SPIDER_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                SKELETON_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                CREEPER_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                WITHER_SKELETON_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                ENDERMEN_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                GUARDIAN_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                IRON_GOLEM_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                BLAZE_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                WITHER_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
-        recipes.register(new SlimefunRecipe(
-                ENDER_DRAGON_DATA_CARD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(EMPTY_DATA_CARD, Materials.VOID_BIT)));
+        regCard(recipes, COW_DATA_CARD, "minecraft:leather");
+        regCard(recipes, SHEEP_DATA_CARD, "minecraft:white_wool");
+        regCard(recipes, CHICKEN_DATA_CARD, "minecraft:feather");
+        regCard(recipes, VILLAGER_DATA_CARD, "minecraft:emerald");
+        regCard(recipes, BEE_DATA_CARD, "minecraft:honeycomb");
+        regCard(recipes, SLIME_DATA_CARD, "minecraft:slime_ball");
+        regCard(recipes, MAGMA_CUBE_DATA_CARD, "minecraft:magma_cream");
+        regCard(recipes, WITCH_DATA_CARD, "minecraft:glass_bottle");
+        regCard(recipes, ZOMBIE_DATA_CARD, "minecraft:rotten_flesh");
+        regCard(recipes, SPIDER_DATA_CARD, "minecraft:string");
+        regCard(recipes, SKELETON_DATA_CARD, "minecraft:bone");
+        regCard(recipes, CREEPER_DATA_CARD, "minecraft:gunpowder");
+        regCard(recipes, WITHER_SKELETON_DATA_CARD, "minecraft:coal");
+        regCard(recipes, ENDERMEN_DATA_CARD, "minecraft:ender_pearl");
+        regCard(recipes, GUARDIAN_DATA_CARD, "minecraft:prismarine_shard");
+        regCard(recipes, IRON_GOLEM_DATA_CARD, "minecraft:iron_ingot");
+        regCard(recipes, BLAZE_DATA_CARD, "minecraft:blaze_rod");
+        regCard(recipes, WITHER_DATA_CARD, "minecraft:wither_skeleton_skull");
+        regCard(recipes, ENDER_DRAGON_DATA_CARD, "minecraft:dragon_egg");
+    }
+
+    private static void regCard(RecipeRegistry recipes, SlimefunItemId result, String vanillaTag) {
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        result,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        List.of(
+                                RecipeIngredient.ofSlimefun(EMPTY_DATA_CARD),
+                                RecipeIngredient.ofSlimefun(Materials.VOID_BIT),
+                                RecipeIngredient.ofVanilla(vanillaTag, 1))));
     }
 
     private static SlimefunItemId id(String path) {

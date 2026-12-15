@@ -3,6 +3,7 @@ package io.github.imazere.infinityexpansion.items;
 import java.util.List;
 
 import io.github.imazere.infinityexpansion.InfinityExpansion;
+import io.github.imazere.infinityexpansion.recipe.IeRecipeShapes;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -52,10 +53,12 @@ public final class SlimefunExtension {
                 ADVANCED_SMELTERY,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.MACHINE_CIRCUIT, Materials.MAGSTEEL_PLATE, Materials.MACHINE_CORE)));
-        recipes.register(new SlimefunRecipe(
-                ADVANCED_CHARGER,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.MACHINE_CIRCUIT, Materials.MACHINE_CORE, Materials.MAGSTEEL)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        ADVANCED_CHARGER,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.centerRow(
+                                Materials.MACHINE_CIRCUIT, Materials.MACHINE_CORE, Materials.TITANIUM)));
         recipes.register(new SlimefunRecipe(
                 INFINITY_CHARGER,
                 RecipeType.ENHANCED_CRAFTING_TABLE,

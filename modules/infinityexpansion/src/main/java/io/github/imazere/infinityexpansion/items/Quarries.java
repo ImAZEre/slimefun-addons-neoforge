@@ -3,6 +3,7 @@ package io.github.imazere.infinityexpansion.items;
 import java.util.List;
 
 import io.github.imazere.infinityexpansion.InfinityExpansion;
+import io.github.imazere.infinityexpansion.recipe.IeRecipeShapes;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -50,13 +51,20 @@ public final class Quarries {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(
-                BASIC_QUARRY,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        Materials.MACHINE_PLATE, Materials.MACHINE_CIRCUIT, Materials.MACHINE_PLATE,
-                        Materials.MACHINE_CIRCUIT, Materials.MACHINE_CORE, Materials.MACHINE_CIRCUIT,
-                        Materials.MAGSTEEL_PLATE, Materials.TITANIUM, Materials.MAGSTEEL_PLATE)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        BASIC_QUARRY,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.shaped3x3(
+                                Materials.MACHINE_PLATE,
+                                Materials.MACHINE_CIRCUIT,
+                                Materials.MACHINE_PLATE,
+                                Materials.MACHINE_CIRCUIT,
+                                Materials.COBBLE_3,
+                                Materials.MACHINE_CIRCUIT,
+                                Materials.MAGSTEEL_PLATE,
+                                Materials.TITANIUM,
+                                Materials.MAGSTEEL_PLATE)));
         recipes.register(new SlimefunRecipe(
                 ADVANCED_QUARRY,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
