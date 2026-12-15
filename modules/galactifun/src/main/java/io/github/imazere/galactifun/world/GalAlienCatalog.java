@@ -52,6 +52,10 @@ public final class GalAlienCatalog {
     }
 
     public static Optional<Alien> pickForDimension(String dimensionId) {
+        return pickForDimension(dimensionId, net.minecraft.util.RandomSource.create());
+    }
+
+    public static Optional<Alien> pickForDimension(String dimensionId, net.minecraft.util.RandomSource random) {
         double total =
                 ALIENS.stream()
                         .filter(a -> a.dimensionId().equals(dimensionId))
@@ -60,7 +64,7 @@ public final class GalAlienCatalog {
         if (total <= 0) {
             return Optional.empty();
         }
-        double roll = net.minecraft.util.RandomSource.create().nextDouble() * total;
+        double roll = random.nextDouble() * total;
         for (Alien alien : ALIENS) {
             if (!alien.dimensionId().equals(dimensionId)) {
                 continue;

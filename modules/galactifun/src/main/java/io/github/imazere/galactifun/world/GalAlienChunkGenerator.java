@@ -179,7 +179,9 @@ public final class GalAlienChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void spawnOriginalMobs(WorldGenRegion region) {}
+    public void spawnOriginalMobs(WorldGenRegion region) {
+        GalAlienNaturalSpawns.populateChunk(region, planetId.toString(), region.getRandom());
+    }
 
     @Override
     public int getMinY() {
