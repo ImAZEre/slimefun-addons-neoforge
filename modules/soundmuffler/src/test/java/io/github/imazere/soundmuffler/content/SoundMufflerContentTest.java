@@ -12,8 +12,8 @@ import io.github.imazere.soundmuffler.guide.SoundMufflerGuide;
 import io.github.imazere.soundmuffler.items.Machines;
 import io.github.imazere.soundmuffler.items.Materials;
 import io.github.imazere.soundmuffler.items.UpstreamSoundMuffler;
-import io.github.imazere.soundmuffler.machines.ElectricConsumerLogic;
 import io.github.imazere.soundmuffler.machines.MachineBehaviors;
+import io.github.imazere.soundmuffler.machines.SoundMufflerLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
@@ -33,10 +33,9 @@ class SoundMufflerContentTest {
         assertEquals(8 + api.catalog().size(), api.items().size());
         assertEquals(8, bridge.size());
         assertTrue(api.recipes().size() >= 7);
-        assertEquals(3, api.ticker().size());
-        assertEquals(3, api.energy().nodeCount());
-        assertEquals(3, behaviors.consumerCount());
-        assertEquals(0, behaviors.generatorCount());
+        assertEquals(1, api.ticker().size());
+        assertEquals(1, api.energy().nodeCount());
+        assertEquals(1, behaviors.consumerCount());
         assertTrue(api.machineDefinitions().isRegistered(Machines.SOUND_MUFFLER));
         assertTrue(api.menus().hasPreset(Machines.SOUND_MUFFLER));
         assertTrue(api.guide().itemGroups().get(SoundMufflerGuide.GROUP_ROOT).isPresent());
@@ -45,20 +44,18 @@ class SoundMufflerContentTest {
     }
 
     @Test
-    void consumerCompletesCycleWithEnergy() {
+    void soundMufflerDefinitionUsesUpstreamEnergy() {
         SlimefunApi api = SlimefunApi.createDefault();
-        MachineBehaviors behaviors = SoundMufflerContent.register(
+        SoundMufflerContent.register(
                 api,
                 new MinecraftItemBridge(
                         SoundMuffler.MOD_ID,
                         DeferredRegister.createItems(SoundMuffler.MOD_ID),
                         DeferredRegister.createBlocks(SoundMuffler.MOD_ID)));
 
-        ElectricConsumerLogic logic = behaviors.consumer("sound_muffler");
-        logic.energy().insert(10_000L);
-        for (int i = 0; i < 40; i++) {
-            api.ticker().runTick();
-        }
-        assertTrue(logic.cycles() >= 1);
+        assertTrue(api.machineDefinitions().get(Machines.SOUND_MUFFLER).isPresent());
+        assertEquals(
+                SoundMufflerLogic.ENERGY_CAPACITY,
+                api.machineDefinitions().get(Machines.SOUND_MUFFLER).orElseThrow().energyCapacity());
     }
 }

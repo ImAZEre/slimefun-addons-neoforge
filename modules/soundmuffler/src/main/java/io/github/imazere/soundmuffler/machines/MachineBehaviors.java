@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.soundmuffler.items.Machines;
-import io.github.imazere.soundmuffler.items.UpstreamSoundMuffler;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -23,23 +22,33 @@ import io.github.imazere.slimefun.api.tick.TickingMachine;
 public final class MachineBehaviors {
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
-    private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
 
-    public ElectricConsumerLogic consumer(String name) { return consumers.get(name); }
-    public GeneratorLogic generator(String name) { return generators.get(name); }
-    public List<Object> behaviors() { return Collections.unmodifiableList(behaviors); }
-    public int consumerCount() { return consumers.size(); }
-    public int generatorCount() { return generators.size(); }
+    public ElectricConsumerLogic consumer(String name) {
+        return consumers.get(name);
+    }
+
+    public List<Object> behaviors() {
+        return Collections.unmodifiableList(behaviors);
+    }
+
+    public int consumerCount() {
+        return consumers.size();
+    }
 
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
-        pack.addConsumer(api, Machines.SOUND_MUFFLER, "sound_muffler", 8000L, 48L, 15);
-        pack.addConsumer(api, Machines.AREA_MUFFLER, "area_muffler", 10000L, 64L, 20);
-
-
-        pack.addConsumer(api, UpstreamSoundMuffler.SOUND_MUFFLER, "sound_muffler_machine", 4000L, 16L, 20);
-
+        pack.registerSoundMuffler(api);
+        pack.addConsumer(api, Machines.AREA_MUFFLER, "area_muffler", 10_000L, 64L, 20);
         return pack;
+    }
+
+    private void registerSoundMuffler(SlimefunApi api) {
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.SOUND_MUFFLER)
+                                .energy(EnergyNodeType.CONSUMER, SoundMufflerLogic.ENERGY_CAPACITY)
+                                .logic(ctx -> new SoundMufflerLogic(ctx))
+                                .build());
     }
 
     private void addConsumer(
@@ -63,23 +72,6 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
                                 .logic(ctx -> new ElectricConsumerLogic(key, requireEnergy(ctx), ept, tpc))
-                                .build());
-    }
-
-    private void addGenerator(SlimefunApi api, SlimefunItemId id, String key, long capacity, long perTick) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
-        api.energy().addNode(node);
-        GeneratorLogic logic = new GeneratorLogic(key, node, perTick);
-        api.ticker().register(logic);
-        generators.put(key, logic);
-        behaviors.add(logic);
-
-        final long ept = perTick;
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.GENERATOR, capacity)
-                                .logic(ctx -> new GeneratorLogic(key, requireEnergy(ctx), ept))
                                 .build());
     }
 
