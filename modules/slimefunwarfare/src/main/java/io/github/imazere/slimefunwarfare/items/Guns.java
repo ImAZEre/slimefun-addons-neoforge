@@ -23,7 +23,22 @@ public final class Guns {
     public static final SlimefunItemId GUN_SNIPER = id("gun_sniper");
     public static final SlimefunItemId GUN_ENERGY_RIFLE = id("gun_energy_rifle");
 
+    private static final java.util.List<SlimefunItemId> ALL = java.util.List.of(
+            GUN_PISTOL,
+            GUN_REVOLVER,
+            GUN_MACHINE_GUN,
+            GUN_MINIGUN,
+            GUN_RIFLE,
+            GUN_SHOTGUN,
+            GUN_ASSAULT_RIFLE,
+            GUN_SNIPER,
+            GUN_ENERGY_RIFLE);
+
     private Guns() {}
+
+    public static java.util.List<SlimefunItemId> allFillable() {
+        return ALL;
+    }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
         bridge.registerBoundItem(items, item(GUN_PISTOL, "Pistol"));

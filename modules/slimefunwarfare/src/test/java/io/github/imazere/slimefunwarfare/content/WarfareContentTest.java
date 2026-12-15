@@ -44,9 +44,9 @@ class WarfareContentTest {
         assertEquals(WarfareContent.CATALOG_ITEM_COUNT + api.catalog().size(), api.items().size());
         assertEquals(WarfareContent.CATALOG_ITEM_COUNT, bridge.size());
         assertTrue(api.recipes().size() >= 120);
-        assertEquals(3, api.ticker().size());
+        assertEquals(4, api.ticker().size());
         assertTrue(api.energy().nodeCount() >= 9);
-        assertEquals(3, behaviors.behaviors().size());
+        assertEquals(4, behaviors.behaviors().size());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.BULLET_PRESS));
         assertTrue(api.machineDefinitions().isRegistered(Machines.EXPLOSIVE_SYNTHESIZER));
@@ -147,6 +147,8 @@ class WarfareContentTest {
                 .progress()
                 .of(player)
                 .tryUnlock(api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).orElseThrow(), 25);
+        io.github.imazere.slimefunwarfare.gameplay.WarfarePlayerAmmo.grant(
+                player, io.github.imazere.slimefunwarfare.items.Ammo.IRON_BULLET, 1);
         assertTrue(api.listeners().dispatchItemUse(use));
         assertTrue(api.combat().projectileCount() >= 10);
         assertTrue(api.combat().getProjectile(io.github.imazere.slimefunwarfare.items.Ammo.IRON_BULLET).isPresent());

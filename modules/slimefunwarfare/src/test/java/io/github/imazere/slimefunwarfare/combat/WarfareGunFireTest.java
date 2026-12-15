@@ -1,5 +1,6 @@
 package io.github.imazere.slimefunwarfare.combat;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,7 +13,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import io.github.imazere.slimefunwarfare.SlimefunWarfare;
 import io.github.imazere.slimefunwarfare.content.WarfareContent;
 import io.github.imazere.slimefunwarfare.gameplay.WarfareGunState;
+import io.github.imazere.slimefunwarfare.gameplay.WarfarePlayerAmmo;
 import io.github.imazere.slimefunwarfare.guide.WarfareGuide;
+import io.github.imazere.slimefunwarfare.items.Ammo;
 import io.github.imazere.slimefunwarfare.items.Guns;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
@@ -20,7 +23,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
 class WarfareGunFireTest {
     @Test
-    void pistolRespectsCooldownAndCombatProjectileRegistered() {
+    void pistolConsumesAmmoRespectsCooldownAndRecordsProjectile() {
         SlimefunApi api = SlimefunApi.createDefault();
         WarfareContent.register(
                 api,
@@ -34,16 +37,15 @@ class WarfareGunFireTest {
                 .progress()
                 .of(player)
                 .tryUnlock(api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).orElseThrow(), 25);
-        assertTrue(WarfareGunState.tryFire(player, Guns.GUN_PISTOL));
-        assertFalse(WarfareGunState.tryFire(player, Guns.GUN_PISTOL));
-        assertTrue(api.combat().getProjectile(Guns.GUN_MACHINE_GUN).isPresent());
+        WarfarePlayerAmmo.grant(player, Ammo.IRON_BULLET, 2);
 
-        UUID cooled = UUID.randomUUID();
-        api.guide()
-                .progress()
-                .of(cooled)
-                .tryUnlock(api.guide().researches().get(WarfareGuide.RESEARCH_FIREARMS).orElseThrow(), 25);
-        ItemUseContext ctx = ItemUseContext.inAir(Guns.GUN_PISTOL, cooled, "tester", true);
+        ItemUseContext ctx = ItemUseContext.inAir(Guns.GUN_PISTOL, player, "tester", true);
         assertTrue(api.listeners().dispatchItemUse(ctx));
+        assertEquals(1, WarfarePlayerAmmo.count(player, Ammo.IRON_BULLET));
+        assertEquals(1, WarfareProjectileLaunch.launchCount(Ammo.IRON_BULLET));
+
+        assertFalse(api.listeners().dispatchItemUse(ctx));
+        assertEquals(1, WarfarePlayerAmmo.count(player, Ammo.IRON_BULLET));
+        assertFalse(WarfareGunState.canFire(player, Guns.GUN_PISTOL));
     }
 }

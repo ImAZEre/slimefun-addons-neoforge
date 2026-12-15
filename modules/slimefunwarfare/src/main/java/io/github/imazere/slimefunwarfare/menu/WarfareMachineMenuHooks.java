@@ -1,6 +1,7 @@
 package io.github.imazere.slimefunwarfare.menu;
 
 import io.github.imazere.slimefunwarfare.items.Machines;
+import io.github.imazere.slimefunwarfare.machines.ElementalReactorLogic;
 import io.github.imazere.slimefunwarfare.machines.MachineBehaviors;
 import io.github.imazere.slimefunwarfare.machines.WarfareMachineCraftLogic;
 import io.github.imazere.slimefunwarfare.machines.WarfareMachineEnergy;
@@ -72,7 +73,7 @@ public final class WarfareMachineMenuHooks {
                         () -> behaviors.elementForge().markMenuHook()));
         menus.registerHook(
                 Machines.ELEMENTAL_REACTOR,
-                passiveHook(() -> behaviors.elementalReactor().markMenuHook()));
+                elementalReactorHook(behaviors.elementalReactor()));
         menus.registerHook(
                 Machines.MODULE_MANIPULATOR, new ModuleManipulatorMenuHook(behaviors.moduleManipulator()));
 
@@ -85,6 +86,19 @@ public final class WarfareMachineMenuHooks {
         behaviors.elementForge().markMenuHook();
         behaviors.elementalReactor().markMenuHook();
         behaviors.moduleManipulator().markMenuHook();
+    }
+
+    private static MachineMenuHook elementalReactorHook(ElementalReactorLogic logic) {
+        logic.markMenuHook();
+        return new MachineMenuHook() {
+            @Override
+            public boolean onOutputActivated(BlockMenu menu, int slotIndex, boolean shiftClick) {
+                if (slotIndex != WarfareMachineCraftLogic.OUTPUT_SLOT) {
+                    return false;
+                }
+                return logic.tryProcessMenu(menu);
+            }
+        };
     }
 
     private static MachineMenuHook passiveHook(Runnable onReady) {

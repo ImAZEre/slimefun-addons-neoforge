@@ -25,7 +25,7 @@ public final class MachineBehaviors {
     private WarfareMenuMachineLogic boominator;
     private WarfareMenuMachineLogic meteorAttractor;
     private WarfareMenuMachineLogic elementForge;
-    private WarfareMenuMachineLogic elementalReactor;
+    private ElementalReactorLogic elementalReactor;
     private WarfareMenuMachineLogic moduleManipulator;
 
     public BulletPressLogic bulletPress() {
@@ -56,7 +56,7 @@ public final class MachineBehaviors {
         return elementForge;
     }
 
-    public WarfareMenuMachineLogic elementalReactor() {
+    public ElementalReactorLogic elementalReactor() {
         return elementalReactor;
     }
 
@@ -113,14 +113,23 @@ public final class MachineBehaviors {
         pack.boominator = registerMenuMachine(api, 32_768L);
         pack.meteorAttractor = registerMenuMachine(api, 8_192L);
         pack.elementForge = registerMenuMachine(api, 65_536L);
-        pack.elementalReactor = registerMenuMachine(api, 131_072L);
+        EnergyNode elementalReactorNode = EnergyNode.create(EnergyNodeType.GENERATOR, 131_072L);
+        api.energy().addNode(elementalReactorNode);
+        pack.elementalReactor = new ElementalReactorLogic(elementalReactorNode);
+        api.ticker().register(pack.elementalReactor);
+        pack.behaviors.add(pack.elementalReactor);
         pack.moduleManipulator = registerMenuMachine(api, 4_096L);
 
         registerConsumerShell(api, Machines.ION_EXCHANGE_SEPARATOR, 16_384L);
         registerConsumerShell(api, Machines.BOOMINATOR_9000, 32_768L);
         registerConsumerShell(api, Machines.METEOR_ATTRACTOR, 8_192L);
         registerConsumerShell(api, Machines.ELEMENT_FORGE, 65_536L);
-        registerConsumerShell(api, Machines.ELEMENTAL_REACTOR, 131_072L);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.ELEMENTAL_REACTOR)
+                                .energy(EnergyNodeType.GENERATOR, 131_072L)
+                                .logic(ctx -> new ElementalReactorLogic(requireEnergy(ctx)))
+                                .build());
         registerConsumerShell(api, Machines.MODULE_MANIPULATOR, 4_096L);
 
         return pack;

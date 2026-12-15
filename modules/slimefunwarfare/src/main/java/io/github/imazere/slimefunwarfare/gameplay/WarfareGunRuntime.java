@@ -1,23 +1,36 @@
 package io.github.imazere.slimefunwarfare.gameplay;
 
+import io.github.imazere.slimefunwarfare.combat.WarfareGunFire;
 import io.github.imazere.slimefunwarfare.combat.WarfareProjectileLaunch;
-import io.github.imazere.slimefunwarfare.items.Ammo;
 import io.github.imazere.slimefunwarfare.items.Guns;
 import io.github.imazere.slimefun.api.SlimefunApi;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 public final class WarfareGunRuntime {
     private WarfareGunRuntime() {}
 
+    /** @deprecated use {@link #gunWired(SlimefunApi, SlimefunItemId)} */
+    @Deprecated
     public static boolean pistolWired(SlimefunApi api) {
-        return api.combat().getProjectile(Ammo.IRON_BULLET).isPresent()
-                && api.listeners().itemUseListeners(Guns.GUN_PISTOL).orElse(java.util.List.of()).size() > 0
-                && WarfareGunState.COOLDOWN_MS > 0;
+        return gunWired(api, Guns.GUN_PISTOL);
     }
 
+    /** @deprecated use {@link #gunWired(SlimefunApi, SlimefunItemId)} */
+    @Deprecated
     public static boolean energyRifleWired(SlimefunApi api) {
-        return api.combat().getProjectile(Guns.GUN_ENERGY_RIFLE).isPresent()
-                && api.listeners().itemUseListeners(Guns.GUN_ENERGY_RIFLE).orElse(java.util.List.of()).size() > 0
-                && PowerSuitEnergy.energyRifleDrainWired()
-                && WarfareProjectileLaunch.energyRifleLaunchWired(api);
+        return gunWired(api, Guns.GUN_ENERGY_RIFLE);
+    }
+
+    public static boolean gunWired(SlimefunApi api, SlimefunItemId gun) {
+        return WarfareGunFire.gunWired(api, gun);
+    }
+
+    public static boolean allGunsWired(SlimefunApi api) {
+        for (SlimefunItemId gun : Guns.allFillable()) {
+            if (!gunWired(api, gun)) {
+                return false;
+            }
+        }
+        return WarfareProjectileLaunch.energyRifleLaunchWired(api);
     }
 }

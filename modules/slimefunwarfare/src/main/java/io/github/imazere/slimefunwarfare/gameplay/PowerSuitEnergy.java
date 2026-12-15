@@ -37,12 +37,26 @@ public final class PowerSuitEnergy {
      * @return {@code false} when charge is insufficient
      */
     public static boolean tryConsumeEnergyRifleShot(UUID player) {
-        long stored = storedJoules(player);
-        if (stored < ENERGY_RIFLE_SHOT_J) {
+        return tryConsumeJoules(player, ENERGY_RIFLE_SHOT_J);
+    }
+
+    public static boolean tryConsumeJoules(UUID player, long joules) {
+        if (joules <= 0) {
             return false;
         }
-        STORED_J.put(player, stored - ENERGY_RIFLE_SHOT_J);
+        long stored = storedJoules(player);
+        if (stored < joules) {
+            return false;
+        }
+        STORED_J.put(player, stored - joules);
         return true;
+    }
+
+    public static void addJoules(UUID player, long joules) {
+        if (joules <= 0) {
+            return;
+        }
+        STORED_J.merge(player, joules, Long::sum);
     }
 
     public static boolean energyRifleDrainWired() {
