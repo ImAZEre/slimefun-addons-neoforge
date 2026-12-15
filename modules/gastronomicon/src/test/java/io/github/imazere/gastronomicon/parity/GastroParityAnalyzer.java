@@ -9,6 +9,7 @@ import java.util.Set;
 import io.github.imazere.gastronomicon.Gastronomicon;
 import io.github.imazere.gastronomicon.items.GastroPerfectFoods;
 import io.github.imazere.gastronomicon.world.GastroObtainability;
+import io.github.imazere.gastronomicon.world.GastroStrictObtainability;
 import io.github.imazere.gastronomicon.world.GastroWildHarvestCatalog;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
@@ -38,6 +39,11 @@ public final class GastroParityAnalyzer {
         return analyzeInternal(api, gastroRegistered, false);
     }
 
+    /** Strict lens on the upstream fillable port id set (craft + station + {@code perfect_*} rows). */
+    public static ParitySnapshot analyzeStrictFillable(SlimefunApi api) {
+        return analyzeStrict(api, upstreamFillablePortIds(api));
+    }
+
     private static ParitySnapshot analyzeInternal(
             SlimefunApi api, Set<SlimefunItemId> gastroRegistered, boolean harnessLens) {
         Set<SlimefunItemId> worldDrops = GastroWildHarvestCatalog.allWorldDropIds();
@@ -45,23 +51,28 @@ public final class GastroParityAnalyzer {
                 harnessLens
                         ? GastroRecipeReachability.analyze(
                                 api, gastroRegistered, GastroSurvivalSources.forReachability())
-                        : GastroRecipeReachability.analyzeHonest(
-                                api, gastroRegistered, GastroSurvivalSources.forHonestReachability());
+                        : strictReachability(api, gastroRegistered);
 
-        Set<SlimefunItemId> obtainable = GastroObtainability.expandPlantHarvest(reach.reachableIds());
-        obtainable = new HashSet<>(obtainable);
-        obtainable.addAll(worldDrops);
+        Set<SlimefunItemId> obtainable;
         if (harnessLens) {
+            obtainable = GastroObtainability.expandPlantHarvest(reach.reachableIds());
+            obtainable = new HashSet<>(obtainable);
+            obtainable.addAll(worldDrops);
             obtainable.addAll(GastroObtainability.workstationSlimefunLoot());
+            obtainable = GastroObtainability.expandPlantHarvest(obtainable);
+        } else {
+            obtainable = new HashSet<>(reach.reachableIds());
+            obtainable.addAll(worldDrops);
+            obtainable = GastroStrictObtainability.expandStrictSurvival(api, obtainable);
         }
-        obtainable = GastroObtainability.expandPlantHarvest(obtainable);
 
         List<SlimefunItemId> missing = new ArrayList<>();
         List<SlimefunItemId> partial = new ArrayList<>();
         int full = 0;
 
         RecipeRegistry recipes = api.recipes();
-        Set<SlimefunItemId> materials = reachable(reach, worldDrops);
+        Set<SlimefunItemId> materials =
+                harnessLens ? reachable(reach, worldDrops) : strictMaterials(api, reach, worldDrops);
         for (SlimefunItemId id : gastroRegistered) {
             Optional<SlimefunRecipe> recipe =
                     recipes.recipes().stream().filter(r -> r.result().equals(id)).findFirst();
@@ -114,6 +125,29 @@ public final class GastroParityAnalyzer {
             return true;
         }
         return recipe.filter(r -> GastroItemSetupFidelity.matchesStation(r, station.get())).isPresent();
+    }
+
+    private static GastroRecipeReachability.ReachabilityResult strictReachability(
+            SlimefunApi api, Set<SlimefunItemId> gastroRegistered) {
+        Set<SlimefunItemId> seeds = new HashSet<>(GastroSurvivalSources.forHonestReachability());
+        GastroRecipeReachability.ReachabilityResult first =
+                GastroRecipeReachability.analyzeHonest(api, gastroRegistered, seeds);
+        Set<SlimefunItemId> augmented = new HashSet<>(seeds);
+        augmented.addAll(GastroStrictObtainability.crossAddonIngredientsForReachableRecipes(api, first.reachableIds()));
+        if (augmented.equals(seeds)) {
+            return first;
+        }
+        return GastroRecipeReachability.analyzeHonest(api, gastroRegistered, augmented);
+    }
+
+    private static Set<SlimefunItemId> strictMaterials(
+            SlimefunApi api,
+            GastroRecipeReachability.ReachabilityResult reach,
+            Set<SlimefunItemId> worldDrops) {
+        Set<SlimefunItemId> materials = new HashSet<>(reach.reachableIds());
+        materials.addAll(worldDrops);
+        materials = GastroStrictObtainability.expandStrictSurvival(api, materials);
+        return materials;
     }
 
     private static Set<SlimefunItemId> reachable(
