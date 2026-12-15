@@ -55,7 +55,7 @@ class GeneticChickengineeringContentTest {
                         DeferredRegister.createItems(GeneticChickengineering.MOD_ID),
                         DeferredRegister.createBlocks(GeneticChickengineering.MOD_ID)));
 
-        ElectricConsumerLogic logic = behaviors.consumer("gene_sequencer");
+        ElectricConsumerLogic logic = behaviors.demoConsumer("gene_sequencer");
         logic.energy().insert(10_000L);
         for (int i = 0; i < 40; i++) {
             api.ticker().runTick();

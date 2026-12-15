@@ -5,6 +5,7 @@ import io.github.imazere.geneticchickengineering.items.Machines;
 import io.github.imazere.geneticchickengineering.items.Materials;
 import io.github.imazere.geneticchickengineering.items.UpstreamGce;
 import io.github.imazere.geneticchickengineering.listeners.GeneticChickengineeringListeners;
+import io.github.imazere.geneticchickengineering.tools.GceItemBehaviors;
 import io.github.imazere.geneticchickengineering.machines.MachineBehaviors;
 import io.github.imazere.geneticchickengineering.menu.GeneticChickengineeringMenus;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -29,6 +30,7 @@ public final class GeneticChickengineeringContent {
         GeneticChickengineeringMenus.register(api.menus());
         GeneticChickengineeringGuide.register(api.guide());
         GeneticChickengineeringListeners.register(api.listeners(), api.guide());
+        GceItemBehaviors.register(api.listeners());
 
         return MachineBehaviors.register(api);
     }
