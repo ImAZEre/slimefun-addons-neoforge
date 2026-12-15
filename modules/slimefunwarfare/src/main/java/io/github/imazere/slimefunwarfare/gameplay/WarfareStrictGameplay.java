@@ -57,7 +57,7 @@ public final class WarfareStrictGameplay {
             return RadioRuntime.isWired(api.listeners());
         }
         if (Melee.DUMMY.equals(id)) {
-            return DummyRuntime.isWired(api.listeners());
+            return DummyRuntime.productionEntityWired();
         }
         if (Melee.ENERGY_BLADE.equals(id)) {
             return WarfareMeleeRuntime.energyBladeWired();
@@ -69,7 +69,8 @@ public final class WarfareStrictGameplay {
             return WarfareMeleeRuntime.osmiumSwordWired();
         }
         if (PowerSuits.POWER_SUIT_GENERATOR.equals(id)) {
-            return PowerSuitGeneratorRuntime.wired();
+            return PowerSuitGeneratorRuntime.rechargeDemonstrated()
+                    && PowerSuitRuntime.armorEquipProductionWired();
         }
         if (Machines.BULLET_PRESS.equals(id)
                 || Machines.EXPLOSIVE_SYNTHESIZER.equals(id)
@@ -99,14 +100,15 @@ public final class WarfareStrictGameplay {
             return PowerSuitRuntime.moduleInstallWired(api);
         }
         if (PowerSuits.POWER_SUIT_HELMET.equals(id)) {
-            return PowerSuitRuntime.suitEnergyRegistered(api) && PowerSuitGeneratorRuntime.wired();
+            return PowerSuitRuntime.armorEquipProductionWired() && PowerSuitGeneratorRuntime.rechargeDemonstrated();
         }
         if (PowerSuits.POWER_SUIT_CHESTPLATE.equals(id)
                 || PowerSuits.POWER_SUIT_LEGGINGS.equals(id)
                 || PowerSuits.POWER_SUIT_BOOTS.equals(id)) {
             return PowerSuitRuntime.moduleInstallWired(api)
-                    && PowerSuitEffects.suitModuleEffectsWired()
-                    && PowerSuitGeneratorRuntime.wired();
+                    && PowerSuitEffects.equipModuleEffectsDemonstrated()
+                    && PowerSuitRuntime.armorEquipProductionWired()
+                    && PowerSuitGeneratorRuntime.rechargeDemonstrated();
         }
         return true;
     }

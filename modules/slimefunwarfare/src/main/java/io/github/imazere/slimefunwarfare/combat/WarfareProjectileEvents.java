@@ -15,7 +15,6 @@ import io.github.imazere.slimefun.api.guide.GuideIndex;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 import io.github.imazere.slimefunwarfare.SlimefunWarfare;
-import io.github.imazere.slimefunwarfare.gameplay.WarfareNuclearBomb;
 
 /**
  * In-world gun / explosive use → {@link WarfareProjectileBridge} with ammo, cooldown, and energy debit.
@@ -46,9 +45,6 @@ public final class WarfareProjectileEvents {
         if (GunsCompat.isGun(itemId)) {
             handled = WarfareGunFire.fireNeoForge(guide, Slimefun.api(), player.getUUID(), itemId, level, player);
         } else if (WarfareThrowableFire.isThrowable(itemId)) {
-            if (io.github.imazere.slimefunwarfare.items.Explosives.NUCLEAR_BOMB.equals(itemId)) {
-                WarfareNuclearBomb.markDetonationPathWired();
-            }
             handled =
                     WarfareThrowableFire.launchNeoForge(
                             guide, Slimefun.api(), player.getUUID(), itemId, level, player);

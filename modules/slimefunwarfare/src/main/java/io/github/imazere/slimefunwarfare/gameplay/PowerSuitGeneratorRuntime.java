@@ -8,24 +8,27 @@ import io.github.imazere.slimefunwarfare.items.PowerSuits;
 public final class PowerSuitGeneratorRuntime {
     public static final long RECHARGE_J_PER_TICK = 2L;
 
-    private static volatile boolean generationLoopWired;
+    private static volatile boolean rechargeDemonstrated;
 
     private PowerSuitGeneratorRuntime() {}
 
-    public static void markGenerationLoopWired() {
-        generationLoopWired = true;
+    public static boolean wired() {
+        return rechargeDemonstrated;
     }
 
-    public static boolean wired() {
-        return generationLoopWired;
+    public static boolean rechargeDemonstrated() {
+        return rechargeDemonstrated;
     }
 
     public static void tickPlayer(UUID player, boolean carryingGenerator, boolean wearingSuitPiece) {
         if (player == null || !carryingGenerator || !wearingSuitPiece) {
             return;
         }
-        markGenerationLoopWired();
+        long before = PowerSuitEnergy.storedJoules(player);
         PowerSuitEnergy.addJoules(player, RECHARGE_J_PER_TICK);
+        if (PowerSuitEnergy.storedJoules(player) > before) {
+            rechargeDemonstrated = true;
+        }
     }
 
     public static boolean isGeneratorItem(io.github.imazere.slimefun.api.item.SlimefunItemId id) {

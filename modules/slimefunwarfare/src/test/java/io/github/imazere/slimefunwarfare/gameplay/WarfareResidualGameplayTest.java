@@ -51,15 +51,14 @@ class WarfareResidualGameplayTest {
 
     @Test
     void dummySpawnDamageReportAndRemove() {
+        DummyRuntime.clearForTests();
         SlimefunApi api = register();
         UUID player = UUID.randomUUID();
-        ItemUseContext spawn = ItemUseContext.inAir(Melee.DUMMY, player, "tester", true);
-        assertTrue(api.listeners().dispatchItemUse(spawn));
+        UUID entity = DummyRuntime.spawnTrainingDummy(null, player, net.minecraft.core.BlockPos.ZERO);
         assertTrue(DummyRuntime.hasSpawned(player));
-        DummyRuntime.reportDamage(player, 7);
+        DummyRuntime.onTrainingDummyHit(entity, player, 7f);
         assertEquals(7, DummyRuntime.lastReportedDamage(player));
-        ItemUseContext remove = ItemUseContext.inAir(Melee.DUMMY, player, "tester", true);
-        assertTrue(api.listeners().dispatchItemUse(remove));
+        DummyRuntime.removeTrainingDummy(player, null);
         assertFalse(DummyRuntime.hasSpawned(player));
     }
 

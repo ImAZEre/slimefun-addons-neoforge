@@ -32,7 +32,6 @@ public final class WarfareListeners {
         WarfarePlayerAmmo.markConsumePathRegistered();
         WarfareGunFire.markUnifiedFirePathRegistered();
         WarfareThrowableFire.markThrowableBridgeRegistered();
-        WarfareNuclearBomb.markDetonationPathWired();
 
         for (SlimefunItemId gun : Guns.allFillable()) {
             if (gun.equals(Guns.GUN_ENERGY_RIFLE)) {
@@ -66,7 +65,7 @@ public final class WarfareListeners {
         registerGrenade(listeners, guide, api, ChemicalGrenades.OSMIUM_DUST_GRENADE);
         listeners.onItemUse(
                 Explosives.NUCLEAR_BOMB,
-                ctx -> WarfareThrowableFire.launchFromItemUse(guide, api, ctx));
+                ctx -> WarfareNuclearBomb.tryPlaceFromItemUse(guide, api, ctx));
 
         listeners.onItemUse(PowerSuits.POWER_SUIT_HELMET, ctx -> true);
         listeners.onItemUse(

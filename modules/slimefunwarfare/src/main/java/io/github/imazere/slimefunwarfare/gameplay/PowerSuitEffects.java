@@ -12,15 +12,15 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 public final class PowerSuitEffects {
     private static final Map<UUID, Set<SlimefunItemId>> ACTIVE = new ConcurrentHashMap<>();
     private static volatile boolean moduleEffectsWired;
+    private static volatile boolean equipModuleEffectsDemonstrated;
 
     private PowerSuitEffects() {}
 
-    public static void markWornModuleEffectsPathRegistered() {
-        moduleEffectsWired = true;
-    }
-
     public static void refreshWorn(
-            UUID player, SlimefunItemId wornPiece, PowerSuitRuntime.SuitBinding binding) {
+            UUID player,
+            SlimefunItemId wornPiece,
+            PowerSuitRuntime.SuitBinding binding,
+            boolean fromEquipBridge) {
         if (player == null || wornPiece == null || binding == null) {
             if (player != null) {
                 ACTIVE.remove(player);
@@ -41,7 +41,10 @@ public final class PowerSuitEffects {
             ACTIVE.remove(player);
         } else {
             ACTIVE.put(player, Set.copyOf(effects));
-            markWornModuleEffectsPathRegistered();
+            moduleEffectsWired = true;
+            if (fromEquipBridge) {
+                equipModuleEffectsDemonstrated = true;
+            }
         }
         for (SlimefunItemId module : effects) {
             if (PowerSuitModules.AUXILIARY_GENERATOR.equals(module)) {
@@ -64,6 +67,10 @@ public final class PowerSuitEffects {
 
     public static boolean suitModuleEffectsWired() {
         return moduleEffectsWired && PowerSuitModuleEffects.allModulesMapped();
+    }
+
+    public static boolean equipModuleEffectsDemonstrated() {
+        return equipModuleEffectsDemonstrated;
     }
 
     public static boolean moduleEffectWired(SlimefunItemId moduleId) {

@@ -19,7 +19,6 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 public final class WarfareThrowableFire {
     public static final Set<SlimefunItemId> THROWABLES = Set.of(
             Explosives.GRENADE,
-            Explosives.NUCLEAR_BOMB,
             ChemicalGrenades.NITROGEN_TRIIODIDE_GRENADE,
             ChemicalGrenades.AZIDOAZIDE_AZIDE_GRENADE,
             ChemicalGrenades.ARSENIC_GRENADE,
@@ -82,9 +81,6 @@ public final class WarfareThrowableFire {
         }
         markThrowableBridgeRegistered();
         WarfareProjectileLaunch.markGrenadeLaunchListenersRegistered();
-        if (io.github.imazere.slimefunwarfare.items.Explosives.NUCLEAR_BOMB.equals(throwable)) {
-            io.github.imazere.slimefunwarfare.gameplay.WarfareNuclearBomb.markDetonationPathWired();
-        }
         if (level != null && shooter != null) {
             WarfareProjectileBridge.spawnFromShooter(api, level, shooter, throwable);
         }
