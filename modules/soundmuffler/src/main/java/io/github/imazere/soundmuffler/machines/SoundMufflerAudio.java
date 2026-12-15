@@ -34,7 +34,11 @@ public final class SoundMufflerAudio {
     }
 
     public static Optional<SoundMufflerLogic> findController(SlimefunApi api, SoundAt at) {
-        SoundMufflerLogic hit = null;
+        SoundMufflerLogic bestActive = null;
+        int bestActiveDistance = Integer.MAX_VALUE;
+        SoundMufflerLogic fallbackInactive = null;
+        int fallbackInactiveDistance = Integer.MAX_VALUE;
+
         for (PlacedMachine placed : api.worldMachines().all()) {
             if (!Machines.SOUND_MUFFLER.equals(placed.itemId())) {
                 continue;
@@ -52,10 +56,21 @@ public final class SoundMufflerAudio {
             if (!withinDistance(at.x, at.y, at.z, mx, my, mz, SoundMufflerLogic.DISTANCE)) {
                 continue;
             }
-            hit = logic;
-            break;
+            int distance = chebyshevDistance(at.x, at.y, at.z, mx, my, mz);
+            if (logic.isMufflingActive()) {
+                if (distance < bestActiveDistance) {
+                    bestActiveDistance = distance;
+                    bestActive = logic;
+                }
+            } else if (distance < fallbackInactiveDistance) {
+                fallbackInactiveDistance = distance;
+                fallbackInactive = logic;
+            }
         }
-        return Optional.ofNullable(hit);
+        if (bestActive != null) {
+            return Optional.of(bestActive);
+        }
+        return Optional.ofNullable(fallbackInactive);
     }
 
     static boolean withinDistance(int sx, int sy, int sz, int mx, int my, int mz, int distance) {
@@ -65,6 +80,13 @@ public final class SoundMufflerAudio {
                 && sy < my + distance
                 && sz >= mz - distance
                 && sz < mz + distance;
+    }
+
+    static int chebyshevDistance(int sx, int sy, int sz, int mx, int my, int mz) {
+        int dx = Math.abs(sx - mx);
+        int dy = Math.abs(sy - my);
+        int dz = Math.abs(sz - mz);
+        return Math.max(dx, Math.max(dy, dz));
     }
 
     private static MuffleEffect effectFor(SoundMufflerLogic logic) {
