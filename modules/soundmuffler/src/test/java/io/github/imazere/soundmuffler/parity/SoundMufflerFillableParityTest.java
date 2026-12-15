@@ -4,15 +4,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.soundmuffler.SoundMuffler;
+import io.github.imazere.soundmuffler.bridge.SoundMufflerGameEvents;
 import io.github.imazere.soundmuffler.content.SoundMufflerContent;
 import io.github.imazere.soundmuffler.items.Machines;
 import io.github.imazere.soundmuffler.machines.SoundMufflerAudio;
@@ -130,6 +136,49 @@ class SoundMufflerFillableParityTest {
         assertEquals(20, logic.volume());
         assertTrue(SoundMufflerMenuLogic.handleClick(logic, 0, false, true));
         assertEquals(19, logic.volume());
+    }
+
+    @Test
+    void entityPositionUsesSameAudioResolvePath() {
+        SlimefunApi api = register();
+        SoundMufflerLogic logic = place(api, MachineLocation.of("minecraft:overworld", 20, 64, 20));
+        logic.energy().insert(64);
+        logic.setEnabled(true);
+        logic.setVolume(50);
+        int entityX = 22;
+        int entityY = 64;
+        int entityZ = 21;
+        SoundMufflerAudio.SoundAt atEntityBlock =
+                new SoundMufflerAudio.SoundAt("minecraft:overworld", entityX, entityY, entityZ);
+        assertEquals(0.5f, SoundMufflerAudio.resolve(api, atEntityBlock, 1f).volumeMultiplier().orElseThrow(), 0.001f);
+    }
+
+    @Test
+    void findControllerPrefersActiveMufflerOverEarlierDisabled() {
+        SlimefunApi api = register();
+        place(api, MachineLocation.of("minecraft:overworld", 0, 70, 0));
+        SoundMufflerLogic active = place(api, MachineLocation.of("minecraft:overworld", 5, 64, 5));
+        active.energy().insert(32);
+        active.setEnabled(true);
+        active.setVolume(25);
+        var effect = SoundMufflerAudio.resolve(
+                api, new SoundMufflerAudio.SoundAt("minecraft:overworld", 5, 64, 6), 1f);
+        assertEquals(0.25f, effect.volumeMultiplier().orElseThrow(), 0.001f);
+    }
+
+    @Test
+    void gameEventsSubscribeAtPositionAndAtEntity() throws ReflectiveOperationException {
+        Set<Class<?>> subscribed = new HashSet<>();
+        for (Method method : SoundMufflerGameEvents.class.getDeclaredMethods()) {
+            if (method.getAnnotation(SubscribeEvent.class) == null) {
+                continue;
+            }
+            Class<?>[] params = method.getParameterTypes();
+            assertEquals(1, params.length, method.getName());
+            subscribed.add(params[0]);
+        }
+        assertTrue(subscribed.contains(PlayLevelSoundEvent.AtPosition.class));
+        assertTrue(subscribed.contains(PlayLevelSoundEvent.AtEntity.class));
     }
 
     @Test
