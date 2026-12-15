@@ -1,6 +1,5 @@
 package io.github.imazere.supreme.items;
 
-import java.util.Collections;
 import java.util.List;
 
 import io.github.imazere.supreme.Supreme;
@@ -18,6 +17,7 @@ import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 public final class Machines {
     public static final RecipeType CORE_FORGE_TYPE = new RecipeType(Supreme.MOD_ID, "core_forge");
     public static final RecipeType SUPREME_SMELTERY_TYPE = new RecipeType(Supreme.MOD_ID, "supreme_smeltery");
+    public static final RecipeType MAGICAL_FABRICATOR_TYPE = new RecipeType(Supreme.MOD_ID, "magical_fabricator");
 
     public static final SlimefunItemId CORE_FORGE = id("core_forge");
     public static final SlimefunItemId SUPREME_SMELTERY = id("supreme_smeltery");
@@ -91,6 +91,7 @@ public final class Machines {
     public static void registerTypes(RecipeRegistry recipes) {
         recipes.registerType(CORE_FORGE_TYPE);
         recipes.registerType(SUPREME_SMELTERY_TYPE);
+        recipes.registerType(MAGICAL_FABRICATOR_TYPE);
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
@@ -167,70 +168,6 @@ public final class Machines {
         recipes.register(new SlimefunRecipe(CORE_FORGE, RecipeType.NULL, List.of(Materials.ALLOY_PLATE, Materials.CORE_OF_LIFE)));
         recipes.register(new SlimefunRecipe(SUPREME_SMELTERY, RecipeType.NULL, List.of(Materials.TITANIUM_ALLOY, Materials.SUPREME_NUGGET)));
         recipes.register(new SlimefunRecipe(GEAR_FABRICATOR, RecipeType.NULL, List.of(Materials.ALLOY_PLATE, Materials.REFINED_CORE)));
-
-        recipes.register(new SlimefunRecipe(MOB_TECH_COLLECTOR_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BLEND_MACHINE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(CHECK_INVENTORY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(COAL_QUARRY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(DIAMOND_QUARRY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ELECTRIC_CRAFTER_I, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ELECTRIC_CRAFTER_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ELECTRIC_CRAFTER_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FORGE_INGOT_I, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FORGE_INGOT_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FORGE_INGOT_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FORGE_MAGICAL_I, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FORGE_MAGICAL_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FORGE_MAGICAL_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FOUNDRY_I, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FOUNDRY_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(FOUNDRY_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(GOLD_QUARRY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(IRON_QUARRY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MAGIC_ALTAR_I, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MAGIC_ALTAR_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MAGIC_ALTAR_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MOB_COLLECTOR_MACHINE_I, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MOB_COLLECTOR_MACHINE_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MOB_COLLECTOR_MACHINE_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MOB_TECH_COLLECTOR_MACHINE_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MOB_TECH_COLLECTOR_MACHINE_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(STONE_QUARRY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SUPREME_NUGGETS_QUARRY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TECH_MUTATION_I, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TECH_MUTATION_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TECH_MUTATION_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TECH_ROBOTIC, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TECH_ROBOTIC_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TECH_ROBOTIC_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(THORNIUM_QUARRY, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(VIRTUAL_AQUARIUM_I, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(VIRTUAL_AQUARIUM_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(VIRTUAL_AQUARIUM_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(VIRTUAL_GARDEN_I, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(VIRTUAL_GARDEN_II, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(VIRTUAL_GARDEN_III, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ADAMANTIUM_CAPACITOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(AQUA_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(AURUM_CAPACITOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BASIC_AQUA_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BASIC_IGNIS_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BASIC_LUMIUM_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BASIC_LUX_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(BASIC_VENTUS_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(GENERATOR_MOB_ADVANCED, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(GENERATOR_MOB_BASIC, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(GENERATOR_MOB_MEDIUM, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(IGNIS_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(LUMIUM_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(LUX_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SUPREME_CAPACITOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SUPREME_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TECH_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(THORNIUM_CAPACITOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(THORNIUM_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TITANIUM_CAPACITOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(VENTUS_GENERATOR, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
     }
 
     private static SlimefunItemId id(String path) {

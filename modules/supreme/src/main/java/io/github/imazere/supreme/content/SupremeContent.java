@@ -9,6 +9,7 @@ import io.github.imazere.supreme.items.ResourceCores;
 import io.github.imazere.supreme.items.ThorniumEnchantTiers;
 import io.github.imazere.supreme.items.ThorniumGear;
 import io.github.imazere.supreme.items.SupremeMobTech;
+import io.github.imazere.supreme.items.SupremeUpstreamRecipes;
 import io.github.imazere.supreme.items.UpstreamSupremeFabricators;
 import io.github.imazere.supreme.items.UpstreamSupremeResidual;
 import io.github.imazere.supreme.listeners.SupremeListeners;
@@ -46,6 +47,7 @@ public final class SupremeContent {
         ThorniumEnchantTiers.registerRecipes(api.recipes());
         Machines.registerRecipes(api.recipes());
         SupremeMobTech.registerRecipes(api.recipes());
+        SupremeUpstreamRecipes.registerAll(api.recipes(), api.catalog());
 
         SupremeMenus.register(api.menus());
         SupremeGuide.register(api.guide());
