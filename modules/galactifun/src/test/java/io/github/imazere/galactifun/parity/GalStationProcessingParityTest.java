@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +20,7 @@ import io.github.imazere.galactifun.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.catalog.gameplay.CoreMachineBehaviors;
 import io.github.imazere.slimefun.api.catalog.gameplay.CoreMachineMenus;
-import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
+import io.github.imazere.slimefun.api.catalog.gameplay.CoreMultiblockBindings;
 import io.github.imazere.slimefun.api.catalog.gameplay.MultiblockCraftLogic;
 import io.github.imazere.slimefun.api.catalog.gameplay.ProcessingConsumerLogic;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
@@ -28,22 +29,27 @@ import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
+import io.github.imazere.slimefun.api.multiblock.MatchedMultiblock;
+import io.github.imazere.slimefun.api.multiblock.MultiblockDefinition;
+import io.github.imazere.slimefun.api.multiblock.MultiblockInteraction;
+import io.github.imazere.slimefun.api.multiblock.StructureFacing;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
 
-/** Integration-style parity for the nine post-#153 PARTIAL station/material outputs. */
+/** Integration-style parity for post-#153 station/material outputs (strict gameplay bar). */
 class GalStationProcessingParityTest {
     private static final RecipeType COMPRESSOR = new RecipeType("slimefun", "compressor");
+    private static final SlimefunItemId COMPRESSOR_MULTIBLOCK = SlimefunItemId.parse("slimefun:compressor");
     private static final RecipeType HEATED_PRESSURE = new RecipeType("slimefun", "heated_pressure_chamber");
     private static final SlimefunItemId HEATED_CHAMBER =
             SlimefunItemId.parse("slimefun:heated_pressure_chamber");
 
     @Test
-    void compressorMenuCycleProducesSheetTiers() {
+    void compressorMultiblockProducesSheetTiers() {
         SlimefunApi api = workshopApi();
-        assertCompressorMenuCraft(api, Materials.ALUMINUM_COMPOSITE_SHEET, repeat(Materials.ALUMINUM_COMPOSITE, 9));
-        assertCompressorMenuCraft(api, Materials.HEAVY_DUTY_SHEET, repeat(Materials.ALUMINUM_COMPOSITE_SHEET, 9));
-        assertCompressorMenuCraft(api, Materials.ULTRA_DUTY_SHEET, repeat(Materials.SPACE_GRADE_PLATE, 4));
+        assertCompressorMultiblockCraft(api, Materials.ALUMINUM_COMPOSITE_SHEET, repeat(Materials.ALUMINUM_COMPOSITE, 9));
+        assertCompressorMultiblockCraft(api, Materials.HEAVY_DUTY_SHEET, repeat(Materials.ALUMINUM_COMPOSITE_SHEET, 9));
+        assertCompressorMultiblockCraft(api, Materials.ULTRA_DUTY_SHEET, repeat(Materials.SPACE_GRADE_PLATE, 4));
     }
 
     @Test
@@ -100,7 +106,6 @@ class GalStationProcessingParityTest {
     @Test
     void enhancedCraftingTableRecipesCraftStationParts() {
         SlimefunApi api = workshopApi();
-        RecipeType ect = RecipeType.ENHANCED_CRAFTING_TABLE;
         assertEctCraft(
                 api,
                 Materials.REINFORCED_CHANNEL,
@@ -130,29 +135,33 @@ class GalStationProcessingParityTest {
                         "galactifun:mars"));
     }
 
-    private static void assertCompressorMenuCraft(
+    private static void assertCompressorMultiblockCraft(
             SlimefunApi api, SlimefunItemId result, List<LogicalItemStack> offered) {
         assertTrue(
                 api.recipes().findShapeless(COMPRESSOR, offered).filter(r -> r.result().equals(result)).isPresent()
                         || api.recipes().findCrafting(COMPRESSOR, offered)
                                 .filter(r -> r.result().equals(result))
                                 .isPresent());
-        MachineLocation loc = MachineLocation.of("galactifun:compressor_test", 0, 64, 0);
-        BlockMenu menu = api.menus().create(loc, Machines.ASSEMBLY_TABLE);
-        int[] inputSlots = {10, 11, 12, 19, 20, 21, 28, 29, 30};
-        for (int i = 0; i < offered.size() && i < inputSlots.length; i++) {
-            menu.set(inputSlots[i], offered.get(i));
-        }
-        var recipe =
-                api.recipes()
-                        .findCrafting(COMPRESSOR, offered)
-                        .or(() -> api.recipes().findShapeless(COMPRESSOR, offered))
-                        .orElseThrow();
-        assertTrue(MenuProcessing.consumeAndProduce(menu, recipe, 1));
-        boolean produced =
-                java.util.stream.IntStream.of(24, 25, 33, 34)
-                        .anyMatch(slot -> menu.get(slot).slimefunId().orElse(null) == result);
-        assertTrue(produced);
+
+        var crafted =
+                MultiblockCraftLogic.craftFromOffered(api.recipes(), COMPRESSOR, offered).orElseThrow();
+        assertEquals(result, crafted.result());
+        assertTrue(crafted.fromInventory());
+
+        assertTrue(api.multiblocks().isRegistered(COMPRESSOR_MULTIBLOCK));
+        MultiblockDefinition definition =
+                api.multiblocks().get(COMPRESSOR_MULTIBLOCK).orElseThrow();
+        MultiblockInteraction interaction =
+                new MultiblockInteraction(
+                        new MatchedMultiblock(definition, 0, 64, 0, StructureFacing.NORTH),
+                        UUID.randomUUID(),
+                        "compressor_parity",
+                        true,
+                        null,
+                        0);
+        interaction.setInventoryOffer(offered);
+        assertTrue(definition.handler().onInteract(interaction));
+        assertEquals(result, interaction.craftOutcome().orElseThrow().result());
     }
 
     private static void assertEctCraft(SlimefunApi api, SlimefunItemId result, List<SlimefunItemId> inputs) {
@@ -176,6 +185,7 @@ class GalStationProcessingParityTest {
         SlimefunApi api = SlimefunApi.createDefault();
         CoreMachineMenus.register(api);
         CoreMachineBehaviors.register(api);
+        CoreMultiblockBindings.register(api);
         GalactifunContent.register(api, bridge());
         return api;
     }
