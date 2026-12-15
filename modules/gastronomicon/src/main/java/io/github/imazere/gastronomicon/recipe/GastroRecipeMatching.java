@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import io.github.imazere.gastronomicon.items.GastroPerfectFoods;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeMatcher;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
@@ -45,9 +46,15 @@ public final class GastroRecipeMatching {
             if (recipe.type() == RecipeType.ENHANCED_CRAFTING_TABLE) {
                 return true;
             }
-            return recipes.findCrafting(recipe.type(), grid)
-                    .filter(hit -> hit.result().equals(recipe.result()))
-                    .isPresent();
+            Optional<SlimefunRecipe> hit = recipes.findCrafting(recipe.type(), grid);
+            if (hit.filter(h -> h.result().equals(recipe.result())).isPresent()) {
+                return true;
+            }
+            if (GastroPerfectFoods.isPerfect(recipe.result())) {
+                SlimefunItemId base = GastroPerfectFoods.baseId(recipe.result());
+                return hit.filter(h -> h.result().equals(base)).isPresent();
+            }
+            return false;
         }
         return RecipeMatcher.matchesShapeless(recipe, offered);
     }
