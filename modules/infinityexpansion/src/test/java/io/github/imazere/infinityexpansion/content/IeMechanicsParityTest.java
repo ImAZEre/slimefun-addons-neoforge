@@ -23,7 +23,10 @@ import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
+import io.github.imazere.infinityexpansion.tools.IeVeinMining;
+import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
 import io.github.imazere.slimefun.bridge.item.MinecraftItemBridge;
+import java.util.Optional;
 import io.github.imazere.infinityexpansion.items.Gear;
 import io.github.imazere.infinityexpansion.recipe.IeRecipeShapes;
 
@@ -93,7 +96,13 @@ class IeMechanicsParityTest {
     void veinMinerCollectsLinkedBlocks() {
         SlimefunApi api = SlimefunApi.createDefault();
         InfinityContent.register(api, bridge());
-        IeGearBehaviors.VEIN_BLOCKS_MINED.set(0);
+        StaticWorldEnvironmentView env =
+                new StaticWorldEnvironmentView("minecraft:overworld")
+                        .setBlockId(0, 64, 0, "minecraft:stone")
+                        .setBlockId(1, 64, 0, "minecraft:stone");
+        IeVeinMining.installEnvironmentLookup(ctx -> Optional.of(env));
+        IeGearBehaviors.VEIN_EXTRA_BLOCKS.set(0);
+        IeGearBehaviors.VEIN_LOOT_DROPS.set(0);
         BlockBreakContext ctx =
                 new BlockBreakContext(
                         java.util.UUID.randomUUID(),
@@ -105,7 +114,8 @@ class IeMechanicsParityTest {
                         null,
                         Gear.INFINITY_PICKAXE);
         assertTrue(api.listeners().dispatchBlockBreak(ctx));
-        assertTrue(IeGearBehaviors.VEIN_BLOCKS_MINED.get() >= 1);
+        assertTrue(IeGearBehaviors.VEIN_EXTRA_BLOCKS.get() >= 1);
+        assertTrue(IeGearBehaviors.VEIN_LOOT_DROPS.get() >= 1);
     }
 
     @Test

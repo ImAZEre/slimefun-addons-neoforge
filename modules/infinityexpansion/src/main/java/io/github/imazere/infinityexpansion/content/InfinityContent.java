@@ -10,7 +10,9 @@ import io.github.imazere.infinityexpansion.items.MobData;
 import io.github.imazere.infinityexpansion.items.Quarries;
 import io.github.imazere.infinityexpansion.items.SlimefunExtension;
 import io.github.imazere.infinityexpansion.items.Storage;
+import io.github.imazere.infinityexpansion.combat.IeGearCombatWiring;
 import io.github.imazere.infinityexpansion.listeners.InfinityListeners;
+import io.github.imazere.infinityexpansion.tools.IeGearBehaviors;
 import io.github.imazere.infinityexpansion.machines.IeResidualBehaviors;
 import io.github.imazere.infinityexpansion.machines.MachineBehaviors;
 import io.github.imazere.infinityexpansion.mechanics.IeMechanicsBootstrap;
@@ -54,6 +56,8 @@ public final class InfinityContent {
         InfinityMenus.register(api.menus());
         InfinityGuide.register(api.guide());
         InfinityListeners.register(api.listeners(), api.guide());
+        IeGearCombatWiring.register(api);
+        IeGearBehaviors.markGearWhenWired();
         InfinityStorageWiring storage = InfinityStorageWiring.register(api);
 
         IeMechanicsBootstrap.markPost169Baseline();
