@@ -179,8 +179,10 @@ public final class Materials {
         recipes.register(new SlimefunRecipe(CORE_OF_NATURE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SUPREME_NUGGET)));
         recipes.register(new SlimefunRecipe(CORE_OF_DEATH, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(SUPREME_NUGGET)));
         recipes.register(new SlimefunRecipe(CORE_OF_LIFE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(CORE_OF_NATURE, CORE_OF_DEATH)));
-        recipes.register(new SlimefunRecipe(REFINED_CORE, Machines.CORE_FORGE_TYPE, List.of(CORE_OF_LIFE)));
-        recipes.register(new SlimefunRecipe(TITANIUM_ALLOY, Machines.SUPREME_SMELTERY_TYPE, List.of(SUPREME_DUST)));
+        recipes.register(new SlimefunRecipe(REFINED_CORE, RecipeType.NULL, List.of(CORE_OF_LIFE)));
+        recipes.register(new SlimefunRecipe(TITANIUM_ALLOY, RecipeType.NULL, List.of(SUPREME_DUST)));
+        recipes.register(new SlimefunRecipe(SUPREME_DUST, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(ALLOY_PLATE, RecipeType.NULL, Collections.emptyList()));
 
         recipes.register(new SlimefunRecipe(ADAMANTIUM_PLATE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(ALLOY_ADAMANTIUM, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));

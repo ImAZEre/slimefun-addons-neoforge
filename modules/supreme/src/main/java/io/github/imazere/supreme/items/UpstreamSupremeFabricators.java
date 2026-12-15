@@ -62,8 +62,8 @@ public final class UpstreamSupremeFabricators {
 
     public static void registerRecipes(RecipeRegistry recipes) {
         // Category icons are display-only upstream (CustomItemStack wrappers).
-        recipes.register(new SlimefunRecipe(MAIN_ITEM, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ELECTRIC_ITEM, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(MAIN_ITEM, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(ELECTRIC_ITEM, RecipeType.NULL, Collections.emptyList()));
 
         recipes.register(new SlimefunRecipe(
                 ELECTRIC_CORE_I,

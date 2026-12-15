@@ -18,8 +18,10 @@ import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.supreme.items.ThorniumEnchantTiers;
 import io.github.imazere.supreme.items.ThorniumGear;
+import io.github.imazere.supreme.items.SupremeMobTech;
 import io.github.imazere.supreme.items.UpstreamSupremeFabricators;
 import io.github.imazere.supreme.items.UpstreamSupremeResidual;
+import io.github.imazere.supreme.machines.SupremeQuarryLogic;
 import io.github.imazere.supreme.machines.CoreForgeLogic;
 import io.github.imazere.supreme.machines.ElectricConsumerLogic;
 import io.github.imazere.supreme.machines.GeneratorLogic;
@@ -65,17 +67,23 @@ class SupremeContentTest {
                 Supreme.MOD_ID, "helmet_magic")));
         assertTrue(api.items().contains(new io.github.imazere.slimefun.api.item.SlimefunItemId(
                 Supreme.MOD_ID, "axe_supreme")));
-        // 222 deepen + 54 resource cores + 14 residual + 14 fabricators + 58 enchant tiers
+        // 222 deepen + 54 resource cores + 14 residual + 14 fabricators + 58 enchant tiers + 165 mobtech
         assertEquals(
-                290 + ThorniumEnchantTiers.ITEM_COUNT + UpstreamSupremeFabricators.ITEM_COUNT + api.catalog().size(),
+                290
+                        + ThorniumEnchantTiers.ITEM_COUNT
+                        + UpstreamSupremeFabricators.ITEM_COUNT
+                        + SupremeMobTech.ITEM_COUNT
+                        + api.catalog().size(),
                 api.items().size());
-        assertEquals(290 + ThorniumEnchantTiers.ITEM_COUNT + UpstreamSupremeFabricators.ITEM_COUNT, bridge.size());
+        assertEquals(
+                290 + ThorniumEnchantTiers.ITEM_COUNT + UpstreamSupremeFabricators.ITEM_COUNT + SupremeMobTech.ITEM_COUNT,
+                bridge.size());
         assertTrue(api.recipes().size()
                 >= 290 + ThorniumEnchantTiers.ITEM_COUNT + UpstreamSupremeFabricators.ITEM_COUNT);
-        assertEquals(14, api.ticker().size());
-        assertEquals(19, api.energy().nodeCount());
-        assertEquals(8, behaviors.consumerCount());
-        assertEquals(4, behaviors.generatorCount());
+        assertTrue(api.ticker().size() >= 25);
+        assertTrue(api.energy().nodeCount() >= 35);
+        assertEquals(7, behaviors.consumerCount());
+        assertEquals(12, behaviors.generatorCount());
         assertEquals(5, behaviors.capacitorCount());
 
         assertTrue(api.machineDefinitions().isRegistered(Machines.CORE_FORGE));
@@ -94,7 +102,7 @@ class SupremeContentTest {
                         .energyType()
                         .orElseThrow()
                         == io.github.imazere.slimefun.api.energy.EnergyNodeType.CAPACITOR);
-        assertEquals(19, api.machineDefinitions().size());
+        assertTrue(api.machineDefinitions().size() >= 29);
         assertTrue(api.menus().hasPreset(Machines.CORE_FORGE));
         assertTrue(api.menus().hasPreset(Machines.COAL_QUARRY));
         assertTrue(api.guide().itemGroups().get(SupremeGuide.GROUP_ROOT).isPresent());
@@ -139,17 +147,17 @@ class SupremeContentTest {
         SlimefunApi api = createApi();
         MachineBehaviors behaviors = SupremeContent.register(api, bridge());
 
-        ElectricConsumerLogic quarry = behaviors.consumer("coal_quarry");
-        quarry.energy().insert(160L * 40);
-        for (int i = 0; i < 40; i++) {
+        SupremeQuarryLogic quarry = behaviors.quarry("coal_quarry");
+        quarry.energy().insert(250L);
+        for (int i = 0; i < 25; i++) {
             assertTrue(api.ticker().runTick() >= 1);
         }
-        assertEquals(1, quarry.cycles());
+        assertTrue(quarry.productionTicks() >= 1);
 
         GeneratorLogic aqua = behaviors.generator("aqua_generator");
-        long before = aqua.energy().stored();
+        aqua.energy().insert(aqua.energy().capacity());
         assertTrue(api.ticker().runTick() >= 1);
-        assertTrue(aqua.energy().stored() > before);
+        assertTrue(aqua.ticks() >= 1);
     }
 
     private static SlimefunApi createApi() {

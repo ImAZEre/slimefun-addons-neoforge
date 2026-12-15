@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.supreme.items.Machines;
+import io.github.imazere.supreme.items.UpstreamSupremeFabricators;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
@@ -24,14 +25,15 @@ import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 public final class MachineBehaviors {
     public static final long CORE_FORGE_CAPACITY = 12_000L;
     public static final long SUPREME_SMELTERY_CAPACITY = 16_000L;
-    public static final long TITANIUM_CAPACITOR_CAPACITY = 1_000_000L;
-    public static final long ADAMANTIUM_CAPACITOR_CAPACITY = 4_000_000L;
-    public static final long AURUM_CAPACITOR_CAPACITY = 8_000_000L;
-    public static final long THORNIUM_CAPACITOR_CAPACITY = 16_000_000L;
-    public static final long SUPREME_CAPACITOR_CAPACITY = 64_000_000L;
+    public static final long TITANIUM_CAPACITOR_CAPACITY = SupremePowerDefaults.CAPACITOR_TITANIUM;
+    public static final long ADAMANTIUM_CAPACITOR_CAPACITY = SupremePowerDefaults.CAPACITOR_ADAMANTIUM;
+    public static final long AURUM_CAPACITOR_CAPACITY = SupremePowerDefaults.CAPACITOR_AURUM;
+    public static final long THORNIUM_CAPACITOR_CAPACITY = SupremePowerDefaults.CAPACITOR_THORNIUM;
+    public static final long SUPREME_CAPACITOR_CAPACITY = SupremePowerDefaults.CAPACITOR_SUPREME;
 
     private final List<Object> behaviors = new ArrayList<>();
     private final Map<String, ElectricConsumerLogic> consumers = new LinkedHashMap<>();
+    private final Map<String, SupremeQuarryLogic> quarries = new LinkedHashMap<>();
     private final Map<String, GeneratorLogic> generators = new LinkedHashMap<>();
     private final Map<String, EnergyNode> capacitors = new LinkedHashMap<>();
     private CoreForgeLogic coreForge;
@@ -57,6 +59,27 @@ public final class MachineBehaviors {
         return capacitors.get(name);
     }
 
+    public SupremeQuarryLogic quarry(String name) {
+        return quarries.get(name);
+    }
+
+    public boolean fabricatorCoreRegistered() {
+        return api != null
+                && api.machineDefinitions().isRegistered(UpstreamSupremeFabricators.ELECTRIC_CORE_I)
+                && api.machineDefinitions().isRegistered(UpstreamSupremeFabricators.ELECTRIC_CORE_II)
+                && api.machineDefinitions().isRegistered(UpstreamSupremeFabricators.ELECTRIC_CORE_III);
+    }
+
+    public Map<String, GeneratorLogic> generators() {
+        return Collections.unmodifiableMap(generators);
+    }
+
+    public Map<String, SupremeQuarryLogic> quarries() {
+        return Collections.unmodifiableMap(quarries);
+    }
+
+    private SlimefunApi api;
+
     public List<Object> behaviors() {
         return Collections.unmodifiableList(behaviors);
     }
@@ -75,6 +98,7 @@ public final class MachineBehaviors {
 
     public static MachineBehaviors register(SlimefunApi api) {
         MachineBehaviors pack = new MachineBehaviors();
+        pack.api = api;
 
         EnergyNode coreForgeNode = EnergyNode.create(EnergyNodeType.CONSUMER, CORE_FORGE_CAPACITY);
         api.energy().addNode(coreForgeNode);
@@ -105,22 +129,115 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.FOUNDRY_I, "foundry_i", 10_000L, 96L, 25);
         pack.addConsumer(api, Machines.MAGIC_ALTAR_I, "magic_altar_i", 12_000L, 128L, 30);
         pack.addConsumer(api, Machines.ELECTRIC_CRAFTER_I, "electric_crafter_i", 6_000L, 48L, 15);
-        pack.addConsumer(api, Machines.COAL_QUARRY, "coal_quarry", 14_000L, 160L, 40);
+        pack.addQuarry(api, Machines.STONE_QUARRY, "stone_quarry");
+        pack.addQuarry(api, Machines.COAL_QUARRY, "coal_quarry");
+        pack.addQuarry(api, Machines.IRON_QUARRY, "iron_quarry");
+        pack.addQuarry(api, Machines.GOLD_QUARRY, "gold_quarry");
+        pack.addQuarry(api, Machines.DIAMOND_QUARRY, "diamond_quarry");
+        pack.addQuarry(api, Machines.THORNIUM_QUARRY, "thornium_quarry");
+        pack.addQuarry(api, Machines.SUPREME_NUGGETS_QUARRY, "supreme_nuggets_quarry");
         pack.addConsumer(api, Machines.VIRTUAL_GARDEN_I, "virtual_garden_i", 7_000L, 56L, 20);
         pack.addConsumer(api, Machines.VIRTUAL_AQUARIUM_I, "virtual_aquarium_i", 7_000L, 56L, 20);
         pack.addConsumer(
                 api, Machines.MOB_COLLECTOR_MACHINE_I, "mob_collector_machine_i", 9_000L, 80L, 25);
 
-        pack.addAquaGenerator(api, Machines.BASIC_AQUA_GENERATOR, "basic_aqua_generator", 4_000L, 32L);
-        pack.addAquaGenerator(api, Machines.AQUA_GENERATOR, "aqua_generator", 8_000L, 128L);
-        pack.addGenerator(api, Machines.THORNIUM_GENERATOR, "thornium_generator", 32_000L, 512L);
-        pack.addGenerator(api, Machines.SUPREME_GENERATOR, "supreme_generator", 64_000L, 1024L);
+        pack.addAquaGenerator(
+                api,
+                Machines.BASIC_AQUA_GENERATOR,
+                "basic_aqua_generator",
+                SupremePowerDefaults.GEN_BASIC_AQUA_BUFFER,
+                SupremePowerDefaults.GEN_BASIC_AQUA_ENERGY);
+        pack.addAquaGenerator(
+                api,
+                Machines.AQUA_GENERATOR,
+                "aqua_generator",
+                SupremePowerDefaults.GEN_AQUA_BUFFER,
+                SupremePowerDefaults.GEN_AQUA_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.BASIC_IGNIS_GENERATOR,
+                "basic_ignis_generator",
+                SupremePowerDefaults.GEN_BASIC_IGNIS_BUFFER,
+                SupremePowerDefaults.GEN_BASIC_IGNIS_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.IGNIS_GENERATOR,
+                "ignis_generator",
+                SupremePowerDefaults.GEN_IGNIS_BUFFER,
+                SupremePowerDefaults.GEN_IGNIS_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.BASIC_VENTUS_GENERATOR,
+                "basic_ventus_generator",
+                SupremePowerDefaults.GEN_BASIC_VENTUS_BUFFER,
+                SupremePowerDefaults.GEN_BASIC_VENTUS_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.VENTUS_GENERATOR,
+                "ventus_generator",
+                SupremePowerDefaults.GEN_VENTUS_BUFFER,
+                SupremePowerDefaults.GEN_VENTUS_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.BASIC_LUX_GENERATOR,
+                "basic_lux_generator",
+                SupremePowerDefaults.GEN_BASIC_LUX_BUFFER,
+                SupremePowerDefaults.GEN_BASIC_LUX_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.LUX_GENERATOR,
+                "lux_generator",
+                SupremePowerDefaults.GEN_LUX_BUFFER,
+                SupremePowerDefaults.GEN_LUX_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.BASIC_LUMIUM_GENERATOR,
+                "basic_lumium_generator",
+                SupremePowerDefaults.GEN_BASIC_LUMIUM_BUFFER,
+                SupremePowerDefaults.GEN_BASIC_LUMIUM_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.LUMIUM_GENERATOR,
+                "lumium_generator",
+                SupremePowerDefaults.GEN_LUMIUM_BUFFER,
+                SupremePowerDefaults.GEN_LUMIUM_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.THORNIUM_GENERATOR,
+                "thornium_generator",
+                SupremePowerDefaults.GEN_THORNIUM_BUFFER,
+                SupremePowerDefaults.GEN_THORNIUM_ENERGY);
+        pack.addGenerator(
+                api,
+                Machines.SUPREME_GENERATOR,
+                "supreme_generator",
+                SupremePowerDefaults.GEN_SUPREME_BUFFER,
+                SupremePowerDefaults.GEN_SUPREME_ENERGY);
 
         pack.addCapacitor(api, Machines.TITANIUM_CAPACITOR, TITANIUM_CAPACITOR_CAPACITY);
         pack.addCapacitor(api, Machines.ADAMANTIUM_CAPACITOR, ADAMANTIUM_CAPACITOR_CAPACITY);
         pack.addCapacitor(api, Machines.AURUM_CAPACITOR, AURUM_CAPACITOR_CAPACITY);
         pack.addCapacitor(api, Machines.THORNIUM_CAPACITOR, THORNIUM_CAPACITOR_CAPACITY);
         pack.addCapacitor(api, Machines.SUPREME_CAPACITOR, SUPREME_CAPACITOR_CAPACITY);
+
+        pack.addFabricatorConsumer(
+                api,
+                UpstreamSupremeFabricators.ELECTRIC_CORE_I,
+                SupremePowerDefaults.FABRICATOR_I_CAPACITY,
+                SupremePowerDefaults.FABRICATOR_I_CONSUMPTION,
+                SupremePowerDefaults.FABRICATOR_I_SPEED);
+        pack.addFabricatorConsumer(
+                api,
+                UpstreamSupremeFabricators.ELECTRIC_CORE_II,
+                SupremePowerDefaults.FABRICATOR_II_CAPACITY,
+                SupremePowerDefaults.FABRICATOR_II_CONSUMPTION,
+                SupremePowerDefaults.FABRICATOR_II_SPEED);
+        pack.addFabricatorConsumer(
+                api,
+                UpstreamSupremeFabricators.ELECTRIC_CORE_III,
+                SupremePowerDefaults.FABRICATOR_III_CAPACITY,
+                SupremePowerDefaults.FABRICATOR_III_CONSUMPTION,
+                SupremePowerDefaults.FABRICATOR_III_SPEED);
 
         return pack;
     }
@@ -134,6 +251,44 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CAPACITOR, capacity)
+                                .build());
+    }
+
+    private void addFabricatorConsumer(
+            SlimefunApi api, SlimefunItemId id, long capacity, long perTick, int ticksPerCycle) {
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        final long ept = perTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new ElectricConsumerLogic(
+                                                        id.path(), requireEnergy(ctx), ept, tpc))
+                                .build());
+    }
+
+    private void addQuarry(SlimefunApi api, SlimefunItemId id, String name) {
+        long capacity = SupremePowerDefaults.QUARRY_CAPACITY;
+        long perTick = SupremePowerDefaults.QUARRY_CONSUMPTION;
+        int ticksPerCycle = 20;
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        SupremeQuarryLogic logic = new SupremeQuarryLogic(id, node, perTick, ticksPerCycle);
+        api.ticker().register(logic);
+        quarries.put(name, logic);
+        behaviors.add(logic);
+
+        final long ept = perTick;
+        final int tpc = ticksPerCycle;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(id)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> new SupremeQuarryLogic(id, requireEnergy(ctx), ept, tpc))
                                 .build());
     }
 
