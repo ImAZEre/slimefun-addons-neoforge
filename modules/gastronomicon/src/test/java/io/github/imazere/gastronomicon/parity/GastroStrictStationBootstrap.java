@@ -20,6 +20,9 @@ public final class GastroStrictStationBootstrap {
             if (!workstationReachable(row.type(), reachable)) {
                 continue;
             }
+            if (!portGastroInputsReachable(row, reachable)) {
+                continue;
+            }
             for (String ing : row.ingredients()) {
                 if (ing == null || ing.startsWith("gastronomicon:") || ing.startsWith("minecraft:")) {
                     continue;
@@ -30,6 +33,21 @@ public final class GastroStrictStationBootstrap {
             }
         }
         return Set.copyOf(extra);
+    }
+
+    private static boolean portGastroInputsReachable(
+            GastroUpstreamStationCatalog.StationExpectation row, Set<SlimefunItemId> reachable) {
+        boolean sawGastro = false;
+        for (String ing : row.ingredients()) {
+            if (ing == null || !ing.startsWith("gastronomicon:")) {
+                continue;
+            }
+            sawGastro = true;
+            if (!reachable.contains(SlimefunItemId.parse(ing))) {
+                return false;
+            }
+        }
+        return sawGastro;
     }
 
     private static boolean workstationReachable(String recipeType, Set<SlimefunItemId> reachable) {

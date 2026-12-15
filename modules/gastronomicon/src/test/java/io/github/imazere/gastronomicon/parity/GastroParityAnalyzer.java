@@ -171,6 +171,8 @@ public final class GastroParityAnalyzer {
             grown.addAll(
                     GastroStrictObtainability.crossAddonIngredientsForReachableRecipes(api, last.reachableIds()));
             grown.addAll(GastroStrictStationBootstrap.ingredientsForReachableWorkstations(last.reachableIds()));
+            grown.addAll(
+                    GastroStrictObtainability.crossAddonIngredientsForPendingGastroCrafts(api, last.reachableIds()));
             if (grown.equals(seeds)) {
                 break;
             }
