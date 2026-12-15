@@ -175,8 +175,6 @@ public final class Materials {
         recipes.register(new SlimefunRecipe(TITANIUM_ALLOY, RecipeType.NULL, List.of(SUPREME_DUST)));
         recipes.register(new SlimefunRecipe(ALLOY_PLATE, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(REFINED_CORE, RecipeType.NULL, List.of(CORE_OF_LIFE)));
-        recipes.register(new SlimefunRecipe(SUPREME_NUGGET, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(THORNIUM_BIT, RecipeType.NULL, Collections.emptyList()));
     }
 
     private static SlimefunItemId id(String path) {

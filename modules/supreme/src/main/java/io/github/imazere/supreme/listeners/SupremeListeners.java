@@ -1,7 +1,6 @@
 package io.github.imazere.supreme.listeners;
 
 import io.github.imazere.supreme.gameplay.SupremeEnchantsAndEffects;
-import io.github.imazere.supreme.gameplay.SupremeMobCollectionRuntime;
 import io.github.imazere.supreme.items.Cards;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
@@ -25,12 +24,7 @@ public final class SupremeListeners {
         listeners.onItemUse(Materials.TITANIUM_PICKAXE, ctx -> true);
         listeners.onItemUse(Materials.AURUM_SWORD, ctx -> true);
         listeners.onItemUse(Materials.AURUM_PICKAXE, ctx -> true);
-        listeners.onItemUse(
-                Materials.MOB_COLLECTOR_TOOL_I,
-                ctx -> {
-                    SupremeMobCollectionRuntime.recordMobSample("minecraft:zombie");
-                    return true;
-                });
+        listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_I, ctx -> true);
         listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_II, ctx -> true);
         listeners.onItemUse(Materials.MOB_COLLECTOR_TOOL_III, ctx -> true);
         listeners.onItemUse(Materials.SHIELD_THORNIUM, ctx -> true);

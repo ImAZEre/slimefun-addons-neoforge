@@ -5,14 +5,19 @@ import java.util.Optional;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.ResourceCores;
 import io.github.imazere.supreme.items.SupremeMobTech;
+import io.github.imazere.supreme.items.UpstreamSupreme;
 import io.github.imazere.supreme.items.UpstreamSupremeFabricators;
+import io.github.imazere.supreme.machines.AquaGeneratorLogic;
 import io.github.imazere.supreme.machines.CoreForgeLogic;
 import io.github.imazere.supreme.machines.ElectricCoreFabricatorLogic;
 import io.github.imazere.supreme.machines.ElementalGeneratorLogic;
 import io.github.imazere.supreme.machines.MachineBehaviors;
+import io.github.imazere.supreme.machines.SupremeGenerationEnvironments;
 import io.github.imazere.supreme.machines.SupremeGenerationType;
 import io.github.imazere.supreme.machines.SupremeMachineMenus;
 import io.github.imazere.supreme.machines.SupremeMobTechCollectorLogic;
+import io.github.imazere.supreme.machines.SupremeMobTechMachineLogic;
+import io.github.imazere.supreme.machines.SupremeMobTechProgression;
 import io.github.imazere.supreme.machines.SupremeQuarryLogic;
 import io.github.imazere.supreme.machines.SupremeQuarryOutputs;
 import io.github.imazere.supreme.machines.SupremePowerDefaults;
@@ -23,6 +28,10 @@ import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
+import io.github.imazere.slimefun.api.machine.PlacedMachine;
+import io.github.imazere.slimefun.api.tick.TickingMachine;
 import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
 
 /** Runs short production ticks on the same runtime machine classes used in-game (no bulk demo hooks). */
@@ -33,8 +42,12 @@ public final class SupremeProductionProbe {
         if (SupremeQuarryOutputs.hasOutputs(id)) {
             return quarryProduces(id, api);
         }
+        Optional<SlimefunItemId> quarryForDrop = quarryProducing(id);
+        if (quarryForDrop.isPresent()) {
+            return quarryProduces(quarryForDrop.get(), api);
+        }
         if (isElementalGenerator(id)) {
-            return generatorProduces(id);
+            return generatorProduces(id, api);
         }
         if (UpstreamSupremeFabricators.ELECTRIC_CORE_I.equals(id)
                 || UpstreamSupremeFabricators.ELECTRIC_CORE_II.equals(id)
@@ -47,7 +60,32 @@ public final class SupremeProductionProbe {
         if (SupremeSurvivalSources.simpleMobTechFromCollection().contains(id)) {
             return mobCollectorProduces(id, api);
         }
+        if (isMobTechMachineOutput(id)) {
+            return mobTechMachineProduces(id, api);
+        }
         return false;
+    }
+
+    private static Optional<SlimefunItemId> quarryProducing(SlimefunItemId product) {
+        for (var entry : java.util.List.of(
+                Machines.STONE_QUARRY,
+                Machines.COAL_QUARRY,
+                Machines.IRON_QUARRY,
+                Machines.GOLD_QUARRY,
+                Machines.DIAMOND_QUARRY,
+                Machines.THORNIUM_QUARRY,
+                Machines.SUPREME_NUGGETS_QUARRY)) {
+            var drops = SupremeQuarryOutputs.dropsFor(entry);
+            if (drops.isEmpty()) {
+                continue;
+            }
+            for (SupremeQuarryOutputs.Drop drop : drops.get()) {
+                if (drop.vanillaId().equals(product.toString())) {
+                    return Optional.of(entry);
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     private static boolean quarryProduces(SlimefunItemId quarryId, SlimefunApi api) {
@@ -70,19 +108,54 @@ public final class SupremeProductionProbe {
         return false;
     }
 
-    private static boolean generatorProduces(SlimefunItemId id) {
+    private static boolean generatorProduces(SlimefunItemId id, SlimefunApi api) {
         SupremeGenerationType type = generationTypeFor(id);
-        StaticWorldEnvironmentView env = environmentFor(type);
-        EnergyNode energy = EnergyNode.create(EnergyNodeType.GENERATOR, 5000);
-        long perTick = perTickFor(id);
-        ElementalGeneratorLogic logic = new ElementalGeneratorLogic(energy, perTick, type, env, 0, 64, 0);
+        StaticWorldEnvironmentView env = SupremeGenerationEnvironments.forType(type);
+        int offset = Math.abs(id.path().hashCode() % 64);
+        MachineLocation location = MachineLocation.of("minecraft:overworld", offset, 64, offset);
+        env = envAtMachine(env, type, location);
+        MachineDefinition definition = api.machineDefinitions().get(id).orElseThrow();
+        PlacedMachine placed = api.worldMachines().place(definition, location, null, 0L, env);
+        TickingMachine logic = placed.logic().orElseThrow();
+        long before = generatorStored(logic);
         for (int i = 0; i < 20; i++) {
             logic.tick();
-            if (logic.generated() > 0) {
+            if (generatorStored(logic) > before) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static long generatorStored(TickingMachine logic) {
+        if (logic instanceof ElementalGeneratorLogic elemental) {
+            return elemental.energy().stored();
+        }
+        if (logic instanceof AquaGeneratorLogic aqua) {
+            return aqua.energy().stored();
+        }
+        return 0;
+    }
+
+    private static StaticWorldEnvironmentView envAtMachine(
+            StaticWorldEnvironmentView env, SupremeGenerationType type, MachineLocation location) {
+        int x = location.x().orElse(0);
+        int y = location.y().orElse(64);
+        int z = location.z().orElse(0);
+        return switch (type) {
+            case FIRE -> env.setCell(x + 1, y, z, StaticWorldEnvironmentView.Cell.lava());
+            case WATER -> env.setCell(x, y, z + 1, StaticWorldEnvironmentView.Cell.water());
+            case WIND -> env.setHeight(x, z, 120);
+            case SKY ->
+                    env.setCell(
+                            x,
+                            y + 36,
+                            z,
+                            StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true).withLight(15));
+            case DARK ->
+                    env.setCell(x, y, z, StaticWorldEnvironmentView.Cell.EMPTY.withLight(0));
+            case EVERY -> env;
+        };
     }
 
     private static boolean fabricatorProduces(SlimefunApi api) {
@@ -134,20 +207,83 @@ public final class SupremeProductionProbe {
         return false;
     }
 
-    private static boolean mobCollectorProduces(SlimefunItemId mobTech, SlimefunApi api) {
-        SupremeMobCollectionRuntime.recordMobSample(mobTech);
-        BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), Machines.MOB_TECH_COLLECTOR_MACHINE);
-        EnergyNode energy = EnergyNode.create(EnergyNodeType.CONSUMER, 5000);
-        SupremeMobTechCollectorLogic logic =
-                new SupremeMobTechCollectorLogic(energy, 10, () -> Optional.of(menu), SupremeMobCollectionRuntime::pollPendingMobTech);
-        energy.insert(5000);
-        for (int i = 0; i < 20; i++) {
+    private static boolean mobCollectorProduces(SlimefunItemId expectedMobTech, SlimefunApi api) {
+        String entityKind =
+                SupremeMobTech.MT_SimpleBee0.equals(expectedMobTech)
+                        ? "minecraft:bee"
+                        : SupremeMobTech.MT_SimpleGolem0.equals(expectedMobTech)
+                                ? "minecraft:iron_golem"
+                                : "minecraft:zombie";
+        SupremeMobKillMapping.mobTechForKill(entityKind, io.github.imazere.supreme.items.Materials.MOB_COLLECTOR_TOOL_I)
+                .ifPresent(SupremeMobCollectionRuntime::enqueueMobSample);
+        MachineDefinition definition =
+                api.machineDefinitions().get(Machines.MOB_TECH_COLLECTOR_MACHINE).orElseThrow();
+        MachineLocation location = MachineLocation.of("minecraft:overworld", 4, 64, 4);
+        PlacedMachine placed = api.worldMachines().place(definition, location);
+        SupremeMobTechCollectorLogic logic = (SupremeMobTechCollectorLogic) placed.logic().orElseThrow();
+        placed.energy().ifPresent(node -> node.insert(5000));
+        for (int i = 0; i < 30; i++) {
             logic.tick();
             if (logic.produced() > 0) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean isMobTechMachineOutput(SlimefunItemId id) {
+        return previousTier(id, SupremeMobTechProgression::nextRoboticTier).isPresent()
+                || previousTier(id, SupremeMobTechProgression::nextMutationTier).isPresent();
+    }
+
+    private static boolean mobTechMachineProduces(SlimefunItemId outputId, SlimefunApi api) {
+        Optional<SlimefunItemId> roboticIn = previousTier(outputId, SupremeMobTechProgression::nextRoboticTier);
+        if (roboticIn.isPresent()) {
+            return runMobTechMachine(
+                    api, Machines.TECH_ROBOTIC, roboticIn.get(), SupremeMobTechProgression::nextRoboticTier, outputId);
+        }
+        Optional<SlimefunItemId> mutationIn = previousTier(outputId, SupremeMobTechProgression::nextMutationTier);
+        if (mutationIn.isPresent()) {
+            return runMobTechMachine(
+                    api,
+                    Machines.TECH_MUTATION_I,
+                    mutationIn.get(),
+                    SupremeMobTechProgression::nextMutationTier,
+                    outputId);
+        }
+        return false;
+    }
+
+    private static boolean runMobTechMachine(
+            SlimefunApi api,
+            SlimefunItemId machine,
+            SlimefunItemId inputId,
+            java.util.function.Function<SlimefunItemId, Optional<SlimefunItemId>> upgrade,
+            SlimefunItemId expected) {
+        BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), machine);
+        menu.insert(LogicalItemStack.ofSlimefun(inputId, 1));
+        EnergyNode energy = EnergyNode.create(EnergyNodeType.CONSUMER, 12_000);
+        SupremeMobTechMachineLogic logic =
+                new SupremeMobTechMachineLogic(energy, 10, () -> Optional.of(menu), upgrade);
+        energy.insert(12_000);
+        for (int i = 0; i < 30; i++) {
+            logic.tick();
+            if (menuHas(menu, expected)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Optional<SlimefunItemId> previousTier(
+            SlimefunItemId outputId,
+            java.util.function.Function<SlimefunItemId, Optional<SlimefunItemId>> forward) {
+        for (SlimefunItemId candidate : UpstreamSupreme.ALL) {
+            if (forward.apply(candidate).filter(outputId::equals).isPresent()) {
+                return Optional.of(candidate);
+            }
+        }
+        return Optional.empty();
     }
 
     private static boolean isResourceCore(SlimefunItemId id) {
@@ -179,57 +315,5 @@ public final class SupremeProductionProbe {
             return SupremeGenerationType.EVERY;
         }
         return null;
-    }
-
-    private static long perTickFor(SlimefunItemId id) {
-        if (id.equals(Machines.BASIC_IGNIS_GENERATOR)) {
-            return SupremePowerDefaults.GEN_BASIC_IGNIS_ENERGY;
-        }
-        if (id.equals(Machines.IGNIS_GENERATOR)) {
-            return SupremePowerDefaults.GEN_IGNIS_ENERGY;
-        }
-        if (id.equals(Machines.BASIC_VENTUS_GENERATOR)) {
-            return SupremePowerDefaults.GEN_BASIC_VENTUS_ENERGY;
-        }
-        if (id.equals(Machines.VENTUS_GENERATOR)) {
-            return SupremePowerDefaults.GEN_VENTUS_ENERGY;
-        }
-        if (id.equals(Machines.BASIC_AQUA_GENERATOR)) {
-            return SupremePowerDefaults.GEN_BASIC_AQUA_ENERGY;
-        }
-        if (id.equals(Machines.AQUA_GENERATOR)) {
-            return SupremePowerDefaults.GEN_AQUA_ENERGY;
-        }
-        if (id.equals(Machines.BASIC_LUX_GENERATOR)) {
-            return SupremePowerDefaults.GEN_BASIC_LUX_ENERGY;
-        }
-        if (id.equals(Machines.LUX_GENERATOR)) {
-            return SupremePowerDefaults.GEN_LUX_ENERGY;
-        }
-        if (id.equals(Machines.BASIC_LUMIUM_GENERATOR)) {
-            return SupremePowerDefaults.GEN_BASIC_LUMIUM_ENERGY;
-        }
-        if (id.equals(Machines.LUMIUM_GENERATOR)) {
-            return SupremePowerDefaults.GEN_LUMIUM_ENERGY;
-        }
-        if (id.equals(Machines.THORNIUM_GENERATOR)) {
-            return SupremePowerDefaults.GEN_THORNIUM_ENERGY;
-        }
-        if (id.equals(Machines.SUPREME_GENERATOR)) {
-            return SupremePowerDefaults.GEN_SUPREME_ENERGY;
-        }
-        return 1;
-    }
-
-    private static StaticWorldEnvironmentView environmentFor(SupremeGenerationType type) {
-        StaticWorldEnvironmentView env = new StaticWorldEnvironmentView("minecraft:overworld");
-        return switch (type) {
-            case FIRE -> env.setCell(1, 64, 0, StaticWorldEnvironmentView.Cell.lava());
-            case WATER -> env.setCell(0, 64, 1, StaticWorldEnvironmentView.Cell.water());
-            case WIND -> env.setHeight(0, 0, 120);
-            case SKY -> env.setCell(0, 100, 0, StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true).withLight(15));
-            case DARK -> env.setCell(0, 64, 0, StaticWorldEnvironmentView.Cell.EMPTY.withLight(0));
-            case EVERY -> env;
-        };
     }
 }

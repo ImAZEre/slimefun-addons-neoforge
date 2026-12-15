@@ -39,6 +39,10 @@ public final class AquaGeneratorLogic implements TickingMachine {
         return generated;
     }
 
+    public EnergyNode energy() {
+        return energy;
+    }
+
     @Override
     public int tick() {
         boolean wet =
