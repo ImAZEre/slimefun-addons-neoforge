@@ -1,41 +1,34 @@
 package io.github.imazere.infinityexpansion.machines;
 
-import io.github.imazere.slimefun.api.energy.EnergyNode;
-import io.github.imazere.slimefun.api.tick.TickingMachine;
+import java.util.Optional;
+import java.util.function.Supplier;
 
-/**
- * Logical Resource Synthesizer: consumes energy and counts synthesis cycles.
- */
-public final class ResourceSynthesizerLogic implements TickingMachine {
+import io.github.imazere.infinityexpansion.items.Materials;
+import io.github.imazere.slimefun.api.energy.EnergyNode;
+import io.github.imazere.slimefun.api.inventory.BlockMenu;
+
+/** Synthesizes {@link Materials#MAGSTEEL} from void dust (upstream resource synthesizer). */
+public final class ResourceSynthesizerLogic extends IeMenuProcessing {
     public static final long ENERGY_PER_TICK = 180L;
     public static final int TICKS_PER_CYCLE = 30;
 
-    private final EnergyNode energy;
-    private int progress;
-    private int cycles;
-
     public ResourceSynthesizerLogic(EnergyNode energy) {
-        this.energy = energy;
+        this(energy, Optional::empty);
     }
 
-    public EnergyNode energy() {
-        return energy;
+    public ResourceSynthesizerLogic(EnergyNode energy, Supplier<Optional<BlockMenu>> menu) {
+        super(energy, ENERGY_PER_TICK, TICKS_PER_CYCLE, menu);
     }
 
     public int cycles() {
-        return cycles;
+        return operations();
     }
 
     @Override
-    public int tick() {
-        if (energy.extract(ENERGY_PER_TICK) < ENERGY_PER_TICK) {
-            return 0;
+    protected boolean runCycle(BlockMenu menu) {
+        if (!consumeInput(menu, Materials.VOID_DUST, 8)) {
+            return false;
         }
-        progress++;
-        if (progress >= TICKS_PER_CYCLE) {
-            progress = 0;
-            cycles++;
-        }
-        return 1;
+        return emitOutput(menu, Materials.MAGSTEEL, 1);
     }
 }

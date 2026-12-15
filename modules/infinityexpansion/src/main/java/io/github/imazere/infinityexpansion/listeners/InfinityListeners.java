@@ -10,6 +10,7 @@ import io.github.imazere.infinityexpansion.items.Quarries;
 import io.github.imazere.infinityexpansion.items.Storage;
 import io.github.imazere.slimefun.api.event.AddonListenerRegistry;
 import io.github.imazere.slimefun.api.guide.GuideIndex;
+import io.github.imazere.infinityexpansion.tools.IeGearBehaviors;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 
 /**
@@ -20,6 +21,7 @@ public final class InfinityListeners {
     private InfinityListeners() {}
 
     public static void register(AddonListenerRegistry listeners, GuideIndex guide) {
+        IeGearBehaviors.register(listeners);
         listeners.onItemUse(
                 Gear.INFINITY_PICKAXE, ctx -> canUse(guide, ctx.playerId(), Gear.INFINITY_PICKAXE));
         listeners.onItemUse(Gear.INFINITY_AXE, ctx -> true);

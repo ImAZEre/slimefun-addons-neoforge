@@ -1,8 +1,10 @@
 package io.github.imazere.infinityexpansion.items;
 
 import java.util.List;
+import java.util.Set;
 
 import io.github.imazere.infinityexpansion.InfinityExpansion;
+import io.github.imazere.infinityexpansion.recipe.IeRecipeShapes;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -30,6 +32,17 @@ public final class Gear {
     public static final SlimefunItemId INFINITY_SHOVEL = id("infinity_shovel");
     public static final SlimefunItemId INFINITY_BOW = id("infinity_bow");
     public static final SlimefunItemId VEIN_MINER_RUNE = id("vein_miner_rune");
+
+    public static final Set<SlimefunItemId> GEAR_WITH_BEHAVIORS =
+            Set.of(
+                    INFINITY_PICKAXE,
+                    VEIN_MINER_RUNE,
+                    INFINITY_MATRIX,
+                    INFINITY_BOW,
+                    INFINITY_SHIELD,
+                    INFINITY_BLADE,
+                    INFINITY_AXE,
+                    INFINITY_SHOVEL);
 
     private Gear() {}
 
@@ -72,10 +85,12 @@ public final class Gear {
                 INFINITY_BOOTS,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.INFINITY_INGOT, INFINITY_MATRIX, Materials.ADAMANTITE)));
-        recipes.register(new SlimefunRecipe(
-                INFINITY_SHIELD,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.INFINITY_INGOT, Materials.VOID_INGOT, INFINITY_MATRIX)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        INFINITY_SHIELD,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.centerRow(
+                                Materials.INFINITY_INGOT, Materials.VOID_INGOT, INFINITY_MATRIX)));
         recipes.register(new SlimefunRecipe(
                 INFINITY_BLADE,
                 RecipeType.ENHANCED_CRAFTING_TABLE,

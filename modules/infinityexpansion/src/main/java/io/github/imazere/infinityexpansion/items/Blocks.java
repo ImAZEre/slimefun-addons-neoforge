@@ -3,6 +3,7 @@ package io.github.imazere.infinityexpansion.items;
 import java.util.List;
 
 import io.github.imazere.infinityexpansion.InfinityExpansion;
+import io.github.imazere.infinityexpansion.recipe.IeRecipeShapes;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -37,21 +38,32 @@ public final class Blocks {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(
-                STRAINER_BASE,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.MAGSTEEL, Materials.MACHINE_CIRCUIT, Materials.MAGSTEEL)));
-        recipes.register(new SlimefunRecipe(
-                ADVANCED_ANVIL,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.MACHINE_PLATE, Materials.ADAMANTITE, Materials.MACHINE_CORE)));
-        recipes.register(new SlimefunRecipe(
-                INFINITY_FORGE,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        Materials.INFINITY_INGOT, Materials.INFINITY_CIRCUIT, Materials.INFINITY_INGOT,
-                        Materials.VOID_INGOT, Materials.INFINITY_CORE, Materials.VOID_INGOT,
-                        Materials.INFINITY_INGOT, Materials.INFINITY_CIRCUIT, Materials.INFINITY_INGOT)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        STRAINER_BASE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.centerRow(
+                                Materials.MAGSTEEL, Materials.MACHINE_CIRCUIT, Materials.MAGSTEEL)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        ADVANCED_ANVIL,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.centerRow(
+                                Materials.MACHINE_PLATE, Materials.ADAMANTITE, Materials.MACHINE_CORE)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        INFINITY_FORGE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.shaped3x3(
+                                Materials.INFINITY_INGOT,
+                                Materials.INFINITY_CIRCUIT,
+                                Materials.INFINITY_INGOT,
+                                Materials.VOID_INGOT,
+                                Materials.INFINITY_CORE,
+                                Materials.ADAMANTITE,
+                                Materials.INFINITY_INGOT,
+                                Materials.INFINITY_CIRCUIT,
+                                Materials.INFINITY_INGOT)));
     }
 
     private static SlimefunItemId id(String path) {

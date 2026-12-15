@@ -51,8 +51,8 @@ public final class InfinityContent {
         InfinityMenus.register(api.menus());
         InfinityGuide.register(api.guide());
         InfinityListeners.register(api.listeners(), api.guide());
-        InfinityStorageWiring.register(api);
+        InfinityStorageWiring storage = InfinityStorageWiring.register(api);
 
-        return MachineBehaviors.register(api);
+        return MachineBehaviors.register(api, storage);
     }
 }

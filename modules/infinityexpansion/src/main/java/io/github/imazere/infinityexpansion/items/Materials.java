@@ -7,6 +7,8 @@ import io.github.imazere.infinityexpansion.InfinityExpansion;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.infinityexpansion.machines.IeMachineRecipes;
+import io.github.imazere.infinityexpansion.recipe.IeRecipeShapes;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
@@ -117,18 +119,46 @@ public final class Materials {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(VOID_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(VOID_BIT)));
-        recipes.register(new SlimefunRecipe(VOID_INGOT, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(VOID_DUST)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        VOID_DUST, RecipeType.ENHANCED_CRAFTING_TABLE, IeRecipeShapes.fill3x3(VOID_BIT)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        VOID_INGOT, RecipeType.ENHANCED_CRAFTING_TABLE, IeRecipeShapes.fill3x3(VOID_DUST)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        MACHINE_PLATE,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.shaped3x3(
+                                MAGSTEEL, MAGSTEEL, MAGSTEEL,
+                                MAGSTEEL, TITANIUM, MAGSTEEL,
+                                MAGSTEEL, MAGSTEEL, MAGSTEEL)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        MACHINE_CIRCUIT,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        List.of(
+                                RecipeIngredient.ofSlimefun(MAGSTEEL),
+                                RecipeIngredient.ofVanilla("minecraft:redstone", 4),
+                                RecipeIngredient.ofSlimefun(MAGSTEEL),
+                                RecipeIngredient.ofVanilla("minecraft:copper_ingot", 1),
+                                RecipeIngredient.ofSlimefun(MACHINE_PLATE),
+                                RecipeIngredient.ofVanilla("minecraft:copper_ingot", 1),
+                                RecipeIngredient.ofSlimefun(MAGSTEEL),
+                                RecipeIngredient.ofVanilla("minecraft:redstone", 4),
+                                RecipeIngredient.ofSlimefun(MAGSTEEL))));
         recipes.register(
                 SlimefunRecipe.ofIngredients(
                         COBBLE_1,
                         RecipeType.ENHANCED_CRAFTING_TABLE,
-                        RecipeIngredient.ofVanilla("minecraft:cobblestone", 9)));
+                        IeRecipeShapes.fill3x3Vanilla("minecraft:cobblestone")));
         recipes.register(new SlimefunRecipe(COBBLE_2, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_1)));
         recipes.register(new SlimefunRecipe(COBBLE_3, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_2)));
         recipes.register(new SlimefunRecipe(COBBLE_4, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_3)));
         recipes.register(new SlimefunRecipe(COBBLE_5, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(COBBLE_4)));
-        recipes.register(new SlimefunRecipe(MAGSTEEL_PLATE, RecipeType.ENHANCED_CRAFTING_TABLE, nineOf(MAGSTEEL)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        MAGSTEEL_PLATE, RecipeType.ENHANCED_CRAFTING_TABLE, IeRecipeShapes.fill3x3(MAGSTEEL)));
         recipes.register(new SlimefunRecipe(TITANIUM, RecipeType.SMELTERY, List.of(MAGSTEEL)));
         recipes.register(new SlimefunRecipe(MYTHRIL, RecipeType.SMELTERY, List.of(TITANIUM, IRON_SINGULARITY)));
         recipes.register(new SlimefunRecipe(ADAMANTITE, RecipeType.SMELTERY, List.of(MAGSTEEL, DIAMOND_SINGULARITY)));
@@ -183,25 +213,14 @@ public final class Materials {
                 REINFORCED_STRAINER,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(TITANIUM, ADVANCED_STRAINER, TITANIUM)));
-        recipes.register(new SlimefunRecipe(ENDER_ESSENCE, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(VOID_BIT, Machines.VOID_HARVESTER_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(COPPER_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ZINC_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(TIN_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(ALUMINUM_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(SILVER_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(MAGNESIUM_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(LEAD_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(GOLD_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(IRON_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(DIAMOND_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(EMERALD_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(NETHERITE_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(COAL_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(REDSTONE_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(LAPIS_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(QUARTZ_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(INFINITY_SINGULARITY, Machines.SINGULARITY_CONSTRUCTOR_TYPE, Collections.emptyList()));
+        for (var entry : IeMachineRecipes.singularityInputsView().entrySet()) {
+            recipes.register(
+                    SlimefunRecipe.ofIngredients(
+                            entry.getKey(),
+                            Machines.SINGULARITY_CONSTRUCTOR_TYPE,
+                            IeMachineRecipes.singularityRecipeIngredients(entry.getKey())));
+        }
     }
 
     private static SlimefunItemId id(String path) {

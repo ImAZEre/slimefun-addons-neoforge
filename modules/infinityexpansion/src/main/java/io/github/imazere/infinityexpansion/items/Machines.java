@@ -3,6 +3,7 @@ package io.github.imazere.infinityexpansion.items;
 import java.util.List;
 
 import io.github.imazere.infinityexpansion.InfinityExpansion;
+import io.github.imazere.infinityexpansion.recipe.IeRecipeShapes;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -174,10 +175,12 @@ public final class Machines {
                         Materials.MACHINE_PLATE, Materials.MACHINE_CIRCUIT, Materials.MACHINE_PLATE,
                         Materials.MACHINE_CIRCUIT, Materials.MACHINE_CORE, Materials.MACHINE_CIRCUIT,
                         Materials.MAGSTEEL_PLATE, Materials.TITANIUM, Materials.MAGSTEEL_PLATE)));
-        recipes.register(new SlimefunRecipe(
-                EXTREME_FREEZER,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.MACHINE_CIRCUIT, Materials.MACHINE_CORE, Materials.MACHINE_PLATE)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        EXTREME_FREEZER,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.centerRow(
+                                Materials.MACHINE_CIRCUIT, Materials.MACHINE_CORE, Materials.COBBLE_2)));
         recipes.register(new SlimefunRecipe(
                 DUST_EXTRACTOR,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
@@ -186,10 +189,12 @@ public final class Machines {
                 INFINITY_DUST_EXTRACTOR,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 List.of(Materials.INFINITY_CIRCUIT, DUST_EXTRACTOR, Materials.INFINITY_CORE)));
-        recipes.register(new SlimefunRecipe(
-                INGOT_FORMER,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.MACHINE_CIRCUIT, Materials.MACHINE_CORE, Materials.MACHINE_PLATE)));
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        INGOT_FORMER,
+                        RecipeType.ENHANCED_CRAFTING_TABLE,
+                        IeRecipeShapes.centerRow(
+                                Materials.MACHINE_CIRCUIT, Materials.MACHINE_CORE, Materials.VOID_DUST)));
         recipes.register(new SlimefunRecipe(
                 INFINITY_INGOT_FORMER,
                 RecipeType.ENHANCED_CRAFTING_TABLE,

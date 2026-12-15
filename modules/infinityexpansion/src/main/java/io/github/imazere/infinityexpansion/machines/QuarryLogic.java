@@ -1,41 +1,53 @@
 package io.github.imazere.infinityexpansion.machines;
 
-import io.github.imazere.slimefun.api.energy.EnergyNode;
-import io.github.imazere.slimefun.api.tick.TickingMachine;
+import java.util.Optional;
+import java.util.function.Supplier;
 
-/**
- * Logical Quarry: drains energy and counts ore-extraction cycles.
- */
-public final class QuarryLogic implements TickingMachine {
+import io.github.imazere.infinityexpansion.items.Materials;
+import io.github.imazere.infinityexpansion.items.Quarries;
+import io.github.imazere.slimefun.api.energy.EnergyNode;
+import io.github.imazere.slimefun.api.inventory.BlockMenu;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
+
+/** Quarry: consumes energy and rolls ore outputs into the quarry menu. */
+public final class QuarryLogic extends IeMenuProcessing {
     public static final long ENERGY_PER_TICK = 300L;
     public static final int TICKS_PER_CYCLE = 40;
 
-    private final EnergyNode energy;
-    private int progress;
-    private int cycles;
+    private final SlimefunItemId oreBias;
 
     public QuarryLogic(EnergyNode energy) {
-        this.energy = energy;
+        this(energy, Quarries.BASIC_QUARRY, Optional::empty);
     }
 
-    public EnergyNode energy() {
-        return energy;
+    public QuarryLogic(EnergyNode energy, SlimefunItemId quarryId, Supplier<Optional<BlockMenu>> menu) {
+        super(energy, ENERGY_PER_TICK, TICKS_PER_CYCLE, menu);
+        this.oreBias = quarryId;
     }
 
     public int cycles() {
-        return cycles;
+        return operations();
     }
 
     @Override
-    public int tick() {
-        if (energy.extract(ENERGY_PER_TICK) < ENERGY_PER_TICK) {
-            return 0;
+    protected boolean runCycle(BlockMenu menu) {
+        SlimefunItemId roll = rollOre();
+        if (roll != null) {
+            return emitOutput(menu, roll, 1);
         }
-        progress++;
-        if (progress >= TICKS_PER_CYCLE) {
-            progress = 0;
-            cycles++;
+        return emitOutput(menu, "minecraft:iron_ore", 1);
+    }
+
+    private SlimefunItemId rollOre() {
+        if (oreBias.equals(Quarries.INFINITY_QUARRY)) {
+            return Materials.INFINITY_INGOT;
         }
-        return 1;
+        if (oreBias.equals(Quarries.VOID_QUARRY)) {
+            return Materials.VOID_INGOT;
+        }
+        if (oreBias.equals(Quarries.ADVANCED_QUARRY)) {
+            return Materials.MYTHRIL;
+        }
+        return Materials.TITANIUM;
     }
 }
