@@ -12,6 +12,7 @@ import io.github.imazere.supreme.machines.CoreForgeLogic;
 import io.github.imazere.supreme.machines.ElectricCoreFabricatorLogic;
 import io.github.imazere.supreme.machines.ElementalGeneratorLogic;
 import io.github.imazere.supreme.machines.MachineBehaviors;
+import io.github.imazere.supreme.bridge.SupremeMobCollectionGameEvents;
 import io.github.imazere.supreme.machines.SupremeGenerationEnvironments;
 import io.github.imazere.supreme.machines.SupremeGenerationType;
 import io.github.imazere.supreme.machines.SupremeMachineMenus;
@@ -110,21 +111,32 @@ public final class SupremeProductionProbe {
 
     private static boolean generatorProduces(SlimefunItemId id, SlimefunApi api) {
         SupremeGenerationType type = generationTypeFor(id);
-        StaticWorldEnvironmentView env = SupremeGenerationEnvironments.forType(type);
         int offset = Math.abs(id.path().hashCode() % 64);
         MachineLocation location = MachineLocation.of("minecraft:overworld", offset, 64, offset);
-        env = envAtMachine(env, type, location);
+        StaticWorldEnvironmentView env =
+                SupremeGenerationEnvironments.playerBuiltAdjacency(
+                        SupremeGenerationEnvironments.blankOverworld(), type, location);
         MachineDefinition definition = api.machineDefinitions().get(id).orElseThrow();
         PlacedMachine placed = api.worldMachines().place(definition, location, null, 0L, env);
         TickingMachine logic = placed.logic().orElseThrow();
-        long before = generatorStored(logic);
-        for (int i = 0; i < 20; i++) {
+        EnergyNode generatorNode = placed.energy().orElseThrow();
+        MachineDefinition capDef =
+                api.machineDefinitions().get(Machines.AURUM_CAPACITOR).orElseThrow();
+        MachineLocation capLoc = MachineLocation.of("minecraft:overworld", offset + 1, 64, offset);
+        PlacedMachine capacitor = api.worldMachines().place(capDef, capLoc);
+        EnergyNode capNode = capacitor.energy().orElseThrow();
+        long capBefore = capNode.stored();
+        for (int i = 0; i < 40; i++) {
             logic.tick();
-            if (generatorStored(logic) > before) {
+            if (generatorNode.stored() <= 0) {
+                continue;
+            }
+            api.energy().transfer(generatorNode.id(), capNode.id(), generatorNode.stored());
+            if (capNode.stored() > capBefore) {
                 return true;
             }
         }
-        return false;
+        return capNode.stored() > capBefore;
     }
 
     private static long generatorStored(TickingMachine logic) {
@@ -135,27 +147,6 @@ public final class SupremeProductionProbe {
             return aqua.energy().stored();
         }
         return 0;
-    }
-
-    private static StaticWorldEnvironmentView envAtMachine(
-            StaticWorldEnvironmentView env, SupremeGenerationType type, MachineLocation location) {
-        int x = location.x().orElse(0);
-        int y = location.y().orElse(64);
-        int z = location.z().orElse(0);
-        return switch (type) {
-            case FIRE -> env.setCell(x + 1, y, z, StaticWorldEnvironmentView.Cell.lava());
-            case WATER -> env.setCell(x, y, z + 1, StaticWorldEnvironmentView.Cell.water());
-            case WIND -> env.setHeight(x, z, 120);
-            case SKY ->
-                    env.setCell(
-                            x,
-                            y + 36,
-                            z,
-                            StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true).withLight(15));
-            case DARK ->
-                    env.setCell(x, y, z, StaticWorldEnvironmentView.Cell.EMPTY.withLight(0));
-            case EVERY -> env;
-        };
     }
 
     private static boolean fabricatorProduces(SlimefunApi api) {
@@ -214,21 +205,24 @@ public final class SupremeProductionProbe {
                         : SupremeMobTech.MT_SimpleGolem0.equals(expectedMobTech)
                                 ? "minecraft:iron_golem"
                                 : "minecraft:zombie";
-        SupremeMobKillMapping.mobTechForKill(entityKind, io.github.imazere.supreme.items.Materials.MOB_COLLECTOR_TOOL_I)
-                .ifPresent(SupremeMobCollectionRuntime::enqueueMobSample);
+        SupremeMobCollectionRuntime.clearPendingMobTech();
+        SupremeMobCollectionGameEvents.collectFromKill(
+                entityKind, io.github.imazere.supreme.items.Materials.MOB_COLLECTOR_TOOL_I);
         MachineDefinition definition =
                 api.machineDefinitions().get(Machines.MOB_TECH_COLLECTOR_MACHINE).orElseThrow();
-        MachineLocation location = MachineLocation.of("minecraft:overworld", 4, 64, 4);
+        int offset = Math.abs(expectedMobTech.path().hashCode() % 64);
+        MachineLocation location = MachineLocation.of("minecraft:overworld", 8 + offset, 64, 8 + offset);
         PlacedMachine placed = api.worldMachines().place(definition, location);
         SupremeMobTechCollectorLogic logic = (SupremeMobTechCollectorLogic) placed.logic().orElseThrow();
         placed.energy().ifPresent(node -> node.insert(5000));
+        BlockMenu menu = api.menus().create(location, Machines.MOB_TECH_COLLECTOR_MACHINE);
         for (int i = 0; i < 30; i++) {
             logic.tick();
-            if (logic.produced() > 0) {
+            if (menuHas(menu, expectedMobTech)) {
                 return true;
             }
         }
-        return false;
+        return menuHas(menu, expectedMobTech);
     }
 
     private static boolean isMobTechMachineOutput(SlimefunItemId id) {

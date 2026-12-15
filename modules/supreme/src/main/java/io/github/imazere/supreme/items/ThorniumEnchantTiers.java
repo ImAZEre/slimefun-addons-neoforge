@@ -6,6 +6,7 @@ import io.github.imazere.supreme.Supreme;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
@@ -68,7 +69,7 @@ public final class ThorniumEnchantTiers {
             SlimefunItemId supreme = id(slot + "_supreme");
 
             if (!SKIP_PATHS.contains(slot + "_thornium")) {
-                recipes.register(thorniumBaseRecipe(base));
+                recipes.register(thorniumBaseRecipe(slot, base));
             }
             recipes.register(magicRecipe(magic, base));
             recipes.register(rareRecipe(rare, magic));
@@ -78,20 +79,78 @@ public final class ThorniumEnchantTiers {
         }
     }
 
-    private static SlimefunRecipe thorniumBaseRecipe(SlimefunItemId result) {
-        return new SlimefunRecipe(
-                result,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        Materials.THORNIUM_INGOT,
-                        Materials.THORNIUM_INGOT,
-                        Materials.THORNIUM_INGOT,
-                        Materials.THORNIUM_INGOT,
-                        Materials.THORNIUM_INGOT,
-                        Materials.THORNIUM_INGOT,
-                        Materials.THORNIUM_INGOT,
-                        Materials.THORNIUM_INGOT,
-                        Materials.THORNIUM_INGOT));
+    private static SlimefunRecipe thorniumBaseRecipe(String slot, SlimefunItemId result) {
+        SlimefunItemId t = Materials.THORNIUM_INGOT;
+        return switch (slot) {
+            case "helmet" ->
+                    SlimefunRecipe.ofIngredients(
+                            result,
+                            RecipeType.ENHANCED_CRAFTING_TABLE,
+                            ing(t), ing(t), ing(t),
+                            ing(t), RecipeIngredient.EMPTY_SLOT, ing(t),
+                            RecipeIngredient.EMPTY_SLOT, RecipeIngredient.EMPTY_SLOT, RecipeIngredient.EMPTY_SLOT);
+            case "chestplate" ->
+                    SlimefunRecipe.ofIngredients(
+                            result,
+                            RecipeType.ENHANCED_CRAFTING_TABLE,
+                            ing(t), RecipeIngredient.EMPTY_SLOT, ing(t),
+                            ing(t), ing(t), ing(t),
+                            ing(t), ing(t), ing(t));
+            case "leggings" ->
+                    SlimefunRecipe.ofIngredients(
+                            result,
+                            RecipeType.ENHANCED_CRAFTING_TABLE,
+                            ing(t), ing(t), ing(t),
+                            ing(t), RecipeIngredient.EMPTY_SLOT, ing(t),
+                            ing(t), RecipeIngredient.EMPTY_SLOT, ing(t));
+            case "boots" ->
+                    SlimefunRecipe.ofIngredients(
+                            result,
+                            RecipeType.ENHANCED_CRAFTING_TABLE,
+                            RecipeIngredient.EMPTY_SLOT, RecipeIngredient.EMPTY_SLOT, RecipeIngredient.EMPTY_SLOT,
+                            ing(t), RecipeIngredient.EMPTY_SLOT, ing(t),
+                            ing(t), RecipeIngredient.EMPTY_SLOT, ing(t));
+            case "sword" ->
+                    SlimefunRecipe.ofIngredients(
+                            result,
+                            RecipeType.ENHANCED_CRAFTING_TABLE,
+                            RecipeIngredient.EMPTY_SLOT, ing(t), RecipeIngredient.EMPTY_SLOT,
+                            RecipeIngredient.EMPTY_SLOT, ing(t), RecipeIngredient.EMPTY_SLOT,
+                            RecipeIngredient.EMPTY_SLOT, ing(Materials.CETRUS_LUMIUM), RecipeIngredient.EMPTY_SLOT);
+            case "axe" ->
+                    SlimefunRecipe.ofIngredients(
+                            result,
+                            RecipeType.ENHANCED_CRAFTING_TABLE,
+                            ing(t), ing(t), ing(Materials.CETRUS_IGNIS),
+                            ing(t), ing(t), ing(Materials.CETRUS_IGNIS),
+                            RecipeIngredient.EMPTY_SLOT, ing(t), RecipeIngredient.EMPTY_SLOT);
+            case "pickaxe" ->
+                    SlimefunRecipe.ofIngredients(
+                            result,
+                            RecipeType.ENHANCED_CRAFTING_TABLE,
+                            ing(t), ing(t), ing(t),
+                            RecipeIngredient.EMPTY_SLOT, ing(t), ing(Materials.CETRUS_VENTUS),
+                            RecipeIngredient.EMPTY_SLOT, ing(t), RecipeIngredient.EMPTY_SLOT);
+            case "shovel" ->
+                    SlimefunRecipe.ofIngredients(
+                            result,
+                            RecipeType.ENHANCED_CRAFTING_TABLE,
+                            RecipeIngredient.EMPTY_SLOT, ing(t), RecipeIngredient.EMPTY_SLOT,
+                            RecipeIngredient.EMPTY_SLOT, ing(t), RecipeIngredient.EMPTY_SLOT,
+                            RecipeIngredient.EMPTY_SLOT, ing(Materials.CETRUS_AQUA), RecipeIngredient.EMPTY_SLOT);
+            case "bow", "shield" ->
+                    SlimefunRecipe.ofIngredients(
+                            result,
+                            RecipeType.ENHANCED_CRAFTING_TABLE,
+                            ing(t), ing(t), ing(t),
+                            ing(t), ing(Materials.CETRUS_LUX), ing(t),
+                            ing(t), ing(t), ing(t));
+            default -> throw new IllegalArgumentException("unknown slot: " + slot);
+        };
+    }
+
+    private static RecipeIngredient ing(SlimefunItemId id) {
+        return RecipeIngredient.ofSlimefun(id);
     }
 
     private static SlimefunRecipe magicRecipe(SlimefunItemId result, SlimefunItemId prev) {

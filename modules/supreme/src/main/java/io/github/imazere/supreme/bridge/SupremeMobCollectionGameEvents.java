@@ -42,7 +42,12 @@ public final class SupremeMobCollectionGameEvents {
             return;
         }
         String kind = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-        SupremeMobKillMapping.mobTechForKill(kind, held)
-                .ifPresent(SupremeMobCollectionRuntime::enqueueMobSample);
+        collectFromKill(kind, held);
     }
+
+  /** Production entry: collector tool + exact entity type id → pending mobtech sample. */
+  public static void collectFromKill(String entityKind, SlimefunItemId heldTool) {
+      SupremeMobKillMapping.mobTechForKill(entityKind, heldTool)
+              .ifPresent(SupremeMobCollectionRuntime::enqueueMobSample);
+  }
 }

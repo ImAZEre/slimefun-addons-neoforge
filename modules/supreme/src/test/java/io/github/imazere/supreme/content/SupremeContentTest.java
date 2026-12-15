@@ -174,9 +174,10 @@ class SupremeContentTest {
                 api.machineDefinitions().get(Machines.AQUA_GENERATOR).orElseThrow();
         MachineLocation aquaLoc = MachineLocation.of("minecraft:overworld", 2, 64, 2);
         var aquaEnv =
-                SupremeGenerationEnvironments.forType(
-                                io.github.imazere.supreme.machines.SupremeGenerationType.WATER)
-                        .setCell(2, 64, 3, io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView.Cell.water());
+                SupremeGenerationEnvironments.playerBuiltAdjacency(
+                        SupremeGenerationEnvironments.blankOverworld(),
+                        io.github.imazere.supreme.machines.SupremeGenerationType.WATER,
+                        aquaLoc);
         PlacedMachine placed = api.worldMachines().place(aquaDef, aquaLoc, null, 0L, aquaEnv);
         AquaGeneratorLogic aqua = (AquaGeneratorLogic) placed.logic().orElseThrow();
         placed.energy().ifPresent(node -> node.insert(node.capacity()));
