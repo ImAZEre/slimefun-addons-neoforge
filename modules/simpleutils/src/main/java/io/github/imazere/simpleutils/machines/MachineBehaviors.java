@@ -7,13 +7,17 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.imazere.simpleutils.items.Machines;
+import io.github.imazere.simpleutils.items.UpstreamUtils;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
+import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachineContext;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
+import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
  * Wires SimpleUtils machine logics into the core ticker + energy network,
@@ -36,7 +40,39 @@ public final class MachineBehaviors {
         pack.addConsumer(api, Machines.BLOCK_PLACER, "block_placer", 10000L, 64L, 20);
         pack.addConsumer(api, Machines.BLOCK_BREAKER, "block_breaker", 12000L, 80L, 25);
 
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(UpstreamUtils.SIMPLE_WORKBENCH)
+                                .logic(ctx -> noopTicker())
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(UpstreamUtils.SIMPLE_SIEVE)
+                                .logic(ctx -> noopTicker())
+                                .build());
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(UpstreamUtils.SIMPLE_ELEVATOR)
+                                .logic(ctx -> pack.elevatorTicker(ctx))
+                                .build());
+
         return pack;
+    }
+
+    private TickingMachine elevatorTicker(PlacedMachineContext ctx) {
+        MachineLocation loc = ctx.location();
+        WorldEnvironmentView world =
+                ctx.environment()
+                        .orElseGet(
+                                () ->
+                                        new StaticWorldEnvironmentView(
+                                                        loc.dimension().orElse("minecraft:overworld"))
+                                                .setBlockId(
+                                                        loc.x().orElse(0),
+                                                        loc.y().orElse(64),
+                                                        loc.z().orElse(0),
+                                                        UpstreamUtils.SIMPLE_ELEVATOR.toString()));
+        return new SimpleElevatorTicker(loc, () -> world, 0);
     }
 
     private void addConsumer(
@@ -59,29 +95,16 @@ public final class MachineBehaviors {
                 .register(
                         MachineDefinition.builder(id)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
-                                .logic(ctx -> new ElectricConsumerLogic(key, requireEnergy(ctx), ept, tpc))
-                                .build());
-    }
-
-    private void addGenerator(SlimefunApi api, SlimefunItemId id, String key, long capacity, long perTick) {
-        EnergyNode node = EnergyNode.create(EnergyNodeType.GENERATOR, capacity);
-        api.energy().addNode(node);
-        GeneratorLogic logic = new GeneratorLogic(key, node, perTick);
-        api.ticker().register(logic);
-        generators.put(key, logic);
-        behaviors.add(logic);
-
-        final long ept = perTick;
-        api.machineDefinitions()
-                .register(
-                        MachineDefinition.builder(id)
-                                .energy(EnergyNodeType.GENERATOR, capacity)
-                                .logic(ctx -> new GeneratorLogic(key, requireEnergy(ctx), ept))
+                                .logic(placed -> new ElectricConsumerLogic(key, requireEnergy(placed), ept, tpc))
                                 .build());
     }
 
     private static EnergyNode requireEnergy(PlacedMachineContext ctx) {
         return ctx.energy()
                 .orElseThrow(() -> new IllegalStateException("Machine placement missing energy node"));
+    }
+
+    private static TickingMachine noopTicker() {
+        return () -> 0;
     }
 }

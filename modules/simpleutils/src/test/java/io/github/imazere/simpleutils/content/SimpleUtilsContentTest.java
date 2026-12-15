@@ -41,7 +41,9 @@ class SimpleUtilsContentTest {
         assertTrue(api.machineDefinitions().isRegistered(Machines.AUTO_CRAFTER));
         assertTrue(api.menus().hasPreset(Machines.AUTO_CRAFTER));
         assertTrue(api.guide().itemGroups().get(SimpleUtilsGuide.GROUP_ROOT).isPresent());
-        assertTrue(api.listeners().blockInteractListenerCount() >= 1);
+        assertTrue(api.listeners().blockInteractListenerCount() >= 4);
+        assertTrue(api.listeners().itemUseListenerCount() >= 1);
+        assertTrue(api.multiblocks().isRegistered(UpstreamUtils.SIMPLE_SIEVE));
 
     }
 

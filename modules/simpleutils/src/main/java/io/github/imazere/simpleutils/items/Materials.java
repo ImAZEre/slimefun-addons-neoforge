@@ -33,7 +33,7 @@ public final class Materials {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(UTILITY_CORE, RecipeType.ENHANCED_CRAFTING_TABLE, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(UTILITY_CORE, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(PORTABLE_CRAFTER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(UTILITY_CORE)));
         recipes.register(new SlimefunRecipe(ITEM_FILTER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(PORTABLE_CRAFTER)));
         recipes.register(new SlimefunRecipe(STACK_COMPRESSOR_ITEM, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(ITEM_FILTER)));
