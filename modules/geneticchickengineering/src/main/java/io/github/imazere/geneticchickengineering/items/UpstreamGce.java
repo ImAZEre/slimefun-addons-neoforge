@@ -2,6 +2,7 @@ package io.github.imazere.geneticchickengineering.items;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import io.github.imazere.geneticchickengineering.GeneticChickengineering;
 import io.github.imazere.slimefun.api.catalog.IngredientCatalog;
@@ -33,6 +34,20 @@ public final class UpstreamGce {
     public static final SlimefunItemId RESTORATION_CHAMBER = id("restoration_chamber");
     public static final SlimefunItemId GROWTH_CHAMBER = id("growth_chamber");
 
+    public static final Set<SlimefunItemId> ALL =
+            Set.of(
+                    POCKET_CHICKEN,
+                    CHICKEN_NET,
+                    WATER_EGG,
+                    LAVA_EGG,
+                    GENETIC_SEQUENCER,
+                    EXCITATION_CHAMBER,
+                    EXCITATION_CHAMBER_2,
+                    EXCITATION_CHAMBER_3,
+                    PRIVATE_COOP,
+                    RESTORATION_CHAMBER,
+                    GROWTH_CHAMBER);
+
     private UpstreamGce() {}
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
@@ -54,23 +69,117 @@ public final class UpstreamGce {
         SlimefunItemId heating = catalogId(catalog, "heating_coil");
         SlimefunItemId lead = catalogId(catalog, "lead_ingot");
         SlimefunItemId smallCap = catalogId(catalog, "small_capacitor");
+        SlimefunItemId advancedBoard = catalogId(catalog, "advanced_circuit_board");
+        SlimefunItemId blistering3 = catalogId(catalog, "blistering_ingot_3");
+        SlimefunItemId magic3 = catalogId(catalog, "magic_lump_3");
+        SlimefunItemId nuclearReactor = catalogId(catalog, "nuclear_reactor");
+        SlimefunItemId reinforcedPlate = catalogId(catalog, "reinforced_plate");
+        SlimefunItemId uranium = catalogId(catalog, "uranium");
+        SlimefunItemId bandage = catalogId(catalog, "bandage");
+        SlimefunItemId medicine = catalogId(catalog, "medicine");
+        SlimefunItemId gold24k = catalogId(catalog, "gold_24k");
+        SlimefunItemId tinCan = catalogId(catalog, "can");
+        SlimefunItemId foodFabricator = catalogId(catalog, "food_fabricator");
 
         recipes.register(new SlimefunRecipe(POCKET_CHICKEN, RecipeType.NULL, Collections.emptyList()));
         recipes.register(SlimefunRecipe.ofIngredients(
                 CHICKEN_NET,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        RecipeIngredient.ofVanilla("minecraft:string"),
-                        RecipeIngredient.ofVanilla("minecraft:stick"))));
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofVanilla("minecraft:string"),
+                RecipeIngredient.ofVanilla("minecraft:string"),
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofVanilla("minecraft:stick"),
+                RecipeIngredient.ofVanilla("minecraft:string"),
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofVanilla("minecraft:stick"),
+                RecipeIngredient.EMPTY_SLOT));
         recipes.register(new SlimefunRecipe(WATER_EGG, RecipeType.NULL, Collections.emptyList()));
         recipes.register(new SlimefunRecipe(LAVA_EGG, RecipeType.NULL, Collections.emptyList()));
-        recipes.register(new SlimefunRecipe(GENETIC_SEQUENCER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor)));
-        recipes.register(new SlimefunRecipe(EXCITATION_CHAMBER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(smallCap, motor)));
-        recipes.register(new SlimefunRecipe(EXCITATION_CHAMBER_2, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(EXCITATION_CHAMBER, lead)));
-        recipes.register(new SlimefunRecipe(EXCITATION_CHAMBER_3, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(EXCITATION_CHAMBER_2, lead)));
-        recipes.register(new SlimefunRecipe(PRIVATE_COOP, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(heating)));
-        recipes.register(new SlimefunRecipe(RESTORATION_CHAMBER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(heating)));
-        recipes.register(new SlimefunRecipe(GROWTH_CHAMBER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(motor, heating)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                GENETIC_SEQUENCER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:oak_planks"),
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofVanilla("minecraft:oak_planks"),
+                RecipeIngredient.ofVanilla("minecraft:cobblestone"),
+                RecipeIngredient.ofVanilla("minecraft:observer"),
+                RecipeIngredient.ofVanilla("minecraft:cobblestone"),
+                RecipeIngredient.ofVanilla("minecraft:cobblestone"),
+                RecipeIngredient.ofSlimefun(advancedBoard),
+                RecipeIngredient.ofVanilla("minecraft:cobblestone")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                EXCITATION_CHAMBER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:blackstone"),
+                RecipeIngredient.ofSlimefun(smallCap),
+                RecipeIngredient.ofVanilla("minecraft:blackstone"),
+                RecipeIngredient.ofVanilla("minecraft:chain"),
+                RecipeIngredient.EMPTY_SLOT,
+                RecipeIngredient.ofVanilla("minecraft:chain"),
+                RecipeIngredient.ofVanilla("minecraft:stone"),
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofVanilla("minecraft:stone")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                EXCITATION_CHAMBER_2,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(blistering3),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(blistering3),
+                RecipeIngredient.ofSlimefun(EXCITATION_CHAMBER),
+                RecipeIngredient.ofSlimefun(blistering3),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(blistering3),
+                RecipeIngredient.ofSlimefun(lead)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                EXCITATION_CHAMBER_3,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(magic3),
+                RecipeIngredient.ofSlimefun(nuclearReactor),
+                RecipeIngredient.ofSlimefun(magic3),
+                RecipeIngredient.ofSlimefun(reinforcedPlate),
+                RecipeIngredient.ofSlimefun(EXCITATION_CHAMBER_2),
+                RecipeIngredient.ofSlimefun(reinforcedPlate),
+                RecipeIngredient.ofSlimefun(magic3),
+                RecipeIngredient.ofSlimefun(uranium),
+                RecipeIngredient.ofSlimefun(magic3)));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                PRIVATE_COOP,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:birch_planks"),
+                RecipeIngredient.ofVanilla("minecraft:birch_planks"),
+                RecipeIngredient.ofVanilla("minecraft:birch_planks"),
+                RecipeIngredient.ofVanilla("minecraft:jukebox"),
+                RecipeIngredient.ofVanilla("minecraft:red_bed"),
+                RecipeIngredient.ofVanilla("minecraft:poppy"),
+                RecipeIngredient.ofVanilla("minecraft:birch_planks"),
+                RecipeIngredient.ofSlimefun(heating),
+                RecipeIngredient.ofVanilla("minecraft:birch_planks")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                RESTORATION_CHAMBER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofVanilla("minecraft:pink_terracotta"),
+                RecipeIngredient.ofVanilla("minecraft:pink_terracotta"),
+                RecipeIngredient.ofVanilla("minecraft:pink_terracotta"),
+                RecipeIngredient.ofSlimefun(bandage),
+                RecipeIngredient.ofVanilla("minecraft:white_bed"),
+                RecipeIngredient.ofSlimefun(medicine),
+                RecipeIngredient.ofVanilla("minecraft:pink_terracotta"),
+                RecipeIngredient.ofSlimefun(heating),
+                RecipeIngredient.ofVanilla("minecraft:pink_terracotta")));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                GROWTH_CHAMBER,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(gold24k),
+                RecipeIngredient.ofSlimefun(tinCan),
+                RecipeIngredient.ofSlimefun(gold24k),
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofVanilla("minecraft:hay_block"),
+                RecipeIngredient.ofSlimefun(motor),
+                RecipeIngredient.ofSlimefun(lead),
+                RecipeIngredient.ofSlimefun(foodFabricator),
+                RecipeIngredient.ofSlimefun(lead)));
     }
 
     private static SlimefunItemId catalogId(IngredientCatalog catalog, String path) {

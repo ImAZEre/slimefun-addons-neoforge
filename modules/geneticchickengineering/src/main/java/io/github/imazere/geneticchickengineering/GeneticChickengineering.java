@@ -8,6 +8,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 
+import io.github.imazere.geneticchickengineering.bridge.GceGameplayHooks;
 import io.github.imazere.geneticchickengineering.content.GeneticChickengineeringContent;
 import io.github.imazere.geneticchickengineering.machines.MachineBehaviors;
 import io.github.imazere.geneticchickengineering.registry.ModBlocks;
@@ -40,6 +41,7 @@ public class GeneticChickengineering {
         ModItems.ITEMS.register(modEventBus);
 
         this.machineBehaviors = GeneticChickengineeringContent.register(Slimefun.api(), itemBridge);
+        GceGameplayHooks.register();
 
         LOGGER.info(
                 "GeneticChickengineering first slice loaded (slimefun items={}, bindings={}, tickers={})",
