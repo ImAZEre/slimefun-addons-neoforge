@@ -11,7 +11,9 @@ import io.github.imazere.infinityexpansion.items.Quarries;
 import io.github.imazere.infinityexpansion.items.SlimefunExtension;
 import io.github.imazere.infinityexpansion.items.Storage;
 import io.github.imazere.infinityexpansion.listeners.InfinityListeners;
+import io.github.imazere.infinityexpansion.machines.IeResidualBehaviors;
 import io.github.imazere.infinityexpansion.machines.MachineBehaviors;
+import io.github.imazere.infinityexpansion.mechanics.IeMechanicsBootstrap;
 import io.github.imazere.infinityexpansion.menu.InfinityMenus;
 import io.github.imazere.infinityexpansion.storage.InfinityStorageWiring;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -44,6 +46,7 @@ public final class InfinityContent {
         Gear.registerRecipes(api.recipes());
         Storage.registerRecipes(api.recipes());
         Blocks.registerRecipes(api.recipes());
+        io.github.imazere.infinityexpansion.recipe.InfinityForgeRecipes.register(api.recipes());
         Quarries.registerRecipes(api.recipes());
         MobData.registerRecipes(api.recipes());
         SlimefunExtension.registerRecipes(api.recipes());
@@ -53,6 +56,9 @@ public final class InfinityContent {
         InfinityListeners.register(api.listeners(), api.guide());
         InfinityStorageWiring storage = InfinityStorageWiring.register(api);
 
-        return MachineBehaviors.register(api, storage);
+        IeMechanicsBootstrap.markPost169Baseline();
+        MachineBehaviors pack = MachineBehaviors.register(api, storage);
+        IeResidualBehaviors.register(api, pack);
+        return pack;
     }
 }

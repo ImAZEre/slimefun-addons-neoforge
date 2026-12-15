@@ -65,14 +65,7 @@ public final class Gear {
     public static void registerRecipes(RecipeRegistry recipes) {
         recipes.register(new SlimefunRecipe(
                 ENDER_FLAME, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.ENDER_ESSENCE)));
-        recipes.register(new SlimefunRecipe(
-                INFINITY_MATRIX,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.INFINITY_INGOT, Materials.INFINITY_CIRCUIT, Materials.INFINITY_CORE)));
-        recipes.register(new SlimefunRecipe(
-                INFINITY_CROWN,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(Materials.INFINITY_INGOT, INFINITY_MATRIX, Materials.INFINITY_INGOT)));
+        // Matrix / crown are crafted only on the 6×6 Infinity Forge (InfinityForgeRecipes).
         recipes.register(new SlimefunRecipe(
                 INFINITY_CHESTPLATE,
                 RecipeType.ENHANCED_CRAFTING_TABLE,

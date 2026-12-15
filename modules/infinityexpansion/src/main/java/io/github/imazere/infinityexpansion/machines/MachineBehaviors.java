@@ -1,6 +1,7 @@
 package io.github.imazere.infinityexpansion.machines;
 
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -132,6 +133,10 @@ public final class MachineBehaviors {
 
     public List<Object> behaviors() {
         return Collections.unmodifiableList(behaviors);
+    }
+
+    public void trackBehavior(Object behavior) {
+        behaviors.add(Objects.requireNonNull(behavior, "behavior"));
     }
 
     public static MachineBehaviors register(SlimefunApi api, InfinityStorageWiring storage) {

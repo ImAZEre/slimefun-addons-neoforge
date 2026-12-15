@@ -20,6 +20,35 @@ public final class IeRecipeShapes {
         return List.of(ing, ing, ing, ing, ing, ing, ing, ing, ing);
     }
 
+    /** 6×6 forge grid with a single ingredient in the center cell (index 21). */
+    public static List<RecipeIngredient> forge6x6Center(SlimefunItemId center) {
+        java.util.ArrayList<RecipeIngredient> grid = new java.util.ArrayList<>(36);
+        for (int i = 0; i < 36; i++) {
+            grid.add(RecipeIngredient.EMPTY_SLOT);
+        }
+        grid.set(21, RecipeIngredient.ofSlimefun(center));
+        return List.copyOf(grid);
+    }
+
+    /** 6×6 ring of {@code ring} around {@code core} (upstream infinity forge layout). */
+    public static List<RecipeIngredient> forge6x6Ring(SlimefunItemId ring, SlimefunItemId core) {
+        java.util.ArrayList<RecipeIngredient> grid = new java.util.ArrayList<>(36);
+        for (int i = 0; i < 36; i++) {
+            int row = i / 6;
+            int col = i % 6;
+            boolean border = row == 0 || row == 5 || col == 0 || col == 5;
+            boolean center = row >= 2 && row <= 3 && col >= 2 && col <= 3;
+            if (center) {
+                grid.add(RecipeIngredient.ofSlimefun(core));
+            } else if (border) {
+                grid.add(RecipeIngredient.ofSlimefun(ring));
+            } else {
+                grid.add(RecipeIngredient.EMPTY_SLOT);
+            }
+        }
+        return List.copyOf(grid);
+    }
+
     public static List<RecipeIngredient> shaped3x3(
             SlimefunItemId a,
             SlimefunItemId b,

@@ -1,0 +1,10 @@
+{
+  "level-5": {
+    "armor": 4,
+    "armor-toughness": 2
+  },
+  "level-10": {
+    "armor": 8,
+    "armor-toughness": 4
+  }
+}
