@@ -29,7 +29,7 @@ class SlimefunOreChunksContentTest {
 
         assertTrue(api.items().contains(UpstreamOreChunks.MAGNESIUM_ORE_CHUNK));
         assertTrue(api.items().contains(UpstreamOreChunks.ZINC_ORE_CHUNK));
-        assertTrue(api.items().contains(Materials.IRON_ORE_CHUNK));
+        assertTrue(api.items().contains(UpstreamOreChunks.IRON_ORE_CHUNK));
         assertTrue(api.items().contains(Machines.CHUNK_GRINDER));
         assertEquals(15 + api.catalog().size(), api.items().size());
         assertEquals(15, bridge.size());

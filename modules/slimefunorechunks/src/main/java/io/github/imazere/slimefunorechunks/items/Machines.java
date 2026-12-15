@@ -1,6 +1,6 @@
 package io.github.imazere.slimefunorechunks.items;
 
-import java.util.List;
+import java.util.Collections;
 
 import io.github.imazere.slimefunorechunks.SlimefunOreChunks;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
@@ -28,7 +28,6 @@ public final class Machines {
     public static void registerTypes(RecipeRegistry recipes) {
         recipes.registerType(CHUNK_PROCESS_TYPE);
         recipes.registerType(ORE_CRUSHER_CHUNKS_TYPE);
-        recipes.registerType(UpstreamOreChunks.GEO_MINER);
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
@@ -38,10 +37,9 @@ public final class Machines {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        recipes.register(new SlimefunRecipe(CHUNK_GRINDER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.IRON_ORE_CHUNK)));
-        recipes.register(new SlimefunRecipe(ORE_WASHER, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.GOLD_ORE_CHUNK)));
-        recipes.register(new SlimefunRecipe(CHUNK_SIEVE, RecipeType.ENHANCED_CRAFTING_TABLE, List.of(Materials.COPPER_ORE_CHUNK)));
-        recipes.register(new SlimefunRecipe(Materials.WASHED_IRON_DUST, Machines.CHUNK_PROCESS_TYPE, List.of(Materials.IRON_ORE_CHUNK)));
+        recipes.register(new SlimefunRecipe(CHUNK_GRINDER, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(ORE_WASHER, RecipeType.NULL, Collections.emptyList()));
+        recipes.register(new SlimefunRecipe(CHUNK_SIEVE, RecipeType.NULL, Collections.emptyList()));
     }
 
     private static SlimefunItemId id(String path) {
