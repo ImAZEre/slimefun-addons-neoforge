@@ -17,10 +17,10 @@ class GastroStrictStationBootstrapTest {
     }
 
     @Test
-    void stationBootstrapWaitsForPortGastroInputs() {
+    void stationBootstrapGrantsBbqSauceWhenMultiStoveReady() {
         assertTrue(
-                GastroStrictStationBootstrap.ingredientsForReachableWorkstations(Set.of(Machines.FERMENTER))
-                        .isEmpty());
+                GastroStrictStationBootstrap.ingredientsForReachableWorkstations(Set.of(Machines.MULTI_STOVE))
+                        .contains(SlimefunItemId.parse("exoticgarden:bbq_sauce")));
         Set<SlimefunItemId> ready =
                 GastroStrictStationBootstrap.ingredientsForReachableWorkstations(
                         Set.of(

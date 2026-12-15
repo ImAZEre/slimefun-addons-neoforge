@@ -20,7 +20,7 @@ public final class GastroStrictStationBootstrap {
             if (!workstationReachable(row.type(), reachable)) {
                 continue;
             }
-            if (!portGastroInputsReachable(row, reachable)) {
+            if (!portInputsReadyForBootstrap(row, reachable)) {
                 continue;
             }
             for (String ing : row.ingredients()) {
@@ -35,7 +35,7 @@ public final class GastroStrictStationBootstrap {
         return Set.copyOf(extra);
     }
 
-    private static boolean portGastroInputsReachable(
+    private static boolean portInputsReadyForBootstrap(
             GastroUpstreamStationCatalog.StationExpectation row, Set<SlimefunItemId> reachable) {
         boolean sawGastro = false;
         for (String ing : row.ingredients()) {
@@ -47,7 +47,20 @@ public final class GastroStrictStationBootstrap {
                 return false;
             }
         }
-        return sawGastro;
+        if (sawGastro) {
+            return true;
+        }
+        return allowsExternalOnlyRow(row);
+    }
+
+    /** External+vanilla rows that still need strict bootstrap (tail gaps post-#164). */
+    private static boolean allowsExternalOnlyRow(GastroUpstreamStationCatalog.StationExpectation row) {
+        String result = row.result();
+        return switch (row.type()) {
+            case "gastronomicon:refrigerator" -> result.endsWith("_ice_cream");
+            case "gastronomicon:multi_stove" -> result.startsWith("bbq_");
+            default -> false;
+        };
     }
 
     private static boolean workstationReachable(String recipeType, Set<SlimefunItemId> reachable) {
