@@ -7,6 +7,7 @@ import io.github.imazere.simpleutils.items.UpstreamUtils;
 import io.github.imazere.simpleutils.listeners.SimpleUtilsListeners;
 import io.github.imazere.simpleutils.listeners.SimpleUtilsUpstreamListeners;
 import io.github.imazere.simpleutils.machines.MachineBehaviors;
+import io.github.imazere.simpleutils.machines.SimpleWorkbenchMenuHook;
 import io.github.imazere.simpleutils.menu.SimpleUtilsMenus;
 import io.github.imazere.simpleutils.multiblock.SimpleSieveMultiblock;
 import io.github.imazere.slimefun.api.SlimefunApi;
@@ -30,6 +31,7 @@ public final class SimpleUtilsContent {
         Machines.registerRecipes(api.recipes());
 
         SimpleUtilsMenus.register(api.menus());
+        api.menus().registerHook(UpstreamUtils.SIMPLE_WORKBENCH, SimpleWorkbenchMenuHook.INSTANCE);
         SimpleUtilsGuide.register(api.guide());
         SimpleUtilsListeners.register(api.listeners(), api.guide());
         SimpleUtilsUpstreamListeners.register(api.listeners(), api.guide(), api);

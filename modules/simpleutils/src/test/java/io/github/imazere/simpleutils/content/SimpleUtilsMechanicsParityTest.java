@@ -16,6 +16,7 @@ import io.github.imazere.simpleutils.items.UpstreamUtils;
 import io.github.imazere.simpleutils.machines.SimpleElevatorLogic;
 import io.github.imazere.simpleutils.machines.SimpleSieveLogic;
 import io.github.imazere.simpleutils.machines.SimpleWorkbenchLogic;
+import io.github.imazere.simpleutils.machines.SimpleWorkbenchMenuHook;
 import io.github.imazere.simpleutils.tools.SimpleWrenchLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.event.ItemUseContext;
@@ -102,7 +103,11 @@ public class SimpleUtilsMechanicsParityTest {
         var menu = api.menus().create(loc, UpstreamUtils.SIMPLE_WORKBENCH);
         menu.set(11, LogicalItemStack.ofVanilla("minecraft:oak_planks", 1));
         menu.set(20, LogicalItemStack.ofVanilla("minecraft:oak_planks", 1));
-        assertTrue(SimpleWorkbenchLogic.craftOnce(menu, api.recipes()));
+        SimpleWorkbenchMenuHook hook =
+                (SimpleWorkbenchMenuHook)
+                        api.menus().hook(UpstreamUtils.SIMPLE_WORKBENCH).orElseThrow();
+        hook.onSlotsChanged(menu);
+        assertTrue(hook.onOutputActivated(menu, SimpleWorkbenchLogic.OUTPUT_SLOT, false));
         assertEquals("minecraft:stick", menu.get(SimpleWorkbenchLogic.OUTPUT_SLOT).vanillaItemId().orElseThrow());
         assertTrue(SimpleWorkbenchLogic.CRAFTS.get() >= 1);
 

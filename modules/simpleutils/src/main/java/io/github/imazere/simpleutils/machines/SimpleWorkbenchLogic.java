@@ -23,6 +23,20 @@ public final class SimpleWorkbenchLogic {
 
     private SimpleWorkbenchLogic() {}
 
+    public static void refreshPreview(BlockMenu menu, RecipeRegistry recipes) {
+        Objects.requireNonNull(menu, "menu");
+        Objects.requireNonNull(recipes, "recipes");
+        Optional<CraftHit> hit = match(recipes, readGrid(menu));
+        menu.set(
+                OUTPUT_SLOT,
+                hit.map(h -> h.result().withCount(1)).orElse(LogicalItemStack.EMPTY));
+    }
+
+    /** Production menu path: output-slot activation from {@link io.github.imazere.slimefun.api.inventory.MachineMenuHook}. */
+    public static boolean onMenuOutputClick(BlockMenu menu, RecipeRegistry recipes, boolean shiftClick) {
+        return shiftClick ? craftMax(menu, recipes) : craftOnce(menu, recipes);
+    }
+
     public static boolean craftOnce(BlockMenu menu, RecipeRegistry recipes) {
         Objects.requireNonNull(menu, "menu");
         Objects.requireNonNull(recipes, "recipes");
@@ -31,14 +45,62 @@ public final class SimpleWorkbenchLogic {
         if (hit.isEmpty()) {
             return false;
         }
-        if (!consumeForGrid(menu, hit.get())) {
+        if (!consumeForGrid(menu, hit.get(), 1)) {
             return false;
         }
         LogicalItemStack result = hit.get().result();
+        menu.set(OUTPUT_SLOT, LogicalItemStack.EMPTY);
         if (MenuProcessing.insertOutput(menu, result) != 0) {
             return false;
         }
         CRAFTS.incrementAndGet();
+        return true;
+    }
+
+    public static boolean craftMax(BlockMenu menu, RecipeRegistry recipes) {
+        Objects.requireNonNull(menu, "menu");
+        Objects.requireNonNull(recipes, "recipes");
+        Optional<CraftHit> hit = match(recipes, readGrid(menu));
+        if (hit.isEmpty()) {
+            return false;
+        }
+        int batches = maxBatchCount(menu);
+        if (batches <= 0) {
+            return false;
+        }
+        LogicalItemStack result = hit.get().result();
+        if (hit.get().slimefun().isPresent()) {
+            SlimefunRecipe recipe = hit.get().slimefun().get();
+            SlimefunItemId out = recipe.result();
+            int done = 0;
+            for (int i = 0; i < batches; i++) {
+                if (!MenuProcessing.consumeIngredients(menu, recipe.ingredients())) {
+                    break;
+                }
+                done++;
+            }
+            if (done == 0) {
+                return false;
+            }
+            if (!MenuProcessing.canFitOutput(menu, out, done)) {
+                return craftOnce(menu, recipes);
+            }
+            menu.set(OUTPUT_SLOT, LogicalItemStack.EMPTY);
+            if (MenuProcessing.insertOutput(menu, LogicalItemStack.ofSlimefun(out, done)) != 0) {
+                return false;
+            }
+            CRAFTS.addAndGet(done);
+            return true;
+        }
+        if (!consumeVanillaColumn(menu, batches)) {
+            return false;
+        }
+        LogicalItemStack stacked = result.withCount(result.count() * batches);
+        menu.set(OUTPUT_SLOT, LogicalItemStack.EMPTY);
+        if (MenuProcessing.insertOutput(menu, stacked) != 0) {
+            return false;
+        }
+        CRAFTS.addAndGet(batches);
         return true;
     }
 
@@ -51,8 +113,7 @@ public final class SimpleWorkbenchLogic {
         return SimpleVanillaCrafting.findResult(grid).map(CraftHit::vanilla);
     }
 
-    private static boolean consumeForGrid(BlockMenu menu, CraftHit hit) {
-        int batches = maxBatchCount(menu);
+    private static boolean consumeForGrid(BlockMenu menu, CraftHit hit, int batches) {
         if (batches <= 0) {
             return false;
         }
