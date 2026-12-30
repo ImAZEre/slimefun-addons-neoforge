@@ -47,14 +47,10 @@ public final class SupremeProductionProbe {
         if (SupremeGeneratorGameEvents.typeForSafe(id).isPresent()) {
             return generatorProduces(id, api);
         }
-        if (SupremeTechGeneratorOutputs.isCard(id)) {
-            return techGeneratorProduces(id, api);
-        }
-        if (Machines.TECH_GENERATOR.equals(id)) {
-            if (SupremeEnhancedCraftingProbe.demonstratesWinningRecipe(id, api)) {
-                return true;
-            }
-            return techGeneratorProduces(io.github.imazere.supreme.items.Cards.CARD_STONE, api);
+        if (Machines.TECH_GENERATOR.equals(id) || SupremeTechGeneratorOutputs.isCard(id)) {
+            SlimefunItemId card =
+                    Machines.TECH_GENERATOR.equals(id) ? io.github.imazere.supreme.items.Cards.CARD_STONE : id;
+            return techGeneratorProduces(card, api);
         }
         if (UpstreamSupremeFabricators.ELECTRIC_CORE_I.equals(id)
                 || UpstreamSupremeFabricators.ELECTRIC_CORE_II.equals(id)
@@ -76,28 +72,7 @@ public final class SupremeProductionProbe {
         if (isGearFabricatorOutput(id, api)) {
             return gearFabricatorProduces(id, api);
         }
-        if (SupremeEnhancedCraftingProbe.isRoboticMobTechTierI(id)) {
-            return SupremeEnhancedCraftingProbe.demonstratesWinningRecipe(id, api);
-        }
-        if (Machines.MOB_TECH_COLLECTOR_MACHINE.equals(id)) {
-            return mobTechCollectorMachineProduces(api);
-        }
-        if (isMachineTierCraft(id) && SupremeEnhancedCraftingProbe.demonstratesWinningRecipe(id, api)) {
-            return true;
-        }
         return false;
-    }
-
-    private static boolean isMachineTierCraft(SlimefunItemId id) {
-        String path = id.path();
-        if (!path.endsWith("_ii") && !path.endsWith("_iii")) {
-            return false;
-        }
-        return path.startsWith("electric_crafter_")
-                || path.startsWith("electric_magical_")
-                || path.startsWith("mob_collector_machine_")
-                || path.startsWith("mob_tech_collector_machine_")
-                || path.startsWith("virtual_aquarium_");
     }
 
     private static Optional<SlimefunItemId> quarryProducing(SlimefunItemId product) {
@@ -239,10 +214,6 @@ public final class SupremeProductionProbe {
             }
         }
         return false;
-    }
-
-    private static boolean mobTechCollectorMachineProduces(SlimefunApi api) {
-        return mobCollectorProduces(SupremeMobTech.MT_SimpleBee0, api);
     }
 
     private static boolean mobCollectorProduces(SlimefunItemId expectedMobTech, SlimefunApi api) {
