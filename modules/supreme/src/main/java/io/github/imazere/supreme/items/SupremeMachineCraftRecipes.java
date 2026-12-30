@@ -21,7 +21,7 @@ public final class SupremeMachineCraftRecipes {
                 RecipeIngredient.ofSlimefun(SlimefunItemId.parse("slimefun:programmable_android_3")),
                 RecipeIngredient.ofSlimefun(UpstreamSupremeResidual.RUSTLESS_MACHINE),
                 RecipeIngredient.ofSlimefun(UpstreamSupremeResidual.INDUCTIVE_MACHINE),
-                RecipeIngredient.ofSlimefun(Materials.SYNTHETIC_RUBY),
+                RecipeIngredient.ofSlimefun(Machines.TECH_MUTATION_I),
                 RecipeIngredient.ofSlimefun(UpstreamSupremeResidual.INDUCTIVE_MACHINE),
                 RecipeIngredient.ofSlimefun(motor),
                 RecipeIngredient.ofSlimefun(cap),

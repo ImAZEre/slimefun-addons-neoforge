@@ -1,5 +1,6 @@
 package io.github.imazere.supreme.items;
 
+import java.util.Collections;
 import java.util.List;
 
 import io.github.imazere.supreme.Supreme;
@@ -174,6 +175,7 @@ public final class Machines {
         recipes.register(new SlimefunRecipe(CORE_FORGE, RecipeType.NULL, List.of(Materials.ALLOY_PLATE, Materials.CORE_OF_LIFE)));
         recipes.register(new SlimefunRecipe(SUPREME_SMELTERY, RecipeType.NULL, List.of(Materials.TITANIUM_ALLOY, Materials.SUPREME_NUGGET)));
         recipes.register(new SlimefunRecipe(GEAR_FABRICATOR, RecipeType.NULL, List.of(Materials.ALLOY_PLATE, Materials.REFINED_CORE)));
+        recipes.register(new SlimefunRecipe(CHECK_INVENTORY, RecipeType.NULL, Collections.emptyList()));
     }
 
     private static SlimefunItemId id(String path) {

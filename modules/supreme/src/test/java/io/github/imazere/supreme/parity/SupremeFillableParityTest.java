@@ -32,6 +32,8 @@ class SupremeFillableParityTest {
         System.out.println("SUPREME_PARITY " + snapshot.summary() + " denominator=" + UpstreamSupreme.FILLABLE_COUNT);
         if (!snapshot.partialIds().isEmpty()) {
             System.out.println(
+                    SupremePartialFamilies.format(SupremePartialFamilies.group(snapshot.partialIds())));
+            System.out.println(
                     "PARTIAL sample: "
                             + snapshot.partialIds().subList(0, Math.min(12, snapshot.partialIds().size())));
         }
