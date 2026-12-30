@@ -12,6 +12,7 @@ import io.github.imazere.supreme.items.SupremeMobTech;
 import io.github.imazere.supreme.items.SupremeTechMutationRecipes;
 import io.github.imazere.supreme.items.SupremeCapacitorRecipes;
 import io.github.imazere.supreme.items.SupremeMachineCraftRecipes;
+import io.github.imazere.supreme.items.SupremeMachineTierRecipes;
 import io.github.imazere.supreme.items.SupremeUpstreamRecipes;
 import io.github.imazere.supreme.items.UpstreamSupremeFabricators;
 import io.github.imazere.supreme.items.UpstreamSupremeResidual;
@@ -51,6 +52,7 @@ public final class SupremeContent {
         Machines.registerRecipes(api.recipes());
         SupremeMobTech.registerRecipes(api.recipes());
         SupremeTechMutationRecipes.register(api.recipes());
+        SupremeMachineTierRecipes.register(api.recipes());
         SupremeUpstreamRecipes.registerAll(api.recipes(), api.catalog());
         SupremeCapacitorRecipes.register(api.recipes(), api.catalog());
         SupremeMachineCraftRecipes.register(api.recipes(), api.catalog());

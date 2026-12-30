@@ -12,10 +12,14 @@ public final class UpstreamSupreme {
 
     private static final Set<String> PORT_ONLY_PATHS = Set.of(
             "alloy_plate",
+            "check_inventory",
             "core_forge",
             "electric_item",
             "gear_fabricator",
             "main_item",
+            "multiblock_core",
+            "multiblock_gear",
+            "multiblock_magical",
             "refined_core",
             "supreme_dust",
             "supreme_smeltery",

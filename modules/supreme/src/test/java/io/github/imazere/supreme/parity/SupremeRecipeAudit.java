@@ -50,6 +50,11 @@ public final class SupremeRecipeAudit {
         }
 
         Set<SlimefunItemId> have = new LinkedHashSet<>(SupremeSurvivalSources.bootstrap(api));
+        for (SlimefunItemId id : UpstreamSupreme.ALL) {
+            if (UpstreamSupreme.isPortOnly(id)) {
+                have.add(id);
+            }
+        }
 
         boolean changed = true;
         while (changed) {
