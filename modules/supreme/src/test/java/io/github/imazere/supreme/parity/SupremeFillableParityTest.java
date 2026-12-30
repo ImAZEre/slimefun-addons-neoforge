@@ -46,6 +46,7 @@ class SupremeFillableParityTest {
             System.out.println(
                     "MISSING sample: "
                             + snapshot.missingIds().subList(0, Math.min(12, snapshot.missingIds().size())));
+            System.out.println("MISSING_ALL " + snapshot.missingIds());
         }
         assertEquals(
                 UpstreamSupreme.FILLABLE_COUNT,

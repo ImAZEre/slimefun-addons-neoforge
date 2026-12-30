@@ -1,7 +1,5 @@
 package io.github.imazere.supreme.items;
 
-import java.util.List;
-
 import io.github.imazere.supreme.Supreme;
 import io.github.imazere.slimefun.api.item.ItemRegistry;
 import io.github.imazere.slimefun.api.item.SlimefunItem;
@@ -154,83 +152,59 @@ public final class ThorniumEnchantTiers {
     }
 
     private static SlimefunRecipe magicRecipe(SlimefunItemId result, SlimefunItemId prev) {
-        return new SlimefunRecipe(
+        return tierUpgradeGrid(
                 result,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        Materials.THORNIUM_BIT_SYNTHETIC,
-                        prev,
-                        Materials.THORNIUM_BIT_SYNTHETIC,
-                        Materials.THORNIUM_BIT_SYNTHETIC,
-                        Materials.CETRUS_IGNIS,
-                        Materials.THORNIUM_BIT_SYNTHETIC,
-                        Materials.THORNIUM_BIT_SYNTHETIC,
-                        prev,
-                        Materials.THORNIUM_BIT_SYNTHETIC));
+                ing(Materials.THORNIUM_BIT_SYNTHETIC),
+                ing(prev),
+                ing(Materials.CETRUS_IGNIS));
     }
 
     private static SlimefunRecipe rareRecipe(SlimefunItemId result, SlimefunItemId prev) {
-        return new SlimefunRecipe(
+        return tierUpgradeGrid(
                 result,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        Materials.THORNIUM_DUST_SYNTHETIC,
-                        prev,
-                        Materials.THORNIUM_DUST_SYNTHETIC,
-                        Materials.THORNIUM_DUST_SYNTHETIC,
-                        Materials.CETRUS_VENTUS,
-                        Materials.THORNIUM_DUST_SYNTHETIC,
-                        Materials.THORNIUM_DUST_SYNTHETIC,
-                        prev,
-                        Materials.THORNIUM_DUST_SYNTHETIC));
+                ing(Materials.THORNIUM_DUST_SYNTHETIC),
+                ing(prev),
+                ing(Materials.CETRUS_VENTUS));
     }
 
     private static SlimefunRecipe epicRecipe(SlimefunItemId result, SlimefunItemId prev) {
-        return new SlimefunRecipe(
+        return tierUpgradeGrid(
                 result,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        Materials.THORNIUM_INGOT_SYNTHETIC,
-                        prev,
-                        Materials.THORNIUM_INGOT_SYNTHETIC,
-                        Materials.THORNIUM_INGOT_SYNTHETIC,
-                        Materials.CETRUS_LUX,
-                        Materials.THORNIUM_INGOT_SYNTHETIC,
-                        Materials.THORNIUM_INGOT_SYNTHETIC,
-                        prev,
-                        Materials.THORNIUM_INGOT_SYNTHETIC));
+                ing(Materials.THORNIUM_INGOT_SYNTHETIC),
+                ing(prev),
+                ing(Materials.CETRUS_LUX));
     }
 
     private static SlimefunRecipe legendaryRecipe(SlimefunItemId result, SlimefunItemId prev) {
-        return new SlimefunRecipe(
+        return tierUpgradeGrid(
                 result,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        Materials.THORNIUM_CARBONADO,
-                        prev,
-                        Materials.THORNIUM_CARBONADO,
-                        Materials.THORNIUM_CARBONADO,
-                        Materials.CETRUS_LUMIUM,
-                        Materials.THORNIUM_CARBONADO,
-                        Materials.THORNIUM_CARBONADO,
-                        prev,
-                        Materials.THORNIUM_CARBONADO));
+                ing(Materials.THORNIUM_CARBONADO),
+                ing(prev),
+                ing(Materials.CETRUS_LUMIUM));
     }
 
     private static SlimefunRecipe supremeRecipe(SlimefunItemId result, SlimefunItemId prev) {
-        return new SlimefunRecipe(
+        return tierUpgradeGrid(
+                result,
+                ing(Materials.THORNIUM_ENERGIZED),
+                ing(prev),
+                ing(UpstreamSupremeResidual.SUPREME));
+    }
+
+    private static SlimefunRecipe tierUpgradeGrid(
+            SlimefunItemId result, RecipeIngredient edge, RecipeIngredient prev, RecipeIngredient center) {
+        return SlimefunRecipe.ofIngredients(
                 result,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
-                List.of(
-                        Materials.THORNIUM_ENERGIZED,
-                        prev,
-                        Materials.THORNIUM_ENERGIZED,
-                        Materials.THORNIUM_ENERGIZED,
-                        UpstreamSupremeResidual.SUPREME,
-                        Materials.THORNIUM_ENERGIZED,
-                        Materials.THORNIUM_ENERGIZED,
-                        prev,
-                        Materials.THORNIUM_ENERGIZED));
+                edge,
+                prev,
+                edge,
+                edge,
+                center,
+                edge,
+                edge,
+                prev,
+                edge);
     }
 
     private static SlimefunItemId baseId(String slot) {

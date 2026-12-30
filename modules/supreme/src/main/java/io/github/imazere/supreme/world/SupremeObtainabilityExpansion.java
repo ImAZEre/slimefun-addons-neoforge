@@ -7,6 +7,7 @@ import java.util.Set;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.supreme.items.UpstreamSupreme;
+import io.github.imazere.supreme.items.UpstreamSupremeResidual;
 import io.github.imazere.supreme.machines.SupremeMobTechProgression;
 import io.github.imazere.supreme.machines.SupremeQuarryOutputs;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
@@ -20,7 +21,54 @@ public final class SupremeObtainabilityExpansion {
         changed |= expandQuarryOutputs(have);
         changed |= expandCollection(have);
         changed |= expandMobTechMachines(have);
+        changed |= expandMobTechTierIFromSamples(have);
         return changed;
+    }
+
+    private static boolean expandMobTechTierIFromSamples(Set<SlimefunItemId> have) {
+        if (!have.contains(UpstreamSupremeResidual.EMPTY_MOBTECH)) {
+            return false;
+        }
+        int before = have.size();
+        boolean robotic =
+                have.contains(Machines.TECH_ROBOTIC)
+                        || have.contains(Machines.TECH_ROBOTIC_II)
+                        || have.contains(Machines.TECH_ROBOTIC_III);
+        boolean mutation =
+                have.contains(Machines.TECH_MUTATION_I)
+                        || have.contains(Machines.TECH_MUTATION_II)
+                        || have.contains(Machines.TECH_MUTATION_III);
+        if (robotic) {
+            for (String species : List.of("bee", "golem", "zombie")) {
+                SlimefunItemId simple = SlimefunItemId.parse("supreme:simple_" + species + "_0");
+                if (!have.contains(simple)) {
+                    continue;
+                }
+                for (String family : List.of("acceleration", "efficiency", "cloning", "lock")) {
+                    SupremeMobTechProgression.tierIFromCollectorAndFamily(species, family, false)
+                            .ifPresent(have::add);
+                }
+            }
+        }
+        if (mutation) {
+            boolean hasGenes =
+                    have.contains(UpstreamSupremeResidual.GENE_BERSERK)
+                            && have.contains(UpstreamSupremeResidual.GENE_INTELLIGENCE)
+                            && have.contains(UpstreamSupremeResidual.GENE_LUCK);
+            if (hasGenes) {
+                for (String species : List.of("bee", "golem", "zombie")) {
+                    SlimefunItemId simple = SlimefunItemId.parse("supreme:simple_" + species + "_0");
+                    if (!have.contains(simple)) {
+                        continue;
+                    }
+                    for (String family : List.of("berserk", "intelligence", "luck")) {
+                        SupremeMobTechProgression.tierIFromCollectorAndFamily(species, family, true)
+                                .ifPresent(have::add);
+                    }
+                }
+            }
+        }
+        return have.size() > before;
     }
 
     private static boolean expandQuarryOutputs(Set<SlimefunItemId> have) {

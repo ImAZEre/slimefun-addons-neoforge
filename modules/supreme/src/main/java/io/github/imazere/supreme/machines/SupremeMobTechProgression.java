@@ -23,6 +23,39 @@ public final class SupremeMobTechProgression {
         return nextInFamilies(current, MUTATION_FAMILIES);
     }
 
+    /** Maps a tier-{@code _i} result id to the simple species sample used in its ECT craft. */
+    public static Optional<SlimefunItemId> simpleSampleForTierI(SlimefunItemId tierI) {
+        String path = tierI.path();
+        if (!path.endsWith("_i")) {
+            return Optional.empty();
+        }
+        if (path.contains("_bee_")) {
+            return Optional.of(new SlimefunItemId(Supreme.MOD_ID, "simple_bee_0"));
+        }
+        if (path.contains("_golem_")) {
+            return Optional.of(new SlimefunItemId(Supreme.MOD_ID, "simple_golem_0"));
+        }
+        if (path.contains("_zombie_")) {
+            return Optional.of(new SlimefunItemId(Supreme.MOD_ID, "simple_zombie_0"));
+        }
+        return Optional.empty();
+    }
+
+    /** Collector sample + crafting station ⇒ corresponding family tier {@code _i} is reachable. */
+    public static Optional<SlimefunItemId> tierIFromCollectorAndFamily(
+            String species, String family, boolean mutation) {
+        if (mutation && !MUTATION_FAMILIES.contains(family)) {
+            return Optional.empty();
+        }
+        if (!mutation && !ROBOTIC_FAMILIES.contains(family)) {
+            return Optional.empty();
+        }
+        if ("lock".equals(family) && !"golem".equals(species)) {
+            return Optional.empty();
+        }
+        return Optional.of(new SlimefunItemId(Supreme.MOD_ID, family + "_" + species + "_i"));
+    }
+
     private static Optional<SlimefunItemId> nextInFamilies(SlimefunItemId current, Set<String> families) {
         String path = current.path();
         int underscore = path.lastIndexOf('_');

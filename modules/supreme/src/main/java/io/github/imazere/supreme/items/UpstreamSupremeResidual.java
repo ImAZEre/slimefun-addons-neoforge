@@ -57,7 +57,7 @@ public final class UpstreamSupremeResidual {
     }
 
     public static void registerRecipes(RecipeRegistry recipes) {
-        // Upstream-shaped grids: {@link SupremeUpstreamRecipes}
+        UpstreamGeneRecipes.register(recipes);
     }
 
     private static SlimefunItemId id(String path) {
