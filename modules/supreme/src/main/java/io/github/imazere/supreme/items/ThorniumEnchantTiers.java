@@ -195,7 +195,7 @@ public final class ThorniumEnchantTiers {
             SlimefunItemId result, RecipeIngredient edge, RecipeIngredient prev, RecipeIngredient center) {
         return SlimefunRecipe.ofIngredients(
                 result,
-                RecipeType.ENHANCED_CRAFTING_TABLE,
+                Machines.GEAR_FABRICATOR_TYPE,
                 edge,
                 prev,
                 edge,

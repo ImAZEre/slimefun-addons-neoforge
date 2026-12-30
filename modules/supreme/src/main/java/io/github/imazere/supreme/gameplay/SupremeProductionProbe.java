@@ -11,11 +11,11 @@ import io.github.imazere.supreme.items.SupremeMobTech;
 import io.github.imazere.supreme.items.UpstreamSupreme;
 import io.github.imazere.supreme.items.UpstreamSupremeFabricators;
 import io.github.imazere.supreme.machines.CoreForgeLogic;
+import io.github.imazere.supreme.machines.GearFabricatorLogic;
 import io.github.imazere.supreme.machines.ElectricCoreFabricatorLogic;
 import io.github.imazere.supreme.machines.MachineBehaviors;
 import io.github.imazere.supreme.machines.SupremeMobTechCollectorLogic;
 import io.github.imazere.supreme.machines.SupremeMobTechMachineLogic;
-import io.github.imazere.supreme.machines.SupremeMobTechProgression;
 import io.github.imazere.supreme.machines.SupremeQuarryLogic;
 import io.github.imazere.supreme.machines.SupremeQuarryOutputs;
 import io.github.imazere.supreme.machines.SupremeTechGeneratorOutputs;
@@ -27,6 +27,9 @@ import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachine;
+import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
+import io.github.imazere.slimefun.api.recipe.RecipeType;
+import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
 
 /** Runs short production ticks through placed-machine entry points (no ephemeral-only demos). */
@@ -60,8 +63,14 @@ public final class SupremeProductionProbe {
         if (SupremeSurvivalSources.simpleMobTechFromCollection().contains(id)) {
             return mobCollectorProduces(id, api);
         }
-        if (isMobTechMachineOutput(id)) {
-            return mobTechMachineProduces(id, api);
+        if (isTechMutationOutput(id, api)) {
+            return techMutationProduces(id, api);
+        }
+        if (isTechRoboticOutput(id, api)) {
+            return techRoboticProduces(id, api);
+        }
+        if (isGearFabricatorOutput(id, api)) {
+            return gearFabricatorProduces(id, api);
         }
         return false;
     }
@@ -141,7 +150,7 @@ public final class SupremeProductionProbe {
 
     private static boolean techGeneratorProduces(SlimefunItemId card, SlimefunApi api) {
         MachineLocation machineLoc = SupremeMachineProduction.probeLocation(card);
-        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -1, 0, 0);
         SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
         PlacedMachine placed = SupremeMachineProduction.place(api, Machines.TECH_GENERATOR, machineLoc);
         if (!SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 120)) {
@@ -161,7 +170,7 @@ public final class SupremeProductionProbe {
 
     private static boolean fabricatorProduces(SlimefunItemId fabricatorId, SlimefunApi api) {
         MachineLocation machineLoc = SupremeMachineProduction.probeLocation(fabricatorId);
-        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -1, 0, 0);
         SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
         PlacedMachine placed = SupremeMachineProduction.place(api, fabricatorId, machineLoc);
         SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 120);
@@ -179,7 +188,7 @@ public final class SupremeProductionProbe {
 
     private static boolean coreForgeProduces(SlimefunItemId coreId, SlimefunApi api) {
         MachineLocation machineLoc = SupremeMachineProduction.probeLocation(coreId);
-        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -1, 0, 0);
         SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
         PlacedMachine placed = SupremeMachineProduction.place(api, Machines.CORE_FORGE, machineLoc);
         SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 120);
@@ -218,7 +227,7 @@ public final class SupremeProductionProbe {
         SupremeMobCollectionGameEvents.collectFromKill(
                 entityKind, io.github.imazere.supreme.items.Materials.MOB_COLLECTOR_TOOL_I);
         MachineLocation machineLoc = SupremeMachineProduction.probeLocation(expectedMobTech);
-        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -1, 0, 0);
         SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
         PlacedMachine placed = SupremeMachineProduction.place(api, Machines.MOB_TECH_COLLECTOR_MACHINE, machineLoc);
         SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 40);
@@ -233,51 +242,101 @@ public final class SupremeProductionProbe {
         return menuHas(menu, expectedMobTech);
     }
 
-    private static boolean isMobTechMachineOutput(SlimefunItemId id) {
-        return previousTier(id, SupremeMobTechProgression::nextRoboticTier).isPresent()
-                || previousTier(id, SupremeMobTechProgression::nextMutationTier).isPresent();
+    private static boolean isTechMutationOutput(SlimefunItemId id, SlimefunApi api) {
+        return findRecipe(api, Machines.TECH_MUTATION_TYPE, id).isPresent();
     }
 
-    private static boolean mobTechMachineProduces(SlimefunItemId outputId, SlimefunApi api) {
-        Optional<SlimefunItemId> roboticIn = previousTier(outputId, SupremeMobTechProgression::nextRoboticTier);
-        if (roboticIn.isPresent()) {
-            return runMobTechMachine(api, Machines.TECH_ROBOTIC, roboticIn.get(), outputId);
-        }
-        Optional<SlimefunItemId> mutationIn = previousTier(outputId, SupremeMobTechProgression::nextMutationTier);
-        if (mutationIn.isPresent()) {
-            return runMobTechMachine(api, Machines.TECH_MUTATION_I, mutationIn.get(), outputId);
-        }
-        return false;
+    private static boolean isTechRoboticOutput(SlimefunItemId id, SlimefunApi api) {
+        return findRecipe(api, Machines.TECH_ROBOTIC_PROCESS_TYPE, id).isPresent();
     }
 
-    private static boolean runMobTechMachine(
-            SlimefunApi api, SlimefunItemId machine, SlimefunItemId inputId, SlimefunItemId expected) {
+    private static boolean isGearFabricatorOutput(SlimefunItemId id, SlimefunApi api) {
+        return findRecipe(api, Machines.GEAR_FABRICATOR_TYPE, id).isPresent();
+    }
+
+    private static boolean techMutationProduces(SlimefunItemId outputId, SlimefunApi api) {
+        Optional<SlimefunRecipe> recipe = findRecipe(api, Machines.TECH_MUTATION_TYPE, outputId);
+        return recipe.isPresent() && runProcessorMachine(api, Machines.TECH_MUTATION_I, recipe.get(), outputId);
+    }
+
+    private static boolean techRoboticProduces(SlimefunItemId outputId, SlimefunApi api) {
+        Optional<SlimefunRecipe> recipe = findRecipe(api, Machines.TECH_ROBOTIC_PROCESS_TYPE, outputId);
+        return recipe.isPresent() && runProcessorMachine(api, Machines.TECH_ROBOTIC, recipe.get(), outputId);
+    }
+
+    private static boolean gearFabricatorProduces(SlimefunItemId outputId, SlimefunApi api) {
+        Optional<SlimefunRecipe> recipe = findRecipe(api, Machines.GEAR_FABRICATOR_TYPE, outputId);
+        if (recipe.isEmpty()) {
+            return false;
+        }
+        MachineLocation machineLoc = SupremeMachineProduction.probeLocation(outputId);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -1, 0, 0);
+        SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
+        PlacedMachine placed = SupremeMachineProduction.place(api, Machines.GEAR_FABRICATOR, machineLoc);
+        SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 120);
+        GearFabricatorLogic logic = (GearFabricatorLogic) placed.logic().orElseThrow();
+        BlockMenu menu = api.menus().create(machineLoc, Machines.GEAR_FABRICATOR);
+        fillShapedInputs(menu, recipe.get());
+        for (int i = 0; i < 200; i++) {
+            logic.tick();
+            if (menuHas(menu, outputId)) {
+                return true;
+            }
+        }
+        return menuHas(menu, outputId);
+    }
+
+    private static Optional<SlimefunRecipe> findRecipe(SlimefunApi api, RecipeType type, SlimefunItemId result) {
+        for (SlimefunRecipe recipe : api.recipes().recipes()) {
+            if (type.equals(recipe.type()) && result.equals(recipe.result())) {
+                return Optional.of(recipe);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static boolean runProcessorMachine(
+            SlimefunApi api, SlimefunItemId machine, SlimefunRecipe recipe, SlimefunItemId expected) {
         MachineLocation machineLoc = SupremeMachineProduction.probeLocation(expected);
-        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -1, 0, 0);
         SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
         PlacedMachine placed = SupremeMachineProduction.place(api, machine, machineLoc);
-        SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 60);
+        if (!SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 120)) {
+            return false;
+        }
         SupremeMobTechMachineLogic logic = (SupremeMobTechMachineLogic) placed.logic().orElseThrow();
         BlockMenu menu = api.menus().create(machineLoc, machine);
-        menu.insert(LogicalItemStack.ofSlimefun(inputId, 1));
-        for (int i = 0; i < 80; i++) {
+        loadShapelessInputs(menu, recipe);
+        for (int i = 0; i < 120; i++) {
             logic.tick();
             if (menuHas(menu, expected)) {
                 return true;
             }
         }
-        return false;
+        return menuHas(menu, expected);
     }
 
-    private static Optional<SlimefunItemId> previousTier(
-            SlimefunItemId outputId,
-            java.util.function.Function<SlimefunItemId, Optional<SlimefunItemId>> forward) {
-        for (SlimefunItemId candidate : UpstreamSupreme.ALL) {
-            if (forward.apply(candidate).filter(outputId::equals).isPresent()) {
-                return Optional.of(candidate);
+    private static void loadShapelessInputs(BlockMenu menu, SlimefunRecipe recipe) {
+        int slot = 10;
+        for (RecipeIngredient ing : recipe.ingredients()) {
+            if (ing.isEmptySlot()) {
+                continue;
             }
+            LogicalItemStack stack = ing.required();
+            menu.set(slot++, stack);
         }
-        return Optional.empty();
+    }
+
+    private static void fillShapedInputs(BlockMenu menu, SlimefunRecipe recipe) {
+        int[] slots = {0, 1, 2, 9, 10, 11, 18, 19, 20};
+        var ingredients = recipe.ingredients();
+        for (int i = 0; i < slots.length && i < ingredients.size(); i++) {
+            RecipeIngredient ing = ingredients.get(i);
+            if (ing.isEmptySlot()) {
+                continue;
+            }
+            menu.set(slots[i], ing.required());
+        }
     }
 
     private static boolean isResourceCore(SlimefunItemId id) {

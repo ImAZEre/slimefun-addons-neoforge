@@ -9,9 +9,8 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 /** Tier roman upgrades for tech robotic / mutation machines. */
 public final class SupremeMobTechProgression {
     private static final String[] ROMAN = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"};
-    private static final Set<String> ROBOTIC_FAMILIES =
-            Set.of("acceleration", "efficiency", "cloning", "lock");
-    private static final Set<String> MUTATION_FAMILIES = Set.of("berserk", "intelligence", "luck");
+    private static final Set<String> ROBOTIC_FAMILIES = Set.of("acceleration", "efficiency", "cloning");
+    private static final Set<String> MUTATION_FAMILIES = Set.of("berserk", "intelligence", "luck", "lock");
 
     private SupremeMobTechProgression() {}
 

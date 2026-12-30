@@ -25,6 +25,13 @@ public final class SupremeMenus {
                         .outputSlots(14, 15, 16)
                         .build());
         menus.registerPreset(
+                BlockMenuPreset.builder(Machines.GEAR_FABRICATOR)
+                        .title("Gear Fabricator")
+                        .rows(3)
+                        .inputSlots(0, 1, 2, 9, 10, 11, 18, 19, 20)
+                        .outputSlots(14, 15, 16)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.FORGE_INGOT_I)
                         .title("Forge Ingot I")
                         .rows(3)

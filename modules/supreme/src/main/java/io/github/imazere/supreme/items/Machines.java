@@ -18,6 +18,9 @@ public final class Machines {
     public static final RecipeType CORE_FORGE_TYPE = new RecipeType(Supreme.MOD_ID, "core_forge");
     public static final RecipeType SUPREME_SMELTERY_TYPE = new RecipeType(Supreme.MOD_ID, "supreme_smeltery");
     public static final RecipeType MAGICAL_FABRICATOR_TYPE = new RecipeType(Supreme.MOD_ID, "magical_fabricator");
+    public static final RecipeType TECH_MUTATION_TYPE = new RecipeType(Supreme.MOD_ID, "tech_mutation");
+    public static final RecipeType TECH_ROBOTIC_PROCESS_TYPE = new RecipeType(Supreme.MOD_ID, "tech_robotic");
+    public static final RecipeType GEAR_FABRICATOR_TYPE = new RecipeType(Supreme.MOD_ID, "gear_fabricator");
 
     public static final SlimefunItemId CORE_FORGE = id("core_forge");
     public static final SlimefunItemId SUPREME_SMELTERY = id("supreme_smeltery");
@@ -92,6 +95,9 @@ public final class Machines {
         recipes.registerType(CORE_FORGE_TYPE);
         recipes.registerType(SUPREME_SMELTERY_TYPE);
         recipes.registerType(MAGICAL_FABRICATOR_TYPE);
+        recipes.registerType(TECH_MUTATION_TYPE);
+        recipes.registerType(TECH_ROBOTIC_PROCESS_TYPE);
+        recipes.registerType(GEAR_FABRICATOR_TYPE);
     }
 
     public static void register(ItemRegistry items, MinecraftItemBridge bridge) {
