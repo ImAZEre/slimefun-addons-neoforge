@@ -2,40 +2,34 @@ package io.github.imazere.supreme.gameplay;
 
 import java.util.Optional;
 
+import io.github.imazere.supreme.bridge.SupremeGeneratorGameEvents;
+import io.github.imazere.supreme.bridge.SupremeMachineProduction;
+import io.github.imazere.supreme.bridge.SupremeMobCollectionGameEvents;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.ResourceCores;
 import io.github.imazere.supreme.items.SupremeMobTech;
 import io.github.imazere.supreme.items.UpstreamSupreme;
 import io.github.imazere.supreme.items.UpstreamSupremeFabricators;
-import io.github.imazere.supreme.machines.AquaGeneratorLogic;
 import io.github.imazere.supreme.machines.CoreForgeLogic;
 import io.github.imazere.supreme.machines.ElectricCoreFabricatorLogic;
-import io.github.imazere.supreme.machines.ElementalGeneratorLogic;
 import io.github.imazere.supreme.machines.MachineBehaviors;
-import io.github.imazere.supreme.bridge.SupremeMobCollectionGameEvents;
-import io.github.imazere.supreme.machines.SupremeGenerationEnvironments;
-import io.github.imazere.supreme.machines.SupremeGenerationType;
-import io.github.imazere.supreme.machines.SupremeMachineMenus;
 import io.github.imazere.supreme.machines.SupremeMobTechCollectorLogic;
 import io.github.imazere.supreme.machines.SupremeMobTechMachineLogic;
 import io.github.imazere.supreme.machines.SupremeMobTechProgression;
 import io.github.imazere.supreme.machines.SupremeQuarryLogic;
 import io.github.imazere.supreme.machines.SupremeQuarryOutputs;
-import io.github.imazere.supreme.machines.SupremePowerDefaults;
+import io.github.imazere.supreme.machines.SupremeTechGeneratorOutputs;
+import io.github.imazere.supreme.machines.TechGeneratorLogic;
 import io.github.imazere.supreme.world.SupremeSurvivalSources;
 import io.github.imazere.slimefun.api.SlimefunApi;
-import io.github.imazere.slimefun.api.energy.EnergyNode;
-import io.github.imazere.slimefun.api.energy.EnergyNodeType;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;
-import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachine;
 import io.github.imazere.slimefun.api.tick.TickingMachine;
-import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
 
-/** Runs short production ticks on the same runtime machine classes used in-game (no bulk demo hooks). */
+/** Runs short production ticks through placed-machine entry points (no ephemeral-only demos). */
 public final class SupremeProductionProbe {
     private SupremeProductionProbe() {}
 
@@ -47,13 +41,18 @@ public final class SupremeProductionProbe {
         if (quarryForDrop.isPresent()) {
             return quarryProduces(quarryForDrop.get(), api);
         }
-        if (isElementalGenerator(id)) {
+        if (SupremeGeneratorGameEvents.typeForSafe(id).isPresent()) {
             return generatorProduces(id, api);
+        }
+        if (Machines.TECH_GENERATOR.equals(id) || SupremeTechGeneratorOutputs.isCard(id)) {
+            SlimefunItemId card =
+                    Machines.TECH_GENERATOR.equals(id) ? io.github.imazere.supreme.items.Cards.CARD_STONE : id;
+            return techGeneratorProduces(card, api);
         }
         if (UpstreamSupremeFabricators.ELECTRIC_CORE_I.equals(id)
                 || UpstreamSupremeFabricators.ELECTRIC_CORE_II.equals(id)
                 || UpstreamSupremeFabricators.ELECTRIC_CORE_III.equals(id)) {
-            return fabricatorProduces(api);
+            return fabricatorProduces(id, api);
         }
         if (isResourceCore(id)) {
             return coreForgeProduces(id, api);
@@ -90,19 +89,27 @@ public final class SupremeProductionProbe {
     }
 
     private static boolean quarryProduces(SlimefunItemId quarryId, SlimefunApi api) {
-        BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), quarryId);
-        EnergyNode energy = EnergyNode.create(EnergyNodeType.CONSUMER, SupremePowerDefaults.QUARRY_CAPACITY);
-        SupremeQuarryLogic logic =
-                new SupremeQuarryLogic(
-                        quarryId,
-                        energy,
-                        SupremePowerDefaults.QUARRY_CONSUMPTION,
-                        5,
-                        () -> Optional.of(menu));
-        energy.insert(SupremePowerDefaults.QUARRY_CAPACITY);
-        for (int i = 0; i < 80; i++) {
+        MachineLocation quarryLoc = SupremeMachineProduction.probeLocation(quarryId);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(quarryLoc, -1, 0, 0);
+        SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
+        PlacedMachine quarry = SupremeMachineProduction.place(api, quarryId, quarryLoc);
+        if (!SupremeMachineProduction.energizeFromGenerator(api, genLoc, quarryLoc, 60)) {
+            return false;
+        }
+        SupremeQuarryLogic logic = (SupremeQuarryLogic) quarry.logic().orElseThrow();
+        BlockMenu menu = api.menus().create(quarryLoc, quarryId);
+        for (int i = 0; i < 120; i++) {
             logic.tick();
             if (logic.produced() > 0) {
+                return true;
+            }
+        }
+        return logic.produced() > 0 || menuHasOutput(menu);
+    }
+
+    private static boolean menuHasOutput(BlockMenu menu) {
+        for (int slot = 0; slot < menu.size(); slot++) {
+            if (!menu.get(slot).isEmpty()) {
                 return true;
             }
         }
@@ -110,21 +117,14 @@ public final class SupremeProductionProbe {
     }
 
     private static boolean generatorProduces(SlimefunItemId id, SlimefunApi api) {
-        SupremeGenerationType type = generationTypeFor(id);
-        int offset = Math.abs(id.path().hashCode() % 64);
-        MachineLocation location = MachineLocation.of("minecraft:overworld", offset, 64, offset);
-        StaticWorldEnvironmentView env =
-                SupremeGenerationEnvironments.playerBuiltAdjacency(
-                        SupremeGenerationEnvironments.blankOverworld(), type, location);
-        MachineDefinition definition = api.machineDefinitions().get(id).orElseThrow();
-        PlacedMachine placed = api.worldMachines().place(definition, location, null, 0L, env);
+        MachineLocation location = SupremeMachineProduction.probeLocation(id);
+        MachineLocation capLoc = SupremeMachineProduction.neighbor(location, 1, 0, 0);
+        var type = SupremeGeneratorGameEvents.typeForSafe(id).orElseThrow();
+        PlacedMachine placed = SupremeGeneratorGameEvents.placeGenerator(api, id, location, type);
         TickingMachine logic = placed.logic().orElseThrow();
-        EnergyNode generatorNode = placed.energy().orElseThrow();
-        MachineDefinition capDef =
-                api.machineDefinitions().get(Machines.AURUM_CAPACITOR).orElseThrow();
-        MachineLocation capLoc = MachineLocation.of("minecraft:overworld", offset + 1, 64, offset);
-        PlacedMachine capacitor = api.worldMachines().place(capDef, capLoc);
-        EnergyNode capNode = capacitor.energy().orElseThrow();
+        var generatorNode = placed.energy().orElseThrow();
+        PlacedMachine capacitor = SupremeMachineProduction.place(api, Machines.AURUM_CAPACITOR, capLoc);
+        var capNode = capacitor.energy().orElseThrow();
         long capBefore = capNode.stored();
         for (int i = 0; i < 40; i++) {
             logic.tick();
@@ -139,30 +139,36 @@ public final class SupremeProductionProbe {
         return capNode.stored() > capBefore;
     }
 
-    private static long generatorStored(TickingMachine logic) {
-        if (logic instanceof ElementalGeneratorLogic elemental) {
-            return elemental.energy().stored();
+    private static boolean techGeneratorProduces(SlimefunItemId card, SlimefunApi api) {
+        MachineLocation machineLoc = SupremeMachineProduction.probeLocation(card);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
+        PlacedMachine placed = SupremeMachineProduction.place(api, Machines.TECH_GENERATOR, machineLoc);
+        if (!SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 120)) {
+            return false;
         }
-        if (logic instanceof AquaGeneratorLogic aqua) {
-            return aqua.energy().stored();
+        TechGeneratorLogic logic = (TechGeneratorLogic) placed.logic().orElseThrow();
+        BlockMenu menu = api.menus().create(machineLoc, Machines.TECH_GENERATOR);
+        menu.insert(LogicalItemStack.ofSlimefun(card, 1));
+        for (int i = 0; i < 200; i++) {
+            logic.tick();
+            if (logic.produced() > 0) {
+                return true;
+            }
         }
-        return 0;
+        return logic.produced() > 0;
     }
 
-    private static boolean fabricatorProduces(SlimefunApi api) {
-        SlimefunItemId machine = UpstreamSupremeFabricators.ELECTRIC_CORE_I;
-        BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), machine);
-        menu.insert(LogicalItemStack.ofVanilla("cobblestone", 64 * 9));
-        EnergyNode energy = EnergyNode.create(EnergyNodeType.CONSUMER, SupremePowerDefaults.FABRICATOR_I_CAPACITY);
-        ElectricCoreFabricatorLogic logic =
-                new ElectricCoreFabricatorLogic(
-                        energy,
-                        SupremePowerDefaults.FABRICATOR_I_CONSUMPTION,
-                        SupremePowerDefaults.FABRICATOR_I_SPEED,
-                        api.recipes(),
-                        () -> Optional.of(menu));
-        energy.insert(SupremePowerDefaults.FABRICATOR_I_CAPACITY);
-        for (int i = 0; i < 200; i++) {
+    private static boolean fabricatorProduces(SlimefunItemId fabricatorId, SlimefunApi api) {
+        MachineLocation machineLoc = SupremeMachineProduction.probeLocation(fabricatorId);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
+        PlacedMachine placed = SupremeMachineProduction.place(api, fabricatorId, machineLoc);
+        SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 120);
+        ElectricCoreFabricatorLogic logic = (ElectricCoreFabricatorLogic) placed.logic().orElseThrow();
+        BlockMenu menu = api.menus().create(machineLoc, fabricatorId);
+        menu.insert(LogicalItemStack.ofVanilla("minecraft:cobblestone", 64 * 9));
+        for (int i = 0; i < 400; i++) {
             logic.tick();
             if (logic.produced() > 0) {
                 return true;
@@ -172,15 +178,18 @@ public final class SupremeProductionProbe {
     }
 
     private static boolean coreForgeProduces(SlimefunItemId coreId, SlimefunApi api) {
-        BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), Machines.CORE_FORGE);
+        MachineLocation machineLoc = SupremeMachineProduction.probeLocation(coreId);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
+        PlacedMachine placed = SupremeMachineProduction.place(api, Machines.CORE_FORGE, machineLoc);
+        SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 120);
+        CoreForgeLogic logic = (CoreForgeLogic) placed.logic().orElseThrow();
+        BlockMenu menu = api.menus().create(machineLoc, Machines.CORE_FORGE);
         String block = ResourceCores.CORE_STONE.equals(coreId) ? "minecraft:cobblestone" : "minecraft:granite";
         for (int slot : new int[] {0, 1, 2, 9, 10, 11, 18, 19, 20}) {
             menu.set(slot, LogicalItemStack.ofVanilla(block, 64));
         }
-        EnergyNode energy = EnergyNode.create(EnergyNodeType.CONSUMER, MachineBehaviors.CORE_FORGE_CAPACITY);
-        CoreForgeLogic logic = new CoreForgeLogic(energy, api.recipes(), () -> Optional.of(menu));
-        energy.insert(MachineBehaviors.CORE_FORGE_CAPACITY);
-        for (int i = 0; i < 200; i++) {
+        for (int i = 0; i < 400; i++) {
             logic.tick();
             if (menuHas(menu, coreId)) {
                 return true;
@@ -208,15 +217,14 @@ public final class SupremeProductionProbe {
         SupremeMobCollectionRuntime.clearPendingMobTech();
         SupremeMobCollectionGameEvents.collectFromKill(
                 entityKind, io.github.imazere.supreme.items.Materials.MOB_COLLECTOR_TOOL_I);
-        MachineDefinition definition =
-                api.machineDefinitions().get(Machines.MOB_TECH_COLLECTOR_MACHINE).orElseThrow();
-        int offset = Math.abs(expectedMobTech.path().hashCode() % 64);
-        MachineLocation location = MachineLocation.of("minecraft:overworld", 8 + offset, 64, 8 + offset);
-        PlacedMachine placed = api.worldMachines().place(definition, location);
+        MachineLocation machineLoc = SupremeMachineProduction.probeLocation(expectedMobTech);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
+        PlacedMachine placed = SupremeMachineProduction.place(api, Machines.MOB_TECH_COLLECTOR_MACHINE, machineLoc);
+        SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 40);
         SupremeMobTechCollectorLogic logic = (SupremeMobTechCollectorLogic) placed.logic().orElseThrow();
-        placed.energy().ifPresent(node -> node.insert(5000));
-        BlockMenu menu = api.menus().create(location, Machines.MOB_TECH_COLLECTOR_MACHINE);
-        for (int i = 0; i < 30; i++) {
+        BlockMenu menu = api.menus().create(machineLoc, Machines.MOB_TECH_COLLECTOR_MACHINE);
+        for (int i = 0; i < 60; i++) {
             logic.tick();
             if (menuHas(menu, expectedMobTech)) {
                 return true;
@@ -233,34 +241,26 @@ public final class SupremeProductionProbe {
     private static boolean mobTechMachineProduces(SlimefunItemId outputId, SlimefunApi api) {
         Optional<SlimefunItemId> roboticIn = previousTier(outputId, SupremeMobTechProgression::nextRoboticTier);
         if (roboticIn.isPresent()) {
-            return runMobTechMachine(
-                    api, Machines.TECH_ROBOTIC, roboticIn.get(), SupremeMobTechProgression::nextRoboticTier, outputId);
+            return runMobTechMachine(api, Machines.TECH_ROBOTIC, roboticIn.get(), outputId);
         }
         Optional<SlimefunItemId> mutationIn = previousTier(outputId, SupremeMobTechProgression::nextMutationTier);
         if (mutationIn.isPresent()) {
-            return runMobTechMachine(
-                    api,
-                    Machines.TECH_MUTATION_I,
-                    mutationIn.get(),
-                    SupremeMobTechProgression::nextMutationTier,
-                    outputId);
+            return runMobTechMachine(api, Machines.TECH_MUTATION_I, mutationIn.get(), outputId);
         }
         return false;
     }
 
     private static boolean runMobTechMachine(
-            SlimefunApi api,
-            SlimefunItemId machine,
-            SlimefunItemId inputId,
-            java.util.function.Function<SlimefunItemId, Optional<SlimefunItemId>> upgrade,
-            SlimefunItemId expected) {
-        BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), machine);
+            SlimefunApi api, SlimefunItemId machine, SlimefunItemId inputId, SlimefunItemId expected) {
+        MachineLocation machineLoc = SupremeMachineProduction.probeLocation(expected);
+        MachineLocation genLoc = SupremeMachineProduction.neighbor(machineLoc, -2, 0, 0);
+        SupremeMachineProduction.placeSupremeGeneratorForEnergy(api, genLoc);
+        PlacedMachine placed = SupremeMachineProduction.place(api, machine, machineLoc);
+        SupremeMachineProduction.energizeFromGenerator(api, genLoc, machineLoc, 60);
+        SupremeMobTechMachineLogic logic = (SupremeMobTechMachineLogic) placed.logic().orElseThrow();
+        BlockMenu menu = api.menus().create(machineLoc, machine);
         menu.insert(LogicalItemStack.ofSlimefun(inputId, 1));
-        EnergyNode energy = EnergyNode.create(EnergyNodeType.CONSUMER, 12_000);
-        SupremeMobTechMachineLogic logic =
-                new SupremeMobTechMachineLogic(energy, 10, () -> Optional.of(menu), upgrade);
-        energy.insert(12_000);
-        for (int i = 0; i < 30; i++) {
+        for (int i = 0; i < 80; i++) {
             logic.tick();
             if (menuHas(menu, expected)) {
                 return true;
@@ -285,29 +285,4 @@ public final class SupremeProductionProbe {
         return path.startsWith("core_") && !path.startsWith("core_of_");
     }
 
-    private static boolean isElementalGenerator(SlimefunItemId id) {
-        return generationTypeFor(id) != null;
-    }
-
-    private static SupremeGenerationType generationTypeFor(SlimefunItemId id) {
-        if (id.equals(Machines.BASIC_IGNIS_GENERATOR) || id.equals(Machines.IGNIS_GENERATOR)) {
-            return SupremeGenerationType.FIRE;
-        }
-        if (id.equals(Machines.BASIC_VENTUS_GENERATOR) || id.equals(Machines.VENTUS_GENERATOR)) {
-            return SupremeGenerationType.WIND;
-        }
-        if (id.equals(Machines.BASIC_AQUA_GENERATOR) || id.equals(Machines.AQUA_GENERATOR)) {
-            return SupremeGenerationType.WATER;
-        }
-        if (id.equals(Machines.BASIC_LUX_GENERATOR) || id.equals(Machines.LUX_GENERATOR)) {
-            return SupremeGenerationType.SKY;
-        }
-        if (id.equals(Machines.BASIC_LUMIUM_GENERATOR) || id.equals(Machines.LUMIUM_GENERATOR)) {
-            return SupremeGenerationType.DARK;
-        }
-        if (id.equals(Machines.THORNIUM_GENERATOR) || id.equals(Machines.SUPREME_GENERATOR)) {
-            return SupremeGenerationType.EVERY;
-        }
-        return null;
-    }
 }

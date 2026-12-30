@@ -69,6 +69,13 @@ public final class SupremeMenus {
         fabricatorPreset(menus, UpstreamSupremeFabricators.ELECTRIC_CORE_II, "Electric Core II");
         fabricatorPreset(menus, UpstreamSupremeFabricators.ELECTRIC_CORE_III, "Electric Core III");
         menus.registerPreset(
+                BlockMenuPreset.builder(Machines.TECH_GENERATOR)
+                        .title("Tech Generator")
+                        .rows(3)
+                        .inputSlots(11, 12, 13, 14, 15)
+                        .outputSlots(16, 20, 21, 22, 23, 24)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.MOB_COLLECTOR_MACHINE_I)
                         .title("Mob Collector I")
                         .rows(3)

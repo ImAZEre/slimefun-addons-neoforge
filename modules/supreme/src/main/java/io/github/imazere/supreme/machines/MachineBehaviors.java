@@ -249,7 +249,37 @@ public final class MachineBehaviors {
                 SupremePowerDefaults.FABRICATOR_III_CONSUMPTION,
                 SupremePowerDefaults.FABRICATOR_III_SPEED);
 
+        pack.addTechGenerator(api);
+
         return pack;
+    }
+
+    private void addTechGenerator(SlimefunApi api) {
+        long capacity = SupremePowerDefaults.TECH_GENERATOR_CAPACITY;
+        long perTick = SupremePowerDefaults.TECH_GENERATOR_CONSUMPTION;
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        BlockMenu bench = SupremeMachineMenus.ephemeral(api.menus(), Machines.TECH_GENERATOR);
+        TechGeneratorLogic benchLogic = new TechGeneratorLogic(node, perTick, () -> Optional.of(bench));
+        api.ticker().register(benchLogic);
+        behaviors.add(benchLogic);
+        final long ept = perTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.TECH_GENERATOR)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx ->
+                                                new TechGeneratorLogic(
+                                                        requireEnergy(ctx),
+                                                        ept,
+                                                        () ->
+                                                                Optional.of(
+                                                                        api.menus()
+                                                                                .create(
+                                                                                        ctx.location(),
+                                                                                        Machines.TECH_GENERATOR))))
+                                .build());
     }
 
     private void addCapacitor(SlimefunApi api, SlimefunItemId id, long capacity) {

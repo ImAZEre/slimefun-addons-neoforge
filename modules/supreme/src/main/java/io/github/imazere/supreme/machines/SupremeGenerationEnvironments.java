@@ -23,11 +23,11 @@ public final class SupremeGenerationEnvironments {
         return switch (type) {
             case FIRE -> env.setCell(x + 1, y, z, StaticWorldEnvironmentView.Cell.lava());
             case WATER -> env.setCell(x, y, z + 1, StaticWorldEnvironmentView.Cell.water());
-            case WIND -> env.setHeight(x, z, 120);
+            case WIND -> env.setHeight(x, z, y);
             case SKY ->
                     env.setCell(
                             x,
-                            y + 36,
+                            y,
                             z,
                             StaticWorldEnvironmentView.Cell.EMPTY.withSeeSky(true).withLight(15));
             case DARK -> env.setCell(x, y, z, StaticWorldEnvironmentView.Cell.EMPTY.withLight(0));
