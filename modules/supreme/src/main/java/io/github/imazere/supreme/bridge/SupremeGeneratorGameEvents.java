@@ -1,5 +1,12 @@
 package io.github.imazere.supreme.bridge;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.BlockEvent;
+
+import io.github.imazere.supreme.Supreme;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.machines.SupremeGenerationEnvironments;
 import io.github.imazere.supreme.machines.SupremeGenerationType;
@@ -8,16 +15,19 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachine;
+import io.github.imazere.slimefun.bridge.machine.MachineBlock;
 import java.util.Optional;
 
 import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
 import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
 
 /**
- * Production placement for elemental generators (same environment shaping as survival block
- * placement). Probes must call these entry points instead of building {@link StaticWorldEnvironmentView}
- * directly.
+ * Elemental generator helpers. Survival placement uses {@link MachineBlock} and the block entity's
+ * live world environment view; {@link #onBlockPlace} is the bus hook
+ * analogue to DynaTech / Galactifun machine events. Parity probes use {@link SupremeMachineProduction}
+ * ({@code worldMachines.place} + core energy regulator), not {@link #productionEnvironment}.
  */
+@EventBusSubscriber(modid = Supreme.MOD_ID)
 public final class SupremeGeneratorGameEvents {
     private SupremeGeneratorGameEvents() {}
 
@@ -26,12 +36,32 @@ public final class SupremeGeneratorGameEvents {
                 SupremeGenerationEnvironments.blankOverworld(), type, location);
     }
 
+    @SubscribeEvent
+    public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        BlockState state = event.getPlacedBlock();
+        if (!(state.getBlock() instanceof MachineBlock machineBlock)) {
+            return;
+        }
+        Optional<SupremeGenerationType> type = typeForSafe(machineBlock.slimefunId());
+        if (type.isEmpty()) {
+            return;
+        }
+        // MachineBlockEntity attaches with LevelWorldEnvironmentView; elemental checks use live adjacency.
+    }
+
+    /**
+     * @deprecated parity uses default {@link SupremeMachineProduction#placeSupremeGeneratorForEnergy};
+     *     do not use {@link SupremeGenerationEnvironments#playerBuiltAdjacency} as FULL evidence.
+     */
+    @Deprecated
     public static PlacedMachine placeGenerator(
             SlimefunApi api, SlimefunItemId generatorId, MachineLocation location, SupremeGenerationType type) {
         MachineDefinition definition =
                 api.machineDefinitions().get(generatorId).orElseThrow();
-        WorldEnvironmentView env = productionEnvironment(type, location);
-        return api.worldMachines().place(definition, location, null, 0L, env);
+        return api.worldMachines().place(definition, location);
     }
 
     public static Optional<SupremeGenerationType> typeForSafe(SlimefunItemId id) {

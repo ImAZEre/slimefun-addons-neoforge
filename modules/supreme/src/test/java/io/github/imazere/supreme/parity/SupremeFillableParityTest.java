@@ -26,16 +26,9 @@ class SupremeFillableParityTest {
 
     @Test
     void recipeProbePrintsParityLine() {
-        SlimefunApi api = SlimefunApi.createDefault();
-        int core = api.recipes().size();
-        MachineBehaviors behaviors =
-                SupremeContent.register(
-                        api,
-                        new MinecraftItemBridge(
-                                Supreme.MOD_ID,
-                                DeferredRegister.createItems(Supreme.MOD_ID),
-                                DeferredRegister.createBlocks(Supreme.MOD_ID)));
-        SupremeFillableParity.Snapshot snapshot = SupremeFillableParity.analyze(api, behaviors, core);
+        SupremeProbeHarness.ApiContext ctx = SupremeProbeHarness.apiWithSupremeContent();
+        SupremeFillableParity.Snapshot snapshot =
+                SupremeFillableParity.analyze(ctx.api(), ctx.behaviors(), ctx.coreRecipeCount());
         System.out.println("SUPREME_PARITY " + snapshot.summary() + " denominator=" + UpstreamSupreme.FILLABLE_COUNT);
         if (!snapshot.partialIds().isEmpty()) {
             System.out.println(

@@ -30,7 +30,7 @@ import io.github.imazere.slimefun.api.machine.PlacedMachine;
 import io.github.imazere.slimefun.api.recipe.RecipeIngredient;
 import io.github.imazere.slimefun.api.recipe.RecipeType;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
-import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.supreme.bridge.SupremeGearEnchantApplicator;
 
 /** Runs short production ticks through placed-machine entry points (no ephemeral-only demos). */
 public final class SupremeProductionProbe {
@@ -108,7 +108,7 @@ public final class SupremeProductionProbe {
         SupremeQuarryLogic logic = (SupremeQuarryLogic) quarry.logic().orElseThrow();
         BlockMenu menu = api.menus().create(quarryLoc, quarryId);
         for (int i = 0; i < 120; i++) {
-            logic.tick();
+            api.ticker().runTick();
             if (logic.produced() > 0) {
                 return true;
             }
@@ -127,25 +127,16 @@ public final class SupremeProductionProbe {
 
     private static boolean generatorProduces(SlimefunItemId id, SlimefunApi api) {
         MachineLocation location = SupremeMachineProduction.probeLocation(id);
-        MachineLocation capLoc = SupremeMachineProduction.neighbor(location, 1, 0, 0);
-        var type = SupremeGeneratorGameEvents.typeForSafe(id).orElseThrow();
-        PlacedMachine placed = SupremeGeneratorGameEvents.placeGenerator(api, id, location, type);
-        TickingMachine logic = placed.logic().orElseThrow();
+        PlacedMachine placed = SupremeMachineProduction.placeElementalGenerator(api, id, location);
         var generatorNode = placed.energy().orElseThrow();
-        PlacedMachine capacitor = SupremeMachineProduction.place(api, Machines.AURUM_CAPACITOR, capLoc);
-        var capNode = capacitor.energy().orElseThrow();
-        long capBefore = capNode.stored();
-        for (int i = 0; i < 40; i++) {
-            logic.tick();
-            if (generatorNode.stored() <= 0) {
-                continue;
-            }
-            api.energy().transfer(generatorNode.id(), capNode.id(), generatorNode.stored());
-            if (capNode.stored() > capBefore) {
+        long genBefore = generatorNode.stored();
+        for (int i = 0; i < 120; i++) {
+            api.ticker().runTick();
+            if (generatorNode.stored() > genBefore) {
                 return true;
             }
         }
-        return capNode.stored() > capBefore;
+        return generatorNode.stored() > genBefore;
     }
 
     private static boolean techGeneratorProduces(SlimefunItemId card, SlimefunApi api) {
@@ -160,7 +151,7 @@ public final class SupremeProductionProbe {
         BlockMenu menu = api.menus().create(machineLoc, Machines.TECH_GENERATOR);
         menu.insert(LogicalItemStack.ofSlimefun(card, 1));
         for (int i = 0; i < 200; i++) {
-            logic.tick();
+            api.ticker().runTick();
             if (logic.produced() > 0) {
                 return true;
             }
@@ -178,7 +169,7 @@ public final class SupremeProductionProbe {
         BlockMenu menu = api.menus().create(machineLoc, fabricatorId);
         menu.insert(LogicalItemStack.ofVanilla("minecraft:cobblestone", 64 * 9));
         for (int i = 0; i < 400; i++) {
-            logic.tick();
+            api.ticker().runTick();
             if (logic.produced() > 0) {
                 return true;
             }
@@ -199,7 +190,7 @@ public final class SupremeProductionProbe {
             menu.set(slot, LogicalItemStack.ofVanilla(block, 64));
         }
         for (int i = 0; i < 400; i++) {
-            logic.tick();
+            api.ticker().runTick();
             if (menuHas(menu, coreId)) {
                 return true;
             }
@@ -234,7 +225,7 @@ public final class SupremeProductionProbe {
         SupremeMobTechCollectorLogic logic = (SupremeMobTechCollectorLogic) placed.logic().orElseThrow();
         BlockMenu menu = api.menus().create(machineLoc, Machines.MOB_TECH_COLLECTOR_MACHINE);
         for (int i = 0; i < 60; i++) {
-            logic.tick();
+            api.ticker().runTick();
             if (menuHas(menu, expectedMobTech)) {
                 return true;
             }
@@ -278,12 +269,19 @@ public final class SupremeProductionProbe {
         BlockMenu menu = api.menus().create(machineLoc, Machines.GEAR_FABRICATOR);
         fillShapedInputs(menu, recipe.get());
         for (int i = 0; i < 200; i++) {
-            logic.tick();
+            api.ticker().runTick();
             if (menuHas(menu, outputId)) {
-                return true;
+                return gearOutputSatisfiesBar(outputId);
             }
         }
-        return menuHas(menu, outputId);
+        return menuHas(menu, outputId) && gearOutputSatisfiesBar(outputId);
+    }
+
+    private static boolean gearOutputSatisfiesBar(SlimefunItemId outputId) {
+        if (!SupremeGearEnchantApplicator.tierRequiresEnchant(outputId)) {
+            return true;
+        }
+        return SupremeEnchantsAndEffects.fabricatorOutputHasEnchants(outputId);
     }
 
     private static Optional<SlimefunRecipe> findRecipe(SlimefunApi api, RecipeType type, SlimefunItemId result) {
@@ -308,7 +306,7 @@ public final class SupremeProductionProbe {
         BlockMenu menu = api.menus().create(machineLoc, machine);
         loadShapelessInputs(menu, recipe);
         for (int i = 0; i < 120; i++) {
-            logic.tick();
+            api.ticker().runTick();
             if (menuHas(menu, expected)) {
                 return true;
             }

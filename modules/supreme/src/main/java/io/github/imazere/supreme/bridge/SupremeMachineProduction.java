@@ -13,11 +13,15 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineDefinition;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachine;
-import io.github.imazere.slimefun.api.tick.TickingMachine;
+import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
+
+import io.github.imazere.supreme.machines.SupremeGenerationEnvironments;
 
 /** Placed-machine production entry points shared by GameEvents bridges and parity probes. */
 public final class SupremeMachineProduction {
     private static int probeSequence;
+
+    public static final SlimefunItemId ENERGY_REGULATOR = SlimefunItemId.parse("slimefun:energy_regulator");
 
     private SupremeMachineProduction() {}
 
@@ -42,19 +46,37 @@ public final class SupremeMachineProduction {
         return api.worldMachines().place(definition, location);
     }
 
+    /** Blank overworld env for {@code EVERY} generators (no {@code playerBuiltAdjacency} cells). */
+    public static PlacedMachine placeElementalGenerator(
+            SlimefunApi api, SlimefunItemId generatorId, MachineLocation location) {
+        MachineDefinition definition =
+                api.machineDefinitions().get(generatorId).orElseThrow();
+        WorldEnvironmentView env = SupremeGenerationEnvironments.blankOverworld();
+        return api.worldMachines().place(definition, location, null, 0L, env);
+    }
+
+    /** Places a core energy regulator on the consumer network (survival-shaped distribute path). */
+    public static PlacedMachine placeEnergyRegulatorAdjacent(SlimefunApi api, MachineLocation consumerLoc) {
+        MachineLocation regLoc = neighbor(consumerLoc, 0, 0, 1);
+        if (api.worldMachines().get(regLoc).isPresent()) {
+            return api.worldMachines().get(regLoc).orElseThrow();
+        }
+        return place(api, ENERGY_REGULATOR, regLoc);
+    }
+
+    /**
+     * Fills the consumer via {@link io.github.imazere.slimefun.api.tick.MachineTickScheduler#runTick()}
+     * and a placed {@link #ENERGY_REGULATOR}. No {@code api.energy().transfer} or sink {@code insert}.
+     */
     public static boolean energizeFromGenerator(
             SlimefunApi api, MachineLocation generatorLoc, MachineLocation consumerLoc, int ticks) {
-        PlacedMachine generator = api.worldMachines().get(generatorLoc).orElseThrow();
+        api.worldMachines().get(generatorLoc).orElseThrow();
         PlacedMachine consumer = api.worldMachines().get(consumerLoc).orElseThrow();
-        var genNode = generator.energy().orElseThrow();
         var sink = consumer.energy().orElseThrow();
-        TickingMachine logic = generator.logic().orElseThrow();
+        placeEnergyRegulatorAdjacent(api, consumerLoc);
         long sinkBefore = sink.stored();
         for (int i = 0; i < ticks; i++) {
-            logic.tick();
-            if (genNode.stored() > 0) {
-                api.energy().transfer(genNode.id(), sink.id(), genNode.stored());
-            }
+            api.ticker().runTick();
             if (sink.stored() > sinkBefore) {
                 return true;
             }
@@ -62,10 +84,22 @@ public final class SupremeMachineProduction {
         return sink.stored() > sinkBefore;
     }
 
+    public static void runScheduledTicks(SlimefunApi api, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            api.ticker().runTick();
+        }
+    }
+
+    public static void resetProbeWorld(SlimefunApi api) {
+        resetProbeLocations();
+        api.worldMachines().clear();
+        api.menus().clearLiveMenus();
+        io.github.imazere.supreme.gameplay.SupremeEnchantsAndEffects.clearFabricatorOutputs();
+    }
+
     public static PlacedMachine placeSupremeGeneratorForEnergy(
             SlimefunApi api, MachineLocation generatorLocation) {
-        return SupremeGeneratorGameEvents.placeGenerator(
-                api, Machines.SUPREME_GENERATOR, generatorLocation, SupremeGeneratorGameEvents.typeFor(Machines.SUPREME_GENERATOR));
+        return placeElementalGenerator(api, Machines.SUPREME_GENERATOR, generatorLocation);
     }
 
     public static TechGeneratorLogic placedTechGenerator(SlimefunApi api, MachineLocation location) {

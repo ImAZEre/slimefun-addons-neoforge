@@ -4,8 +4,14 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import net.minecraft.world.item.ItemStack;
+
+import io.github.imazere.supreme.bridge.SupremeGearEnchantApplicator;
+import io.github.imazere.supreme.gameplay.SupremeEnchantsAndEffects;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
+import io.github.imazere.slimefun.api.inventory.MenuSlotRole;
+import io.github.imazere.slimefun.bridge.inventory.LogicalItemStackBridge;
 import io.github.imazere.slimefun.api.energy.EnergyNode;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.recipe.RecipeRegistry;
@@ -47,8 +53,29 @@ public final class GearFabricatorLogic implements TickingMachine {
         }
         if (MenuProcessing.consumeAndProduce(live.get(), hit.get(), 1)) {
             produced++;
+            stampFabricatorEnchant(hit.get().result(), live.get());
             return 1;
         }
         return 0;
+    }
+
+    private static void stampFabricatorEnchant(
+            io.github.imazere.slimefun.api.item.SlimefunItemId result, BlockMenu menu) {
+        if (!SupremeGearEnchantApplicator.tierRequiresEnchant(result)) {
+            return;
+        }
+        for (int slot = 0; slot < menu.size(); slot++) {
+            if (menu.preset().slot(slot).orElseThrow().role() != MenuSlotRole.OUTPUT) {
+                continue;
+            }
+            var stack = menu.get(slot);
+            if (stack.slimefunId().filter(result::equals).isEmpty()) {
+                continue;
+            }
+            ItemStack physical = LogicalItemStackBridge.toItemStack(stack);
+            SupremeGearEnchantApplicator.applyFabricatorEnchant(result, physical);
+            SupremeEnchantsAndEffects.recordFabricatorOutput(result, physical);
+            return;
+        }
     }
 }

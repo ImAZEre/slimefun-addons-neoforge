@@ -26,7 +26,6 @@ public final class SupremeFillableParity {
     private SupremeFillableParity() {}
 
     public static Snapshot analyze(SlimefunApi api, MachineBehaviors behaviors, int coreRecipeCount) {
-        io.github.imazere.supreme.bridge.SupremeMachineProduction.resetProbeLocations();
         SupremeRecipeAudit.Result recipes = SupremeRecipeAudit.analyze(api, coreRecipeCount);
         Set<SlimefunItemId> obtainable = new HashSet<>();
         for (SlimefunItemId id : UpstreamSupreme.ALL) {
@@ -51,6 +50,7 @@ public final class SupremeFillableParity {
                 partial.add(id);
                 continue;
             }
+            io.github.imazere.supreme.bridge.SupremeMachineProduction.resetProbeWorld(api);
             if (SupremeStrictGameplay.satisfies(id, api, behaviors)) {
                 full++;
             } else {
