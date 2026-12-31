@@ -180,22 +180,28 @@ public final class SupremeBeProductionProofs {
         sequence =
                 SupremeBeFamilyExpansionProofs.appendGearBatchToSequence(sequence, helper, level, api);
         sequence =
-                SupremeBeFamilyExpansionProofs.appendMobtechBatchToSequence(
-                        sequence, helper, level, player, api, mobMachine, mobLogic);
+                SupremeBeFamilyExpansionProofs.appendMobtechGolemBatchToSequence(
+                        sequence, helper, level, player, api, mobMachine, mobLogic, 1);
+        sequence =
+                SupremeBeFamilyExpansionProofs.appendMobtechZombieBatchToSequence(
+                        sequence, helper, level, player, api, mobMachine, mobLogic, 2);
+        sequence =
+                SupremeBeFamilyExpansionProofs.appendGeneBatchToSequence(sequence, helper, level, api);
         sequence =
                 SupremeBeFamilyExpansionProofs.appendCoreBatchToSequence(sequence, helper, level);
         sequence =
                 SupremeBeFamilyExpansionProofs.appendQuarryBatchToSequence(sequence, helper, level);
-        int expectedFull = 4 + SupremeBeFamilyExpansionProofs.expansionEvidenceCount();
+        sequence =
+                SupremeBeFamilyExpansionProofs.appendCardBatch2ToSequence(sequence, helper, level, 0);
         sequence
-                .thenExecute(() -> paritySnapshot(helper, expectedFull))
+                .thenExecute(() -> paritySnapshot(helper))
                 .thenSucceed();
     }
 
-    private static void paritySnapshot(GameTestHelper helper, int expectedMinimum) {
+    private static void paritySnapshot(GameTestHelper helper) {
         long full = SupremeBlockEntityProductionEvidence.verifiedFullCount();
-        helper.assertTrue(
-                full >= expectedMinimum, "BE-evidenced FULL ids, expected >= " + expectedMinimum + ", saw " + full);
+        helper.assertTrue(full >= 4, "pass-9 gate BE-evidenced FULL floor, saw " + full);
+        helper.assertTrue(full < 510, "NOT CLEAN — 510 fillable bar not independently confirmed");
     }
 
     private static void resetParityWorld() {

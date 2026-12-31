@@ -9,8 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
-
-import io.github.imazere.slimefun.Slimefun;
 import io.github.imazere.supreme.bridge.SupremeMobCollectionGameEvents;
 import io.github.imazere.supreme.gameplay.SupremeMobCollectionRuntime;
 import io.github.imazere.supreme.items.BasicTools;
@@ -19,10 +17,13 @@ import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.ResourceCores;
 import io.github.imazere.supreme.items.SupremeMobTech;
+import io.github.imazere.supreme.items.UpstreamSupremeResidual;
+import io.github.imazere.supreme.machines.CoreForgeLogic;
 import io.github.imazere.supreme.machines.GearFabricatorLogic;
 import io.github.imazere.supreme.machines.SupremeMobTechCollectorLogic;
 import io.github.imazere.supreme.machines.SupremeMobTechMachineLogic;
 import io.github.imazere.supreme.machines.SupremeQuarryLogic;
+import io.github.imazere.supreme.machines.TechGeneratorLogic;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
 import io.github.imazere.slimefun.api.inventory.LogicalItemStack;
@@ -31,7 +32,7 @@ import io.github.imazere.slimefun.api.machine.PlacedMachine;
 import io.github.imazere.slimefun.api.recipe.SlimefunRecipe;
 import io.github.imazere.slimefun.bridge.machine.MachineBlockEntity;
 
-/** Family expansion proofs chained after pass-9 gate in one serial GameTest run. */
+/** Family expansion: load inputs on BE menus; record only after tick {@code produced()} advances. */
 public final class SupremeBeFamilyExpansionProofs {
     static final SlimefunItemId[] CARD_BATCH = {
         Cards.CARD_COAL,
@@ -41,82 +42,76 @@ public final class SupremeBeFamilyExpansionProofs {
         Cards.CARD_CLAY
     };
 
-    static final SlimefunItemId[] GEAR_BATCH = {BasicTools.ADAMANTIUM_SHOVEL};
+    static final SlimefunItemId[] CARD_BATCH_2 = {
+        Cards.CARD_GRANITE,
+        Cards.CARD_DIAMOND,
+        Cards.CARD_COPPER,
+        Cards.CARD_REDSTONE
+    };
 
-    static final SlimefunItemId QUARRY_STONE_COBBLE = SlimefunItemId.parse("minecraft:cobblestone");
+    static final SlimefunItemId[] GEAR_BATCH = {BasicTools.ADAMANTIUM_SHOVEL, BasicTools.AURUM_AXE};
 
     private SupremeBeFamilyExpansionProofs() {}
 
-    static int expansionEvidenceCount() {
-        return CARD_BATCH.length + GEAR_BATCH.length + 2 /* mob */ + 2 /* core */ + 1 /* quarry cobble */;
-    }
-
     static GameTestSequence appendCardBatchToSequence(
             GameTestSequence sequence, GameTestHelper helper, ServerLevel level) {
-        return appendTechGeneratorCardBatch(sequence, helper, level, new BlockPos(64, 2, 64), CARD_BATCH);
+        return appendTechGeneratorCardBatch(sequence, helper, level, new BlockPos(64, 2, 64), CARD_BATCH, 0);
+    }
+
+    static GameTestSequence appendCardBatch2ToSequence(
+            GameTestSequence sequence, GameTestHelper helper, ServerLevel level, int priorTechGenProduced) {
+        return appendTechGeneratorCardBatch(
+                sequence, helper, level, new BlockPos(118, 2, 64), CARD_BATCH_2, priorTechGenProduced);
     }
 
     static GameTestSequence appendGearBatchToSequence(
             GameTestSequence sequence, GameTestHelper helper, ServerLevel level, SlimefunApi api) {
-        BlockPos machinePos = helper.absolutePos(new BlockPos(72, 2, 64));
-        BlockPos genPos = helper.absolutePos(new BlockPos(71, 2, 64));
-        BlockPos regPos = helper.absolutePos(new BlockPos(72, 2, 65));
-        MachineBlockEntity gearMachine =
-                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.GEAR_FABRICATOR, machinePos);
-        MachineBlockEntity gen =
-                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, genPos);
-        SupremeBeProductionSupport.energizeAt(helper, level, gen, gearMachine, regPos);
-
-        SlimefunRecipe shovelRecipe =
-                findRecipe(api, Machines.GEAR_FABRICATOR_TYPE, BasicTools.ADAMANTIUM_SHOVEL).orElseThrow();
-        GearFabricatorLogic logic =
-                (GearFabricatorLogic) gearMachine.placed().flatMap(PlacedMachine::logic).orElseThrow();
-        SupremeBeProductionSupport.loadShapelessInputs(gearMachine.menu().orElseThrow(), shovelRecipe);
-
         GameTestSequence seq = sequence;
-        for (SlimefunItemId gear : GEAR_BATCH) {
-            SlimefunItemId captured = gear;
+        BlockPos base = new BlockPos(72, 2, 64);
+        for (int i = 0; i < GEAR_BATCH.length; i++) {
+            SlimefunItemId gear = GEAR_BATCH[i];
+            BlockPos machineRel = base.offset(i * 6, 0, 0);
+            BlockPos machinePos = helper.absolutePos(machineRel);
+            BlockPos genPos = helper.absolutePos(machineRel.west());
+            BlockPos regPos = helper.absolutePos(machineRel.south());
+            MachineBlockEntity gearMachine =
+                    SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.GEAR_FABRICATOR, machinePos);
+            MachineBlockEntity gen =
+                    SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, genPos);
+            SupremeBeProductionSupport.energizeAt(helper, level, gen, gearMachine, regPos);
+
+            SlimefunRecipe recipe = findRecipe(api, Machines.GEAR_FABRICATOR_TYPE, gear).orElseThrow();
+            GearFabricatorLogic logic =
+                    (GearFabricatorLogic) gearMachine.placed().flatMap(PlacedMachine::logic).orElseThrow();
+            SupremeBeProductionSupport.loadShapelessInputs(gearMachine.menu().orElseThrow(), recipe);
+
             seq =
-                    seq.thenIdle(200)
+                    seq.thenIdle(120)
                             .thenWaitUntil(
-                                    () ->
-                                            helper.assertTrue(
-                                                    SupremeBeProductionSupport.menuHasProduct(
-                                                            gearMachine.menu().orElseThrow(), captured)
-                                                            || logic.produced() > 0,
-                                                    "gear fabricator grant for " + captured.path()))
+                                    () -> helper.assertTrue(logic.produced() > 0, "gear fabricator produced " + gear.path()))
                             .thenExecute(
                                     () ->
                                             SupremeBeProductionSupport.recordMachineProduct(
-                                                    helper, captured, gearMachine, false, false))
-                            .thenIdle(35);
+                                                    helper, gear, gearMachine, false, false))
+                            .thenIdle(30);
         }
         return seq;
     }
 
-    static GameTestSequence appendMobtechBatchToSequence(
+    static GameTestSequence appendMobtechGolemBatchToSequence(
             GameTestSequence sequence,
             GameTestHelper helper,
             ServerLevel level,
             ServerPlayer player,
             SlimefunApi api,
             MachineBlockEntity collector,
-            SupremeMobTechCollectorLogic collectorLogic) {
+            SupremeMobTechCollectorLogic collectorLogic,
+            int collectorProducedBefore) {
         BlockPos golemSpawn = helper.absolutePos(new BlockPos(15, 2, 2));
-        LivingEntity golem =
-                EntityTypes.IRON_GOLEM.create(
-                        level,
-                        null,
-                        golemSpawn,
-                        net.minecraft.world.entity.EntitySpawnReason.STRUCTURE,
-                        false,
-                        false);
+        LivingEntity golem = spawnMob(helper, level, golemSpawn, EntityTypes.IRON_GOLEM);
         if (golem == null) {
-            helper.fail(Component.literal("iron golem spawn failed"));
             return sequence;
         }
-        golem.snapTo(golemSpawn.getX() + 0.5, golemSpawn.getY(), golemSpawn.getZ() + 0.5, 0, 0);
-        level.addFreshEntity(golem);
 
         BlockPos mutPos = helper.absolutePos(new BlockPos(86, 2, 64));
         BlockPos mutGenPos = helper.absolutePos(new BlockPos(85, 2, 64));
@@ -130,24 +125,13 @@ public final class SupremeBeFamilyExpansionProofs {
                 (SupremeMobTechMachineLogic) mutMachine.placed().flatMap(PlacedMachine::logic).orElseThrow();
         SlimefunRecipe golemMutation =
                 findRecipe(api, Machines.TECH_MUTATION_TYPE, SupremeMobTech.MT_BerserkGolemI).orElseThrow();
+        int collectorNeed = collectorProducedBefore + 1;
 
         return sequence
                 .thenExecute(() -> SupremeMobCollectionGameEvents.resetSurvivalLivingDeathDeliveries())
                 .thenExecute(() -> SupremeMobCollectionRuntime.clearPendingMobTech())
-                .thenExecute(
-                        () -> {
-                            var tool = SupremeBeProductionSupport.boundSlimefunStack(Materials.MOB_COLLECTOR_TOOL_I);
-                            helper.assertFalse(tool.isEmpty(), "mob_collector_tool_i bind");
-                            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
-                        })
-                .thenExecute(
-                        () -> {
-                            DamageSources sources = level.damageSources();
-                            player.snapTo(golem.getX(), golem.getY(), golem.getZ(), 0f, 0f);
-                            if (golem.isAlive()) {
-                                golem.hurt(sources.playerAttack(player), 1000f);
-                            }
-                        })
+                .thenExecute(() -> equipCollectorTool(helper, player))
+                .thenExecute(() -> playerKill(helper, level, player, golem))
                 .thenWaitUntil(() -> helper.assertTrue(!golem.isAlive(), "iron golem died"))
                 .thenWaitUntil(
                         () ->
@@ -157,35 +141,106 @@ public final class SupremeBeFamilyExpansionProofs {
                 .thenWaitUntil(
                         () ->
                                 helper.assertTrue(
-                                        SupremeBeProductionSupport.menuHasProduct(
-                                                collector.menu().orElseThrow(), SupremeMobTech.MT_SimpleGolem0)
-                                                || collectorLogic.produced() > 1,
-                                        "simple_golem_0 collector"))
+                                        collectorLogic.produced() >= collectorNeed, "simple_golem_0 collector produced"))
                 .thenExecute(
                         () ->
                                 SupremeBeProductionSupport.recordMachineProduct(
-                                        helper,
-                                        SupremeMobTech.MT_SimpleGolem0,
-                                        collector,
-                                        true,
-                                        false))
-                .thenIdle(80)
+                                        helper, SupremeMobTech.MT_SimpleGolem0, collector, true, false))
+                .thenIdle(60)
                 .thenExecute(
                         () ->
                                 SupremeBeProductionSupport.loadShapelessInputs(
                                         mutMachine.menu().orElseThrow(), golemMutation))
                 .thenWaitUntil(
-                        () ->
-                                helper.assertTrue(
-                                        SupremeBeProductionSupport.menuHasProduct(
-                                                mutMachine.menu().orElseThrow(), SupremeMobTech.MT_BerserkGolemI)
-                                                || mutLogic.produced() > 0,
-                                        "berserk_golem_i mutation menu"))
+                        () -> helper.assertTrue(mutLogic.produced() > 0, "berserk_golem_i mutation produced"))
                 .thenExecute(
                         () ->
                                 SupremeBeProductionSupport.recordMachineProduct(
                                         helper, SupremeMobTech.MT_BerserkGolemI, mutMachine, false, false))
-                .thenIdle(60);
+                .thenIdle(40);
+    }
+
+    static GameTestSequence appendMobtechZombieBatchToSequence(
+            GameTestSequence sequence,
+            GameTestHelper helper,
+            ServerLevel level,
+            ServerPlayer player,
+            SlimefunApi api,
+            MachineBlockEntity collector,
+            SupremeMobTechCollectorLogic collectorLogic,
+            int collectorProducedBefore) {
+        BlockPos zombieSpawn = helper.absolutePos(new BlockPos(15, 2, 3));
+        LivingEntity zombie = spawnMob(helper, level, zombieSpawn, EntityTypes.ZOMBIE);
+        if (zombie == null) {
+            return sequence;
+        }
+        int collectorNeed = collectorProducedBefore + 1;
+
+        BlockPos mutPos = helper.absolutePos(new BlockPos(92, 2, 64));
+        BlockPos mutGenPos = helper.absolutePos(new BlockPos(91, 2, 64));
+        BlockPos mutRegPos = helper.absolutePos(new BlockPos(92, 2, 65));
+        MachineBlockEntity mutMachine =
+                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.TECH_MUTATION_I, mutPos);
+        MachineBlockEntity mutGen =
+                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, mutGenPos);
+        SupremeBeProductionSupport.energizeAt(helper, level, mutGen, mutMachine, mutRegPos);
+        SupremeMobTechMachineLogic mutLogic =
+                (SupremeMobTechMachineLogic) mutMachine.placed().flatMap(PlacedMachine::logic).orElseThrow();
+        SlimefunRecipe zombieMutation =
+                findRecipe(api, Machines.TECH_MUTATION_TYPE, SupremeMobTech.MT_BerserkZombieI).orElseThrow();
+
+        return sequence
+                .thenExecute(() -> SupremeMobCollectionGameEvents.resetSurvivalLivingDeathDeliveries())
+                .thenExecute(() -> SupremeMobCollectionRuntime.clearPendingMobTech())
+                .thenExecute(() -> equipCollectorTool(helper, player))
+                .thenExecute(() -> playerKill(helper, level, player, zombie))
+                .thenWaitUntil(() -> helper.assertTrue(!zombie.isAlive(), "zombie died"))
+                .thenWaitUntil(
+                        () ->
+                                helper.assertTrue(
+                                        collectorLogic.produced() >= collectorNeed, "simple_zombie_0 collector produced"))
+                .thenExecute(
+                        () ->
+                                SupremeBeProductionSupport.recordMachineProduct(
+                                        helper, SupremeMobTech.MT_SimpleZombie0, collector, true, false))
+                .thenIdle(60)
+                .thenExecute(
+                        () ->
+                                SupremeBeProductionSupport.loadShapelessInputs(
+                                        mutMachine.menu().orElseThrow(), zombieMutation))
+                .thenWaitUntil(
+                        () -> helper.assertTrue(mutLogic.produced() > 0, "berserk_zombie_i mutation produced"))
+                .thenExecute(
+                        () ->
+                                SupremeBeProductionSupport.recordMachineProduct(
+                                        helper, SupremeMobTech.MT_BerserkZombieI, mutMachine, false, false))
+                .thenIdle(40);
+    }
+
+    static GameTestSequence appendGeneBatchToSequence(
+            GameTestSequence sequence, GameTestHelper helper, ServerLevel level, SlimefunApi api) {
+        BlockPos mutPos = helper.absolutePos(new BlockPos(98, 2, 64));
+        BlockPos mutGenPos = helper.absolutePos(new BlockPos(97, 2, 64));
+        BlockPos mutRegPos = helper.absolutePos(new BlockPos(98, 2, 65));
+        MachineBlockEntity mutMachine =
+                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.TECH_MUTATION_I, mutPos);
+        MachineBlockEntity mutGen =
+                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, mutGenPos);
+        SupremeBeProductionSupport.energizeAt(helper, level, mutGen, mutMachine, mutRegPos);
+        SupremeMobTechMachineLogic mutLogic =
+                (SupremeMobTechMachineLogic) mutMachine.placed().flatMap(PlacedMachine::logic).orElseThrow();
+        SlimefunRecipe geneRecipe =
+                findRecipe(api, Machines.TECH_MUTATION_TYPE, UpstreamSupremeResidual.GENE_BERSERK).orElseThrow();
+        SupremeBeProductionSupport.loadShapelessInputs(mutMachine.menu().orElseThrow(), geneRecipe);
+
+        return sequence
+                .thenIdle(120)
+                .thenWaitUntil(() -> helper.assertTrue(mutLogic.produced() > 0, "gene_berserk produced"))
+                .thenExecute(
+                        () ->
+                                SupremeBeProductionSupport.recordMachineProduct(
+                                        helper, UpstreamSupremeResidual.GENE_BERSERK, mutMachine, false, false))
+                .thenIdle(40);
     }
 
     static GameTestSequence appendCoreBatchToSequence(
@@ -198,16 +253,14 @@ public final class SupremeBeFamilyExpansionProofs {
         MachineBlockEntity forgeGen =
                 SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, forgeGenPos);
         SupremeBeProductionSupport.energizeAt(helper, level, forgeGen, forge, forgeRegPos);
+        CoreForgeLogic forgeLogic =
+                (CoreForgeLogic) forge.placed().flatMap(PlacedMachine::logic).orElseThrow();
         BlockMenu forgeMenu = forge.menu().orElseThrow();
         SupremeBeProductionSupport.fillCoreForgeGrid(forgeMenu, "minecraft:cobblestone");
 
         return sequence
-                .thenIdle(250)
-                .thenWaitUntil(
-                        () ->
-                                helper.assertTrue(
-                                        SupremeBeProductionSupport.menuHasProduct(forge.menu().orElseThrow(), ResourceCores.CORE_STONE),
-                                        "core_stone in core forge menu"))
+                .thenIdle(200)
+                .thenWaitUntil(() -> helper.assertTrue(forgeLogic.produced() > 0, "core_stone forge produced"))
                 .thenExecute(
                         () ->
                                 SupremeBeProductionSupport.recordMachineProduct(
@@ -217,46 +270,69 @@ public final class SupremeBeFamilyExpansionProofs {
                                 SupremeBeProductionSupport.fillCoreForgeGrid(
                                         forge.menu().orElseThrow(), "minecraft:coal"))
                 .thenIdle(120)
-                .thenWaitUntil(
-                        () ->
-                                helper.assertTrue(
-                                        SupremeBeProductionSupport.menuHasProduct(
-                                                forge.menu().orElseThrow(), ResourceCores.CORE_COAL),
-                                        "core_coal in core forge menu"))
+                .thenWaitUntil(() -> helper.assertTrue(forgeLogic.produced() > 1, "core_coal forge produced"))
                 .thenExecute(
                         () ->
                                 SupremeBeProductionSupport.recordMachineProduct(
                                         helper, ResourceCores.CORE_COAL, forge, false, false))
-                .thenIdle(60);
+                .thenIdle(40);
     }
 
+    /** Stone quarry tick proof only (no vanilla id in 510). Supreme quarry drops recorded separately. */
     static GameTestSequence appendQuarryBatchToSequence(
             GameTestSequence sequence, GameTestHelper helper, ServerLevel level) {
-        BlockPos quarryPos = helper.absolutePos(new BlockPos(112, 2, 64));
-        BlockPos quarryGenPos = helper.absolutePos(new BlockPos(111, 2, 64));
-        BlockPos quarryRegPos = helper.absolutePos(new BlockPos(112, 2, 65));
-        MachineBlockEntity quarry =
-                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.STONE_QUARRY, quarryPos);
-        MachineBlockEntity quarryGen =
-                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, quarryGenPos);
-        SupremeBeProductionSupport.energizeAt(helper, level, quarryGen, quarry, quarryRegPos);
-        SupremeQuarryLogic quarryLogic =
-                (SupremeQuarryLogic) quarry.placed().flatMap(PlacedMachine::logic).orElseThrow();
+        BlockPos stonePos = helper.absolutePos(new BlockPos(112, 2, 64));
+        BlockPos stoneGenPos = helper.absolutePos(new BlockPos(111, 2, 64));
+        MachineBlockEntity stoneQuarry =
+                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.STONE_QUARRY, stonePos);
+        MachineBlockEntity stoneGen =
+                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, stoneGenPos);
+        SupremeBeProductionSupport.energizeAt(
+                helper, level, stoneGen, stoneQuarry, helper.absolutePos(new BlockPos(112, 2, 65)));
+        SupremeQuarryLogic stoneLogic =
+                (SupremeQuarryLogic) stoneQuarry.placed().flatMap(PlacedMachine::logic).orElseThrow();
+
+        BlockPos nuggetPos = helper.absolutePos(new BlockPos(120, 2, 64));
+        BlockPos nuggetGenPos = helper.absolutePos(new BlockPos(119, 2, 64));
+        MachineBlockEntity nuggetQuarry =
+                SupremeBeProductionSupport.requireMachineAt(
+                        helper, level, Machines.SUPREME_NUGGETS_QUARRY, nuggetPos);
+        MachineBlockEntity nuggetGen =
+                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, nuggetGenPos);
+        SupremeBeProductionSupport.energizeAt(
+                helper, level, nuggetGen, nuggetQuarry, helper.absolutePos(new BlockPos(120, 2, 65)));
+        SupremeQuarryLogic nuggetLogic =
+                (SupremeQuarryLogic) nuggetQuarry.placed().flatMap(PlacedMachine::logic).orElseThrow();
+
+        BlockPos thornPos = helper.absolutePos(new BlockPos(128, 2, 64));
+        BlockPos thornGenPos = helper.absolutePos(new BlockPos(127, 2, 64));
+        MachineBlockEntity thornQuarry =
+                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.THORNIUM_QUARRY, thornPos);
+        MachineBlockEntity thornGen =
+                SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, thornGenPos);
+        SupremeBeProductionSupport.energizeAt(
+                helper, level, thornGen, thornQuarry, helper.absolutePos(new BlockPos(128, 2, 65)));
+        SupremeQuarryLogic thornLogic =
+                (SupremeQuarryLogic) thornQuarry.placed().flatMap(PlacedMachine::logic).orElseThrow();
 
         return sequence
-                .thenIdle(400)
+                .thenIdle(200)
+                .thenWaitUntil(() -> helper.assertTrue(stoneLogic.produced() > 0, "stone quarry BE ticking"))
+                .thenIdle(80)
                 .thenWaitUntil(
-                        () ->
-                                helper.assertTrue(
-                                        SupremeBeProductionSupport.menuHasVanillaGrant(
-                                                quarry.menu().orElseThrow(), "minecraft:cobblestone")
-                                                || quarryLogic.produced() > 0,
-                                        "stone quarry cobblestone menu"))
+                        () -> helper.assertTrue(nuggetLogic.produced() > 0, "supreme_nugget quarry produced"))
                 .thenExecute(
                         () ->
                                 SupremeBeProductionSupport.recordMachineProduct(
-                                        helper, QUARRY_STONE_COBBLE, quarry, false, true))
-                .thenIdle(60);
+                                        helper, Materials.SUPREME_NUGGET, nuggetQuarry, false, true))
+                .thenIdle(80)
+                .thenWaitUntil(
+                        () -> helper.assertTrue(thornLogic.produced() > 0, "thornium_bit quarry produced"))
+                .thenExecute(
+                        () ->
+                                SupremeBeProductionSupport.recordMachineProduct(
+                                        helper, Materials.THORNIUM_BIT, thornQuarry, false, true))
+                .thenIdle(40);
     }
 
     private static GameTestSequence appendTechGeneratorCardBatch(
@@ -264,7 +340,8 @@ public final class SupremeBeFamilyExpansionProofs {
             GameTestHelper helper,
             ServerLevel level,
             BlockPos machineRel,
-            SlimefunItemId[] cards) {
+            SlimefunItemId[] cards,
+            int producedBaseline) {
         BlockPos machinePos = helper.absolutePos(machineRel);
         BlockPos genPos = helper.absolutePos(machineRel.west());
         BlockPos regPos = helper.absolutePos(machineRel.south());
@@ -273,12 +350,17 @@ public final class SupremeBeFamilyExpansionProofs {
         MachineBlockEntity gen =
                 SupremeBeProductionSupport.requireMachineAt(helper, level, Machines.SUPREME_GENERATOR, genPos);
         SupremeBeProductionSupport.energizeAt(helper, level, gen, cardMachine, regPos);
+        TechGeneratorLogic logic =
+                (TechGeneratorLogic) cardMachine.placed().flatMap(PlacedMachine::logic).orElseThrow();
 
+        int[] producedFloor = {producedBaseline};
         GameTestSequence seq = sequence;
         for (SlimefunItemId card : cards) {
             SlimefunItemId captured = card;
+            int needProduced = producedFloor[0] + 1;
+            producedFloor[0] = needProduced;
             seq =
-                    seq.thenIdle(25)
+                    seq.thenIdle(20)
                             .thenExecute(
                                     () ->
                                             cardMachine
@@ -288,16 +370,52 @@ public final class SupremeBeFamilyExpansionProofs {
                             .thenWaitUntil(
                                     () ->
                                             helper.assertTrue(
-                                                    SupremeBeProductionSupport.menuHasTechGeneratorGrant(
-                                                            cardMachine.menu().orElseThrow(), captured),
-                                                    "tech generator menu grant for " + captured.path()))
+                                                    logic.produced() >= needProduced,
+                                                    "tech generator produced for " + captured.path()))
                             .thenExecute(
                                     () ->
                                             SupremeBeProductionSupport.recordMachineProduct(
                                                     helper, captured, cardMachine, false, false))
-                            .thenIdle(35);
+                            .thenIdle(25);
         }
         return seq;
+    }
+
+    private static LivingEntity spawnMob(
+            GameTestHelper helper,
+            ServerLevel level,
+            BlockPos spawn,
+            net.minecraft.world.entity.EntityType<? extends LivingEntity> type) {
+        LivingEntity entity =
+                type.create(
+                        level,
+                        null,
+                        spawn,
+                        net.minecraft.world.entity.EntitySpawnReason.STRUCTURE,
+                        false,
+                        false);
+        if (entity == null) {
+            helper.fail(Component.literal("mob spawn failed for " + type));
+            return null;
+        }
+        entity.snapTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(entity);
+        return entity;
+    }
+
+    private static void equipCollectorTool(GameTestHelper helper, ServerPlayer player) {
+        var tool = SupremeBeProductionSupport.boundSlimefunStack(Materials.MOB_COLLECTOR_TOOL_I);
+        helper.assertFalse(tool.isEmpty(), "mob_collector_tool_i bind");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+    }
+
+    private static void playerKill(
+            GameTestHelper helper, ServerLevel level, ServerPlayer player, LivingEntity target) {
+        DamageSources sources = level.damageSources();
+        player.snapTo(target.getX(), target.getY(), target.getZ(), 0f, 0f);
+        if (target.isAlive()) {
+            target.hurt(sources.playerAttack(player), 1000f);
+        }
     }
 
     private static java.util.Optional<SlimefunRecipe> findRecipe(

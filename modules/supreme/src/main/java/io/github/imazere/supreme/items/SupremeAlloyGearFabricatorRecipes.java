@@ -16,15 +16,18 @@ public final class SupremeAlloyGearFabricatorRecipes {
     public static void register(RecipeRegistry recipes) {
         axe(recipes, BasicTools.ADAMANTIUM_AXE);
         shovel(recipes, BasicTools.ADAMANTIUM_SHOVEL);
+        axe(recipes, BasicTools.AURUM_AXE);
     }
 
     private static void axe(RecipeRegistry recipes, io.github.imazere.slimefun.api.item.SlimefunItemId result) {
+        io.github.imazere.slimefun.api.item.SlimefunItemId plate =
+                BasicTools.AURUM_AXE.equals(result) ? Materials.AURUM_PLATE : Materials.ADAMANTIUM_PLATE;
         recipes.register(
                 SlimefunRecipe.ofIngredients(
                         result,
                         Machines.GEAR_FABRICATOR_TYPE,
                         List.of(
-                                RecipeIngredient.ofSlimefun(Materials.ADAMANTIUM_PLATE, 3),
+                                RecipeIngredient.ofSlimefun(plate, 3),
                                 RecipeIngredient.ofVanilla("minecraft:stick", 2))));
     }
 
