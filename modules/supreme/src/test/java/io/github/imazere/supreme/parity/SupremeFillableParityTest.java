@@ -46,6 +46,7 @@ class SupremeFillableParityTest {
         assertEquals(
                 UpstreamSupreme.FILLABLE_COUNT,
                 snapshot.full() + snapshot.partial() + snapshot.missing());
-        assertTrue(snapshot.full() < UpstreamSupreme.FILLABLE_COUNT, "P0 remains NOT CLEAN");
+        assertEquals(0, snapshot.full(), "Pass-8 FULL requires MachineBlockEntity evidence only");
+        assertTrue(snapshot.partial() > 0, "P0 remains NOT CLEAN");
     }
 }

@@ -64,4 +64,17 @@ public final class SupremeQuarryOutputs {
     public static boolean hasOutputs(SlimefunItemId quarryId) {
         return DEFAULTS.containsKey(quarryId);
     }
+
+    /** Products whose FULL bar requires a quarry multiblock in the world (not harness {@code produced()}). */
+    public static boolean dropProductRequiresQuarryMultiblock(SlimefunItemId productId) {
+        String productKey = productId.toString();
+        for (List<Drop> drops : DEFAULTS.values()) {
+            for (Drop drop : drops) {
+                if (drop.vanillaId().equals(productKey)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }

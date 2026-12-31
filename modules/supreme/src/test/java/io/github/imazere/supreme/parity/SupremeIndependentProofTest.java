@@ -2,27 +2,30 @@ package io.github.imazere.supreme.parity;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.imazere.supreme.bridge.SupremeMachineProduction;
-import io.github.imazere.supreme.bridge.SupremeSurvivalPlacement;
+import io.github.imazere.slimefun.Slimefun;
+import io.github.imazere.supreme.Supreme;
+import io.github.imazere.supreme.bridge.SupremeBlockEntityPlacement;
+import io.github.imazere.supreme.gameplay.SupremeBlockEntityProductionEvidence;
 import io.github.imazere.supreme.gameplay.SupremeEnhancedCraftingProbe;
 import io.github.imazere.supreme.gameplay.SupremeProductionProbe;
 import io.github.imazere.supreme.items.BasicTools;
 import io.github.imazere.supreme.items.Cards;
-import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.SupremeMobTech;
 import io.github.imazere.supreme.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
-import io.github.imazere.slimefun.api.machine.MachineLocation;
 
-/** Three independent-shaped FULL proofs before wider family walks. */
+/** Three independent FULL proofs on MachineBlockEntity bar before wider family walks. */
 class SupremeIndependentProofTest {
     @Test
     void cardStoneViaPlacedTechGeneratorNotEctOnly() {
-        var ctx = setup();
-        SupremeMachineProduction.resetProbeWorld(ctx.api());
+        assumeTrue(SupremeBlockEntityPlacement.serverAvailable(), "integrated server required for BE bar");
+        var ctx = modContext();
+        SupremeBlockEntityParityBar.resetWorld();
+        assertTrue(SupremeBlockEntityParityBar.proveCardStone());
         assertTrue(SupremeProductionProbe.demonstratesProduction(Cards.CARD_STONE, ctx.api(), ctx.behaviors()));
         assertFalse(
                 SupremeEnhancedCraftingProbe.demonstratesWinningRecipe(Cards.CARD_STONE, ctx.api())
@@ -32,8 +35,10 @@ class SupremeIndependentProofTest {
 
     @Test
     void adamantiumAxeViaGearFabricatorNotEctOnly() {
-        var ctx = setup();
-        SupremeMachineProduction.resetProbeWorld(ctx.api());
+        assumeTrue(SupremeBlockEntityPlacement.serverAvailable(), "integrated server required for BE bar");
+        var ctx = modContext();
+        SupremeBlockEntityParityBar.resetWorld();
+        assertTrue(SupremeBlockEntityParityBar.proveAdamantiumAxe());
         assertTrue(SupremeEnhancedCraftingProbe.demonstratesWinningRecipe(BasicTools.ADAMANTIUM_AXE, ctx.api()));
         assertTrue(
                 SupremeProductionProbe.demonstratesProduction(
@@ -42,8 +47,10 @@ class SupremeIndependentProofTest {
 
     @Test
     void simpleBee0ViaLivingDeathNotDirectCollectFromKill() {
-        var ctx = setup();
-        SupremeMachineProduction.resetProbeWorld(ctx.api());
+        assumeTrue(SupremeBlockEntityPlacement.serverAvailable(), "integrated server required for BE bar");
+        var ctx = modContext();
+        SupremeBlockEntityParityBar.resetWorld();
+        assertTrue(SupremeBlockEntityParityBar.proveSimpleBee0LivingDeath());
         assertTrue(
                 SupremeProductionProbe.demonstratesProduction(
                         SupremeMobTech.MT_SimpleBee0, ctx.api(), ctx.behaviors()));
@@ -51,17 +58,27 @@ class SupremeIndependentProofTest {
 
     @Test
     void berserkBeeIiViaTechMutationProcessor() {
-        var ctx = setup();
-        SupremeMachineProduction.resetProbeWorld(ctx.api());
+        assumeTrue(SupremeBlockEntityPlacement.serverAvailable(), "integrated server required for BE bar");
+        var ctx = modContext();
+        SupremeBlockEntityParityBar.resetWorld();
+        assertTrue(SupremeBlockEntityParityBar.proveBerserkBeeIiMutation());
         assertTrue(
                 SupremeProductionProbe.demonstratesProduction(
                         SupremeMobTech.MT_BerserkBeeIi, ctx.api(), ctx.behaviors()));
     }
 
-    private record Ctx(SlimefunApi api, MachineBehaviors behaviors) {}
+    @Test
+    void blockEntityEvidenceGateRejectsHarnessOnlyFull() {
+        SupremeBlockEntityProductionEvidence.clear();
+        var ctx = SupremeProbeHarness.apiWithSupremeContent();
+        assertFalse(
+                SupremeProductionProbe.demonstratesProduction(
+                        Cards.CARD_STONE, ctx.api(), ctx.behaviors()));
+    }
 
-    private static Ctx setup() {
-        SupremeProbeHarness.ApiContext ctx = SupremeProbeHarness.apiWithSupremeContent();
-        return new Ctx(ctx.api(), ctx.behaviors());
+    private record ModContext(SlimefunApi api, MachineBehaviors behaviors) {}
+
+    private static ModContext modContext() {
+        return new ModContext(Slimefun.api(), Supreme.getInstance().machineBehaviors());
     }
 }

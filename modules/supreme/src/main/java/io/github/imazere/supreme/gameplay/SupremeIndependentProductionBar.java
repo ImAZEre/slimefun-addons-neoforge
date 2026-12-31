@@ -2,11 +2,14 @@ package io.github.imazere.supreme.gameplay;
 
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.inventory.BlockMenu;
+import io.github.imazere.slimefun.api.item.SlimefunItemId;
 import io.github.imazere.slimefun.api.machine.MachineLocation;
 import io.github.imazere.slimefun.api.machine.PlacedMachine;
 import io.github.imazere.slimefun.api.world.StaticWorldEnvironmentView;
 import io.github.imazere.slimefun.api.world.WorldEnvironmentView;
+import io.github.imazere.supreme.machines.SupremeQuarryOutputs;
 import io.github.imazere.supreme.world.SupremeProbeWorldEnvironment;
+import io.github.imazere.supreme.world.SupremeSurvivalSources;
 import io.github.imazere.slimefun.bridge.world.LevelWorldEnvironmentView;
 
 /** Frozen independent confirm gates — probe FULL must not use harness shortcuts. */
@@ -19,23 +22,27 @@ public final class SupremeIndependentProductionBar {
                 .isPresent();
     }
 
-    public static boolean hasLevelBackedEnvironment(PlacedMachine placed) {
-        return placed.environment()
-                .filter(
-                        env ->
-                                env instanceof LevelWorldEnvironmentView
-                                        || env instanceof SupremeProbeWorldEnvironment)
-                .isPresent();
+    /** Only a live {@link LevelWorldEnvironmentView} counts — not {@link SupremeProbeWorldEnvironment}. */
+    public static boolean hasStrictLevelWorldEnvironment(PlacedMachine placed) {
+        return placed.environment().filter(env -> env instanceof LevelWorldEnvironmentView).isPresent();
     }
 
-    /** Menu must be location-keyed from placement, not an extra probe {@code menus().create}. */
+    public static boolean rejectsProbeWorldEnvironment(PlacedMachine placed) {
+        return placed.environment().filter(env -> env instanceof SupremeProbeWorldEnvironment).isPresent();
+    }
+
+    public static boolean requiresLivingDeathEvidence(SlimefunItemId id) {
+        return SupremeSurvivalSources.simpleMobTechFromCollection().contains(id);
+    }
+
+    public static boolean requiresQuarryMultiblockEvidence(SlimefunItemId id) {
+        return SupremeQuarryOutputs.dropProductRequiresQuarryMultiblock(id);
+    }
+
+    /** Harness {@code worldMachines().place} and session flags are never FULL menu evidence. */
     public static boolean menuFromPlacementOnly(
             SlimefunApi api, MachineLocation location, PlacedMachine placed) {
-        if (!SupremeSurvivalProbeSession.isSurvivalPlacement(location)) {
-            return false;
-        }
-        return api.menus().get(location).isPresent()
-                && SupremeSurvivalProbeSession.probeDidNotOpenMenu(location);
+        return false;
     }
 
     public static boolean acceptableMachineEnvironment(PlacedMachine placed, boolean needsWorldEnv) {
@@ -45,8 +52,7 @@ public final class SupremeIndependentProductionBar {
         if (!needsWorldEnv) {
             return true;
         }
-        return hasLevelBackedEnvironment(placed)
-                || placed.environment().isEmpty(); // consumer with default place env
+        return hasStrictLevelWorldEnvironment(placed);
     }
 
     public static boolean menuHasSlimefun(BlockMenu menu, io.github.imazere.slimefun.api.item.SlimefunItemId id) {

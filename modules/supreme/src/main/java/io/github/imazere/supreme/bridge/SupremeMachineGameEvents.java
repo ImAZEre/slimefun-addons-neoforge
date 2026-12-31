@@ -8,6 +8,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 
 import io.github.imazere.supreme.Supreme;
 import io.github.imazere.slimefun.bridge.machine.MachineBlock;
+import io.github.imazere.slimefun.bridge.machine.MachineBlockEntity;
 
 /**
  * Survival machine placement hook — {@link io.github.imazere.slimefun.bridge.machine.MachineBlockEntity}
@@ -23,8 +24,9 @@ public final class SupremeMachineGameEvents {
             return;
         }
         BlockState state = event.getPlacedBlock();
-        if (state.getBlock() instanceof MachineBlock) {
-            // MachineBlockEntity.ensureAttached wires menus + world tracker on server tick.
+        if (state.getBlock() instanceof MachineBlock
+                && event.getLevel().getBlockEntity(event.getPos()) instanceof MachineBlockEntity machine) {
+            machine.ensureAttached();
         }
     }
 }
