@@ -7,6 +7,7 @@ import java.util.Set;
 import io.github.imazere.supreme.items.Machines;
 import io.github.imazere.supreme.items.Materials;
 import io.github.imazere.supreme.items.UpstreamSupreme;
+import io.github.imazere.supreme.items.UpstreamSupremeResidual;
 import io.github.imazere.supreme.machines.SupremeMobTechProgression;
 import io.github.imazere.supreme.machines.SupremeQuarryOutputs;
 import io.github.imazere.slimefun.api.item.SlimefunItemId;

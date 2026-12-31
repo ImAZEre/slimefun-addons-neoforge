@@ -26,18 +26,13 @@ class SupremeFillableParityTest {
 
     @Test
     void recipeProbePrintsParityLine() {
-        SlimefunApi api = SlimefunApi.createDefault();
-        int core = api.recipes().size();
-        MachineBehaviors behaviors =
-                SupremeContent.register(
-                        api,
-                        new MinecraftItemBridge(
-                                Supreme.MOD_ID,
-                                DeferredRegister.createItems(Supreme.MOD_ID),
-                                DeferredRegister.createBlocks(Supreme.MOD_ID)));
-        SupremeFillableParity.Snapshot snapshot = SupremeFillableParity.analyze(api, behaviors, core);
+        SupremeProbeHarness.ApiContext ctx = SupremeProbeHarness.apiWithSupremeContent();
+        SupremeFillableParity.Snapshot snapshot =
+                SupremeFillableParity.analyze(ctx.api(), ctx.behaviors(), ctx.coreRecipeCount());
         System.out.println("SUPREME_PARITY " + snapshot.summary() + " denominator=" + UpstreamSupreme.FILLABLE_COUNT);
         if (!snapshot.partialIds().isEmpty()) {
+            System.out.println(
+                    SupremePartialFamilies.format(SupremePartialFamilies.group(snapshot.partialIds())));
             System.out.println(
                     "PARTIAL sample: "
                             + snapshot.partialIds().subList(0, Math.min(12, snapshot.partialIds().size())));
@@ -46,10 +41,12 @@ class SupremeFillableParityTest {
             System.out.println(
                     "MISSING sample: "
                             + snapshot.missingIds().subList(0, Math.min(12, snapshot.missingIds().size())));
+            System.out.println("MISSING_ALL " + snapshot.missingIds());
         }
         assertEquals(
                 UpstreamSupreme.FILLABLE_COUNT,
                 snapshot.full() + snapshot.partial() + snapshot.missing());
-        assertTrue(snapshot.full() < UpstreamSupreme.FILLABLE_COUNT, "P0 remains NOT CLEAN");
+        assertTrue(snapshot.full() < UpstreamSupreme.FILLABLE_COUNT, "NOT CLEAN — room for BE-evidenced FULL");
+        assertTrue(snapshot.partial() > 0, "P0 remains NOT CLEAN");
     }
 }

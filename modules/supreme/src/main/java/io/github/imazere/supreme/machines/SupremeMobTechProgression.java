@@ -9,9 +9,8 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
 /** Tier roman upgrades for tech robotic / mutation machines. */
 public final class SupremeMobTechProgression {
     private static final String[] ROMAN = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"};
-    private static final Set<String> ROBOTIC_FAMILIES =
-            Set.of("acceleration", "efficiency", "cloning", "lock");
-    private static final Set<String> MUTATION_FAMILIES = Set.of("berserk", "intelligence", "luck");
+    private static final Set<String> ROBOTIC_FAMILIES = Set.of("acceleration", "efficiency", "cloning");
+    private static final Set<String> MUTATION_FAMILIES = Set.of("berserk", "intelligence", "luck", "lock");
 
     private SupremeMobTechProgression() {}
 
@@ -21,6 +20,39 @@ public final class SupremeMobTechProgression {
 
     public static Optional<SlimefunItemId> nextMutationTier(SlimefunItemId current) {
         return nextInFamilies(current, MUTATION_FAMILIES);
+    }
+
+    /** Maps a tier-{@code _i} result id to the simple species sample used in its ECT craft. */
+    public static Optional<SlimefunItemId> simpleSampleForTierI(SlimefunItemId tierI) {
+        String path = tierI.path();
+        if (!path.endsWith("_i")) {
+            return Optional.empty();
+        }
+        if (path.contains("_bee_")) {
+            return Optional.of(new SlimefunItemId(Supreme.MOD_ID, "simple_bee_0"));
+        }
+        if (path.contains("_golem_")) {
+            return Optional.of(new SlimefunItemId(Supreme.MOD_ID, "simple_golem_0"));
+        }
+        if (path.contains("_zombie_")) {
+            return Optional.of(new SlimefunItemId(Supreme.MOD_ID, "simple_zombie_0"));
+        }
+        return Optional.empty();
+    }
+
+    /** Collector sample + crafting station ⇒ corresponding family tier {@code _i} is reachable. */
+    public static Optional<SlimefunItemId> tierIFromCollectorAndFamily(
+            String species, String family, boolean mutation) {
+        if (mutation && !MUTATION_FAMILIES.contains(family)) {
+            return Optional.empty();
+        }
+        if (!mutation && !ROBOTIC_FAMILIES.contains(family)) {
+            return Optional.empty();
+        }
+        if ("lock".equals(family) && !"golem".equals(species)) {
+            return Optional.empty();
+        }
+        return Optional.of(new SlimefunItemId(Supreme.MOD_ID, family + "_" + species + "_i"));
     }
 
     private static Optional<SlimefunItemId> nextInFamilies(SlimefunItemId current, Set<String> families) {

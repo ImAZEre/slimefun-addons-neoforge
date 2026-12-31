@@ -50,6 +50,7 @@ public final class SupremeFillableParity {
                 partial.add(id);
                 continue;
             }
+            io.github.imazere.supreme.bridge.SupremeMachineProduction.resetProbeWorld(api);
             if (SupremeStrictGameplay.satisfies(id, api, behaviors)) {
                 full++;
             } else {

@@ -223,6 +223,7 @@ public final class MachineBehaviors {
 
         pack.addMobTechCollector(api);
         pack.addMobTechProcessors(api);
+        pack.addGearFabricator(api);
 
         pack.addCapacitor(api, Machines.TITANIUM_CAPACITOR, TITANIUM_CAPACITOR_CAPACITY);
         pack.addCapacitor(api, Machines.ADAMANTIUM_CAPACITOR, ADAMANTIUM_CAPACITOR_CAPACITY);
@@ -249,7 +250,38 @@ public final class MachineBehaviors {
                 SupremePowerDefaults.FABRICATOR_III_CONSUMPTION,
                 SupremePowerDefaults.FABRICATOR_III_SPEED);
 
+        pack.addTechGenerator(api);
+
         return pack;
+    }
+
+    private void addTechGenerator(SlimefunApi api) {
+        long capacity = SupremePowerDefaults.TECH_GENERATOR_CAPACITY;
+        long perTick = SupremePowerDefaults.TECH_GENERATOR_CONSUMPTION;
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        BlockMenu bench = SupremeMachineMenus.ephemeral(api.menus(), Machines.TECH_GENERATOR);
+        TechGeneratorLogic benchLogic = new TechGeneratorLogic(node, perTick, () -> Optional.of(bench));
+        api.ticker().register(benchLogic);
+        behaviors.add(benchLogic);
+        final long ept = perTick;
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.TECH_GENERATOR)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(
+                                        ctx -> {
+                                            BlockMenu live =
+                                                    api.menus()
+                                                            .create(
+                                                                    ctx.location(),
+                                                                    Machines.TECH_GENERATOR);
+                                            return new TechGeneratorLogic(
+                                                    requireEnergy(ctx),
+                                                    ept,
+                                                    () -> Optional.of(live));
+                                        })
+                                .build());
     }
 
     private void addCapacitor(SlimefunApi api, SlimefunItemId id, long capacity) {
@@ -311,7 +343,23 @@ public final class MachineBehaviors {
                                         ctx -> {
                                             BlockMenu live = api.menus().create(ctx.location(), id);
                                             return new SupremeQuarryLogic(
-                                                    id, requireEnergy(ctx), ept, tpc, () -> Optional.of(live));
+                                                    id,
+                                                    requireEnergy(ctx),
+                                                    ept,
+                                                    tpc,
+                                                    () -> Optional.of(live),
+                                                    () ->
+                                                            api.worldMachines()
+                                                                    .get(ctx.location())
+                                                                    .map(
+                                                                            placed ->
+                                                                                    SupremeQuarryMultiblockSync
+                                                                                            .isFormed(
+                                                                                                    api,
+                                                                                                    placed,
+                                                                                                    placed
+                                                                                                            .environment()))
+                                                                    .orElse(false));
                                         })
                                 .build());
     }
@@ -346,27 +394,21 @@ public final class MachineBehaviors {
     private void addMobTechProcessors(SlimefunApi api) {
         long capacity = 12_000L;
         long perTick = 60L;
-        addMobTechProcessor(api, Machines.TECH_ROBOTIC, capacity, perTick, SupremeMobTechProgression::nextRoboticTier);
-        addMobTechProcessor(api, Machines.TECH_ROBOTIC_II, capacity, perTick, SupremeMobTechProgression::nextRoboticTier);
-        addMobTechProcessor(api, Machines.TECH_ROBOTIC_III, capacity, perTick, SupremeMobTechProgression::nextRoboticTier);
-        addMobTechProcessor(api, Machines.TECH_MUTATION_I, capacity, perTick, SupremeMobTechProgression::nextMutationTier);
-        addMobTechProcessor(
-                api, Machines.TECH_MUTATION_II, capacity, perTick, SupremeMobTechProgression::nextMutationTier);
-        addMobTechProcessor(
-                api, Machines.TECH_MUTATION_III, capacity, perTick, SupremeMobTechProgression::nextMutationTier);
+        addMobTechProcessor(api, Machines.TECH_ROBOTIC, capacity, perTick, Machines.TECH_ROBOTIC_PROCESS_TYPE);
+        addMobTechProcessor(api, Machines.TECH_ROBOTIC_II, capacity, perTick, Machines.TECH_ROBOTIC_PROCESS_TYPE);
+        addMobTechProcessor(api, Machines.TECH_ROBOTIC_III, capacity, perTick, Machines.TECH_ROBOTIC_PROCESS_TYPE);
+        addMobTechProcessor(api, Machines.TECH_MUTATION_I, capacity, perTick, Machines.TECH_MUTATION_TYPE);
+        addMobTechProcessor(api, Machines.TECH_MUTATION_II, capacity, perTick, Machines.TECH_MUTATION_TYPE);
+        addMobTechProcessor(api, Machines.TECH_MUTATION_III, capacity, perTick, Machines.TECH_MUTATION_TYPE);
     }
 
     private void addMobTechProcessor(
-            SlimefunApi api,
-            SlimefunItemId id,
-            long capacity,
-            long perTick,
-            java.util.function.Function<SlimefunItemId, java.util.Optional<SlimefunItemId>> upgrade) {
+            SlimefunApi api, SlimefunItemId id, long capacity, long perTick, io.github.imazere.slimefun.api.recipe.RecipeType recipeType) {
         EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
         api.energy().addNode(node);
         BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), id);
         SupremeMobTechMachineLogic logic =
-                new SupremeMobTechMachineLogic(node, perTick, () -> Optional.of(menu), upgrade);
+                new SupremeMobTechMachineLogic(node, perTick, api.recipes(), recipeType, () -> Optional.of(menu));
         api.ticker().register(logic);
         behaviors.add(logic);
         final long ept = perTick;
@@ -377,7 +419,32 @@ public final class MachineBehaviors {
                                 .logic(ctx -> {
                                     BlockMenu live = api.menus().create(ctx.location(), id);
                                     return new SupremeMobTechMachineLogic(
-                                            requireEnergy(ctx), ept, () -> Optional.of(live), upgrade);
+                                            requireEnergy(ctx),
+                                            ept,
+                                            api.recipes(),
+                                            recipeType,
+                                            () -> Optional.of(live));
+                                })
+                                .build());
+    }
+
+    private void addGearFabricator(SlimefunApi api) {
+        long capacity = 12_000L;
+        long perTick = 80L;
+        EnergyNode node = EnergyNode.create(EnergyNodeType.CONSUMER, capacity);
+        api.energy().addNode(node);
+        BlockMenu menu = SupremeMachineMenus.ephemeral(api.menus(), Machines.GEAR_FABRICATOR);
+        GearFabricatorLogic logic = new GearFabricatorLogic(node, perTick, api.recipes(), () -> Optional.of(menu));
+        api.ticker().register(logic);
+        behaviors.add(logic);
+        api.machineDefinitions()
+                .register(
+                        MachineDefinition.builder(Machines.GEAR_FABRICATOR)
+                                .energy(EnergyNodeType.CONSUMER, capacity)
+                                .logic(ctx -> {
+                                    BlockMenu live = api.menus().create(ctx.location(), Machines.GEAR_FABRICATOR);
+                                    return new GearFabricatorLogic(
+                                            requireEnergy(ctx), perTick, api.recipes(), () -> Optional.of(live));
                                 })
                                 .build());
     }

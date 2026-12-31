@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import io.github.imazere.slimefun.api.catalog.gameplay.MenuProcessing;
@@ -20,6 +21,7 @@ public final class SupremeQuarryLogic implements TickingMachine {
     private final long energyPerTick;
     private final int ticksPerCycle;
     private final Supplier<Optional<BlockMenu>> menu;
+    private final BooleanSupplier multiblockFormed;
     private int progress;
     private int produced;
 
@@ -29,11 +31,22 @@ public final class SupremeQuarryLogic implements TickingMachine {
             long energyPerTick,
             int ticksPerCycle,
             Supplier<Optional<BlockMenu>> menu) {
+        this(quarryId, energy, energyPerTick, ticksPerCycle, menu, () -> true);
+    }
+
+    public SupremeQuarryLogic(
+            SlimefunItemId quarryId,
+            EnergyNode energy,
+            long energyPerTick,
+            int ticksPerCycle,
+            Supplier<Optional<BlockMenu>> menu,
+            BooleanSupplier multiblockFormed) {
         this.quarryId = Objects.requireNonNull(quarryId, "quarryId");
         this.energy = Objects.requireNonNull(energy, "energy");
         this.energyPerTick = energyPerTick;
         this.ticksPerCycle = Math.max(1, ticksPerCycle);
         this.menu = Objects.requireNonNull(menu, "menu");
+        this.multiblockFormed = Objects.requireNonNull(multiblockFormed, "multiblockFormed");
     }
 
     public SupremeQuarryLogic(SlimefunItemId quarryId, EnergyNode energy, long energyPerTick, int ticksPerCycle) {
@@ -58,6 +71,9 @@ public final class SupremeQuarryLogic implements TickingMachine {
 
     @Override
     public int tick() {
+        if (!multiblockFormed.getAsBoolean()) {
+            return 0;
+        }
         if (energy.extract(energyPerTick) < energyPerTick) {
             return 0;
         }

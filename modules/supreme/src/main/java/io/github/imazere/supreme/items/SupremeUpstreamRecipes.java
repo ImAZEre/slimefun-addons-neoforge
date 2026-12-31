@@ -1069,6 +1069,32 @@ public final class SupremeUpstreamRecipes {
                 RecipeIngredient.ofSlimefun(SlimefunItemId.parse("slimefun:synthetic_sapphire"))
                 ));
         recipes.register(SlimefunRecipe.ofIngredients(
+                Materials.THORNIUM_DUST_SYNTHETIC,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_DUST),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_DUST),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_DUST),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_DUST),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_BIT_SYNTHETIC),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_DUST),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_DUST),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_DUST),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_DUST)
+                ));
+        recipes.register(SlimefunRecipe.ofIngredients(
+                Materials.THORNIUM_INGOT_SYNTHETIC,
+                RecipeType.ENHANCED_CRAFTING_TABLE,
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_DUST_SYNTHETIC),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_INGOT),
+                RecipeIngredient.ofSlimefun(Materials.THORNIUM_INGOT)
+                ));
+        recipes.register(SlimefunRecipe.ofIngredients(
                 Materials.THORNIUM_CARBONADO,
                 RecipeType.ENHANCED_CRAFTING_TABLE,
                 RecipeIngredient.ofSlimefun(SlimefunItemId.parse("slimefun:carbonado")),

@@ -48,5 +48,8 @@ public final class SupremePowerDefaults {
     public static final long FABRICATOR_III_CONSUMPTION = 300L;
     public static final int FABRICATOR_III_SPEED = 15;
 
+    public static final long TECH_GENERATOR_CAPACITY = 100_000L;
+    public static final long TECH_GENERATOR_CONSUMPTION = 500L;
+
     private SupremePowerDefaults() {}
 }

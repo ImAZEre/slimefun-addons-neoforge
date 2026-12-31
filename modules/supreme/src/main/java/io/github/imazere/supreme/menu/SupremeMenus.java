@@ -25,6 +25,13 @@ public final class SupremeMenus {
                         .outputSlots(14, 15, 16)
                         .build());
         menus.registerPreset(
+                BlockMenuPreset.builder(Machines.GEAR_FABRICATOR)
+                        .title("Gear Fabricator")
+                        .rows(3)
+                        .inputSlots(0, 1, 2, 9, 10, 11, 18, 19, 20)
+                        .outputSlots(14, 15, 16)
+                        .build());
+        menus.registerPreset(
                 BlockMenuPreset.builder(Machines.FORGE_INGOT_I)
                         .title("Forge Ingot I")
                         .rows(3)
@@ -68,6 +75,13 @@ public final class SupremeMenus {
         fabricatorPreset(menus, UpstreamSupremeFabricators.ELECTRIC_CORE_I, "Electric Core I");
         fabricatorPreset(menus, UpstreamSupremeFabricators.ELECTRIC_CORE_II, "Electric Core II");
         fabricatorPreset(menus, UpstreamSupremeFabricators.ELECTRIC_CORE_III, "Electric Core III");
+        menus.registerPreset(
+                BlockMenuPreset.builder(Machines.TECH_GENERATOR)
+                        .title("Tech Generator")
+                        .rows(3)
+                        .inputSlots(11, 12, 13, 14, 15)
+                        .outputSlots(16, 20, 21, 22, 23, 24)
+                        .build());
         menus.registerPreset(
                 BlockMenuPreset.builder(Machines.MOB_COLLECTOR_MACHINE_I)
                         .title("Mob Collector I")
