@@ -10,6 +10,7 @@ import io.github.imazere.slimefun.api.item.SlimefunItemId;
  * {@code worldMachines().place} shortcuts.
  */
 public final class SupremeBlockEntityProductionEvidence {
+    /** In-memory only — cleared each GameTest; never written to disk or shared with JUnit JVMs. */
     private static final Map<SlimefunItemId, Record> VERIFIED = new ConcurrentHashMap<>();
 
     private SupremeBlockEntityProductionEvidence() {}

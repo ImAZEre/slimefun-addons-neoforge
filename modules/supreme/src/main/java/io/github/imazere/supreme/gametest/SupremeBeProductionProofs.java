@@ -2,6 +2,7 @@ package io.github.imazere.supreme.gametest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -106,7 +107,8 @@ public final class SupremeBeProductionProofs {
         bee.snapTo(beePos.getX() + 0.5, beePos.getY(), beePos.getZ() + 0.5, 0, 0);
         level.addFreshEntity(bee);
 
-        helper.startSequence()
+        GameTestSequence sequence =
+                helper.startSequence()
                 .thenIdle(100)
                 .thenWaitUntil(() -> helper.assertTrue(cardLogic.produced() > 0, "card_stone tech generator"))
                 .thenExecute(
@@ -172,14 +174,19 @@ public final class SupremeBeProductionProofs {
                                         mutMachine,
                                         false,
                                         false,
-                                        mutLogic.produced() > 0))
-                .thenExecute(() -> paritySnapshot(helper))
+                                        mutLogic.produced() > 0));
+        sequence =
+                SupremeBeFamilyExpansionProofs.appendCardBatchToSequence(sequence, helper, level);
+        int expectedFull = 4 + SupremeBeFamilyExpansionProofs.CARD_BATCH.length;
+        sequence
+                .thenExecute(() -> paritySnapshot(helper, expectedFull))
                 .thenSucceed();
     }
 
-    private static void paritySnapshot(GameTestHelper helper) {
+    private static void paritySnapshot(GameTestHelper helper, int expectedMinimum) {
         long full = SupremeBlockEntityProductionEvidence.verifiedFullCount();
-        helper.assertTrue(full >= 4, "four BE-evidenced FULL ids, saw " + full);
+        helper.assertTrue(
+                full >= expectedMinimum, "BE-evidenced FULL ids, expected >= " + expectedMinimum + ", saw " + full);
     }
 
     private static void resetParityWorld() {
