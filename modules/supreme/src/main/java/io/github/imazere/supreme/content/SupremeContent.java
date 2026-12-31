@@ -52,6 +52,7 @@ public final class SupremeContent {
         Machines.registerRecipes(api.recipes());
         SupremeMobTech.registerRecipes(api.recipes());
         SupremeTechMutationRecipes.register(api.recipes());
+        io.github.imazere.supreme.items.SupremeAlloyGearFabricatorRecipes.register(api.recipes());
         SupremeUpstreamRecipes.registerAll(api.recipes(), api.catalog());
         SupremeCapacitorRecipes.register(api.recipes(), api.catalog());
         SupremeMachineCraftRecipes.register(api.recipes(), api.catalog());

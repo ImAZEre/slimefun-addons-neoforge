@@ -42,7 +42,12 @@ public final class SupremeMobCollectionGameEvents {
             return;
         }
         String kind = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-        collectFromKill(kind, held);
+        enqueueValidatedKill(kind, held);
+    }
+
+    /** Shared survival enqueue used by {@link #onMobKill} and parity harness delivery. */
+    public static void enqueueValidatedKill(String entityKind, SlimefunItemId heldTool) {
+        collectFromKill(entityKind, heldTool);
     }
 
   /** Production entry: collector tool + exact entity type id → pending mobtech sample. */

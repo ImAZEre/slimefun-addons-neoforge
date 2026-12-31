@@ -95,6 +95,7 @@ public final class SupremeMachineProduction {
         api.worldMachines().clear();
         api.menus().clearLiveMenus();
         io.github.imazere.supreme.gameplay.SupremeEnchantsAndEffects.clearFabricatorOutputs();
+        io.github.imazere.supreme.gameplay.SupremeSurvivalProbeSession.resetPerItem();
     }
 
     public static PlacedMachine placeSupremeGeneratorForEnergy(

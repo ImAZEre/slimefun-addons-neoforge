@@ -82,7 +82,7 @@ class SupremeProductionMechanicsTest {
         var ctx = setup();
         SupremeMachineProduction.resetProbeWorld(ctx.api());
         assertTrue(
-                SupremeProductionProbe.demonstratesProduction(
+                io.github.imazere.supreme.gameplay.SupremeHarnessProductionProbe.harnessDemonstratesProduction(
                         UpstreamSupremeResidual.GENE_BERSERK, ctx.api(), ctx.behaviors()));
     }
 
@@ -91,7 +91,7 @@ class SupremeProductionMechanicsTest {
         var ctx = setup();
         SupremeMachineProduction.resetProbeWorld(ctx.api());
         assertTrue(
-                SupremeProductionProbe.demonstratesProduction(
+                io.github.imazere.supreme.gameplay.SupremeHarnessProductionProbe.harnessDemonstratesProduction(
                         SupremeMobTech.MT_BerserkBeeI, ctx.api(), ctx.behaviors()));
     }
 

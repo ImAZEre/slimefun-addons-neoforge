@@ -3,7 +3,9 @@ package io.github.imazere.supreme.parity;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import io.github.imazere.supreme.Supreme;
+import io.github.imazere.supreme.bridge.SupremeSurvivalPlacement;
 import io.github.imazere.supreme.content.SupremeContent;
+import io.github.imazere.supreme.gameplay.SupremeSurvivalProbeSession;
 import io.github.imazere.supreme.machines.MachineBehaviors;
 import io.github.imazere.slimefun.api.SlimefunApi;
 import io.github.imazere.slimefun.api.catalog.gameplay.CoreMachineBehaviors;
@@ -27,8 +29,16 @@ public final class SupremeProbeHarness {
                                 Supreme.MOD_ID,
                                 DeferredRegister.createItems(Supreme.MOD_ID),
                                 DeferredRegister.createBlocks(Supreme.MOD_ID)));
+        installSurvivalHarness();
         return new ApiContext(api, behaviors, coreRecipeCount);
     }
+
+  /** Level-backed generator env + {@link LivingDeathEvent} mob collection for independent parity. */
+  public static void installSurvivalHarness() {
+    SupremeSurvivalProbeSession.resetHarness();
+    SupremeSurvivalPlacement.clearProbeLevel();
+    SupremeSurvivalProbeSession.setMobDeathSimulator(SupremeProbeMobKill.livingDeathSimulator());
+  }
 
     public static SlimefunApi apiWithSupremeContent(MachineBehaviors[] behaviorsOut) {
         ApiContext ctx = apiWithSupremeContent();

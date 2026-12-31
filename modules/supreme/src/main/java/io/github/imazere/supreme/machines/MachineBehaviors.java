@@ -270,16 +270,17 @@ public final class MachineBehaviors {
                         MachineDefinition.builder(Machines.TECH_GENERATOR)
                                 .energy(EnergyNodeType.CONSUMER, capacity)
                                 .logic(
-                                        ctx ->
-                                                new TechGeneratorLogic(
-                                                        requireEnergy(ctx),
-                                                        ept,
-                                                        () ->
-                                                                Optional.of(
-                                                                        api.menus()
-                                                                                .create(
-                                                                                        ctx.location(),
-                                                                                        Machines.TECH_GENERATOR))))
+                                        ctx -> {
+                                            BlockMenu live =
+                                                    api.menus()
+                                                            .create(
+                                                                    ctx.location(),
+                                                                    Machines.TECH_GENERATOR);
+                                            return new TechGeneratorLogic(
+                                                    requireEnergy(ctx),
+                                                    ept,
+                                                    () -> Optional.of(live));
+                                        })
                                 .build());
     }
 
