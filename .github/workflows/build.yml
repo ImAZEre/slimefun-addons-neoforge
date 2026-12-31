@@ -30,3 +30,6 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew build -Pslimefun.path=${{ github.workspace }}/slimefun4-neoforge
+
+      - name: Supreme GameTest server (pass-9 BE proofs)
+        run: ./gradlew :supreme:runGameTestServer -Pslimefun.path=${{ github.workspace }}/slimefun4-neoforge
