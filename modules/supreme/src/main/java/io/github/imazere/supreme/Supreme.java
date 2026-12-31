@@ -9,6 +9,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 
 import io.github.imazere.supreme.content.SupremeContent;
+import io.github.imazere.supreme.gametest.SupremeGameTestRegistration;
 import io.github.imazere.supreme.machines.MachineBehaviors;
 import io.github.imazere.supreme.registry.ModBlocks;
 import io.github.imazere.supreme.registry.ModItems;
@@ -38,6 +39,7 @@ public class Supreme {
 
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        modEventBus.addListener(SupremeGameTestRegistration::registerGameTests);
 
         this.machineBehaviors = SupremeContent.register(Slimefun.api(), itemBridge);
 

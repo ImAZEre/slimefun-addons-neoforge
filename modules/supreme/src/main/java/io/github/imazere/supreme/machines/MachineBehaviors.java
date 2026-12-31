@@ -343,7 +343,23 @@ public final class MachineBehaviors {
                                         ctx -> {
                                             BlockMenu live = api.menus().create(ctx.location(), id);
                                             return new SupremeQuarryLogic(
-                                                    id, requireEnergy(ctx), ept, tpc, () -> Optional.of(live));
+                                                    id,
+                                                    requireEnergy(ctx),
+                                                    ept,
+                                                    tpc,
+                                                    () -> Optional.of(live),
+                                                    () ->
+                                                            api.worldMachines()
+                                                                    .get(ctx.location())
+                                                                    .map(
+                                                                            placed ->
+                                                                                    SupremeQuarryMultiblockSync
+                                                                                            .isFormed(
+                                                                                                    api,
+                                                                                                    placed,
+                                                                                                    placed
+                                                                                                            .environment()))
+                                                                    .orElse(false));
                                         })
                                 .build());
     }

@@ -34,13 +34,18 @@ public final class SupremeBlockEntityPlacement {
     }
 
     public static Optional<MachineBlockEntity> placeMachine(SlimefunItemId machineId, MachineLocation location) {
-        return overworld()
-                .flatMap(
-                        level -> {
-                            Optional<MachineBlockEntity> placed = placeAt(level, machineId, location);
-                            placed.ifPresent(MachineBlockEntity::ensureAttached);
-                            return placed;
-                        });
+        return overworld().flatMap(level -> placeMachine(level, machineId, location));
+    }
+
+    public static Optional<MachineBlockEntity> placeMachine(
+            ServerLevel level, SlimefunItemId machineId, MachineLocation location) {
+        Optional<MachineBlockEntity> placed = placeAt(level, machineId, location);
+        placed.ifPresent(MachineBlockEntity::ensureAttached);
+        return placed;
+    }
+
+    public static MachineLocation locationOf(ServerLevel level, BlockPos pos) {
+        return MachineLocation.of(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
     }
 
     public static boolean hasIndependentPlacementEvidence(MachineBlockEntity machine) {

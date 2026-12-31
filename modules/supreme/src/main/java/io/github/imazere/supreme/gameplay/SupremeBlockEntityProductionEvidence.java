@@ -48,6 +48,10 @@ public final class SupremeBlockEntityProductionEvidence {
         VERIFIED.clear();
     }
 
+    public static long verifiedFullCount() {
+        return VERIFIED.keySet().stream().filter(SupremeBlockEntityProductionEvidence::probeMayCountAsFull).count();
+    }
+
     public static void record(SlimefunItemId productId, Record record) {
         VERIFIED.put(productId, record);
     }
