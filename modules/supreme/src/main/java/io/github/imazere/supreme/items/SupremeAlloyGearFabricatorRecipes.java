@@ -17,11 +17,11 @@ public final class SupremeAlloyGearFabricatorRecipes {
         axe(recipes, BasicTools.ADAMANTIUM_AXE);
         shovel(recipes, BasicTools.ADAMANTIUM_SHOVEL);
         axe(recipes, BasicTools.AURUM_AXE);
+        axe(recipes, BasicTools.TITANIUM_AXE);
     }
 
     private static void axe(RecipeRegistry recipes, io.github.imazere.slimefun.api.item.SlimefunItemId result) {
-        io.github.imazere.slimefun.api.item.SlimefunItemId plate =
-                BasicTools.AURUM_AXE.equals(result) ? Materials.AURUM_PLATE : Materials.ADAMANTIUM_PLATE;
+        io.github.imazere.slimefun.api.item.SlimefunItemId plate = plateForAxe(result);
         recipes.register(
                 SlimefunRecipe.ofIngredients(
                         result,
@@ -29,6 +29,17 @@ public final class SupremeAlloyGearFabricatorRecipes {
                         List.of(
                                 RecipeIngredient.ofSlimefun(plate, 3),
                                 RecipeIngredient.ofVanilla("minecraft:stick", 2))));
+    }
+
+    private static io.github.imazere.slimefun.api.item.SlimefunItemId plateForAxe(
+            io.github.imazere.slimefun.api.item.SlimefunItemId result) {
+        if (BasicTools.AURUM_AXE.equals(result)) {
+            return Materials.AURUM_PLATE;
+        }
+        if (BasicTools.TITANIUM_AXE.equals(result)) {
+            return Materials.TITANIUM_PLATE;
+        }
+        return Materials.ADAMANTIUM_PLATE;
     }
 
     private static void shovel(RecipeRegistry recipes, io.github.imazere.slimefun.api.item.SlimefunItemId result) {

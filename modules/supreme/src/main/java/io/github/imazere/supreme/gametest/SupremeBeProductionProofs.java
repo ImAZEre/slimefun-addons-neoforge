@@ -193,6 +193,8 @@ public final class SupremeBeProductionProofs {
                 SupremeBeFamilyExpansionProofs.appendQuarryBatchToSequence(sequence, helper, level);
         sequence =
                 SupremeBeFamilyExpansionProofs.appendCardBatch2ToSequence(sequence, helper, level, 0);
+        sequence =
+                SupremeBeFamilyExpansionProofs.appendCardBatch3ToSequence(sequence, helper, level, 0);
         sequence
                 .thenExecute(() -> paritySnapshot(helper))
                 .thenSucceed();

@@ -49,7 +49,17 @@ public final class SupremeBeFamilyExpansionProofs {
         Cards.CARD_REDSTONE
     };
 
-    static final SlimefunItemId[] GEAR_BATCH = {BasicTools.ADAMANTIUM_SHOVEL, BasicTools.AURUM_AXE};
+    static final SlimefunItemId[] CARD_BATCH_3 = {
+        Cards.CARD_GOLD,
+        Cards.CARD_EMERALD,
+        Cards.CARD_LAPIS,
+        Cards.CARD_DIORITE,
+        Cards.CARD_QUARTZ
+    };
+
+    static final SlimefunItemId[] GEAR_BATCH = {
+        BasicTools.ADAMANTIUM_SHOVEL, BasicTools.AURUM_AXE, BasicTools.TITANIUM_AXE
+    };
 
     private SupremeBeFamilyExpansionProofs() {}
 
@@ -62,6 +72,12 @@ public final class SupremeBeFamilyExpansionProofs {
             GameTestSequence sequence, GameTestHelper helper, ServerLevel level, int priorTechGenProduced) {
         return appendTechGeneratorCardBatch(
                 sequence, helper, level, new BlockPos(118, 2, 64), CARD_BATCH_2, priorTechGenProduced);
+    }
+
+    static GameTestSequence appendCardBatch3ToSequence(
+            GameTestSequence sequence, GameTestHelper helper, ServerLevel level, int priorTechGenProduced) {
+        return appendTechGeneratorCardBatch(
+                sequence, helper, level, new BlockPos(136, 2, 64), CARD_BATCH_3, priorTechGenProduced);
     }
 
     static GameTestSequence appendGearBatchToSequence(
@@ -229,18 +245,37 @@ public final class SupremeBeFamilyExpansionProofs {
         SupremeBeProductionSupport.energizeAt(helper, level, mutGen, mutMachine, mutRegPos);
         SupremeMobTechMachineLogic mutLogic =
                 (SupremeMobTechMachineLogic) mutMachine.placed().flatMap(PlacedMachine::logic).orElseThrow();
-        SlimefunRecipe geneRecipe =
-                findRecipe(api, Machines.TECH_MUTATION_TYPE, UpstreamSupremeResidual.GENE_BERSERK).orElseThrow();
-        SupremeBeProductionSupport.loadShapelessInputs(mutMachine.menu().orElseThrow(), geneRecipe);
-
-        return sequence
-                .thenIdle(120)
-                .thenWaitUntil(() -> helper.assertTrue(mutLogic.produced() > 0, "gene_berserk produced"))
-                .thenExecute(
-                        () ->
-                                SupremeBeProductionSupport.recordMachineProduct(
-                                        helper, UpstreamSupremeResidual.GENE_BERSERK, mutMachine, false, false))
-                .thenIdle(40);
+        SupremeMobTechMachineLogic logicRef = mutLogic;
+        GameTestSequence seq = sequence;
+        SlimefunItemId[] genes = {
+            UpstreamSupremeResidual.GENE_BERSERK,
+            UpstreamSupremeResidual.GENE_LUCK,
+            UpstreamSupremeResidual.GENE_INTELLIGENCE
+        };
+        int[] need = {1};
+        for (SlimefunItemId gene : genes) {
+            SlimefunItemId captured = gene;
+            int needProduced = need[0];
+            SlimefunRecipe geneRecipe = findRecipe(api, Machines.TECH_MUTATION_TYPE, captured).orElseThrow();
+            seq =
+                    seq.thenExecute(
+                                    () ->
+                                            SupremeBeProductionSupport.loadShapelessInputs(
+                                                    mutMachine.menu().orElseThrow(), geneRecipe))
+                            .thenIdle(100)
+                            .thenWaitUntil(
+                                    () ->
+                                            helper.assertTrue(
+                                                    logicRef.produced() >= needProduced,
+                                                    "gene produced " + captured.path()))
+                            .thenExecute(
+                                    () ->
+                                            SupremeBeProductionSupport.recordMachineProduct(
+                                                    helper, captured, mutMachine, false, false))
+                            .thenIdle(30);
+            need[0] = needProduced + 1;
+        }
+        return seq;
     }
 
     static GameTestSequence appendCoreBatchToSequence(
@@ -275,6 +310,26 @@ public final class SupremeBeFamilyExpansionProofs {
                         () ->
                                 SupremeBeProductionSupport.recordMachineProduct(
                                         helper, ResourceCores.CORE_COAL, forge, false, false))
+                .thenExecute(
+                        () ->
+                                SupremeBeProductionSupport.fillCoreForgeGrid(
+                                        forge.menu().orElseThrow(), "minecraft:gravel"))
+                .thenIdle(100)
+                .thenWaitUntil(() -> helper.assertTrue(forgeLogic.produced() > 2, "core_gravel forge produced"))
+                .thenExecute(
+                        () ->
+                                SupremeBeProductionSupport.recordMachineProduct(
+                                        helper, ResourceCores.CORE_GRAVEL, forge, false, false))
+                .thenExecute(
+                        () ->
+                                SupremeBeProductionSupport.fillCoreForgeGrid(
+                                        forge.menu().orElseThrow(), "minecraft:sand"))
+                .thenIdle(100)
+                .thenWaitUntil(() -> helper.assertTrue(forgeLogic.produced() > 3, "core_sand forge produced"))
+                .thenExecute(
+                        () ->
+                                SupremeBeProductionSupport.recordMachineProduct(
+                                        helper, ResourceCores.CORE_SAND, forge, false, false))
                 .thenIdle(40);
     }
 
