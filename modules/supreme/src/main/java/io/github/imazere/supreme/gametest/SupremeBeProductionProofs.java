@@ -177,7 +177,16 @@ public final class SupremeBeProductionProofs {
                                         mutLogic.produced() > 0));
         sequence =
                 SupremeBeFamilyExpansionProofs.appendCardBatchToSequence(sequence, helper, level);
-        int expectedFull = 4 + SupremeBeFamilyExpansionProofs.CARD_BATCH.length;
+        sequence =
+                SupremeBeFamilyExpansionProofs.appendGearBatchToSequence(sequence, helper, level, api);
+        sequence =
+                SupremeBeFamilyExpansionProofs.appendMobtechBatchToSequence(
+                        sequence, helper, level, player, api, mobMachine, mobLogic);
+        sequence =
+                SupremeBeFamilyExpansionProofs.appendCoreBatchToSequence(sequence, helper, level);
+        sequence =
+                SupremeBeFamilyExpansionProofs.appendQuarryBatchToSequence(sequence, helper, level);
+        int expectedFull = 4 + SupremeBeFamilyExpansionProofs.expansionEvidenceCount();
         sequence
                 .thenExecute(() -> paritySnapshot(helper, expectedFull))
                 .thenSucceed();

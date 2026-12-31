@@ -23,7 +23,7 @@ public final class SupremeGameTestRegistration {
                 environment,
                 "independent_production_bar",
                 SupremeBeProductionProofs::runIndependentProductionBar,
-                50000);
+                75000);
     }
 
     private static void register(

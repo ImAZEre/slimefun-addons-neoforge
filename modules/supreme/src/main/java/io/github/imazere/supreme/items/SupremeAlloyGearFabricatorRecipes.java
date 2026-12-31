@@ -15,6 +15,7 @@ public final class SupremeAlloyGearFabricatorRecipes {
 
     public static void register(RecipeRegistry recipes) {
         axe(recipes, BasicTools.ADAMANTIUM_AXE);
+        shovel(recipes, BasicTools.ADAMANTIUM_SHOVEL);
     }
 
     private static void axe(RecipeRegistry recipes, io.github.imazere.slimefun.api.item.SlimefunItemId result) {
@@ -24,6 +25,16 @@ public final class SupremeAlloyGearFabricatorRecipes {
                         Machines.GEAR_FABRICATOR_TYPE,
                         List.of(
                                 RecipeIngredient.ofSlimefun(Materials.ADAMANTIUM_PLATE, 3),
+                                RecipeIngredient.ofVanilla("minecraft:stick", 2))));
+    }
+
+    private static void shovel(RecipeRegistry recipes, io.github.imazere.slimefun.api.item.SlimefunItemId result) {
+        recipes.register(
+                SlimefunRecipe.ofIngredients(
+                        result,
+                        Machines.GEAR_FABRICATOR_TYPE,
+                        List.of(
+                                RecipeIngredient.ofSlimefun(Materials.ADAMANTIUM_PLATE, 1),
                                 RecipeIngredient.ofVanilla("minecraft:stick", 2))));
     }
 }

@@ -153,4 +153,28 @@ public final class SupremeBeProductionSupport {
     public static boolean menuHasProduct(BlockMenu menu, SlimefunItemId id) {
         return SupremeIndependentProductionBar.menuHasSlimefun(menu, id);
     }
+
+    public static boolean menuHasVanillaGrant(BlockMenu menu, String vanillaId) {
+        int colon = vanillaId.indexOf(':');
+        String path = colon >= 0 ? vanillaId.substring(colon + 1) : vanillaId;
+        for (int slot = 0; slot < menu.size(); slot++) {
+            LogicalItemStack stack = menu.get(slot);
+            if (stack.isEmpty() || stack.count() < 1) {
+                continue;
+            }
+            if (stack.vanillaItemId().filter(path::equals).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void fillCoreForgeGrid(BlockMenu menu, String vanillaBlockId) {
+        int colon = vanillaBlockId.indexOf(':');
+        String path = colon >= 0 ? vanillaBlockId.substring(colon + 1) : vanillaBlockId;
+        LogicalItemStack stack = LogicalItemStack.ofVanilla(path, 64);
+        for (int slot : new int[] {0, 1, 2, 9, 10, 11, 18, 19, 20}) {
+            menu.set(slot, stack);
+        }
+    }
 }
